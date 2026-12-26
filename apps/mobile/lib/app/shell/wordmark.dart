@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-/// "GudVib" in the two colours of the logo.
+/// "GudVib". On the blue header both halves take [color]; elsewhere the second
+/// half is highlighted, as in the logo.
 class Wordmark extends StatelessWidget {
-  const Wordmark({super.key});
+  const Wordmark({super.key, this.color});
+
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -13,12 +16,15 @@ class Wordmark extends StatelessWidget {
           const TextSpan(text: 'Gud'),
           TextSpan(
             text: 'Vib',
-            style: TextStyle(color: theme.colorScheme.primary),
+            style: TextStyle(color: color ?? theme.colorScheme.primary),
           ),
         ],
       ),
       semanticsLabel: 'GudVib',
-      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+      style: theme.textTheme.titleLarge?.copyWith(
+        color: color,
+        fontWeight: FontWeight.w800,
+      ),
     );
   }
 }

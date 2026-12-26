@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/shell/wordmark.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/server_status_repository.dart';
 import '../domain/server_status.dart';
@@ -40,8 +41,8 @@ class AboutScreen extends ConsumerWidget {
           : (Icons.error_outline, l10n.serverError),
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.menuAbout)),
+    return BrandScaffold(
+      title: Text(l10n.menuAbout),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: Spacing.l),
         children: [

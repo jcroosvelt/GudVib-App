@@ -42,23 +42,23 @@ void main() {
 
       final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
       expect(tiles.map((tile) => (tile.title! as Text).data), [
-        'Profil',
-        'Paramètres',
+        'Mon profil',
         'Confidentialité',
+        'Paramètres',
+        'Notifications',
         'Sécurité',
         'Appareils connectés',
-        'Notifications',
         'Stockage',
-        'Aide',
+        'Aide & Support',
         'Signalement',
-        'Informations',
-        'Déconnexion',
+        'À propos de GudVib',
+        'Se déconnecter',
       ]);
       expect(
         tiles
             .where((tile) => tile.enabled)
             .map((tile) => (tile.title! as Text).data),
-        ['Informations'],
+        ['À propos de GudVib'],
       );
     },
   );

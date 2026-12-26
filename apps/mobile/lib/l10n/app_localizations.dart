@@ -176,7 +176,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuProfile.
   ///
   /// In fr, this message translates to:
-  /// **'Profil'**
+  /// **'Mon profil'**
   String get menuProfile;
 
   /// No description provided for @menuSettings.
@@ -218,7 +218,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Aide'**
+  /// **'Aide & Support'**
   String get menuHelp;
 
   /// No description provided for @menuReport.
@@ -230,13 +230,13 @@ abstract class AppLocalizations {
   /// No description provided for @menuAbout.
   ///
   /// In fr, this message translates to:
-  /// **'Informations'**
+  /// **'À propos de GudVib'**
   String get menuAbout;
 
   /// No description provided for @menuSignOut.
   ///
   /// In fr, this message translates to:
-  /// **'Déconnexion'**
+  /// **'Se déconnecter'**
   String get menuSignOut;
 
   /// No description provided for @comingSoon.
@@ -328,6 +328,174 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retour à l\'accueil'**
   String get backHome;
+
+  /// No description provided for @demoBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode démo : contenu fictif, rien n’est envoyé'**
+  String get demoBanner;
+
+  /// No description provided for @myStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon statut'**
+  String get myStatus;
+
+  /// No description provided for @searchChats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une discussion…'**
+  String get searchChats;
+
+  /// No description provided for @online.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get online;
+
+  /// No description provided for @videoCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel vidéo'**
+  String get videoCall;
+
+  /// No description provided for @audioCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel vocal'**
+  String get audioCall;
+
+  /// No description provided for @writeMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire un message…'**
+  String get writeMessage;
+
+  /// No description provided for @attach.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre un fichier'**
+  String get attach;
+
+  /// No description provided for @send.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get send;
+
+  /// No description provided for @createGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un groupe'**
+  String get createGroup;
+
+  /// No description provided for @createGroupHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rassemblez vos proches'**
+  String get createGroupHint;
+
+  /// No description provided for @yourGroups.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos groupes'**
+  String get yourGroups;
+
+  /// No description provided for @stayConnected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restez connecté'**
+  String get stayConnected;
+
+  /// No description provided for @stayConnectedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appelez vos amis et votre famille'**
+  String get stayConnectedBody;
+
+  /// No description provided for @newCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel appel'**
+  String get newCall;
+
+  /// No description provided for @recentCalls.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appels récents'**
+  String get recentCalls;
+
+  /// No description provided for @followers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnés'**
+  String get followers;
+
+  /// No description provided for @following.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnements'**
+  String get following;
+
+  /// No description provided for @friends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amis'**
+  String get friends;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le profil'**
+  String get editProfile;
+
+  /// No description provided for @memberSince.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre depuis le 12 janvier 2026'**
+  String get memberSince;
+
+  /// No description provided for @account.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get account;
+
+  /// No description provided for @appearance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apparence'**
+  String get appearance;
+
+  /// No description provided for @language.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get language;
+
+  /// No description provided for @manageProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer vos informations'**
+  String get manageProfile;
+
+  /// No description provided for @premium.
+  ///
+  /// In fr, this message translates to:
+  /// **'GudVib Premium'**
+  String get premium;
+
+  /// No description provided for @premiumHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de possibilités'**
+  String get premiumHint;
+
+  /// No description provided for @memberCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} membres'**
+  String memberCount(int count);
 }
 
 class _AppLocalizationsDelegate

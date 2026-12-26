@@ -53,3 +53,11 @@ cd apps/mobile  && flutter analyze && flutter test
 Les APK se compilent hors de GitHub et s'y font signer : [docs/runbooks/apk.md](docs/runbooks/apk.md).
 
 `pnpm test:e2e` exige une base **jetable** déjà migrée dans `DATABASE_URL`.
+
+## Mode démo
+
+Pour voir les écrans avec un contenu fictif, sans serveur :
+
+```bash
+cd apps/mobile && flutter run --dart-define=GUDVIB_DEMO=true
+```

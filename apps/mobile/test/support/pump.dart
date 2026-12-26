@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/app/app.dart';
 import 'package:gudvib/core/config/app_config.dart';
 import 'package:gudvib/core/network/api_client.dart';
+import 'package:gudvib/demo/demo_mode.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -13,6 +14,7 @@ Future<void> pumpApp(
   Locale locale = const Locale('fr'),
   Uri? apiBaseUrl,
   http.Client? client,
+  bool demo = false,
 }) async {
   PackageInfo.setMockInitialValues(
     appName: 'GudVib',
@@ -25,6 +27,7 @@ Future<void> pumpApp(
     ProviderScope(
       overrides: [
         apiBaseUrlProvider.overrideWithValue(apiBaseUrl),
+        demoModeProvider.overrideWithValue(demo),
         if (client != null) httpClientProvider.overrideWithValue(client),
       ],
       child: GudVibApp(locale: locale),
@@ -37,13 +40,13 @@ Future<void> openAbout(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Ouvrir le menu'));
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
-    find.text('Informations'),
+    find.text('À propos de GudVib'),
     200,
     scrollable: find.descendant(
       of: find.byType(Drawer),
       matching: find.byType(Scrollable),
     ),
   );
-  await tester.tap(find.text('Informations'));
+  await tester.tap(find.text('À propos de GudVib'));
   await tester.pumpAndSettle();
 }

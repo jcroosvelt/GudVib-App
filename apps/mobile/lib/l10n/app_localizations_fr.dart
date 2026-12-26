@@ -53,7 +53,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuOpen => 'Ouvrir le menu';
 
   @override
-  String get menuProfile => 'Profil';
+  String get menuProfile => 'Mon profil';
 
   @override
   String get menuSettings => 'Paramètres';
@@ -74,16 +74,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuStorage => 'Stockage';
 
   @override
-  String get menuHelp => 'Aide';
+  String get menuHelp => 'Aide & Support';
 
   @override
   String get menuReport => 'Signalement';
 
   @override
-  String get menuAbout => 'Informations';
+  String get menuAbout => 'À propos de GudVib';
 
   @override
-  String get menuSignOut => 'Déconnexion';
+  String get menuSignOut => 'Se déconnecter';
 
   @override
   String get comingSoon => 'Bientôt disponible';
@@ -132,4 +132,90 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backHome => 'Retour à l\'accueil';
+
+  @override
+  String get demoBanner => 'Mode démo : contenu fictif, rien n’est envoyé';
+
+  @override
+  String get myStatus => 'Mon statut';
+
+  @override
+  String get searchChats => 'Rechercher une discussion…';
+
+  @override
+  String get online => 'En ligne';
+
+  @override
+  String get videoCall => 'Appel vidéo';
+
+  @override
+  String get audioCall => 'Appel vocal';
+
+  @override
+  String get writeMessage => 'Écrire un message…';
+
+  @override
+  String get attach => 'Joindre un fichier';
+
+  @override
+  String get send => 'Envoyer';
+
+  @override
+  String get createGroup => 'Créer un groupe';
+
+  @override
+  String get createGroupHint => 'Rassemblez vos proches';
+
+  @override
+  String get yourGroups => 'Vos groupes';
+
+  @override
+  String get stayConnected => 'Restez connecté';
+
+  @override
+  String get stayConnectedBody => 'Appelez vos amis et votre famille';
+
+  @override
+  String get newCall => 'Nouvel appel';
+
+  @override
+  String get recentCalls => 'Appels récents';
+
+  @override
+  String get followers => 'Abonnés';
+
+  @override
+  String get following => 'Abonnements';
+
+  @override
+  String get friends => 'Amis';
+
+  @override
+  String get editProfile => 'Modifier le profil';
+
+  @override
+  String get memberSince => 'Membre depuis le 12 janvier 2026';
+
+  @override
+  String get account => 'Compte';
+
+  @override
+  String get appearance => 'Apparence';
+
+  @override
+  String get language => 'Langue';
+
+  @override
+  String get manageProfile => 'Gérer vos informations';
+
+  @override
+  String get premium => 'GudVib Premium';
+
+  @override
+  String get premiumHint => 'Plus de possibilités';
+
+  @override
+  String memberCount(int count) {
+    return '$count membres';
+  }
 }

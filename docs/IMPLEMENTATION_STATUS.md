@@ -20,7 +20,7 @@ Mis à jour le 26/12/2026. DONE = relié à ce qui doit l'être **et** vérifié
 | CI | `.github/workflows/ci.yml` — voir l'onglet Actions pour le résultat |
 
 Réserves :
-- **Neon** : aucune base Neon créée ni migrée ; tests sur PostgreSQL local (16) et CI (17).
+- **Neon** : projet `gudvib` (PostgreSQL 17, us-east-1) créé le 26/12/2026, migrations 0001–0004 appliquées (48 tables, mêmes colonnes, index, contraintes et déclencheurs qu'en local). Aucune API déployée ne l'utilise encore ; rôle applicatif à privilèges limités à créer.
 - **Signature APK** : `sign-apk.yml` écrit, **jamais exécuté** (clé à créer, [runbook](runbooks/apk.md)).
 - **iOS** : non généré.
 - Splash : écran natif Android seulement ; la reprise de session viendra au Lot 2.
@@ -35,3 +35,15 @@ Réserves :
 | 5 à 7 | Discussions, groupes, statuts | Lot 4, stockage S3/R2 |
 | 8 Appels | [ADR 0007](decisions/0007-calls-and-media-providers.md) | Compte fournisseur |
 | 9 à 12 | Multi-appareils, vie privée, bêta, release | Lots précédents |
+
+## Interface en mode démo (26/12/2026)
+
+Écrans d'après les maquettes : discussions (recherche), conversation (envoi local,
+non conservé), groupes, statuts, appels, profil, paramètres, menu. Contenu fictif,
+affiché seulement avec `--dart-define=GUDVIB_DEMO=true`, avec un bandeau sur chaque
+écran. Aucun de ces écrans n'est relié à un serveur : ce ne sont **pas** des
+fonctions terminées.
+
+Présents dans les maquettes mais absents du cahier des charges, à confirmer avant
+tout développement réel : « GudVib Premium », abonnés / abonnements / amis, onglet
+« Contacts » de la seconde planche.

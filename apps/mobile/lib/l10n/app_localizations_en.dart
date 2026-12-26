@@ -52,7 +52,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuOpen => 'Open menu';
 
   @override
-  String get menuProfile => 'Profile';
+  String get menuProfile => 'My profile';
 
   @override
   String get menuSettings => 'Settings';
@@ -73,13 +73,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuStorage => 'Storage';
 
   @override
-  String get menuHelp => 'Help';
+  String get menuHelp => 'Help & Support';
 
   @override
   String get menuReport => 'Report a problem';
 
   @override
-  String get menuAbout => 'About';
+  String get menuAbout => 'About GudVib';
 
   @override
   String get menuSignOut => 'Sign out';
@@ -129,4 +129,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backHome => 'Back to home';
+
+  @override
+  String get demoBanner => 'Demo mode: fictitious content, nothing is sent';
+
+  @override
+  String get myStatus => 'My status';
+
+  @override
+  String get searchChats => 'Search a chat…';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get videoCall => 'Video call';
+
+  @override
+  String get audioCall => 'Voice call';
+
+  @override
+  String get writeMessage => 'Write a message…';
+
+  @override
+  String get attach => 'Attach a file';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get createGroup => 'Create a group';
+
+  @override
+  String get createGroupHint => 'Bring your people together';
+
+  @override
+  String get yourGroups => 'Your groups';
+
+  @override
+  String get stayConnected => 'Stay connected';
+
+  @override
+  String get stayConnectedBody => 'Call your friends and family';
+
+  @override
+  String get newCall => 'New call';
+
+  @override
+  String get recentCalls => 'Recent calls';
+
+  @override
+  String get followers => 'Followers';
+
+  @override
+  String get following => 'Following';
+
+  @override
+  String get friends => 'Friends';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get memberSince => 'Member since 12 January 2026';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get manageProfile => 'Manage your information';
+
+  @override
+  String get premium => 'GudVib Premium';
+
+  @override
+  String get premiumHint => 'More possibilities';
+
+  @override
+  String memberCount(int count) {
+    return '$count members';
+  }
 }

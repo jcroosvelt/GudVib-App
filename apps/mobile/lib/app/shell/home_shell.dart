@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/brand_scaffold.dart';
 import '../../l10n/app_localizations.dart';
+import '../theme/app_theme.dart';
 import 'app_menu.dart';
 import 'wordmark.dart';
 
@@ -14,17 +16,27 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        leading: Builder(
-          builder: (context) => IconButton(
+    final index = navigationShell.currentIndex;
+    // Logo on the first tab, the tab name on the others.
+    final isHome = index == 0;
+    final titles = [null, l10n.tabGroups, l10n.tabStories, l10n.tabCalls];
+
+    return BrandScaffold(
+      leading: Builder(
+        builder: (context) => Center(
+          child: IconButton.filled(
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: BrandColors.royal,
+            ),
             icon: const Icon(Icons.menu),
             tooltip: l10n.menuOpen,
             onPressed: Scaffold.of(context).openDrawer,
           ),
         ),
-        title: const Wordmark(),
       ),
+      centerTitle: isHome,
+      title: isHome ? const _HomeTitle() : Text(titles[index]!),
       drawer: const AppMenu(),
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
@@ -45,8 +57,8 @@ class HomeShell extends StatelessWidget {
             label: l10n.tabGroups,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.motion_photos_on_outlined),
-            selectedIcon: const Icon(Icons.motion_photos_on),
+            icon: const Icon(Icons.play_circle_outline),
+            selectedIcon: const Icon(Icons.play_circle),
             label: l10n.tabStories,
           ),
           NavigationDestination(
@@ -56,6 +68,30 @@ class HomeShell extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HomeTitle extends StatelessWidget {
+  const _HomeTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Spacing.s),
+          child: Image.asset(
+            'assets/brand/icon.png',
+            width: 36,
+            height: 36,
+            excludeFromSemantics: true,
+          ),
+        ),
+        const SizedBox(width: Spacing.s),
+        const Flexible(child: Wordmark(color: Colors.white)),
+      ],
     );
   }
 }
