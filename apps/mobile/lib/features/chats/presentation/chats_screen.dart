@@ -37,11 +37,11 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
           // Room for the floating button under the last chat.
           padding: const EdgeInsets.only(bottom: 88),
           children: [
+            const StoryStrip(),
             SearchField(
               hint: l10n.searchChats,
               onChanged: (value) => setState(() => _query = value),
             ),
-            const StoryStrip(),
             for (final chat in chats) ChatTile(chat),
           ],
         ),

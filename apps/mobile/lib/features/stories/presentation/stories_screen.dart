@@ -79,7 +79,7 @@ class _SampleStatus extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       TextSpan(
-                        text: 'il y a 2 h',
+                        text: 'il y a 45 min',
                         style: TextStyle(fontSize: 12),
                       ),
                     ],

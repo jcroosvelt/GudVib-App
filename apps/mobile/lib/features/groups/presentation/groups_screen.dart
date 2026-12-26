@@ -7,6 +7,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/coming_soon.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/story_strip.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
@@ -29,8 +30,9 @@ class GroupsScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: Spacing.m),
       children: [
+        const StoryStrip(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, Spacing.m),
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, Spacing.m),
           child: Material(
             color: scheme.surfaceContainerLowest,
             elevation: 2,

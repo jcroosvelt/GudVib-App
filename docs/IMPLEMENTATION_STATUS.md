@@ -89,6 +89,20 @@ cours ; un nouvel appareil ne reçoit les messages qu'après que le correspondan
 | 8 Appels | [ADR 0007](decisions/0007-calls-and-media-providers.md) | Compte fournisseur |
 | 9 à 12 | Multi-appareils, vie privée, bêta, release | Lots précédents |
 
+## Statuts : choix du propriétaire (26/12/2026)
+
+Les statuts apparaissent en haut des Discussions et des Groupes, les groupes en
+publient aussi, et ils durent 2 heures au plus (le schéma prévoit encore 24 heures :
+à changer au Lot 7). Seuls les écrans de démonstration existent.
+
+## Médias : exigences du propriétaire (26/12/2026), NON COMMENCÉ
+
+- Messages vocaux ; documents et fichiers de tout type.
+- Photos et vidéos compressées en gardant une très bonne qualité et lisibilité.
+- Vidéo lisible pendant le téléchargement : le fichier devra donc être chiffré par
+  blocs authentifiés séparément, et non d’un seul tenant.
+- Stockage : relais temporaire sur R2, à créer.
+
 ## Fichiers : modèle retenu (26/12/2026)
 
 Choix du propriétaire : **Cloudflare R2**, sur le modèle de WhatsApp. Le téléphone

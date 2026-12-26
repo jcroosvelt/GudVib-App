@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/core/widgets/story_strip.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/pump.dart';
@@ -90,5 +91,15 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Nouveau message'), findsOneWidget);
+  });
+
+  testWidgets('stories head both conversations and groups', (tester) async {
+    _phone(tester);
+    await pumpApp(tester, demo: true);
+    await _enter(tester);
+    expect(find.byType(StoryStrip).hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Groupes').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(StoryStrip).hitTestable(), findsOneWidget);
   });
 }
