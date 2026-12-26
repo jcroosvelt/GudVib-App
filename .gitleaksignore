@@ -1,0 +1,2 @@
+# False positive: "libcrux-secrets" is the name of a Rust crate in the lock file.
+94d787814e087522791e895926a42bbd7fadd5d3:packages/crypto/Cargo.lock:generic-api-key:932
