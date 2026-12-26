@@ -35,7 +35,7 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
         decoration: statusBackground(colors).copyWith(
           shape: BoxShape.circle,
           border: Border.all(
-            color: chosen ? Colors.white : Colors.white38,
+            color: chosen ? Theme.of(context).colorScheme.primary : Colors.grey,
             width: chosen ? 3 : 1,
           ),
         ),
