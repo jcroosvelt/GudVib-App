@@ -6,6 +6,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root/apps/mobile"
 
+"$root/infra/build-env/build-crypto.sh" android
 flutter pub get --enforce-lockfile
 flutter build apk --release --target-platform android-arm64 \
   ${API_BASE_URL:+--dart-define=API_BASE_URL="$API_BASE_URL"}

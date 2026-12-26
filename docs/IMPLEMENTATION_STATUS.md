@@ -44,16 +44,36 @@ connexion quand la session est fermée ailleurs. Déjà en place : rotation des
 jetons, détection de réutilisation, coffre sécurisé, limites de débit par adresse.
 
 Il manque : notification des autres appareils (push), verrouillage biométrique ou
-PIN facultatif, limites par compte, clés d'appareil (Lot 4).
+PIN facultatif, limites par compte.
 
-## Lots 4 à 12 : NON COMMENCÉS
+## Lot 4 — Socle de chiffrement : IN PROGRESS
+
+MLS avec OpenMLS ([ADR 0005](decisions/0005-e2ee.md)). Fait et testé sur cette
+machine : création d'identité, paquets de clés, groupe, ajout, retrait, chiffrement,
+refus d'un rejeu et d'une clé substituée (`packages/crypto`, 3 tests Rust) ; appel
+depuis Dart avec la vraie bibliothèque (`test/crypto_test.dart`) ; publication et
+distribution des clés publiques (`GET/PUT /v1/me/device/keys`,
+`POST /v1/users/{pseudo}/key-packages`, `test/keys.e2e-spec.ts`). La bibliothèque se
+compile pour Android arm64.
+
+**Pas encore fait :** essai sur un vrai téléphone ; échange de messages par le serveur
+(Lot 5) ; écran du numéro de sécurité ; journal de transparence des clés ; revue de
+sécurité indépendante.
+
+## Lots 5 à 12 : NON COMMENCÉS
 
 | Lot | Contenu | Bloqué par |
 |---|---|---|
-| 4 Socle E2EE | [ADR 0005](decisions/0005-e2ee.md) | Choix de licence et prototype |
-| 5 à 7 | Discussions, groupes, statuts | Lot 4, stockage S3/R2 |
+| 5 à 7 | Discussions, groupes, statuts | Cloudflare R2 pour les fichiers |
 | 8 Appels | [ADR 0007](decisions/0007-calls-and-media-providers.md) | Compte fournisseur |
 | 9 à 12 | Multi-appareils, vie privée, bêta, release | Lots précédents |
+
+## Fichiers : modèle retenu (26/12/2026)
+
+Choix du propriétaire : **Cloudflare R2**, sur le modèle de WhatsApp. Le téléphone
+chiffre le fichier, le serveur ne le garde que le temps de la livraison (30 jours au
+plus), les statuts 24 heures, la photo de profil tant qu'elle est gardée.
+L'historique reste sur les téléphones. Aucun code ni espace R2 à ce jour.
 
 ## Interface en mode démo (26/12/2026)
 

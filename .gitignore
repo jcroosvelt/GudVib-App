@@ -16,3 +16,7 @@ dist/
 coverage/
 *.log
 .DS_Store
+
+# Native library, rebuilt by infra/build-env/build-crypto.sh
+packages/crypto/target/
+apps/mobile/android/app/src/main/jniLibs/

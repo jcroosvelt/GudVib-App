@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/crypto/crypto_engine.dart';
 import '../../core/network/api_client.dart';
 import '../../demo/demo_mode.dart';
 import '../account/account_repository.dart';
+import '../keys/device_keys.dart';
 import 'data/auth_repository.dart';
 import 'data/demo_auth_repository.dart';
 import 'data/google_token_source.dart';
@@ -52,6 +54,19 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   );
 });
 
+/// Null in the demo and where the encryption library does not exist (Web).
+final deviceKeysProvider = Provider<DeviceKeys?>((ref) {
+  final session = ref.watch(authRepositoryProvider);
+  final engine = loadCryptoEngine();
+  return session is RemoteAuthRepository && engine != null
+      ? DeviceKeys(
+          session: session,
+          engine: engine,
+          store: const SecureSessionStore(),
+        )
+      : null;
+});
+
 class AuthController extends Notifier<AuthState> {
   AuthRepository get _repository => ref.read(authRepositoryProvider);
 
@@ -81,9 +96,18 @@ class AuthController extends Notifier<AuthState> {
 
   AuthState _from(AuthSession session) {
     final account = session.account;
-    return account == null
-        ? NeedsUsername(session.suggestedName)
-        : SignedIn(account);
+    if (account == null) return NeedsUsername(session.suggestedName);
+    _publishKeys();
+    return SignedIn(account);
+  }
+
+  /// Not waited for: a failure is retried at the next start.
+  Future<void> _publishKeys() async {
+    try {
+      await ref.read(deviceKeysProvider)?.ensurePublished();
+    } on Exception {
+      // Nothing is logged: an error here may concern key material.
+    }
   }
 
   Future<void> signIn() async {
@@ -105,6 +129,7 @@ class AuthController extends Notifier<AuthState> {
   /// Throws [AuthFailure] so the form can stay open and explain.
   Future<void> createProfile(String username, String displayName) async {
     state = SignedIn(await _repository.createProfile(username, displayName));
+    _publishKeys();
   }
 
   /// Throws [AuthFailure] so the form can stay open and explain.

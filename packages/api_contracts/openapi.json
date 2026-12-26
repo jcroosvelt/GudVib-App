@@ -587,6 +587,101 @@
           "devices"
         ]
       }
+    },
+    "/v1/me/device/keys": {
+      "get": {
+        "operationId": "KeysController_status_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "keys"
+        ]
+      },
+      "put": {
+        "operationId": "KeysController_publish_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishKeysBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "keys"
+        ]
+      }
+    },
+    "/v1/users/{username}/key-packages": {
+      "post": {
+        "operationId": "KeysController_claim_v1",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimedKeyPackageList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "keys"
+        ]
+      }
     }
   },
   "info": {
@@ -1014,6 +1109,83 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SecurityEvent"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "KeyStatus": {
+        "type": "object",
+        "properties": {
+          "identity": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "available": {
+            "type": "number"
+          },
+          "hasLastResort": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "identity",
+          "published",
+          "available",
+          "hasLastResort"
+        ]
+      },
+      "PublishKeysBody": {
+        "type": "object",
+        "properties": {
+          "identityKey": {
+            "type": "string"
+          },
+          "keyPackages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lastResort": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "identityKey",
+          "keyPackages"
+        ]
+      },
+      "ClaimedKeyPackage": {
+        "type": "object",
+        "properties": {
+          "identity": {
+            "type": "string"
+          },
+          "signatureKey": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "identity",
+          "signatureKey",
+          "data"
+        ]
+      },
+      "ClaimedKeyPackageList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClaimedKeyPackage"
             }
           }
         },

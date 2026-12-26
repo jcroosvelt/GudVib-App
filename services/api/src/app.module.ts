@@ -14,6 +14,8 @@ import { ProfileService } from './modules/auth/profile.service.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { DevicesController } from './modules/devices/devices.controller.js';
 import { DevicesService } from './modules/devices/devices.service.js';
+import { KeysController } from './modules/keys/keys.controller.js';
+import { KeysService } from './modules/keys/keys.service.js';
 import { MetaController } from './modules/meta/meta.controller.js';
 import { DirectoryService } from './modules/profile/directory.service.js';
 import { PrivacyService } from './modules/profile/privacy.service.js';
@@ -36,6 +38,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     AccountController,
     ProfileController,
     DevicesController,
+    KeysController,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
@@ -50,6 +53,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     PrivacyService,
     DirectoryService,
     DevicesService,
+    KeysService,
     AuthGuard,
   ],
 })

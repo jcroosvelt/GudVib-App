@@ -45,8 +45,11 @@ class ApiClient {
     String? token,
   }) => _send('PATCH', path, body: body, token: token);
 
-  Future<Map<String, Object?>> putJson(String path, {String? token}) =>
-      _send('PUT', path, token: token);
+  Future<Map<String, Object?>> putJson(
+    String path, {
+    Map<String, Object?>? body,
+    String? token,
+  }) => _send('PUT', path, body: body, token: token);
 
   Future<Map<String, Object?>> deleteJson(String path, {String? token}) =>
       _send('DELETE', path, token: token);

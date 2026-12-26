@@ -76,8 +76,23 @@ jobs:
       - run: flutter gen-l10n
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
+      # The tests call the real encryption library.
+      - run: ../../infra/build-env/build-crypto.sh host
       - run: flutter test
       # APKs are built in the development session, not here; see sign-apk.yml.
+
+  crypto:
+    name: Encryption (Rust)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/crypto
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --release -- -D warnings
+      - run: cargo test --locked --release
 
   security:
     name: Secrets and dependency scan
@@ -101,4 +116,5 @@ jobs:
           echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  $RUNNER_TEMP/osv-scanner" | sha256sum -c
           chmod +x "$RUNNER_TEMP/osv-scanner"
           "$RUNNER_TEMP/osv-scanner" scan source \
-            --lockfile=services/api/pnpm-lock.yaml --lockfile=apps/mobile/pubspec.lock
+            --lockfile=services/api/pnpm-lock.yaml --lockfile=apps/mobile/pubspec.lock \
+            --lockfile=packages/crypto/Cargo.lock

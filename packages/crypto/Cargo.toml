@@ -1,0 +1,28 @@
+[package]
+name = "gudvib_crypto"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "GudVib end-to-end encryption: a narrow C interface over OpenMLS (RFC 9420)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+base64 = "0.22"
+openmls = "0.10"
+openmls_basic_credential = "0.7"
+openmls_rust_crypto = "0.7"
+openmls_traits = "0.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+strip = true
+lto = true
+
+[dev-dependencies]
+base64 = "0.22"
+serde_json = "1"
+# `panic = "abort"` must not be set: panics are caught at the C boundary.

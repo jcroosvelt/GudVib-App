@@ -1,0 +1,64 @@
+import '../../core/crypto/crypto_engine.dart';
+import '../../core/crypto/mls_client.dart';
+import '../auth/data/remote_auth_repository.dart';
+import '../auth/data/session_store.dart';
+
+/// Below this many unused key packages, more are published.
+const _refillBelow = 10;
+const _stock = 25;
+
+/// Keeps this device's public keys available, so that others can start an
+/// encrypted conversation with it. Private keys never leave the device.
+class DeviceKeys {
+  DeviceKeys({
+    required this.session,
+    required this.engine,
+    required this.store,
+  });
+
+  final RemoteAuthRepository session;
+  final CryptoEngine engine;
+  final SessionStore store;
+
+  Future<void>? _publishing;
+
+  Future<void> ensurePublished() =>
+      _publishing ??= _publish().whenComplete(() => _publishing = null);
+
+  Future<void> _publish() async {
+    final api = session.client;
+    final status = await session.authorised(
+      (token) => api.getJson('me/device/keys', token: token),
+    );
+    final identity = status['identity'];
+    if (identity is! String) return;
+    final published = status['published'] == true;
+    final available = status['available'] as int? ?? 0;
+    final hasLastResort = status['hasLastResort'] == true;
+    if (published && hasLastResort && available >= _refillBelow) return;
+
+    final mls = MlsClient(engine: engine, store: store, identity: identity);
+    if (!await mls.exists) {
+      // The server never lets a device change its key: without the private
+      // one, this device needs a new registration.
+      if (published) return;
+      await mls.create();
+    }
+    final made = await mls.run({
+      'op': 'keyPackages',
+      'count': available < _stock ? _stock - available : 0,
+      'lastResort': !hasLastResort,
+    });
+    await session.authorised(
+      (token) => api.putJson(
+        'me/device/keys',
+        token: token,
+        body: {
+          'identityKey': made['signatureKey'],
+          'keyPackages': made['keyPackages'],
+          'lastResort': ?made['lastResort'],
+        },
+      ),
+    );
+  }
+}
