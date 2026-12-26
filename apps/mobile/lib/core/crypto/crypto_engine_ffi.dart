@@ -11,7 +11,7 @@ typedef _Free = Void Function(Pointer<Uint8>, Size);
 typedef _FreeDart = void Function(Pointer<Uint8>, int);
 
 /// The library built from `packages/crypto`, or null if it is not there.
-CryptoEngine? loadCryptoEngine([String? path]) {
+Future<CryptoEngine?> loadCryptoEngine([String? path]) async {
   final DynamicLibrary library;
   try {
     library = DynamicLibrary.open(path ?? 'libgudvib_crypto.so');
@@ -41,3 +41,6 @@ CryptoEngine? loadCryptoEngine([String? path]) {
     }
   };
 }
+
+/// Only one copy of the app runs on a phone.
+Future<T> exclusive<T>(String name, Future<T> Function() action) => action();

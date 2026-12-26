@@ -93,6 +93,8 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --release -- -D warnings
       - run: cargo test --locked --release
+      - name: Build for the browser
+        run: ../../infra/build-env/build-crypto.sh web
 
   security:
     name: Secrets and dependency scan

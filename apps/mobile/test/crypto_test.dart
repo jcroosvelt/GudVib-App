@@ -19,10 +19,10 @@ const _library = '../../packages/crypto/target/release/libgudvib_crypto.so';
 void main() {
   late CryptoEngine engine;
 
-  setUpAll(() {
+  setUpAll(() async {
     final path = File(_library).absolute.path;
     engine =
-        loadCryptoEngine(path) ??
+        await loadCryptoEngine(path) ??
         (throw StateError('Build it: infra/build-env/build-crypto.sh host'));
   });
 

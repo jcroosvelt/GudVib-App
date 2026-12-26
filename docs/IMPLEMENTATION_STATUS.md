@@ -54,7 +54,7 @@ refus d'un rejeu et d'une clé substituée (`packages/crypto`, 3 tests Rust) ; a
 depuis Dart avec la vraie bibliothèque (`test/crypto_test.dart`) ; publication et
 distribution des clés publiques (`GET/PUT /v1/me/device/keys`,
 `POST /v1/users/{pseudo}/key-packages`, `test/keys.e2e-spec.ts`). La bibliothèque se
-compile pour Android arm64.
+compile pour Android arm64 et pour le Web (vérifié dans Chromium).
 
 **Pas encore fait :** essai sur un vrai téléphone ; échange de messages par le serveur
 (Lot 5) ; écran du numéro de sécurité ; journal de transparence des clés ; revue de

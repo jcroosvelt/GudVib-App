@@ -54,17 +54,22 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   );
 });
 
-/// Null in the demo and where the encryption library does not exist (Web).
-final deviceKeysProvider = Provider<DeviceKeys?>((ref) {
+final cryptoEngineProvider = FutureProvider<CryptoEngine?>(
+  (ref) => loadCryptoEngine(),
+);
+
+/// Null in the demo and if the encryption library cannot be loaded.
+final deviceKeysProvider = FutureProvider<DeviceKeys?>((ref) async {
   final session = ref.watch(authRepositoryProvider);
-  final engine = loadCryptoEngine();
-  return session is RemoteAuthRepository && engine != null
-      ? DeviceKeys(
+  if (session is! RemoteAuthRepository) return null;
+  final engine = await ref.watch(cryptoEngineProvider.future);
+  return engine == null
+      ? null
+      : DeviceKeys(
           session: session,
           engine: engine,
           store: const SecureSessionStore(),
-        )
-      : null;
+        );
 });
 
 class AuthController extends Notifier<AuthState> {
@@ -104,7 +109,8 @@ class AuthController extends Notifier<AuthState> {
   /// Not waited for: a failure is retried at the next start.
   Future<void> _publishKeys() async {
     try {
-      await ref.read(deviceKeysProvider)?.ensurePublished();
+      final keys = await ref.read(deviceKeysProvider.future);
+      await keys?.ensurePublished();
     } on Exception {
       // Nothing is logged: an error here may concern key material.
     }

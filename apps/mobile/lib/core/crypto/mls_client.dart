@@ -47,21 +47,23 @@ class MlsClient {
     Map<String, Object?> request, {
     bool fresh = false,
   }) {
-    final next = _queue.then((_) async {
-      final state = fresh ? null : await store.read(_key);
-      if (!fresh && state == null) throw MlsFailure('no_identity');
-      final response = jsonDecode(
-        utf8.decode(
-          engine(utf8.encode(jsonEncode({...request, 'state': ?state}))),
-        ),
-      );
-      if (response is! Map<String, Object?> || response['ok'] != true) {
-        final code = response is Map ? response['error'] : null;
-        throw MlsFailure(code is String ? code : 'internal');
-      }
-      await store.write(_key, response['state']! as String);
-      return response['result']! as Map<String, Object?>;
-    });
+    final next = _queue.then(
+      (_) => exclusive(_key, () async {
+        final state = fresh ? null : await store.read(_key);
+        if (!fresh && state == null) throw MlsFailure('no_identity');
+        final response = jsonDecode(
+          utf8.decode(
+            engine(utf8.encode(jsonEncode({...request, 'state': ?state}))),
+          ),
+        );
+        if (response is! Map<String, Object?> || response['ok'] != true) {
+          final code = response is Map ? response['error'] : null;
+          throw MlsFailure(code is String ? code : 'internal');
+        }
+        await store.write(_key, response['state']! as String);
+        return response['result']! as Map<String, Object?>;
+      }),
+    );
     _queue = next.then<Object?>((_) => null, onError: (_) => null);
     return next;
   }

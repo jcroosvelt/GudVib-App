@@ -20,3 +20,4 @@ coverage/
 # Native library, rebuilt by infra/build-env/build-crypto.sh
 packages/crypto/target/
 apps/mobile/android/app/src/main/jniLibs/
+apps/mobile/web/crypto/

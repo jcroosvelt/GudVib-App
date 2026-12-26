@@ -6,6 +6,9 @@
 //! using the result. A failed call changes nothing.
 
 mod engine;
+#[cfg(not(target_arch = "wasm32"))]
 mod ffi;
+#[cfg(target_arch = "wasm32")]
+mod web;
 
 pub use engine::{handle, MlsError};
