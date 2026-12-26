@@ -476,6 +476,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               .toList();
     final pinned = chat.messages.where((m) => m.pinned).lastOrNull;
     final answered = chat.message(_replyTo);
+    final writing = ref.watch(chatsProvider).typing.contains(chat.id);
     String shownText(ChatMessage m) => m.deleted ? l10n.messageDeleted : m.text;
     final prefs = ref.watch(preferencesProvider);
     // A conversation's own theme wins over the general one.
@@ -532,14 +533,18 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                             ),
                           ),
                           Text(
-                            chat.timer > 0
+                            writing
+                                ? l10n.typingNow
+                                : chat.timer > 0
                                 ? '@${chat.username} · ⏱ '
                                       '${timerLabel(l10n, chat.timer)}'
                                 : '@${chat.username}',
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12,
-                              color: scheme.onSurfaceVariant,
+                              color: writing
+                                  ? scheme.primary
+                                  : scheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -751,6 +756,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                     Expanded(
                                       child: TextField(
                                         controller: _input,
+                                        onChanged: (value) {
+                                          if (value.trim().isNotEmpty) {
+                                            ref
+                                                .read(chatsProvider.notifier)
+                                                .writing(chat.id);
+                                          }
+                                        },
                                         textInputAction: prefs.enterSends
                                             ? TextInputAction.send
                                             : TextInputAction.newline,

@@ -911,6 +911,34 @@
         ]
       }
     },
+    "/v1/chats/{id}/typing": {
+      "post": {
+        "operationId": "ChatsController_typing_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "chats"
+        ]
+      }
+    },
     "/v1/me/envelopes": {
       "get": {
         "operationId": "ChatsController_pending_v1",
@@ -1866,10 +1894,18 @@
         "properties": {
           "waiting": {
             "type": "boolean"
+          },
+          "typing": {
+            "description": "Chats where someone is writing.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
-          "waiting"
+          "waiting",
+          "typing"
         ]
       },
       "AckBody": {

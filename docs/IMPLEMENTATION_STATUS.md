@@ -105,8 +105,13 @@ Chromium avec un serveur local et une connexion Google simulée (réaction,
 modification, suppression, deux coches). Les coches bleues ne sont vérifiées que par
 les tests. Jamais sur un téléphone.
 
-**Pas encore fait :** notifications ; « en train
-d’écrire » ; médias partagés ; photos et fichiers ; réponse depuis une notification.
+« En train d’écrire » (26/12/2026) : seulement si le réglage « indicateur de saisie »
+est activé (désactivé par défaut), vérifié aussi par le serveur. Le signal ne contient
+aucun texte et n’est pas enregistré, mais il n’est pas chiffré comme un message : le
+serveur sait qu’un compte écrit dans une discussion. Un appareil qui n’est pas en
+attente à cet instant ne le voit pas. Vu entre deux Chromium avec un serveur local.
+
+**Pas encore fait :** notifications ; médias partagés ; photos et fichiers ; réponse depuis une notification.
 
 Messages vocaux (26/12/2026) : sans limite de durée, envoyés en parties chiffrées
 (migration 0007, sans stockage de fichiers), gardés chiffrés sur l’appareil. Essayés dans

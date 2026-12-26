@@ -133,7 +133,7 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
     const wait = (token: string, seconds: number) =>
       call(token).get(`/v1/me/envelopes/wait?seconds=${seconds}`);
 
-    await wait(ben.accessToken, 1).expect(200, { waiting: false });
+    await wait(ben.accessToken, 1).expect(200, { waiting: false, typing: [] });
 
     const started = Date.now();
     const news = wait(ben.accessToken, 25).then((response) => response);
@@ -147,13 +147,43 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
         welcomeDeviceIds: [ben.deviceId],
       })
       .expect(200);
-    expect((await news).body).toEqual({ waiting: true });
+    expect((await news).body).toEqual({ waiting: true, typing: [] });
     expect(Date.now() - started).toBeLessThan(10_000);
     // Already queued: no wait at all.
-    await wait(ben.accessToken, 25).expect(200, { waiting: true });
+    await wait(ben.accessToken, 25).expect(200, { waiting: true, typing: [] });
 
     await wait(ben.accessToken, 26).expect(400);
     await http().get('/v1/me/envelopes/wait').expect(401);
+  });
+
+  it('tells that someone is writing, only when they allow it', async () => {
+    const [ann, ben] = [await ready('ty'), await ready('tz')];
+    const chat = (await open(ann.accessToken, ben.username).expect(200)).body.id as string;
+    const wait = (seconds: number) =>
+      call(ben.accessToken)
+        .get(`/v1/me/envelopes/wait?seconds=${seconds}`)
+        .then((response) => response.body as { waiting: boolean; typing: string[] });
+    const write = () => call(ann.accessToken).post(`/v1/chats/${chat}/typing`);
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 300));
+
+    // Off by default: nothing is passed on.
+    let news = wait(1);
+    await pause();
+    await write().expect(204);
+    expect(await news).toEqual({ waiting: false, typing: [] });
+
+    await call(ann.accessToken).patch('/v1/me/privacy').send({ typingIndicator: true }).expect(200);
+    // Two tabs of one device both hear it, and neither ends the other.
+    const both = [wait(25), wait(25)];
+    await pause();
+    await write().expect(204);
+    for (const heard of await Promise.all(both)) {
+      expect(heard).toEqual({ waiting: false, typing: [chat] });
+    }
+
+    // Someone outside the chat learns nothing about it.
+    const eve = await ready('tv');
+    await call(eve.accessToken).post(`/v1/chats/${chat}/typing`).expect(404);
   });
 
   it('orders one change per epoch, queues in order and deletes on receipt', async () => {

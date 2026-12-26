@@ -510,7 +510,7 @@ class Messaging {
 
   /// Returns once the server has something for this device, or after a while.
   /// Holds nothing back: sending goes on meanwhile.
-  Future<bool> waitForNews() async {
+  Future<({bool waiting, List<String> typing})> waitForNews() async {
     final answer = await session.authorised(
       (token) => session.client.getJson(
         'me/envelopes/wait',
@@ -518,8 +518,17 @@ class Messaging {
         timeout: const Duration(seconds: 40),
       ),
     );
-    return answer['waiting'] == true;
+    return (
+      waiting: answer['waiting'] == true,
+      typing: [...?(answer['typing'] as List?)?.whereType<String>()],
+    );
   }
+
+  /// Says that something is being written, without saying what. The server
+  /// passes it on only if the settings allow it, and keeps nothing.
+  Future<void> sendTyping(String chatId) => session.authorised(
+    (token) => session.client.postJson('chats/$chatId/typing', token: token),
+  );
 
   /// Fetches and decrypts what is waiting. True if anything arrived.
   Future<bool> sync() => _locked(() async {

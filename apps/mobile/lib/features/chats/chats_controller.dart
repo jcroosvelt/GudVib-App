@@ -16,13 +16,21 @@ const _retry = Duration(seconds: 4);
 /// Looked at anyway, to erase what has disappeared.
 const _sweep = Duration(seconds: 30);
 
+/// Writing is signalled this often, and shown a little longer.
+const _typingEvery = Duration(seconds: 3);
+const _typingShown = Duration(seconds: 6);
+
 class ChatsState {
   const ChatsState({
     this.messaging,
     this.conversations = const [],
     this.loading = true,
     this.failure,
+    this.typing = const {},
   });
+
+  /// Ids of the conversations where the other side is writing.
+  final Set<String> typing;
 
   /// Null while loading, and if this device cannot encrypt.
   final Messaging? messaging;
@@ -38,17 +46,76 @@ class ChatsController extends Notifier<ChatsState> {
   Timer? _timer;
   Future<bool>? _refreshing;
 
+  /// Who is writing, and when to stop showing it.
+  final _typing = <String, Timer>{};
+  final _signalled = <String, DateTime>{};
+
+  /// The setting, asked at most once a minute.
+  bool? _tellsTyping;
+  DateTime? _askedTyping;
+
   @override
   ChatsState build() {
     // A new sign-in starts over.
     ref.watch(authProvider.select((state) => state is SignedIn));
-    ref.onDispose(() => _timer?.cancel());
-    _timer?.cancel();
+    ref.onDispose(_stop);
+    _stop();
     if (ref.read(authProvider) is! SignedIn) {
       return const ChatsState(loading: false);
     }
     _start();
     return const ChatsState();
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    for (final timer in _typing.values) {
+      timer.cancel();
+    }
+    _typing.clear();
+    _signalled.clear();
+    _askedTyping = null;
+  }
+
+  /// Called while something is being written in a conversation.
+  Future<void> writing(String chatId) async {
+    final messaging = state.messaging;
+    final now = DateTime.now();
+    final last = _signalled[chatId];
+    if (messaging == null ||
+        (last != null && now.difference(last) < _typingEvery)) {
+      return;
+    }
+    _signalled[chatId] = now;
+    try {
+      final asked = _askedTyping;
+      if (asked == null || now.difference(asked) > const Duration(minutes: 1)) {
+        final privacy = await ref.read(accountRepositoryProvider).privacy();
+        _tellsTyping = privacy.enabled('typingIndicator');
+        _askedTyping = now;
+      }
+      if (_tellsTyping ?? false) await messaging.sendTyping(chatId);
+    } on Exception {
+      // Only a hint: the message itself is what matters.
+    }
+  }
+
+  void _show(String chatId, {required bool writing}) {
+    _typing.remove(chatId)?.cancel();
+    if (writing) {
+      _typing[chatId] = Timer(
+        _typingShown,
+        () => _show(chatId, writing: false),
+      );
+    }
+    if (!ref.mounted) return;
+    state = ChatsState(
+      messaging: state.messaging,
+      conversations: state.conversations,
+      loading: false,
+      failure: state.failure,
+      typing: _typing.keys.toSet(),
+    );
   }
 
   Future<void> _start() async {
@@ -98,11 +165,19 @@ class ChatsController extends Notifier<ChatsState> {
     while (current()) {
       var ok = false;
       try {
-        if (await messaging.waitForNews()) {
-          if (!current()) return;
+        final asked = DateTime.now();
+        final news = await messaging.waitForNews();
+        if (!current()) return;
+        for (final chatId in news.typing) {
+          _show(chatId, writing: true);
+        }
+        if (news.waiting) {
           ok = await refresh();
         } else {
-          ok = true;
+          // An empty answer at once means the server did not wait.
+          ok =
+              news.typing.isNotEmpty ||
+              DateTime.now().difference(asked) > const Duration(seconds: 1);
         }
       } on Exception {
         // Offline, or a server that cannot wait: ask the plain way.
@@ -139,7 +214,15 @@ class ChatsController extends Notifier<ChatsState> {
     if (messaging == null) return;
     final conversations = await messaging.conversations();
     if (!ref.mounted) return;
+    // A message from someone ends their "writing".
+    for (final chat in conversations) {
+      final before = state.byId(chat.id)?.messages.length ?? 0;
+      if (chat.messages.length > before && !chat.messages.last.mine) {
+        _typing.remove(chat.id)?.cancel();
+      }
+    }
     state = ChatsState(
+      typing: _typing.keys.toSet(),
       messaging: messaging,
       conversations: conversations,
       loading: false,

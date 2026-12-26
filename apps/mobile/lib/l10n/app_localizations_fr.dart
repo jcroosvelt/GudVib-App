@@ -750,4 +750,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pinMessage => 'Épingler';
+
+  @override
+  String get typingNow => 'en train d’écrire…';
 }

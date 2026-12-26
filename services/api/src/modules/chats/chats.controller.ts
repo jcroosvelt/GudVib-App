@@ -84,6 +84,14 @@ export class ChatsController {
     return this.chats.send(auth.userId, auth.deviceId, id, body);
   }
 
+  @Post('chats/:id/typing')
+  @HttpCode(204)
+  @Throttle({ default: { limit: 40, ttl: 60_000 } })
+  @ApiNoContentResponse()
+  typing(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.chats.typing(auth.userId, auth.deviceId, id);
+  }
+
   @Get('me/envelopes')
   @ApiOkResponse({ type: EnvelopeList })
   async pending(@Auth() auth: AccessClaims): Promise<EnvelopeList> {
@@ -93,7 +101,7 @@ export class ChatsController {
   @Get('me/envelopes/wait')
   @ApiOkResponse({ type: News })
   async wait(@Auth() auth: AccessClaims, @Query() query: WaitQuery): Promise<News> {
-    return { waiting: await this.chats.waitForNews(auth.deviceId, query.seconds ?? 25) };
+    return this.chats.waitForNews(auth.deviceId, query.seconds ?? 25);
   }
 
   @Post('me/envelopes/ack')

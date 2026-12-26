@@ -747,4 +747,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pinMessage => 'Fixar';
+
+  @override
+  String get typingNow => 'digitando…';
 }

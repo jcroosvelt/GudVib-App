@@ -1490,6 +1490,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Épingler'**
   String get pinMessage;
+
+  /// No description provided for @typingNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'en train d’écrire…'**
+  String get typingNow;
 }
 
 class _AppLocalizationsDelegate

@@ -238,5 +238,6 @@
   "messageDeleted": "Message deleted",
   "edited": "edited",
   "editing": "Editing a message",
-  "pinMessage": "Pin"
+  "pinMessage": "Pin",
+  "typingNow": "typing…"
 }

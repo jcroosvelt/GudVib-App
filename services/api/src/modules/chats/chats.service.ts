@@ -165,16 +165,37 @@ export class ChatsService {
     recipients.forEach((id) => this.arrivals.wake(id));
   }
 
-  /** Answers as soon as something is queued for the device, or after `seconds`. */
-  async waitForNews(deviceId: string, seconds: number): Promise<boolean> {
+  /** Answers as soon as there is news for the device, or after `seconds`. */
+  async waitForNews(deviceId: string, seconds: number) {
     // Listening first: nothing can slip between the look and the wait.
     const { woken, cancel } = this.arrivals.listen(deviceId, seconds * 1000);
     try {
-      if (await this.queued(deviceId)) return true;
-      await woken;
-      return await this.queued(deviceId);
+      if (await this.queued(deviceId)) return { waiting: true, typing: [] };
+      const typingChat = await woken;
+      return { waiting: await this.queued(deviceId), typing: typingChat ? [typingChat] : [] };
     } finally {
       cancel();
+    }
+  }
+
+  /**
+   * Tells the other members that this account is writing, if its settings allow
+   * it. Carries no text, and nothing is stored.
+   */
+  async typing(userId: string, deviceId: string, chatId: string): Promise<void> {
+    await this.member(this.pool, userId, chatId);
+    await this.notBlocked(this.pool, userId, chatId);
+    const { rowCount } = await this.pool.query(
+      'SELECT 1 FROM user_privacy_settings WHERE user_id = $1 AND typing_enabled',
+      [userId],
+    );
+    if (!rowCount) return;
+    const { rows } = await this.pool.query<ChatDevice>(DEVICES, [chatId]);
+    for (const device of rows) {
+      // The identity starts with the account: its own devices are not told.
+      if (device.deviceId !== deviceId && !device.identity.startsWith(`${userId}:`)) {
+        this.arrivals.wake(device.deviceId, chatId);
+      }
     }
   }
 

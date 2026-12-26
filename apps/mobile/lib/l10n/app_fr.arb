@@ -287,5 +287,6 @@
   "messageDeleted": "Message supprimé",
   "edited": "modifié",
   "editing": "Modification du message",
-  "pinMessage": "Épingler"
+  "pinMessage": "Épingler",
+  "typingNow": "en train d’écrire…"
 }

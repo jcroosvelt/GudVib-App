@@ -231,5 +231,6 @@
   "messageDeleted": "Mensagem apagada",
   "edited": "editada",
   "editing": "Editando uma mensagem",
-  "pinMessage": "Fixar"
+  "pinMessage": "Fixar",
+  "typingNow": "digitando…"
 }

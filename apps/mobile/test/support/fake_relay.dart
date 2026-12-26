@@ -76,7 +76,7 @@ class FakeRelay {
       }
       if (path.join('/') == 'me/envelopes') return ok({'items': me.queue});
       if (path.join('/') == 'me/envelopes/wait') {
-        return ok({'waiting': me.queue.isNotEmpty});
+        return ok({'waiting': me.queue.isNotEmpty, 'typing': <String>[]});
       }
       if (path.join('/') == 'me/envelopes/ack') {
         final ids = (body['ids']! as List).toSet();

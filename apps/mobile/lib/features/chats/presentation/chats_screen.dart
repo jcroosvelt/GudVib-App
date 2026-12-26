@@ -176,6 +176,7 @@ class _Conversations extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final dates = MaterialLocalizations.of(context);
     final state = ref.watch(chatsProvider);
+    final typing = state.typing;
     final ready = state.messaging != null;
     String when(DateTime at) => DateUtils.isSameDay(at, DateTime.now())
         ? dates.formatTimeOfDay(TimeOfDay.fromDateTime(at))
@@ -229,6 +230,8 @@ class _Conversations extends ConsumerWidget {
                   subtitle: Text(
                     chat.locked
                         ? '🔒 ${l10n.lockedChat}'
+                        : typing.contains(chat.id)
+                        ? l10n.typingNow
                         : chat.messages.isEmpty
                         ? '@${chat.username}'
                         : chat.messages.last.deleted

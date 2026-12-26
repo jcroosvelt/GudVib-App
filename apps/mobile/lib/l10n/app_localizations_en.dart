@@ -740,4 +740,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinMessage => 'Pin';
+
+  @override
+  String get typingNow => 'typing…';
 }

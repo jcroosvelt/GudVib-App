@@ -163,4 +163,7 @@ export class WaitQuery {
 export class News {
   @ApiProperty()
   waiting: boolean;
+
+  @ApiProperty({ type: [String], description: 'Chats where someone is writing.' })
+  typing: string[];
 }

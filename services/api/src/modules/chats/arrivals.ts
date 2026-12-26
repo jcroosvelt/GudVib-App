@@ -1,34 +1,43 @@
 import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 
+/** Waits held at once for one device: a browser may have several tabs. */
+const MAX_WAITS = 5;
+
+/** Ends a wait; with a chat id, someone is writing in that chat. */
+type Wake = (typingChat?: string) => void;
+
 /**
  * Wakes the devices that wait for news. Held in memory: with several servers, a
  * device connected to another one learns it at the end of its wait.
  */
 @Injectable()
 export class Arrivals implements OnModuleDestroy {
-  private readonly waiting = new Map<string, () => void>();
+  private readonly waiting = new Map<string, Set<Wake>>();
 
-  /** One wait per device: a new one ends the previous. */
   listen(deviceId: string, milliseconds: number) {
-    this.wake(deviceId);
-    let done!: () => void;
-    const woken = new Promise<void>((resolve) => {
+    const waits = this.waiting.get(deviceId) ?? new Set<Wake>();
+    this.waiting.set(deviceId, waits);
+    if (waits.size >= MAX_WAITS) waits.values().next().value?.();
+    let done!: Wake;
+    const woken = new Promise<string | undefined>((resolve) => {
       const timer = setTimeout(() => done(), milliseconds);
-      done = () => {
+      done = (typingChat) => {
         clearTimeout(timer);
-        if (this.waiting.get(deviceId) === done) this.waiting.delete(deviceId);
-        resolve();
+        waits.delete(done);
+        if (!waits.size && this.waiting.get(deviceId) === waits) this.waiting.delete(deviceId);
+        resolve(typingChat);
       };
     });
-    this.waiting.set(deviceId, done);
-    return { woken, cancel: done };
+    waits.add(done);
+    return { woken, cancel: () => done() };
   }
 
-  wake(deviceId: string) {
-    this.waiting.get(deviceId)?.();
+  /** A signal of typing is not kept: a device that is not waiting misses it. */
+  wake(deviceId: string, typingChat?: string) {
+    for (const done of this.waiting.get(deviceId) ?? []) done(typingChat);
   }
 
   onModuleDestroy() {
-    for (const done of this.waiting.values()) done();
+    for (const deviceId of this.waiting.keys()) this.wake(deviceId);
   }
 }

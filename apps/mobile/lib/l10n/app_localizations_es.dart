@@ -751,4 +751,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pinMessage => 'Fijar';
+
+  @override
+  String get typingNow => 'escribiendo…';
 }
