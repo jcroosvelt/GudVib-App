@@ -310,6 +310,12 @@ void main() {
     expect((await of(cam)).name, 'Plage dimanche');
 
     await ann.removeMember(group, 'cam');
+    // The others learn from the key change who is no longer there.
+    await ben.sync();
+    final without = await of(ben);
+    expect(without.members.keys, isNot(contains('cam')));
+    final hers = without.messages.lastWhere((m) => m.from == 'cam');
+    expect(without.authorOf(hers), 'cam');
     await cam.sync();
     expect((await of(cam)).left, isTrue);
     final before = (await of(cam)).messages.length;

@@ -156,8 +156,12 @@ Limites et reste à faire :
   ligne (ou écrive, ou ouvre le groupe) ;
 - pas d’accusés de réception ni de lecture dans les groupes, pas de photo de
   groupe, ni de réglages (qui peut écrire, etc.) ;
-- vérification à plusieurs navigateurs en cours ; rien essayé sur téléphone ;
-- migration `0010` à appliquer à la base Neon.
+- vérifié à trois navigateurs avec un serveur local et une connexion Google
+  simulée : création, invitation acceptée, messages, retrait ; rien essayé sur
+  téléphone ;
+- défaut connu (web, mode accessibilité activé) : sur « Créer un groupe », le
+  champ de recherche se vide quand un résultat s’affiche ;
+- migration `0010` appliquée à la base Neon.
 
 ## Lots 7 à 12 : NON COMMENCÉS
 

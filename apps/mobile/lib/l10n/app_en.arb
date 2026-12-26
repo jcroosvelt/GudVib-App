@@ -7,7 +7,7 @@
   "chatsEmptyTitle": "No chats yet",
   "chatsEmptyBody": "End-to-end encrypted messaging is not available in this version yet.",
   "groupsEmptyTitle": "No groups yet",
-  "groupsEmptyBody": "Groups are not available in this version yet.",
+  "groupsEmptyBody": "Create a group with the button below. Its messages are end-to-end encrypted.",
   "storiesEmptyTitle": "No stories yet",
   "storiesEmptyBody": "Stories are not available in this version yet.",
   "callsEmptyTitle": "No calls yet",
@@ -271,5 +271,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "groupEncryptionNotice": "Only the members of this group can read these messages. Not even GudVib can.",
+  "groupEncryptionWhat": "Every message is locked on your device before it leaves. Only the devices of the group’s members can unlock it.",
+  "groupEncryptionLimits": "Members of the group can copy or share your messages. Anyone who opens your phone can read them. The web version protects less well than the app."
 }

@@ -7,7 +7,7 @@
   "chatsEmptyTitle": "Sin chats",
   "chatsEmptyBody": "La mensajería cifrada de extremo a extremo aún no está disponible en esta versión.",
   "groupsEmptyTitle": "Sin grupos",
-  "groupsEmptyBody": "Los grupos aún no están disponibles en esta versión.",
+  "groupsEmptyBody": "Crea un grupo con el botón de abajo. Sus mensajes están cifrados de extremo a extremo.",
   "storiesEmptyTitle": "Sin estados",
   "storiesEmptyBody": "Los estados aún no están disponibles en esta versión.",
   "callsEmptyTitle": "Sin llamadas",
@@ -250,5 +250,8 @@
   "acceptInvitation": "Aceptar",
   "declineInvitation": "Rechazar",
   "invitationPending": "Invitación enviada",
-  "cancelInvitation": "Cancelar la invitación"
+  "cancelInvitation": "Cancelar la invitación",
+  "groupEncryptionNotice": "Solo los miembros de este grupo pueden leer estos mensajes. Ni siquiera GudVib puede.",
+  "groupEncryptionWhat": "Cada mensaje se bloquea en tu dispositivo antes de salir. Solo los dispositivos de los miembros del grupo pueden desbloquearlo.",
+  "groupEncryptionLimits": "Los miembros del grupo pueden copiar o compartir tus mensajes. Cualquiera que abra tu teléfono puede leerlos. La versión web protege menos que la aplicación."
 }

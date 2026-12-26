@@ -651,7 +651,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   itemCount: shown.length + 1,
                   itemBuilder: (context, index) {
                     if (index == shown.length) {
-                      return EncryptionNotice(chat.displayName);
+                      return EncryptionNotice(chat.displayName, group: group);
                     }
                     final message = shown[shown.length - 1 - index];
                     return GestureDetector(

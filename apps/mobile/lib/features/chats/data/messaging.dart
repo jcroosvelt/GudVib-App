@@ -216,6 +216,10 @@ class Messaging {
     final id = chat['id']! as String;
     if (chat['kind'] == 'group') {
       final conversation = chats[id] ??= Conversation(id: id, isGroup: true);
+      conversation.formerNames.addAll({
+        for (final MapEntry(:key, :value) in conversation.members.entries)
+          key: value.displayName,
+      });
       conversation
         ..members = {
           for (final item in chat['members']! as List)
@@ -946,6 +950,9 @@ class Messaging {
     if (result['kind'] != 'message') {
       if (result['active'] == false) {
         await mls.run({'op': 'forgetGroup', 'groupId': _group(chatId)});
+      } else if (chats[chatId]?.isGroup ?? false) {
+        // Someone came or went: ask who is in the group now.
+        _conversation(chats, await _get('chats/$chatId'));
       }
       return;
     }

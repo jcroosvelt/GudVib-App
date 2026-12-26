@@ -6,13 +6,20 @@ import '../../../l10n/app_localizations.dart';
 /// Says at the start of a conversation what encryption means, in plain words,
 /// including what it does not protect.
 class EncryptionNotice extends StatelessWidget {
-  const EncryptionNotice(this.name, {super.key});
+  const EncryptionNotice(this.name, {this.group = false, super.key});
 
   /// The other person.
   final String name;
 
+  /// In a group, the words speak of its members instead.
+  final bool group;
+
   void _explain(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final what = group ? l10n.groupEncryptionWhat : l10n.encryptionWhat(name);
+    final limits = group
+        ? l10n.groupEncryptionLimits
+        : l10n.encryptionLimits(name);
     Widget point(IconData icon, String title, String body) => ListTile(
       leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -33,11 +40,7 @@ class EncryptionNotice extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: Spacing.s),
-              point(
-                Icons.lock_outline,
-                l10n.encryptionWhatTitle,
-                l10n.encryptionWhat(name),
-              ),
+              point(Icons.lock_outline, l10n.encryptionWhatTitle, what),
               point(
                 Icons.cloud_off_outlined,
                 l10n.encryptionServerTitle,
@@ -48,11 +51,7 @@ class EncryptionNotice extends StatelessWidget {
                 l10n.encryptionCheckTitle,
                 l10n.encryptionCheck,
               ),
-              point(
-                Icons.info_outline,
-                l10n.encryptionLimitsTitle,
-                l10n.encryptionLimits(name),
-              ),
+              point(Icons.info_outline, l10n.encryptionLimitsTitle, limits),
             ],
           ),
         ),
@@ -78,7 +77,10 @@ class EncryptionNotice extends StatelessWidget {
               TextSpan(
                 children: [
                   const WidgetSpan(child: Icon(Icons.lock, size: 14)),
-                  TextSpan(text: ' ${l10n.encryptionNotice(name)} '),
+                  TextSpan(
+                    text:
+                        ' ${group ? l10n.groupEncryptionNotice : l10n.encryptionNotice(name)} ',
+                  ),
                   TextSpan(
                     text: l10n.learnMore,
                     style: const TextStyle(fontWeight: FontWeight.w800),

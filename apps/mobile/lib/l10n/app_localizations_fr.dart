@@ -33,7 +33,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get groupsEmptyBody =>
-      'Les groupes ne sont pas encore disponibles dans cette version.';
+      'Créez un groupe avec le bouton en bas. Ses messages sont chiffrés de bout en bout.';
 
   @override
   String get storiesEmptyTitle => 'Aucun statut';
@@ -812,4 +812,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cancelInvitation => 'Annuler l’invitation';
+
+  @override
+  String get groupEncryptionNotice =>
+      'Seuls les membres de ce groupe peuvent lire ces messages. Même GudVib ne le peut pas.';
+
+  @override
+  String get groupEncryptionWhat =>
+      'Chaque message est verrouillé sur votre appareil avant de partir. Seuls les appareils des membres du groupe peuvent le déverrouiller.';
+
+  @override
+  String get groupEncryptionLimits =>
+      'Les membres du groupe peuvent copier ou partager vos messages. Toute personne qui ouvre votre téléphone peut les lire. La version web protège moins bien que l’application.';
 }

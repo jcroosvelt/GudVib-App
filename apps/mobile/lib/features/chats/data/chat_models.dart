@@ -191,6 +191,7 @@ class Conversation {
     this.nameAt = 0,
     Map<String, GroupMember>? members,
     this.left = false,
+    Map<String, String>? formerNames,
     List<String>? invited,
     List<ChatMessage>? messages,
     this.unread = 0,
@@ -202,7 +203,8 @@ class Conversation {
     this.timerAt = 0,
   }) : messages = messages ?? [],
        members = members ?? {},
-       invited = invited ?? [];
+       invited = invited ?? [],
+       formerNames = formerNames ?? {};
 
   final String id;
   final String peerId;
@@ -221,6 +223,9 @@ class Conversation {
   /// No longer a member of the group: nothing more can be sent or received.
   bool left;
 
+  /// Names of those who are gone: what they wrote stays signed.
+  final Map<String, String> formerNames;
+
   /// Usernames invited to the group who have not answered.
   List<String> invited;
 
@@ -234,7 +239,9 @@ class Conversation {
 
   /// Who wrote [message], when it has to be said.
   String authorOf(ChatMessage message) =>
-      members[message.from]?.displayName ?? displayName;
+      members[message.from]?.displayName ??
+      formerNames[message.from] ??
+      displayName;
 
   /// Oldest first.
   final List<ChatMessage> messages;
@@ -270,6 +277,7 @@ class Conversation {
           key: value.toJson(),
       },
       if (left) 'left': true,
+      if (formerNames.isNotEmpty) 'formerNames': formerNames,
       if (invited.isNotEmpty) 'invited': invited,
     },
     'unread': unread,
@@ -296,6 +304,7 @@ class Conversation {
         key as String: GroupMember.fromJson(value as Map<String, Object?>),
     },
     left: json['left'] == true,
+    formerNames: (json['formerNames'] as Map?)?.cast<String, String>(),
     invited: (json['invited'] as List?)?.cast<String>().toList(),
     unread: json['unread'] as int? ?? 0,
     pinned: json['pinned'] == true,

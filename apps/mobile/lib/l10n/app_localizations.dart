@@ -144,7 +144,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupsEmptyBody.
   ///
   /// In fr, this message translates to:
-  /// **'Les groupes ne sont pas encore disponibles dans cette version.'**
+  /// **'Créez un groupe avec le bouton en bas. Ses messages sont chiffrés de bout en bout.'**
   String get groupsEmptyBody;
 
   /// No description provided for @storiesEmptyTitle.
@@ -1604,6 +1604,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Annuler l’invitation'**
   String get cancelInvitation;
+
+  /// No description provided for @groupEncryptionNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuls les membres de ce groupe peuvent lire ces messages. Même GudVib ne le peut pas.'**
+  String get groupEncryptionNotice;
+
+  /// No description provided for @groupEncryptionWhat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque message est verrouillé sur votre appareil avant de partir. Seuls les appareils des membres du groupe peuvent le déverrouiller.'**
+  String get groupEncryptionWhat;
+
+  /// No description provided for @groupEncryptionLimits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les membres du groupe peuvent copier ou partager vos messages. Toute personne qui ouvre votre téléphone peut les lire. La version web protège moins bien que l’application.'**
+  String get groupEncryptionLimits;
 }
 
 class _AppLocalizationsDelegate
