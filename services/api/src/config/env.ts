@@ -48,6 +48,28 @@ const schema = z
       .min(32)
       .optional()
       .or(z.literal('').transform(() => undefined)),
+    /** Media server of the meetings (LiveKit). Any of the three absent: meetings are off. */
+    LIVEKIT_URL: z
+      .url({ protocol: /^wss?$/ })
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    LIVEKIT_API_KEY: z.string().optional(),
+    LIVEKIT_API_SECRET: z.string().optional(),
+    /** Communication modules switched on, comma separated. None by default. */
+    COMMUNICATION_MODULES: z
+      .string()
+      .default('')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((name) => name.trim())
+          .filter(Boolean),
+      )
+      .pipe(z.array(z.enum(['meetings']))),
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || !env.LIVEKIT_URL?.startsWith('ws:'), {
+    message: 'LIVEKIT_URL must use TLS in production',
+    path: ['LIVEKIT_URL'],
   })
   .refine(
     (env) =>

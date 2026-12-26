@@ -42,3 +42,8 @@ en changer. Les jetons du fournisseur seront émis par l'API, jamais embarqués 
 | Stream Video (getstream.io) | [E2EE Flutter](https://getstream.io/video/docs/flutter/guides/end-to-end-encryption/) limité à Android, iOS, macOS |
 | Agora, Daily, 100ms, Vonage, Amazon Chime, Twilio Video | Commerciaux ; E2EE et tarifs non vérifiés |
 | mediasoup, Janus, Jitsi | Open source à héberger ; intégration Flutter plus lourde |
+
+## 26/12/2026 — LiveKit retenu
+
+Choix du propriétaire après comparaison des tarifs. Voir
+[COMMUNICATION](../architecture/COMMUNICATION.md).

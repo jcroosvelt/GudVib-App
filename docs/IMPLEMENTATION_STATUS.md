@@ -108,8 +108,17 @@ l’application et de discussions, profil au toucher d’une photo dans la liste
 | Lot | Contenu | Bloqué par |
 |---|---|---|
 | 6, 7 | Groupes, statuts | Cloudflare R2 pour les fichiers |
-| 8 Appels | [ADR 0007](decisions/0007-calls-and-media-providers.md) | Compte fournisseur |
+| 8 Appels | Réunions chiffrées codées (ci-dessous) ; appels à deux à faire | Compte LiveKit, serveur en ligne |
 | 9 à 12 | Multi-appareils, vie privée, bêta, release | Lots précédents |
+
+## Réunions (lot 8, commencé le 26/12/2026)
+
+LiveKit, choisi par le propriétaire ; [cadrage](architecture/COMMUNICATION.md). Fait :
+création et entrée par invitation, micro, caméra, partage d'écran (Web), exclusion et
+fin par l'organisateur, chiffrement de bout en bout. Essayé entre trois Chromium avec
+un serveur LiveKit local : vidéo reçue, mauvaise clé illisible, exclu refusé, fin
+pour tous. **Jamais essayé** : LiveKit Cloud, téléphone, compilation Android avec ces
+modules, réseau réel.
 
 ## Statuts : choix du propriétaire (26/12/2026)
 

@@ -21,6 +21,7 @@ dependencies:
   http: ^1.7.0
   idb_shim: ^2.11.7
   intl: any # pinned by flutter_localizations
+  livekit_client: ^2.16.0
   local_auth: ^3.0.4
   material_ui: ^1.1.0
   package_info_plus: ^10.2.2

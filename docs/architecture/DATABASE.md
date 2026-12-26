@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-48 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+49 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -76,6 +76,7 @@ erDiagram
   users ||--o{ security_events : user_id
   users ||--o{ user_export_jobs : user_id
   users ||--o{ abuse_limits : user_id
+  users ||--o{ meetings : host_id
 ```
 
 ## Dictionnaire des données
@@ -651,4 +652,15 @@ erDiagram
 | restriction | text | non |  |  |
 | reason_code | text | non |  |  |
 | expires_at | timestamp with time zone | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### meetings
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| code | text | non |  |  |
+| host_id | uuid | non |  | users (CASCADE) |
+| removed | uuid[] | non | `'{}'::uuid[]` |  |
+| expires_at | timestamp with time zone | non | `(now() + '24:00:00'::interval)` |  |
 | created_at | timestamp with time zone | non | `now()` |  |

@@ -10,6 +10,7 @@ pour les lignes à échéance. Aucune donnée d'utilisateur réel n'est encore c
 | Uploads non terminés | 1 heure |
 | Statuts / vues | 24 heures (7 jours au plus) / 48 heures |
 | Signalisation d'appel / historique d'appel | 2 minutes / 30 jours |
+| Réunions (code, organisateur, exclus) | 24 heures |
 | Présence / saisie | 60 secondes / 10 secondes |
 | Invitations / événements de groupe | 7 jours / 90 jours |
 | Jetons de push | 90 jours |

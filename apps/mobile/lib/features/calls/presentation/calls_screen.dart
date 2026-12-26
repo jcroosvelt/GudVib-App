@@ -8,6 +8,8 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
+import '../data/meetings_repository.dart';
+import 'live_meeting_screens.dart';
 import 'meeting_screens.dart';
 
 class CallsScreen extends ConsumerWidget {
@@ -17,10 +19,27 @@ class CallsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     if (!ref.watch(demoModeProvider)) {
-      return EmptyState(
+      final empty = EmptyState(
         icon: Icons.call_outlined,
         title: l10n.callsEmptyTitle,
         body: l10n.callsEmptyBody,
+      );
+      if (ref.watch(meetingsRepositoryProvider) == null) return empty;
+      return Column(
+        children: [
+          Expanded(child: empty),
+          Padding(
+            padding: const EdgeInsets.all(Spacing.l),
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
+              ),
+              onPressed: () => openLiveMeetings(context),
+              icon: const Icon(Icons.groups),
+              label: const Text('Mode réunion'),
+            ),
+          ),
+        ],
       );
     }
     final theme = Theme.of(context);

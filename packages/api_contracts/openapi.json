@@ -965,6 +965,133 @@
           "chats"
         ]
       }
+    },
+    "/v1/meetings": {
+      "post": {
+        "operationId": "MeetingsController_create_v1",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meeting"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meetings"
+        ]
+      }
+    },
+    "/v1/meetings/{code}/join": {
+      "post": {
+        "operationId": "MeetingsController_join_v1",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingAccess"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meetings"
+        ]
+      }
+    },
+    "/v1/meetings/{code}/end": {
+      "post": {
+        "operationId": "MeetingsController_end_v1",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meetings"
+        ]
+      }
+    },
+    "/v1/meetings/{code}/remove": {
+      "post": {
+        "operationId": "MeetingsController_remove_v1",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveParticipantBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meetings"
+        ]
+      }
     }
   },
   "info": {
@@ -1710,6 +1837,26 @@
         "required": [
           "ids"
         ]
+      },
+      "Meeting": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "abc-defg-hij"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "MeetingAccess": {
+        "type": "object",
+        "properties": {}
+      },
+      "RemoveParticipantBody": {
+        "type": "object",
+        "properties": {}
       }
     }
   }
