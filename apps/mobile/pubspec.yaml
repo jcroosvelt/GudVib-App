@@ -40,6 +40,37 @@ flutter:
     - family: Caveat
       fonts:
         - asset: assets/fonts/Caveat.ttf
+    - family: Pacifico
+      fonts:
+        - asset: assets/fonts/status/Pacifico-Regular.ttf
+    - family: Lobster
+      fonts:
+        - asset: assets/fonts/status/Lobster-Regular.ttf
+    - family: BebasNeue
+      fonts:
+        - asset: assets/fonts/status/BebasNeue-Regular.ttf
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/status/Anton-Regular.ttf
+    - family: Righteous
+      fonts:
+        - asset: assets/fonts/status/Righteous-Regular.ttf
+    - family: PermanentMarker
+      fonts:
+        - asset: assets/fonts/status/PermanentMarker-Regular.ttf
+    - family: DancingScript
+      fonts:
+        - asset: assets/fonts/status/DancingScript.ttf
+    - family: Satisfy
+      fonts:
+        - asset: assets/fonts/status/Satisfy-Regular.ttf
+    - family: AbrilFatface
+      fonts:
+        - asset: assets/fonts/status/AbrilFatface-Regular.ttf
+    - family: PressStart2P
+      fonts:
+        - asset: assets/fonts/status/PressStart2P-Regular.ttf
   assets:
     - assets/brand/mark.png
     - assets/demo/
+    - assets/fonts/status/

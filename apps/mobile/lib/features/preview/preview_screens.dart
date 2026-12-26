@@ -7,6 +7,7 @@ import '../../app/theme/app_theme.dart';
 import '../../core/widgets/avatar.dart';
 import '../../core/widgets/coming_soon.dart';
 import '../../demo/demo_data.dart';
+import '../stories/presentation/text_status_editor.dart';
 
 /// Attachment tray of a conversation: the recent photos first, then the other
 /// kinds of content, in GudVib's colours.
@@ -387,7 +388,9 @@ class _StoryComposerPreviewState extends State<StoryComposerPreview> {
             leading: Icon(icon),
             title: Text(label),
             subtitle: hint.isEmpty ? null : Text(hint),
-            onTap: () => comingSoon(context),
+            onTap: () => label == 'Texte'
+                ? openPreview(context, const TextStatusEditor())
+                : comingSoon(context),
           ),
         const Divider(),
         const ListTile(title: Text('Qui peut voir ce statut')),

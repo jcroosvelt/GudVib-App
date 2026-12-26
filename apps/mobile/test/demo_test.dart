@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/core/widgets/status_style.dart';
 import 'package:gudvib/core/widgets/story_strip.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -174,5 +175,48 @@ void main() {
     await tester.tap(find.byTooltip('Quitter'));
     await tester.pumpAndSettle();
     expect(find.text('Nouvelle réunion'), findsOneWidget);
+  });
+
+  testWidgets('a text status takes a background, a font and an effect', (
+    tester,
+  ) async {
+    _phone(tester);
+    await pumpApp(tester, demo: true);
+    await _enter(tester);
+    await tester.tap(find.text('Statuts').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Nouveau statut'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Texte'));
+    await tester.pumpAndSettle();
+
+    expect(statusColors, hasLength(15));
+    // The normal font and no effect, then ten of each.
+    expect(statusFonts, hasLength(11));
+    expect(TextEffect.values, hasLength(11));
+    expect(inkOn([const Color(0xFFFFFFFF)]), Colors.black);
+
+    await tester.enterText(find.byType(TextField).last, 'Bonne journée');
+    await tester.tap(find.text('Police'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lobster'));
+    await tester.tap(find.text('Effet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Néon'));
+    await tester.pumpAndSettle();
+    final shown = tester.widget<StyledStatusText>(
+      find.byType(StyledStatusText),
+    );
+    expect(shown.text, 'Bonne journée');
+    expect(shown.font, 'Lobster');
+    expect(shown.effect, TextEffect.neon);
+
+    // Every effect draws.
+    for (final effect in TextEffect.values) {
+      await tester.ensureVisible(find.text(effect.label));
+      await tester.tap(find.text(effect.label));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: effect.name);
+    }
   });
 }
