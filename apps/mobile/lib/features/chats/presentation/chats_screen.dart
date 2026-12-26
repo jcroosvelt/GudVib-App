@@ -16,6 +16,7 @@ import '../../lock/app_lock.dart';
 import '../../lock/lock_screen.dart';
 import '../chats_controller.dart';
 import '../data/chat_models.dart';
+import '../../stories/presentation/status_actions.dart';
 import 'chat_options.dart';
 
 class ChatsScreen extends ConsumerStatefulWidget {
@@ -143,7 +144,10 @@ Future<void> _actions(
   }
 }
 
-void _profile(BuildContext context, Conversation chat) {
+void _profile(BuildContext context, WidgetRef ref, Conversation chat) {
+  final status = sortStories(ref.read(chatsProvider)).others
+      .where((s) => s.key == chat.peerId)
+      .firstOrNull;
   showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
@@ -163,6 +167,14 @@ void _profile(BuildContext context, Conversation chat) {
         ],
       ),
       actions: [
+        if (status != null)
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              viewStories(ref.context, ref, [status]);
+            },
+            child: Text(AppLocalizations.of(context).seeStatus),
+          ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(AppLocalizations.of(context).close),
@@ -204,6 +216,7 @@ class ConversationList extends ConsumerWidget {
     }
 
     final ready = state.messaging != null;
+    final stories = {for (final s in sortStories(state).others) s.key: s};
     String when(DateTime at) => DateUtils.isSameDay(at, DateTime.now())
         ? dates.formatTimeOfDay(TimeOfDay.fromDateTime(at))
         : dates.formatShortMonthDay(at);
@@ -212,17 +225,28 @@ class ConversationList extends ConsumerWidget {
         if (state.loading)
           const Center(child: CircularProgressIndicator())
         else if (conversations.isEmpty)
-          EmptyState(
-            icon: groups ? Icons.group_outlined : Icons.chat_bubble_outline,
-            title: groups ? l10n.groupsEmptyTitle : l10n.chatsEmptyTitle,
-            body: ready || state.failure != null
-                ? (groups ? l10n.groupsEmptyBody : l10n.chatsEmptyBody)
-                : l10n.encryptionUnavailable,
+          // Statuses stay above, even with nothing to list.
+          Column(
+            children: [
+              const StoryStrip(),
+              Expanded(
+                child: EmptyState(
+                  icon: groups
+                      ? Icons.group_outlined
+                      : Icons.chat_bubble_outline,
+                  title: groups ? l10n.groupsEmptyTitle : l10n.chatsEmptyTitle,
+                  body: ready || state.failure != null
+                      ? (groups ? l10n.groupsEmptyBody : l10n.chatsEmptyBody)
+                      : l10n.encryptionUnavailable,
+                ),
+              ),
+            ],
           )
         else
           ListView(
             padding: const EdgeInsets.only(bottom: 88),
             children: [
+              const StoryStrip(),
               for (final chat in conversations)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(
@@ -240,10 +264,13 @@ class ConversationList extends ConsumerWidget {
                       customBorder: const CircleBorder(),
                       onTap: () => groups
                           ? context.push(Routes.groupInfo(chat.id))
-                          : _profile(context, chat),
+                          : _profile(context, ref, chat),
                       child: ExcludeSemantics(
                         child: Avatar(
                           chat.displayName,
+                          ring:
+                              stories[groups ? chat.id : chat.peerId]?.unseen ??
+                              false,
                           photo: false,
                           group: groups,
                           image: chat.photoBytes,

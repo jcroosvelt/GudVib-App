@@ -1,0 +1,320 @@
+part of 'messaging.dart';
+
+/// Statuses one person may keep here, against a flood.
+const _statusesPerAuthor = 100;
+
+/// Statuses: sent through the same encrypted conversations as messages, one
+/// copy per contact or one in the group, and kept on the devices only.
+extension MessagingStatuses on Messaging {
+  String get _statusKey => 'gudvib.status.${mls.identity}';
+  String _statusVoiceKey(StatusPost post) =>
+      'gudvib.status-voice.${mls.identity}.${post.author}.${post.id}';
+
+  Future<List<StatusPost>> _allStatuses() async {
+    final raw = await store.read(_statusKey);
+    if (raw == null) return [];
+    return [
+      for (final item in jsonDecode(raw) as List)
+        StatusPost.fromJson(item as Map<String, Object?>),
+    ];
+  }
+
+  Future<void> _saveStatuses(List<StatusPost> posts) => store.write(
+    _statusKey,
+    jsonEncode([for (final post in posts) post.toJson()]),
+  );
+
+  /// Those of the last day, oldest first.
+  Future<List<StatusPost>> statuses() async => [
+    for (final post in await _allStatuses())
+      if (!post.expired) post,
+  ]..sort((a, b) => a.at.compareTo(b.at));
+
+  Future<void> _purgeStatuses() async {
+    final posts = await _allStatuses();
+    final old = posts.where((post) => post.expired).toList();
+    if (old.isEmpty) return;
+    for (final post in old) {
+      await blobs.delete(_statusVoiceKey(post));
+    }
+    await _saveStatuses([
+      for (final post in posts)
+        if (!post.expired) post,
+    ]);
+  }
+
+  Future<Voice?> statusVoice(StatusPost post) async {
+    final blob = await blobs.get(_statusVoiceKey(post));
+    if (blob == null) return null;
+    final end = blob.indexOf(0);
+    return Voice(
+      blob.sublist(end + 1),
+      utf8.decode(blob.sublist(0, end)),
+      post.voiceSeconds ?? 0,
+    );
+  }
+
+  Future<void> _keepStatusVoice(
+    StatusPost post,
+    List<int> sound,
+    String mime,
+  ) => blobs.put(
+    _statusVoiceKey(post),
+    Uint8List.fromList([...utf8.encode(mime), 0, ...sound]),
+  );
+
+  /// Encrypts [content] for one conversation, without adding a message there.
+  Future<void> _deliver(String chatId, Map<String, Object?> content) =>
+      _locked(() async {
+        for (var attempt = 0; ; attempt++) {
+          try {
+            await _receive();
+            final chat = (await _load())[chatId];
+            if (content['type'] == 'status' &&
+                chat != null &&
+                !chat.maySend(_userId)) {
+              throw ChatFailure(ChatProblem.adminsOnly);
+            }
+            await _transmit(
+              chatId,
+              await _alignDevices(chatId),
+              newId(),
+              content,
+            );
+            return;
+          } on AuthFailure catch (error) {
+            if (error.status != 409 || attempt >= 2) rethrow;
+          }
+        }
+      });
+
+  /// Publishes to the conversations [chatIds], or in [group]. Returns how many
+  /// of them it reached. Throws when it could reach none for lack of a server.
+  Future<({StatusPost post, int reached})> publishStatus({
+    String text = '',
+    int background = 0,
+    int font = 0,
+    String effect = 'none',
+    String motion = 'none',
+    String? repostedFrom,
+    Voice? voice,
+    List<String> chatIds = const [],
+    String? group,
+  }) async {
+    if (voice != null &&
+        (voice.seconds > maxStatusVoiceSeconds ||
+            voice.bytes.length > voicePartBytes)) {
+      throw AuthFailure(AuthFailureReason.server, 413);
+    }
+    final post = StatusPost(
+      id: newId(),
+      author: _userId,
+      at: DateTime.now(),
+      group: group,
+      text: text,
+      background: background,
+      font: font,
+      effect: effect,
+      motion: motion,
+      voiceSeconds: voice?.seconds,
+      repostedFrom: repostedFrom,
+      mine: true,
+      seen: true,
+    );
+    final content = {
+      ...post.toContent(),
+      if (voice != null)
+        'voice': {
+          'seconds': voice.seconds,
+          'mime': voice.mime,
+          'data': base64.encode(voice.bytes),
+        },
+    };
+    if (group != null) {
+      await _deliver(group, content);
+      post.targets.add(group);
+    } else {
+      AuthFailure? failure;
+      for (final chatId in chatIds) {
+        try {
+          await _deliver(chatId, content);
+          post.targets.add(chatId);
+        } on ChatFailure {
+          // Not ready to receive: the others still get it.
+        } on AuthFailure catch (error) {
+          // Blocked or gone: not an error of this status.
+          if (error.status != 403 && error.status != 404) failure = error;
+        }
+      }
+      if (post.targets.isEmpty && failure != null) throw failure;
+    }
+    if (voice != null) await _keepStatusVoice(post, voice.bytes, voice.mime);
+    await _locked(() async => _saveStatuses([...await _allStatuses(), post]));
+    return (post: post, reached: post.targets.length);
+  }
+
+  /// Takes back one of mine, here and on the devices that got it.
+  Future<void> deleteStatus(String id) async {
+    final post = (await _allStatuses())
+        .where((p) => p.mine && p.id == id)
+        .firstOrNull;
+    if (post == null) return;
+    for (final chatId in post.targets) {
+      try {
+        await _deliver(chatId, {'v': 1, 'type': 'status-delete', 'id': id});
+      } on ChatFailure {
+        // It leaves that device within a day anyway.
+      } on AuthFailure catch (error) {
+        if (error.status != 403 && error.status != 404) rethrow;
+      }
+    }
+    await blobs.delete(_statusVoiceKey(post));
+    await _locked(
+      () async => _saveStatuses([
+        for (final p in await _allStatuses())
+          if (!(p.mine && p.id == id)) p,
+      ]),
+    );
+  }
+
+  /// Notes that a status was looked at, or liked, and tells its author if the
+  /// settings allow it. A like always tells: it is meant to be seen.
+  Future<void> seeStatus(StatusPost post, {bool? liked}) async {
+    if (post.mine) return;
+    final changed = await _locked(() async {
+      final posts = await _allStatuses();
+      final kept = posts
+          .where((p) => p.author == post.author && p.id == post.id)
+          .firstOrNull;
+      if (kept == null) return null;
+      final first = !kept.seen;
+      kept
+        ..seen = true
+        ..liked = liked ?? kept.liked;
+      await _saveStatuses(posts);
+      final chatId =
+          kept.group ??
+          (await _load()).values
+              .where((c) => !c.isGroup && c.peerId == kept.author)
+              .firstOrNull
+              ?.id;
+      return (first: first, liked: kept.liked, chatId: chatId);
+    });
+    final chatId = changed?.chatId;
+    if (changed == null || chatId == null) return;
+    if (liked == null) {
+      if (!changed.first) return;
+      if (post.group != null && !(sendsGroupReceipts?.call() ?? true)) return;
+      if (!(await sendsReadReceipts?.call() ?? false)) return;
+    }
+    try {
+      await _deliver(chatId, {
+        'v': 1,
+        'type': 'status-seen',
+        'id': post.id,
+        'liked': changed.liked,
+      });
+    } on ChatFailure {
+      return;
+    } on AuthFailure {
+      return;
+    }
+  }
+
+  /// A status, a removal or a view from someone else (or another device of
+  /// this account).
+  Future<void> _applyStatus(
+    Conversation chat,
+    String sender,
+    Map<String, Object?> content,
+  ) async {
+    final id = content['id'];
+    if (id is! String || id.length > 64) return;
+    final group = chat.isGroup ? chat.id : null;
+    final posts = await _allStatuses();
+    final at = posts.indexWhere((p) => p.id == id && p.author == sender);
+    switch (content['type']) {
+      case 'status-delete':
+        if (at < 0) return;
+        await blobs.delete(_statusVoiceKey(posts[at]));
+        posts.removeAt(at);
+      case 'status-seen':
+        final mine = posts.where((p) => p.mine && p.id == id).firstOrNull;
+        if (mine == null || sender == _userId || mine.group != group) return;
+        if (group == null && !mine.targets.contains(chat.id)) return;
+        mine.viewers[sender] = content['liked'] == true;
+      case 'status':
+        // Every device holds the rule of the group.
+        if (at >= 0 || !chat.maySend(sender)) return;
+        final published = DateTime.tryParse('${content['at']}')?.toLocal();
+        final text = content['text'];
+        if (published == null ||
+            published.isAfter(DateTime.now().add(const Duration(minutes: 5))) ||
+            text is! String ||
+            text.length > maxStatusText ||
+            posts.where((p) => p.author == sender).length >=
+                _statusesPerAuthor) {
+          return;
+        }
+        int number(String key) {
+          final value = content[key];
+          return value is int && value >= 0 && value < 100 ? value : 0;
+        }
+
+        String name(String key) {
+          final value = content[key];
+          return value is String && value.length <= 20 ? value : 'none';
+        }
+
+        int? seconds;
+        List<int>? sound;
+        String? mime;
+        final voice = content['voice'];
+        if (voice is Map<String, Object?>) {
+          final length = voice['seconds'];
+          final data = voice['data'];
+          final type = voice['mime'];
+          if (length is! int ||
+              length <= 0 ||
+              length > maxStatusVoiceSeconds ||
+              data is! String ||
+              data.length > voicePartBytes * 4 ~/ 3 + 4 ||
+              type is! String ||
+              !voiceTypes.contains(type)) {
+            return;
+          }
+          try {
+            sound = base64.decode(data);
+          } on FormatException {
+            return;
+          }
+          seconds = length;
+          mime = type;
+        }
+        final reposted = content['repostedFrom'];
+        final post = StatusPost(
+          id: id,
+          author: sender,
+          at: published,
+          group: group,
+          text: text,
+          background: number('background'),
+          font: number('font'),
+          effect: name('effect'),
+          motion: name('motion'),
+          voiceSeconds: seconds,
+          repostedFrom: reposted is String && reposted.length <= 60
+              ? reposted
+              : null,
+          mine: sender == _userId,
+          seen: sender == _userId,
+        );
+        if (post.expired) return;
+        if (sound != null) await _keepStatusVoice(post, sound, mime!);
+        posts.add(post);
+      default:
+        return;
+    }
+    await _saveStatuses(posts);
+  }
+}

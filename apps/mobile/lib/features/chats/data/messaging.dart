@@ -8,7 +8,10 @@ import '../../../core/storage/blob_store.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/data/remote_auth_repository.dart';
 import '../../auth/data/session_store.dart';
+import '../../stories/data/status_models.dart';
 import 'chat_models.dart';
+
+part 'messaging_statuses.dart';
 
 /// One year: longer values from the other side are ignored.
 const _longestTimer = 31536000;
@@ -706,8 +709,12 @@ class Messaging {
     }
   }
 
-  Future<void> send(String chatId, String text, {String? replyTo}) =>
-      _locked(() async => _send(chatId, text, replyTo, null));
+  Future<void> send(
+    String chatId,
+    String text, {
+    String? replyTo,
+    StatusPost? about,
+  }) => _locked(() async => _send(chatId, text, replyTo, null, about: about));
 
   Future<void> sendVoice(String chatId, Voice voice, {String? replyTo}) =>
       _locked(() async => _send(chatId, voice.label, replyTo, voice));
@@ -716,8 +723,9 @@ class Messaging {
     String chatId,
     String text,
     String? replyTo,
-    Voice? voice,
-  ) async {
+    Voice? voice, {
+    StatusPost? about,
+  }) async {
     final id = newId();
     final sentAt = DateTime.now();
     final parts = voice == null
@@ -747,6 +755,7 @@ class Messaging {
             'text': text,
             'sentAt': sentAt.toUtc().toIso8601String(),
             'replyTo': ?replyTo,
+            'status': ?about?.id,
             if (voice != null)
               'voice': {
                 'seconds': voice.seconds,
@@ -773,7 +782,9 @@ class Messaging {
       }
     }
     final chats = await _load();
-    chats[chatId]?.messages.add(
+    final target = chats[chatId];
+    if (target != null && !target.isGroup) target.contact = true;
+    target?.messages.add(
       ChatMessage(
         id: id,
         text: text,
@@ -781,6 +792,7 @@ class Messaging {
         mine: true,
         from: _userId,
         replyTo: replyTo,
+        statusQuote: about?.excerpt,
         voiceSeconds: voice?.seconds,
         expiresAt: timer > 0 ? sentAt.add(Duration(seconds: timer)) : null,
       ),
@@ -851,6 +863,7 @@ class Messaging {
   /// Fetches and decrypts what is waiting. True if anything arrived.
   Future<bool> sync() => _locked(() async {
     await _purge();
+    await _purgeStatuses();
     return _receive();
   });
 
@@ -1097,7 +1110,12 @@ class Messaging {
       return;
     }
     if (content is! Map<String, Object?>) return;
-    if (content['type'] != null) {
+    final type = content['type'];
+    if (type != null) {
+      if (type is String && type.startsWith('status')) {
+        await _applyStatus(conversation, sender, content);
+        return;
+      }
       await _apply(conversation, sender, content);
       return;
     }
@@ -1151,6 +1169,7 @@ class Messaging {
         mime = type;
       }
     }
+    final about = content['status'];
     final message = ChatMessage(
       id: id,
       text: text,
@@ -1159,6 +1178,11 @@ class Messaging {
       mine: sender == _userId,
       from: sender,
       replyTo: replyTo is String ? replyTo : null,
+      // Quoted from this device: an answer cannot put words in my status.
+      statusQuote: (await _allStatuses())
+          .where((p) => p.mine && p.id == about)
+          .firstOrNull
+          ?.excerpt,
       expiresAt: seconds > 0 ? sentAt.add(Duration(seconds: seconds)) : null,
     );
     if (message.expired) return;

@@ -7,6 +7,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../stories/presentation/status_actions.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../chats/chats_controller.dart';
@@ -321,6 +322,12 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                     icon: Icons.person_add_alt_1,
                     label: l10n.quickAdd,
                     onTap: _busy ? null : _add,
+                  ),
+                if (!chat.left && chat.maySend(myId))
+                  _QuickAction(
+                    icon: Icons.add_circle_outline,
+                    label: l10n.quickStatus,
+                    onTap: () => addStatus(context, ref, group: chat),
                   ),
                 _QuickAction(
                   icon: chat.pinned ? Icons.push_pin : Icons.push_pin_outlined,

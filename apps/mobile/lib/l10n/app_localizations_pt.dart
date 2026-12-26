@@ -40,7 +40,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storiesEmptyBody =>
-      'Os estados ainda não estão disponíveis nesta versão.';
+      'Os status dos seus contatos e grupos aparecem aqui por 24 horas.';
 
   @override
   String get callsEmptyTitle => 'Sem chamadas';
@@ -951,4 +951,217 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get mediaLater =>
       'Os ajustes de fotos, vídeos e arquivos chegarão com o envio deles.';
+
+  @override
+  String seenBy(int count) {
+    return 'Visto por $count';
+  }
+
+  @override
+  String get seenByHint =>
+      'As visualizações contam quando as confirmações de leitura estão ativas.';
+
+  @override
+  String get like => 'Curtir';
+
+  @override
+  String get unlike => 'Descurtir';
+
+  @override
+  String get repost => 'Repostar';
+
+  @override
+  String get download => 'Baixar';
+
+  @override
+  String get deleteStatus => 'Apagar este status';
+
+  @override
+  String get justNow => 'agora mesmo';
+
+  @override
+  String minutesAgo(int count) {
+    return 'há $count min';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    return 'há $count h';
+  }
+
+  @override
+  String get you => 'Você';
+
+  @override
+  String get replySent => 'Resposta enviada em privado';
+
+  @override
+  String statusSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Status enviado a $count contatos',
+      one: 'Status enviado a 1 contato',
+      zero: 'Publicado. Nenhum contato recebeu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusDeleted => 'Status apagado';
+
+  @override
+  String get statusInGroup => 'Status publicado no grupo';
+
+  @override
+  String get newStatus => 'Novo status';
+
+  @override
+  String statusIn(String name) {
+    return 'Status em $name';
+  }
+
+  @override
+  String get statusLasts => 'Desaparece após 24 h';
+
+  @override
+  String get audienceOnlyMe => 'Ninguém além de você verá.';
+
+  @override
+  String audienceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Para $count contatos',
+      one: 'Para 1 contato',
+      zero: 'Nenhum contato receberá ainda.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get textStatus => 'Status de texto';
+
+  @override
+  String get voiceStatus => 'Status de voz';
+
+  @override
+  String get voiceStatusLimit => 'No máximo um minuto';
+
+  @override
+  String get statusMediaLater =>
+      'Os status de foto e vídeo chegarão com o armazenamento de arquivos.';
+
+  @override
+  String get stopRecording => 'Parar a gravação';
+
+  @override
+  String get publish => 'Publicar';
+
+  @override
+  String get muteStatuses => 'Silenciar status';
+
+  @override
+  String get unmuteStatuses => 'Mostrar de novo';
+
+  @override
+  String get recentStatuses => 'Status recentes';
+
+  @override
+  String get seenStatuses => 'Já vistos';
+
+  @override
+  String get mutedStatuses => 'Status silenciados';
+
+  @override
+  String statusCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count status',
+      one: '1 status',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusPrivacy => 'Privacidade do status';
+
+  @override
+  String get myContacts => 'Meus contatos';
+
+  @override
+  String get contactsExcept => 'Meus contatos exceto…';
+
+  @override
+  String get onlyThese => 'Somente…';
+
+  @override
+  String get statusAudienceHint =>
+      'Seus contatos são as pessoas para quem você escreveu. A escolha vale para os próximos status, neste aparelho.';
+
+  @override
+  String get noContactsYet => 'Escreva primeiro para alguém.';
+
+  @override
+  String get noMuted => 'Nenhum status silenciado.';
+
+  @override
+  String repostedFrom(String name) {
+    return 'Repostado de $name';
+  }
+
+  @override
+  String get seeStatus => 'Ver status';
+
+  @override
+  String get statusReplyLabel => 'Status';
+
+  @override
+  String get quickStatus => 'Status';
+
+  @override
+  String get premiumGradient => 'o degradê';
+
+  @override
+  String get premiumFont => 'a fonte';
+
+  @override
+  String get premiumMotion => 'a animação';
+
+  @override
+  String premiumOnly(String items) {
+    return 'Somente Premium: $items. Escolha um gratuito ou assine o Premium.';
+  }
+
+  @override
+  String get understood => 'Entendi';
+
+  @override
+  String get yourText => 'Seu texto';
+
+  @override
+  String get writeStatus => 'Escreva seu status…';
+
+  @override
+  String get tabBackground => 'Fundo';
+
+  @override
+  String get tabFont => 'Fonte';
+
+  @override
+  String get tabEffect => 'Efeito';
+
+  @override
+  String get tabMotion => 'Animado';
+
+  @override
+  String colorNumber(int count) {
+    return 'Cor $count';
+  }
+
+  @override
+  String gradientNumber(int count) {
+    return 'Degradê $count';
+  }
 }

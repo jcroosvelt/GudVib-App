@@ -1,7 +1,14 @@
-// Statuses have no server yet: demo content, nothing is sent or saved.
+// The full screen statuses, for real ones and for those of the demo.
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../features/chats/data/chat_models.dart';
+import '../../features/chats/presentation/voice_player.dart';
+import '../../l10n/app_localizations.dart';
+import 'status_animation.dart';
+import 'status_style.dart';
 import 'avatar.dart';
 import 'premium_badge.dart';
 
@@ -57,20 +64,158 @@ const demoStatuses = [
   ], group: true),
 ];
 
-/// Opens the statuses, starting with the one of [name].
+/// One screen of a reel.
+class ReelPart {
+  const ReelPart({
+    required this.id,
+    required this.ago,
+    this.text = '',
+    this.colors,
+    this.font,
+    this.effect = TextEffect.none,
+    this.motion = TextMotion.none,
+    this.photo,
+    this.voice,
+    this.voiceLabel = '',
+    this.note,
+    this.downloadable = false,
+    this.liked = false,
+    this.viewers,
+  });
+
+  final String id;
+  final String ago;
+  final String text;
+
+  /// Background of a text or voice status.
+  final List<Color>? colors;
+  final String? font;
+  final TextEffect effect;
+  final TextMotion motion;
+
+  /// Asset of a picture (demo only for now).
+  final String? photo;
+  final Future<Voice?> Function()? voice;
+  final String voiceLabel;
+
+  /// Said under the text, for a status shared again.
+  final String? note;
+  final bool downloadable;
+  final bool liked;
+
+  /// Of mine: who saw it, and whether they liked it.
+  final List<({String name, bool liked})>? viewers;
+}
+
+/// The statuses of one person or group, in order.
+class Reel {
+  const Reel({
+    required this.key,
+    required this.name,
+    required this.parts,
+    this.group = false,
+    this.mine = false,
+    this.image,
+    this.photo = true,
+    this.avatar,
+    this.first = 0,
+  });
+
+  /// Where to start: the first one not seen yet.
+  final int first;
+
+  /// Whose initials the avatar shows, when not [name].
+  final String? avatar;
+
+  final String key;
+  final String name;
+  final List<ReelPart> parts;
+  final bool group;
+  final bool mine;
+  final Uint8List? image;
+
+  /// Whether the avatar may be a picture of the demo.
+  final bool photo;
+}
+
+/// What can be done from a status. Each returns what to tell the user.
+abstract class ReelActions {
+  const ReelActions();
+
+  void shown(Reel reel, ReelPart part) {}
+  Future<String?> like(Reel reel, ReelPart part, bool liked);
+  Future<String?> reply(Reel reel, ReelPart part, String text);
+  Future<String?> repost(Reel reel, ReelPart part);
+  Future<String?> download(Reel reel, ReelPart part) async => null;
+  Future<String?> delete(Reel reel, ReelPart part) async => null;
+}
+
+class _DemoActions extends ReelActions {
+  const _DemoActions();
+
+  static Future<String?> _say(String message) async =>
+      '$message (démo : rien n’est envoyé)';
+
+  @override
+  Future<String?> like(Reel reel, ReelPart part, bool liked) async => null;
+  @override
+  Future<String?> reply(Reel reel, ReelPart part, String text) =>
+      _say('Réponse envoyée en message privé');
+  @override
+  Future<String?> repost(Reel reel, ReelPart part) =>
+      _say('Repartagé dans mon statut');
+  @override
+  Future<String?> download(Reel reel, ReelPart part) =>
+      _say('Statut enregistré');
+}
+
+/// Opens the statuses of the demo, starting with the one of [name].
 void openStatus(BuildContext context, String name) {
-  final at = demoStatuses.indexWhere((s) => s.name.startsWith(name));
+  final reels = [
+    for (final status in demoStatuses)
+      Reel(
+        key: status.name,
+        name: status.name,
+        group: status.group,
+        parts: [
+          for (final (i, part) in status.parts.indexed)
+            ReelPart(
+              id: '${status.name} $i',
+              ago: status.ago,
+              text: part.text,
+              colors: part.colors,
+              photo: part.colors == null ? 'assets/demo/beach.jpg' : null,
+              downloadable: status.downloadable,
+            ),
+        ],
+      ),
+  ];
+  final at = reels.indexWhere((r) => r.name.startsWith(name));
+  openReels(context, reels, at < 0 ? 0 : at, const _DemoActions());
+}
+
+void openReels(
+  BuildContext context,
+  List<Reel> reels,
+  int start,
+  ReelActions actions,
+) {
+  if (reels.isEmpty) return;
   Navigator.of(context, rootNavigator: true).push(
-    MaterialPageRoute<void>(builder: (_) => _StatusViewer(at < 0 ? 0 : at)),
+    MaterialPageRoute<void>(
+      builder: (_) => _StatusViewer(reels, start, actions),
+    ),
   );
 }
 
 /// Full screen, from one contact to the next: swipe between contacts, touch a
 /// side to move inside one, hold to pause.
 class _StatusViewer extends StatefulWidget {
-  const _StatusViewer(this.start);
+  const _StatusViewer(this.reels, this.start, this.actions);
 
+  final List<Reel> reels;
   final int start;
+  final ReelActions actions;
 
   @override
   State<_StatusViewer> createState() => _StatusViewerState();
@@ -86,14 +231,19 @@ class _StatusViewerState extends State<_StatusViewer>
   );
   final _reply = TextEditingController();
   final _typing = FocusNode();
-  final _liked = <String>{};
+  late final _liked = <String>{
+    for (final reel in widget.reels)
+      for (final part in reel.parts)
+        if (part.liked) part.id,
+  };
   late var _contact = widget.start;
-  var _part = 0;
+  late var _part = widget.reels[widget.start].first;
 
   /// With reduced motion, nothing moves on its own.
   bool get _auto => !MediaQuery.disableAnimationsOf(context);
 
-  DemoStatus get _status => demoStatuses[_contact];
+  Reel get _reel => widget.reels[_contact];
+  ReelPart get _current => _reel.parts[_part];
 
   @override
   void initState() {
@@ -102,6 +252,7 @@ class _StatusViewerState extends State<_StatusViewer>
       if (status == AnimationStatus.completed) _next();
     });
     _typing.addListener(() => _typing.hasFocus ? _progress.stop() : _play());
+    _seen();
   }
 
   @override
@@ -119,14 +270,27 @@ class _StatusViewerState extends State<_StatusViewer>
     super.dispose();
   }
 
+  /// A voice status waits for its listener.
   void _play() {
-    if (mounted && _auto && !_typing.hasFocus) _progress.forward();
+    if (mounted && _auto && !_typing.hasFocus && _current.voice == null) {
+      _progress.forward();
+    }
+  }
+
+  /// After the frame: telling may redraw the screens underneath.
+  void _seen() {
+    final reel = _reel;
+    final part = _current;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => widget.actions.shown(reel, part),
+    );
   }
 
   void _show(int part) {
     setState(() => _part = part);
     _progress.reset();
     _play();
+    _seen();
   }
 
   void _turn(int contact) => _pages.animateToPage(
@@ -136,8 +300,8 @@ class _StatusViewerState extends State<_StatusViewer>
   );
 
   void _next() {
-    if (_part < _status.parts.length - 1) return _show(_part + 1);
-    if (_contact < demoStatuses.length - 1) return _turn(_contact + 1);
+    if (_part < _reel.parts.length - 1) return _show(_part + 1);
+    if (_contact < widget.reels.length - 1) return _turn(_contact + 1);
     Navigator.of(context).maybePop();
   }
 
@@ -147,17 +311,68 @@ class _StatusViewerState extends State<_StatusViewer>
     _show(0);
   }
 
-  void _say(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(content: Text('$message (démo : rien n’est envoyé)')),
-    );
+  Future<void> _tell(Future<String?> Function() action) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = await action();
+    if (message == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 
   void _send() {
-    if (_reply.text.trim().isEmpty) return;
+    final text = _reply.text.trim();
+    if (text.isEmpty) return;
+    final reel = _reel;
+    final part = _current;
     _reply.clear();
     _typing.unfocus();
-    _say('Réponse envoyée en message privé');
+    _tell(() => widget.actions.reply(reel, part, text));
+  }
+
+  Future<void> _delete() async {
+    final navigator = Navigator.of(context);
+    final reel = _reel;
+    final part = _current;
+    _progress.stop();
+    await _tell(() => widget.actions.delete(reel, part));
+    navigator.pop();
+  }
+
+  Future<void> _viewers(List<({String name, bool liked})> viewers) async {
+    final l10n = AppLocalizations.of(context);
+    _progress.stop();
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(
+              title: Text(
+                l10n.seenBy(viewers.length),
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+              subtitle: viewers.isEmpty ? Text(l10n.seenByHint) : null,
+            ),
+            for (final viewer in viewers)
+              ListTile(
+                leading: Avatar(viewer.name, photo: false),
+                title: Text(viewer.name),
+                trailing: viewer.liked
+                    ? Icon(
+                        Icons.favorite,
+                        color: Colors.redAccent,
+                        semanticLabel: l10n.like,
+                      )
+                    : null,
+              ),
+          ],
+        ),
+      ),
+    );
+    _play();
   }
 
   Widget _round(
@@ -179,30 +394,82 @@ class _StatusViewerState extends State<_StatusViewer>
     ),
   );
 
-  Widget _background(StatusPart part) {
-    final colors = part.colors;
-    if (colors == null) {
-      return Image.asset(
-        'assets/demo/beach.jpg',
-        fit: BoxFit.cover,
-        excludeFromSemantics: true,
+  Widget _content(ReelPart part) {
+    final colors = part.colors ?? statusGradients.first;
+    if (part.photo != null) {
+      return Container(
+        margin: const EdgeInsets.symmetric(horizontal: 32),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.black54,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Text(
+          part.text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       );
     }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: colors,
-        ),
+    final ink = inkOn(colors);
+    final voice = part.voice;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 72),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (voice != null)
+            Container(
+              padding: const EdgeInsets.fromLTRB(4, 4, 16, 4),
+              decoration: BoxDecoration(
+                color: Colors.black45,
+                borderRadius: BorderRadius.circular(32),
+              ),
+              child: VoicePlayer(
+                key: ValueKey(part.id),
+                load: voice,
+                label: part.voiceLabel,
+                color: Colors.white,
+                playLabel: AppLocalizations.of(context).play,
+                pauseLabel: AppLocalizations.of(context).pause,
+              ),
+            )
+          else
+            Flexible(
+              child: SingleChildScrollView(
+                child: AnimatedStatusText(
+                  StyledStatusText(
+                    part.text,
+                    font: part.font,
+                    effect: part.effect,
+                    color: ink,
+                  ),
+                  motion: part.motion,
+                ),
+              ),
+            ),
+          if (part.note != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Spacing.m),
+              child: Text(
+                part.note!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: ink.withValues(alpha: 0.8)),
+              ),
+            ),
+        ],
       ),
     );
   }
 
   Widget _page(int index) {
-    final status = demoStatuses[index];
-    final part = status.parts[index == _contact ? _part : 0];
-    final photo = part.colors == null;
+    final reel = widget.reels[index];
+    final part = reel.parts[index == _contact ? _part : reel.first];
+    final photo = part.photo;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapUp: (tap) =>
@@ -214,28 +481,19 @@ class _StatusViewerState extends State<_StatusViewer>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _background(part),
-          Align(
-            alignment: photo ? const Alignment(0, 0.62) : Alignment.center,
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 32),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: photo
-                  ? BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(16),
-                    )
-                  : null,
-              child: Text(
-                part.text,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: photo ? 18 : 32,
-                  fontWeight: FontWeight.w800,
-                ),
+          if (photo != null)
+            Image.asset(photo, fit: BoxFit.cover, excludeFromSemantics: true)
+          else
+            DecoratedBox(
+              decoration: statusBackground(
+                part.colors ?? statusGradients.first,
               ),
             ),
+          Align(
+            alignment: photo != null
+                ? const Alignment(0, 0.62)
+                : Alignment.center,
+            child: _content(part),
           ),
         ],
       ),
@@ -244,7 +502,7 @@ class _StatusViewerState extends State<_StatusViewer>
 
   Widget _bars() => Row(
     children: [
-      for (var i = 0; i < _status.parts.length; i++)
+      for (var i = 0; i < _reel.parts.length; i++)
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -269,8 +527,11 @@ class _StatusViewerState extends State<_StatusViewer>
 
   @override
   Widget build(BuildContext context) {
-    final status = _status;
-    final liked = _liked.contains(status.name);
+    final l10n = AppLocalizations.of(context);
+    final reel = _reel;
+    final part = _current;
+    final liked = _liked.contains(part.id);
+    final viewers = part.viewers;
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -283,10 +544,10 @@ class _StatusViewerState extends State<_StatusViewer>
                   children: [
                     PageView.builder(
                       controller: _pages,
-                      itemCount: demoStatuses.length,
+                      itemCount: widget.reels.length,
                       onPageChanged: (contact) {
                         _contact = contact;
-                        _show(0);
+                        _show(widget.reels[contact].first);
                       },
                       itemBuilder: (context, index) => _page(index),
                     ),
@@ -311,9 +572,11 @@ class _StatusViewerState extends State<_StatusViewer>
                               Row(
                                 children: [
                                   Avatar(
-                                    status.name,
+                                    reel.avatar ?? reel.name,
                                     radius: 20,
-                                    group: status.group,
+                                    group: reel.group,
+                                    image: reel.image,
+                                    photo: reel.photo,
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
@@ -322,14 +585,14 @@ class _StatusViewerState extends State<_StatusViewer>
                                           CrossAxisAlignment.start,
                                       children: [
                                         PremiumName(
-                                          status.name,
+                                          reel.name,
                                           style: const TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.w800,
                                           ),
                                         ),
                                         Text(
-                                          status.ago,
+                                          part.ago,
                                           style: const TextStyle(
                                             color: Colors.white70,
                                             fontSize: 12,
@@ -346,66 +609,106 @@ class _StatusViewerState extends State<_StatusViewer>
                         ),
                       ),
                     ),
-                    Positioned(
-                      right: 10,
-                      bottom: 12,
-                      child: Column(
-                        children: [
-                          _round(
-                            liked ? Icons.favorite : Icons.favorite_border,
-                            liked ? 'Je n’aime plus' : 'J’aime',
-                            () => setState(
-                              () => liked
-                                  ? _liked.remove(status.name)
-                                  : _liked.add(status.name),
-                            ),
-                            color: liked ? Colors.redAccent : Colors.white,
-                          ),
-                          _round(
-                            Icons.repeat,
-                            'Repartager',
-                            () => _say('Repartagé dans mon statut'),
-                          ),
-                          if (status.downloadable)
+                    if (!reel.mine)
+                      Positioned(
+                        right: 10,
+                        bottom: 12,
+                        child: Column(
+                          children: [
                             _round(
-                              Icons.download,
-                              'Télécharger',
-                              () => _say('Statut enregistré'),
+                              liked ? Icons.favorite : Icons.favorite_border,
+                              liked ? l10n.unlike : l10n.like,
+                              () {
+                                setState(
+                                  () => liked
+                                      ? _liked.remove(part.id)
+                                      : _liked.add(part.id),
+                                );
+                                _tell(
+                                  () => widget.actions.like(reel, part, !liked),
+                                );
+                              },
+                              color: liked ? Colors.redAccent : Colors.white,
                             ),
-                        ],
+                            _round(
+                              Icons.repeat,
+                              l10n.repost,
+                              () => _tell(
+                                () => widget.actions.repost(reel, part),
+                              ),
+                            ),
+                            if (part.downloadable)
+                              _round(
+                                Icons.download,
+                                l10n.download,
+                                () => _tell(
+                                  () => widget.actions.download(reel, part),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, Spacing.s, 12, Spacing.s),
-              child: TextField(
-                controller: _reply,
-                focusNode: _typing,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _send(),
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  hintText: 'Écrire un message…',
-                  hintStyle: const TextStyle(color: Colors.white70),
-                  filled: true,
-                  fillColor: Colors.white12,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                  suffixIcon: IconButton(
-                    tooltip: 'Envoyer',
-                    color: Colors.white,
-                    icon: const Icon(Icons.send),
-                    onPressed: _send,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(28),
-                    borderSide: BorderSide.none,
+            if (reel.mine)
+              Padding(
+                padding: const EdgeInsets.all(Spacing.s),
+                child: Row(
+                  children: [
+                    if (viewers != null)
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () => _viewers(viewers),
+                        icon: const Icon(Icons.visibility_outlined),
+                        label: Text(l10n.seenBy(viewers.length)),
+                      ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: l10n.deleteStatus,
+                      color: Colors.white,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: _delete,
+                    ),
+                  ],
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  12,
+                  Spacing.s,
+                  12,
+                  Spacing.s,
+                ),
+                child: TextField(
+                  controller: _reply,
+                  focusNode: _typing,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => _send(),
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    hintText: l10n.writeMessage,
+                    hintStyle: const TextStyle(color: Colors.white70),
+                    filled: true,
+                    fillColor: Colors.white12,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                    suffixIcon: IconButton(
+                      tooltip: l10n.send,
+                      color: Colors.white,
+                      icon: const Icon(Icons.send),
+                      onPressed: _send,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(28),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

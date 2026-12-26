@@ -20,6 +20,8 @@ const messageColors = <Color?>[
   Color(0xFF5B1A78),
 ];
 
+enum StatusAudience { contacts, except, only, nobody }
+
 /// Choices about this device only.
 class Preferences {
   const Preferences({
@@ -33,6 +35,9 @@ class Preferences {
     this.groupReadReceipts = true,
     this.groupTyping = true,
     this.keepVoiceDays = 0,
+    this.statusAudience = StatusAudience.contacts,
+    this.statusPeople = const [],
+    this.statusMuted = const [],
   });
 
   final ThemeMode themeMode;
@@ -52,6 +57,14 @@ class Preferences {
   /// Days the sound of a voice note stays on this device, 0 for always.
   final int keepVoiceDays;
 
+  /// Which contacts get my statuses, with [statusPeople] as their
+  /// conversations when some are excepted or chosen.
+  final StatusAudience statusAudience;
+  final List<String> statusPeople;
+
+  /// Accounts and groups whose statuses are set aside.
+  final List<String> statusMuted;
+
   Preferences copyWith({
     ThemeMode? themeMode,
     double? messageScale,
@@ -63,6 +76,9 @@ class Preferences {
     bool? groupReadReceipts,
     bool? groupTyping,
     int? keepVoiceDays,
+    StatusAudience? statusAudience,
+    List<String>? statusPeople,
+    List<String>? statusMuted,
   }) => Preferences(
     themeMode: themeMode ?? this.themeMode,
     messageScale: messageScale ?? this.messageScale,
@@ -74,6 +90,9 @@ class Preferences {
     groupReadReceipts: groupReadReceipts ?? this.groupReadReceipts,
     groupTyping: groupTyping ?? this.groupTyping,
     keepVoiceDays: keepVoiceDays ?? this.keepVoiceDays,
+    statusAudience: statusAudience ?? this.statusAudience,
+    statusPeople: statusPeople ?? this.statusPeople,
+    statusMuted: statusMuted ?? this.statusMuted,
   );
 
   Map<String, Object> toJson() => {
@@ -87,6 +106,9 @@ class Preferences {
     'groupReadReceipts': groupReadReceipts,
     'groupTyping': groupTyping,
     'keepVoiceDays': keepVoiceDays,
+    'statusAudience': statusAudience.name,
+    'statusPeople': statusPeople,
+    'statusMuted': statusMuted,
   };
 
   factory Preferences.fromJson(Map<String, Object?> json) => Preferences(
@@ -101,6 +123,13 @@ class Preferences {
     groupReadReceipts: json['groupReadReceipts'] != false,
     groupTyping: json['groupTyping'] != false,
     keepVoiceDays: json['keepVoiceDays'] as int? ?? 0,
+    statusAudience:
+        StatusAudience.values.asNameMap()[json['statusAudience']] ??
+        StatusAudience.contacts,
+    statusPeople:
+        (json['statusPeople'] as List?)?.cast<String>().toList() ?? const [],
+    statusMuted:
+        (json['statusMuted'] as List?)?.cast<String>().toList() ?? const [],
   );
 }
 

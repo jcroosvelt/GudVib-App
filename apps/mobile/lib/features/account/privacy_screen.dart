@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../l10n/app_localizations.dart';
@@ -106,7 +108,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
               padding: const EdgeInsets.symmetric(vertical: Spacing.m),
               children: [
                 for (final key in Privacy.audienceKeys)
-                  if (key != 'invitableBy')
+                  if (key != 'invitableBy' && key != 'storyVisibility')
                     ListTile(
                       title: Text(labels[key]!),
                       trailing: DropdownButton<Audience>(
@@ -124,6 +126,12 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                         ],
                       ),
                     ),
+                // Statuses go from this device to chosen contacts.
+                ListTile(
+                  title: Text(l10n.privacyStories),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.statusAudience),
+                ),
                 for (final key in Privacy.switchKeys)
                   SwitchListTile(
                     title: Text(labels[key]!),

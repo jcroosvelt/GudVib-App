@@ -4,27 +4,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/coming_soon.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/premium_badge.dart';
 import '../../../core/widgets/status_viewer.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
-import '../../../l10n/app_localizations.dart';
 import '../../preview/preview_screens.dart';
+import 'my_stories.dart';
 
 class StoriesScreen extends ConsumerWidget {
   const StoriesScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    if (!ref.watch(demoModeProvider)) {
-      return EmptyState(
-        icon: Icons.play_circle_outline,
-        title: l10n.storiesEmptyTitle,
-        body: l10n.storiesEmptyBody,
-      );
-    }
+    if (!ref.watch(demoModeProvider)) return const RealStories();
     final scheme = Theme.of(context).colorScheme;
     const red = Color(0xFFD92D3A);
 

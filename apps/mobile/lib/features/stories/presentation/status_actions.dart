@@ -1,0 +1,374 @@
+// What links the status screens to the encrypted conversations.
+import 'dart:math';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/widgets/status_animation.dart';
+import '../../../core/widgets/status_style.dart';
+import '../../../core/widgets/status_viewer.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../account/failure_message.dart';
+import '../../auth/auth_controller.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../chats/chats_controller.dart';
+import '../../chats/data/chat_models.dart';
+import '../../chats/data/messaging.dart';
+import '../../settings/preferences.dart';
+import '../data/status_models.dart';
+import 'text_status_editor.dart';
+import 'voice_status_sheet.dart';
+
+/// The statuses of one person or group.
+class Stories {
+  Stories({
+    required this.key,
+    required this.name,
+    required this.posts,
+    this.group = false,
+    this.chat,
+  });
+
+  /// Account, or group.
+  final String key;
+  final String name;
+  final bool group;
+
+  /// Where the picture comes from.
+  final Conversation? chat;
+
+  /// Oldest first.
+  final List<StatusPost> posts;
+
+  bool get unseen => posts.any((p) => !p.seen);
+  DateTime get last => posts.last.at;
+}
+
+/// Mine, then everyone else's: unseen first, the latest first.
+({List<StatusPost> mine, List<Stories> others}) sortStories(ChatsState state) {
+  final mine = <StatusPost>[];
+  final groups = <String, Stories>{};
+  for (final post in state.statuses) {
+    final group = post.group;
+    if (post.mine && group == null) {
+      mine.add(post);
+      continue;
+    }
+    final chat = group != null
+        ? state.byId(group)
+        : state.conversations
+              .where((c) => !c.isGroup && c.peerId == post.author)
+              .firstOrNull;
+    if (chat == null || chat.left) continue;
+    final key = group ?? post.author;
+    (groups[key] ??= Stories(
+      key: key,
+      name: chat.displayName,
+      group: group != null,
+      chat: chat,
+      posts: [],
+    )).posts.add(post);
+  }
+  final others = groups.values.toList()
+    ..sort(
+      (a, b) =>
+          a.unseen != b.unseen ? (a.unseen ? -1 : 1) : b.last.compareTo(a.last),
+    );
+  return (mine: mine, others: others);
+}
+
+String ago(AppLocalizations l10n, DateTime at) {
+  final past = DateTime.now().difference(at);
+  if (past.inMinutes < 1) return l10n.justNow;
+  if (past.inHours < 1) return l10n.minutesAgo(past.inMinutes);
+  return l10n.hoursAgo(past.inHours);
+}
+
+List<Color> _colors(int index) {
+  if (index < statusColors.length) return [statusColors[index]];
+  final gradient = index - statusColors.length;
+  return statusGradients[gradient < statusGradients.length ? gradient : 0];
+}
+
+class _Actions extends ReelActions {
+  const _Actions(this.ref, this.l10n, this.posts);
+
+  final ProviderContainer ref;
+  final AppLocalizations l10n;
+
+  /// By the id of their part.
+  final Map<String, StatusPost> posts;
+
+  ChatsController get _chats => ref.read(chatsProvider.notifier);
+  StatusPost _post(ReelPart part) => posts[part.id]!;
+
+  Future<String?> _try(Future<String?> Function() action) async {
+    try {
+      return await action();
+    } on AuthFailure catch (error) {
+      return failureMessage(l10n, error.reason);
+    } on ChatFailure catch (error) {
+      return error.problem == ChatProblem.adminsOnly
+          ? l10n.adminsOnly
+          : l10n.peerNotReady;
+    }
+  }
+
+  @override
+  void shown(Reel reel, ReelPart part) {
+    final post = _post(part);
+    if (!post.mine && !post.seen) _chats.seeStatus(post);
+  }
+
+  @override
+  Future<String?> like(Reel reel, ReelPart part, bool liked) => _try(() async {
+    await _chats.seeStatus(_post(part), liked: liked);
+    return null;
+  });
+
+  @override
+  Future<String?> reply(Reel reel, ReelPart part, String text) =>
+      _try(() async {
+        await _chats.replyToStatus(_post(part), text);
+        return l10n.replySent;
+      });
+
+  @override
+  Future<String?> repost(Reel reel, ReelPart part) => _try(() async {
+    final post = _post(part);
+    final voice = post.voiceSeconds == null
+        ? null
+        : await ref.read(chatsProvider).messaging!.statusVoice(post);
+    final reached = await _chats.publishStatus(
+      text: post.text,
+      background: post.background,
+      font: post.font,
+      effect: post.effect,
+      motion: post.motion,
+      voice: voice,
+      repostedFrom: post.repostedFrom ?? reel.name,
+    );
+    return l10n.statusSent(reached);
+  });
+
+  @override
+  Future<String?> delete(Reel reel, ReelPart part) => _try(() async {
+    await _chats.deleteStatus(_post(part).id);
+    return l10n.statusDeleted;
+  });
+}
+
+/// Full screen, starting with [start] and going on to the following ones.
+void viewStories(
+  BuildContext context,
+  WidgetRef ref,
+  List<Stories> stories, {
+  int start = 0,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final state = ref.read(chatsProvider);
+  final posts = <String, StatusPost>{};
+  ReelPart part(Stories of, StatusPost post) {
+    final key = '${post.author} ${post.id}';
+    posts[key] = post;
+    final font = post.font < statusFonts.length
+        ? statusFonts[post.font].$2
+        : null;
+    final author = post.mine
+        ? l10n.you
+        : of.chat?.members[post.author]?.displayName;
+    return ReelPart(
+      id: key,
+      ago: of.group && author != null
+          ? '$author · ${ago(l10n, post.at)}'
+          : ago(l10n, post.at),
+      text: post.text,
+      colors: _colors(post.background),
+      font: font,
+      effect: TextEffect.values.asNameMap()[post.effect] ?? TextEffect.none,
+      motion: TextMotion.values.asNameMap()[post.motion] ?? TextMotion.none,
+      voice: post.voiceSeconds == null
+          ? null
+          : () => state.messaging!.statusVoice(post),
+      voiceLabel: post.voiceSeconds == null
+          ? ''
+          : Voice(const [], '', post.voiceSeconds!).label,
+      note: post.repostedFrom == null
+          ? null
+          : l10n.repostedFrom(post.repostedFrom!),
+      liked: post.liked,
+      viewers: !post.mine
+          ? null
+          : [
+              for (final MapEntry(:key, :value) in post.viewers.entries)
+                (name: _nameOf(state, key), liked: value),
+            ],
+    );
+  }
+
+  openReels(
+    context,
+    [
+      for (final entry in stories)
+        Reel(
+          key: entry.key,
+          name: entry.name,
+          group: entry.group,
+          mine: entry.posts.every((p) => p.mine),
+          image: entry.chat?.photoBytes,
+          avatar: entry.posts.every((p) => p.mine) ? _myName(context) : null,
+          photo: false,
+          first: max(0, entry.posts.indexWhere((p) => !p.seen)),
+          parts: [for (final post in entry.posts) part(entry, post)],
+        ),
+    ],
+    start,
+    _Actions(ProviderScope.containerOf(context, listen: false), l10n, posts),
+  );
+}
+
+String? _myName(BuildContext context) {
+  final auth = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(authProvider);
+  return auth is SignedIn ? auth.account.displayName : null;
+}
+
+String _nameOf(ChatsState state, String userId) {
+  for (final chat in state.conversations) {
+    if (!chat.isGroup && chat.peerId == userId) return chat.displayName;
+    final member = chat.members[userId];
+    if (member != null) return member.displayName;
+  }
+  return '?';
+}
+
+/// My own statuses, to contacts.
+void viewMine(BuildContext context, WidgetRef ref, List<StatusPost> mine) {
+  final l10n = AppLocalizations.of(context);
+  viewStories(context, ref, [
+    Stories(key: 'me', name: l10n.myStatus, posts: mine),
+  ]);
+}
+
+/// Asks what kind of status, then publishes it: to contacts, or in [group].
+Future<void> addStatus(
+  BuildContext context,
+  WidgetRef ref, {
+  Conversation? group,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final chats = ref.read(chatsProvider.notifier);
+  final prefs = ref.read(preferencesProvider);
+  final reachable = group != null ? 1 : chats.statusTargets().length;
+  final voice = await showModalBottomSheet<bool>(
+    context: context,
+    showDragHandle: true,
+    useRootNavigator: true,
+    builder: (sheet) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            title: Text(
+              group == null ? l10n.newStatus : l10n.statusIn(group.displayName),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            subtitle: Text(
+              group != null
+                  ? l10n.statusLasts
+                  : prefs.statusAudience == StatusAudience.nobody
+                  ? l10n.audienceOnlyMe
+                  : l10n.audienceCount(reachable),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.text_fields),
+            title: Text(l10n.textStatus),
+            onTap: () => Navigator.pop(sheet, false),
+          ),
+          ListTile(
+            leading: const Icon(Icons.mic_none),
+            title: Text(l10n.voiceStatus),
+            onTap: () => Navigator.pop(sheet, true),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Text(
+              l10n.statusMediaLater,
+              style: Theme.of(sheet).textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (voice == null || !context.mounted) return;
+
+  Future<bool> publish(Future<int> Function() send) async {
+    try {
+      final reached = await send();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            group == null ? l10n.statusSent(reached) : l10n.statusInGroup,
+          ),
+        ),
+      );
+      return true;
+    } on AuthFailure catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(l10n, error.reason))),
+      );
+    } on ChatFailure catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            error.problem == ChatProblem.adminsOnly
+                ? l10n.adminsOnly
+                : l10n.peerNotReady,
+          ),
+        ),
+      );
+    }
+    return false;
+  }
+
+  if (voice) {
+    final recorded = await showModalBottomSheet<(Voice, int)>(
+      context: context,
+      useRootNavigator: true,
+      isDismissible: false,
+      enableDrag: false,
+      builder: (_) => const VoiceStatusSheet(),
+    );
+    if (recorded == null) return;
+    await publish(
+      () => chats.publishStatus(
+        voice: recorded.$1,
+        background: recorded.$2,
+        group: group?.id,
+      ),
+    );
+  } else {
+    await navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => TextStatusEditor(
+          onPublish: (draft) => publish(
+            () => chats.publishStatus(
+              text: draft.text,
+              background: draft.background,
+              font: draft.font,
+              effect: draft.effect.name,
+              motion: draft.motion.name,
+              group: group?.id,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -40,7 +40,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storiesEmptyBody =>
-      'Los estados aún no están disponibles en esta versión.';
+      'Los estados de tus contactos y grupos aparecen aquí durante 24 horas.';
 
   @override
   String get callsEmptyTitle => 'Sin llamadas';
@@ -957,4 +957,217 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get mediaLater =>
       'Los ajustes de fotos, vídeos y archivos llegarán con su envío.';
+
+  @override
+  String seenBy(int count) {
+    return 'Visto por $count';
+  }
+
+  @override
+  String get seenByHint =>
+      'Las vistas cuentan si las confirmaciones de lectura están activadas.';
+
+  @override
+  String get like => 'Me gusta';
+
+  @override
+  String get unlike => 'Ya no me gusta';
+
+  @override
+  String get repost => 'Volver a compartir';
+
+  @override
+  String get download => 'Descargar';
+
+  @override
+  String get deleteStatus => 'Eliminar este estado';
+
+  @override
+  String get justNow => 'ahora mismo';
+
+  @override
+  String minutesAgo(int count) {
+    return 'hace $count min';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    return 'hace $count h';
+  }
+
+  @override
+  String get you => 'Tú';
+
+  @override
+  String get replySent => 'Respuesta enviada en privado';
+
+  @override
+  String statusSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Estado enviado a $count contactos',
+      one: 'Estado enviado a 1 contacto',
+      zero: 'Publicado. Ningún contacto lo recibió.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusDeleted => 'Estado eliminado';
+
+  @override
+  String get statusInGroup => 'Estado publicado en el grupo';
+
+  @override
+  String get newStatus => 'Nuevo estado';
+
+  @override
+  String statusIn(String name) {
+    return 'Estado en $name';
+  }
+
+  @override
+  String get statusLasts => 'Desaparece después de 24 h';
+
+  @override
+  String get audienceOnlyMe => 'Nadie más que tú lo verá.';
+
+  @override
+  String audienceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Para $count contactos',
+      one: 'Para 1 contacto',
+      zero: 'Ningún contacto lo recibirá aún.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get textStatus => 'Estado de texto';
+
+  @override
+  String get voiceStatus => 'Estado de voz';
+
+  @override
+  String get voiceStatusLimit => 'Un minuto como máximo';
+
+  @override
+  String get statusMediaLater =>
+      'Los estados de foto y vídeo llegarán con el almacenamiento de archivos.';
+
+  @override
+  String get stopRecording => 'Detener la grabación';
+
+  @override
+  String get publish => 'Publicar';
+
+  @override
+  String get muteStatuses => 'Silenciar estados';
+
+  @override
+  String get unmuteStatuses => 'Volver a mostrar';
+
+  @override
+  String get recentStatuses => 'Estados recientes';
+
+  @override
+  String get seenStatuses => 'Ya vistos';
+
+  @override
+  String get mutedStatuses => 'Estados silenciados';
+
+  @override
+  String statusCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estados',
+      one: '1 estado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusPrivacy => 'Privacidad de estados';
+
+  @override
+  String get myContacts => 'Mis contactos';
+
+  @override
+  String get contactsExcept => 'Mis contactos excepto…';
+
+  @override
+  String get onlyThese => 'Solo…';
+
+  @override
+  String get statusAudienceHint =>
+      'Tus contactos son las personas a quienes has escrito. La elección vale para los próximos estados, en este dispositivo.';
+
+  @override
+  String get noContactsYet => 'Primero escribe a alguien.';
+
+  @override
+  String get noMuted => 'No hay estados silenciados.';
+
+  @override
+  String repostedFrom(String name) {
+    return 'Compartido de $name';
+  }
+
+  @override
+  String get seeStatus => 'Ver estado';
+
+  @override
+  String get statusReplyLabel => 'Estado';
+
+  @override
+  String get quickStatus => 'Estado';
+
+  @override
+  String get premiumGradient => 'el degradado';
+
+  @override
+  String get premiumFont => 'la fuente';
+
+  @override
+  String get premiumMotion => 'la animación';
+
+  @override
+  String premiumOnly(String items) {
+    return 'Solo Premium: $items. Elige uno gratuito o pásate a Premium.';
+  }
+
+  @override
+  String get understood => 'Entendido';
+
+  @override
+  String get yourText => 'Tu texto';
+
+  @override
+  String get writeStatus => 'Escribe tu estado…';
+
+  @override
+  String get tabBackground => 'Fondo';
+
+  @override
+  String get tabFont => 'Fuente';
+
+  @override
+  String get tabEffect => 'Efecto';
+
+  @override
+  String get tabMotion => 'Animado';
+
+  @override
+  String colorNumber(int count) {
+    return 'Color $count';
+  }
+
+  @override
+  String gradientNumber(int count) {
+    return 'Degradado $count';
+  }
 }

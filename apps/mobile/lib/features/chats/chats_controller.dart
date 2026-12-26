@@ -9,6 +9,7 @@ import '../auth/data/session_store.dart';
 import '../settings/preferences.dart';
 import 'data/chat_models.dart';
 import 'data/messaging.dart';
+import '../stories/data/status_models.dart';
 import '../../core/storage/blob_store.dart';
 
 /// Pause after a failure.
@@ -28,7 +29,11 @@ class ChatsState {
     this.loading = true,
     this.failure,
     this.typing = const {},
+    this.statuses = const [],
   });
+
+  /// Statuses of the last day, mine included, oldest first.
+  final List<StatusPost> statuses;
 
   /// Ids of the conversations where the other side is writing.
   final Set<String> typing;
@@ -118,6 +123,7 @@ class ChatsController extends Notifier<ChatsState> {
       loading: false,
       failure: state.failure,
       typing: _typing.keys.toSet(),
+      statuses: state.statuses,
     );
   }
 
@@ -143,6 +149,7 @@ class ChatsController extends Notifier<ChatsState> {
       state = ChatsState(
         messaging: messaging,
         conversations: await messaging.conversations(),
+        statuses: await messaging.statuses(),
         loading: false,
       );
       _timer = Timer.periodic(_sweep, (_) => refresh());
@@ -224,6 +231,7 @@ class ChatsController extends Notifier<ChatsState> {
     final messaging = state.messaging;
     if (messaging == null) return;
     final conversations = await messaging.conversations();
+    final statuses = await messaging.statuses();
     if (!ref.mounted) return;
     // A message from someone ends their "writing".
     for (final chat in conversations) {
@@ -236,6 +244,7 @@ class ChatsController extends Notifier<ChatsState> {
       typing: _typing.keys.toSet(),
       messaging: messaging,
       conversations: conversations,
+      statuses: statuses,
       loading: false,
       failure: failure,
     );
@@ -318,6 +327,76 @@ class ChatsController extends Notifier<ChatsState> {
 
   Future<void> setRole(String chatId, String username, String role) =>
       _then(() => state.messaging!.setRole(chatId, username, role));
+
+  /// My contacts who get my statuses, as their conversations.
+  List<String> statusTargets() {
+    final prefs = ref.read(preferencesProvider);
+    final chosen = prefs.statusPeople.toSet();
+    return [
+      for (final chat in state.conversations)
+        if (chat.isContact &&
+            switch (prefs.statusAudience) {
+              StatusAudience.contacts => true,
+              StatusAudience.except => !chosen.contains(chat.id),
+              StatusAudience.only => chosen.contains(chat.id),
+              StatusAudience.nobody => false,
+            })
+          chat.id,
+    ];
+  }
+
+  /// Returns how many conversations it reached.
+  Future<int> publishStatus({
+    String text = '',
+    int background = 0,
+    int font = 0,
+    String effect = 'none',
+    String motion = 'none',
+    String? repostedFrom,
+    Voice? voice,
+    String? group,
+  }) async {
+    try {
+      final result = await state.messaging!.publishStatus(
+        text: text,
+        background: background,
+        font: font,
+        effect: effect,
+        motion: motion,
+        repostedFrom: repostedFrom,
+        voice: voice,
+        group: group,
+        chatIds: group == null ? statusTargets() : const [],
+      );
+      return result.reached;
+    } finally {
+      await _reload();
+    }
+  }
+
+  Future<void> deleteStatus(String id) =>
+      _then(() => state.messaging!.deleteStatus(id));
+
+  Future<void> seeStatus(StatusPost post, {bool? liked}) =>
+      _then(() => state.messaging!.seeStatus(post, liked: liked));
+
+  /// Answers privately to whoever published [post].
+  Future<void> replyToStatus(StatusPost post, String text) async {
+    var chat = state.conversations
+        .where((c) => !c.isGroup && c.peerId == post.author)
+        .firstOrNull
+        ?.id;
+    if (chat == null) {
+      final member = state.byId(post.group ?? '')?.members[post.author];
+      if (member == null) throw AuthFailure(AuthFailureReason.server, 404);
+      chat = await open(member.username);
+    }
+    try {
+      await state.messaging!.send(chat, text, about: post);
+    } finally {
+      await _reload();
+    }
+  }
 
   Future<void> removeVoices(String chatId) =>
       _then(() => state.messaging!.removeVoices(chatId));

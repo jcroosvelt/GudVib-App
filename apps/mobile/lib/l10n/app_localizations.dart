@@ -156,7 +156,7 @@ abstract class AppLocalizations {
   /// No description provided for @storiesEmptyBody.
   ///
   /// In fr, this message translates to:
-  /// **'Les statuts ne sont pas encore disponibles dans cette version.'**
+  /// **'Les statuts de vos contacts et de vos groupes apparaîtront ici pendant 24 heures.'**
   String get storiesEmptyBody;
 
   /// No description provided for @callsEmptyTitle.
@@ -1856,6 +1856,342 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les réglages des photos, vidéos et fichiers arriveront avec leur envoi.'**
   String get mediaLater;
+
+  /// No description provided for @seenBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vu par {count}'**
+  String seenBy(int count);
+
+  /// No description provided for @seenByHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les vues comptent quand les accusés de lecture sont activés.'**
+  String get seenByHint;
+
+  /// No description provided for @like.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’aime'**
+  String get like;
+
+  /// No description provided for @unlike.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n’aime plus'**
+  String get unlike;
+
+  /// No description provided for @repost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Repartager'**
+  String get repost;
+
+  /// No description provided for @download.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger'**
+  String get download;
+
+  /// No description provided for @deleteStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer ce statut'**
+  String get deleteStatus;
+
+  /// No description provided for @justNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'à l’instant'**
+  String get justNow;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {count} min'**
+  String minutesAgo(int count);
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {count} h'**
+  String hoursAgo(int count);
+
+  /// No description provided for @you.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous'**
+  String get you;
+
+  /// No description provided for @replySent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse envoyée en message privé'**
+  String get replySent;
+
+  /// No description provided for @statusSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Publié. Aucun contact ne l’a reçu.} =1{Statut envoyé à 1 contact} other{Statut envoyé à {count} contacts}}'**
+  String statusSent(int count);
+
+  /// No description provided for @statusDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut supprimé'**
+  String get statusDeleted;
+
+  /// No description provided for @statusInGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut publié dans le groupe'**
+  String get statusInGroup;
+
+  /// No description provided for @newStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau statut'**
+  String get newStatus;
+
+  /// No description provided for @statusIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut dans {name}'**
+  String statusIn(String name);
+
+  /// No description provided for @statusLasts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disparaît après 24 h'**
+  String get statusLasts;
+
+  /// No description provided for @audienceOnlyMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne d’autre que vous ne le verra.'**
+  String get audienceOnlyMe;
+
+  /// No description provided for @audienceCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun contact ne le recevra pour l’instant.} =1{Pour 1 contact} other{Pour {count} contacts}}'**
+  String audienceCount(int count);
+
+  /// No description provided for @textStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut texte'**
+  String get textStatus;
+
+  /// No description provided for @voiceStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut vocal'**
+  String get voiceStatus;
+
+  /// No description provided for @voiceStatusLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une minute au plus'**
+  String get voiceStatusLimit;
+
+  /// No description provided for @statusMediaLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les statuts photo et vidéo arriveront avec le stockage des fichiers.'**
+  String get statusMediaLater;
+
+  /// No description provided for @stopRecording.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter l’enregistrement'**
+  String get stopRecording;
+
+  /// No description provided for @publish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get publish;
+
+  /// No description provided for @muteStatuses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer ses statuts'**
+  String get muteStatuses;
+
+  /// No description provided for @unmuteStatuses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réafficher'**
+  String get unmuteStatuses;
+
+  /// No description provided for @recentStatuses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statuts récents'**
+  String get recentStatuses;
+
+  /// No description provided for @seenStatuses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déjà vus'**
+  String get seenStatuses;
+
+  /// No description provided for @mutedStatuses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statuts masqués'**
+  String get mutedStatuses;
+
+  /// No description provided for @statusCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 statut} other{{count} statuts}}'**
+  String statusCount(int count);
+
+  /// No description provided for @statusPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui voit mes statuts'**
+  String get statusPrivacy;
+
+  /// No description provided for @myContacts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes contacts'**
+  String get myContacts;
+
+  /// No description provided for @contactsExcept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes contacts sauf…'**
+  String get contactsExcept;
+
+  /// No description provided for @onlyThese.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seulement…'**
+  String get onlyThese;
+
+  /// No description provided for @statusAudienceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos contacts sont les personnes à qui vous avez écrit. Le choix vaut pour les prochains statuts, sur cet appareil.'**
+  String get statusAudienceHint;
+
+  /// No description provided for @noContactsYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez d’abord à quelqu’un.'**
+  String get noContactsYet;
+
+  /// No description provided for @noMuted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun statut masqué.'**
+  String get noMuted;
+
+  /// No description provided for @repostedFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Repartagé de {name}'**
+  String repostedFrom(String name);
+
+  /// No description provided for @seeStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le statut'**
+  String get seeStatus;
+
+  /// No description provided for @statusReplyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get statusReplyLabel;
+
+  /// No description provided for @quickStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get quickStatus;
+
+  /// No description provided for @premiumGradient.
+  ///
+  /// In fr, this message translates to:
+  /// **'le dégradé'**
+  String get premiumGradient;
+
+  /// No description provided for @premiumFont.
+  ///
+  /// In fr, this message translates to:
+  /// **'la police'**
+  String get premiumFont;
+
+  /// No description provided for @premiumMotion.
+  ///
+  /// In fr, this message translates to:
+  /// **'l’animation'**
+  String get premiumMotion;
+
+  /// No description provided for @premiumOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé au Premium : {items}. Choisissez un élément gratuit ou passez au Premium.'**
+  String premiumOnly(String items);
+
+  /// No description provided for @understood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get understood;
+
+  /// No description provided for @yourText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre texte'**
+  String get yourText;
+
+  /// No description provided for @writeStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez votre statut…'**
+  String get writeStatus;
+
+  /// No description provided for @tabBackground.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fond'**
+  String get tabBackground;
+
+  /// No description provided for @tabFont.
+  ///
+  /// In fr, this message translates to:
+  /// **'Police'**
+  String get tabFont;
+
+  /// No description provided for @tabEffect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effet'**
+  String get tabEffect;
+
+  /// No description provided for @tabMotion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Animé'**
+  String get tabMotion;
+
+  /// No description provided for @colorNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur {count}'**
+  String colorNumber(int count);
+
+  /// No description provided for @gradientNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dégradé {count}'**
+  String gradientNumber(int count);
 }
 
 class _AppLocalizationsDelegate

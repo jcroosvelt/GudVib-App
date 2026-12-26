@@ -9,7 +9,7 @@
   "groupsEmptyTitle": "No groups yet",
   "groupsEmptyBody": "Create a group with the button below. Its messages are end-to-end encrypted.",
   "storiesEmptyTitle": "No stories yet",
-  "storiesEmptyBody": "Stories are not available in this version yet.",
+  "storiesEmptyBody": "Statuses of your contacts and groups show here for 24 hours.",
   "callsEmptyTitle": "No calls yet",
   "callsEmptyBody": "Audio and video calls are not available in this version yet.",
   "menuOpen": "Open menu",
@@ -324,6 +324,139 @@
   "@keepDays": {
     "placeholders": {
       "days": {
+        "type": "int"
+      }
+    }
+  },
+  "seenBy": "Seen by {count}",
+  "@seenBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seenByHint": "Views count when read receipts are on.",
+  "like": "Like",
+  "unlike": "Unlike",
+  "repost": "Share again",
+  "download": "Download",
+  "deleteStatus": "Delete this status",
+  "justNow": "just now",
+  "minutesAgo": "{count} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count} h ago",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "You",
+  "replySent": "Reply sent as a private message",
+  "statusSent": "{count, plural, =0{Published. No contact received it.} =1{Status sent to 1 contact} other{Status sent to {count} contacts}}",
+  "@statusSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusDeleted": "Status deleted",
+  "statusInGroup": "Status published in the group",
+  "newStatus": "New status",
+  "statusIn": "Status in {name}",
+  "@statusIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLasts": "Disappears after 24 h",
+  "audienceOnlyMe": "Nobody but you will see it.",
+  "audienceCount": "{count, plural, =0{No contact will receive it yet.} =1{For 1 contact} other{For {count} contacts}}",
+  "@audienceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "textStatus": "Text status",
+  "voiceStatus": "Voice status",
+  "voiceStatusLimit": "One minute at most",
+  "statusMediaLater": "Photo and video statuses will come with file storage.",
+  "stopRecording": "Stop recording",
+  "publish": "Publish",
+  "muteStatuses": "Mute statuses",
+  "unmuteStatuses": "Show again",
+  "recentStatuses": "Recent statuses",
+  "seenStatuses": "Already seen",
+  "mutedStatuses": "Muted statuses",
+  "statusCount": "{count, plural, =1{1 status} other{{count} statuses}}",
+  "@statusCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusPrivacy": "Status privacy",
+  "myContacts": "My contacts",
+  "contactsExcept": "My contacts except…",
+  "onlyThese": "Only…",
+  "statusAudienceHint": "Your contacts are the people you have written to. The choice applies to your next statuses, on this device.",
+  "noContactsYet": "Write to someone first.",
+  "noMuted": "No muted statuses.",
+  "repostedFrom": "Shared from {name}",
+  "@repostedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seeStatus": "See status",
+  "statusReplyLabel": "Status",
+  "quickStatus": "Status",
+  "premiumGradient": "the gradient",
+  "premiumFont": "the font",
+  "premiumMotion": "the animation",
+  "premiumOnly": "Premium only: {items}. Choose a free one or get Premium.",
+  "@premiumOnly": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "understood": "Got it",
+  "yourText": "Your text",
+  "writeStatus": "Write your status…",
+  "tabBackground": "Back",
+  "tabFont": "Font",
+  "tabEffect": "Effect",
+  "tabMotion": "Motion",
+  "colorNumber": "Colour {count}",
+  "@colorNumber": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradientNumber": "Gradient {count}",
+  "@gradientNumber": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

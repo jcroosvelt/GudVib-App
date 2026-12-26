@@ -171,11 +171,43 @@ Limites :
 Relèvent d’autres lots : fichiers et médias (5), statuts de groupe (7), appels de
 groupe (8), notifications (5, Firebase).
 
-## Lots 7 à 12 : NON COMMENCÉS
+## Lot 7 — Statuts : TEXTE ET VOCAL CODÉS ET TESTÉS EN LOCAL, photo et vidéo en attente
+
+Un statut voyage comme un message, chiffré de bout en bout : une copie par contact, ou
+une dans le groupe. Le serveur n'a pas changé et ne voit que des messages chiffrés ;
+les statuts ne sont conservés que sur les appareils, 24 heures. Les tables `stories`
+serviront aux fichiers, avec R2.
+
+Fait : statut texte (couleurs, polices, effets, animations ; les choix Premium restent
+verrouillés), statut vocal d'une minute au plus, statuts de groupe (les mêmes droits
+que pour écrire), bande en haut des Discussions et des Groupes, onglet Statuts
+(récents, vus, masqués), défilement d'un contact à l'autre, « J'aime », réponse en
+message privé, repartage, suppression chez les destinataires, « Vu par », choix des
+destinataires (mes contacts, sauf, seulement, personne). Essayé entre trois Chromium.
+
+Limites connues :
+- Photos et vidéos (dont les vidéos de 5 minutes) et leur téléchargement avec accord
+  de l'auteur : non faits, ils demandent R2.
+- Un contact est une personne à qui l'on a écrit depuis cet appareil. Le choix des
+  destinataires reste sur l'appareil.
+- Une vue n'est signalée que si les accusés de lecture sont activés ; un « J'aime »
+  l'est toujours. Dans un groupe, les deux passent par le groupe : les appareils des
+  autres membres les reçoivent, même si l'application ne les montre qu'à l'auteur.
+- Qui rejoint un groupe ou devient contact après la publication ne reçoit pas le
+  statut. La publication vers beaucoup de contacts se fait un envoi après l'autre.
+- Statuts Premium de 7 jours : plus tard. Jamais essayé sur un téléphone.
+
+## Réglages de confidentialité, stockage et médias (26/12/2026)
+
+Confidentialité des groupes (qui peut m'ajouter ; accusés de lecture et indicateur de
+saisie propres aux groupes), durée de conservation des messages vocaux, page Stockage
+(vocaux et messages par discussion, libération de place). Les réglages des photos,
+vidéos et fichiers viendront avec leur envoi.
+
+## Lots 8 à 12
 
 | Lot | Contenu | Bloqué par |
 |---|---|---|
-| 7 | Statuts | Cloudflare R2 pour les fichiers |
 | 8 Appels | Réunions chiffrées codées (ci-dessous) ; appels à deux à faire | Compte LiveKit, serveur en ligne |
 | 9 à 12 | Multi-appareils, vie privée, bêta, release | Lots précédents |
 
@@ -192,8 +224,8 @@ modules, réseau réel.
 
 Les statuts apparaissent en haut des Discussions et des Groupes, et les groupes en
 publient aussi. Un statut disparaît après 24 heures ; une vidéo de statut dure 5
-minutes au plus. Plus tard : statuts jusqu'à 7 jours avec un compte Premium. Seuls
-les écrans de démonstration existent.
+minutes au plus. Plus tard : statuts jusqu'à 7 jours avec un compte Premium. État :
+voir « Lot 7 ».
 
 ## Médias : exigences du propriétaire (26/12/2026), NON COMMENCÉ
 

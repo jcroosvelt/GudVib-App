@@ -1,0 +1,123 @@
+/// A status: it travels end to end encrypted like a message and leaves every
+/// device after [statusLife].
+class StatusPost {
+  StatusPost({
+    required this.id,
+    required this.author,
+    required this.at,
+    this.group,
+    this.text = '',
+    this.background = 0,
+    this.font = 0,
+    this.effect = 'none',
+    this.motion = 'none',
+    this.voiceSeconds,
+    this.repostedFrom,
+    this.mine = false,
+    this.seen = false,
+    this.liked = false,
+    List<String>? targets,
+    Map<String, bool>? viewers,
+  }) : targets = targets ?? [],
+       viewers = viewers ?? {};
+
+  final String id;
+
+  /// Account that published it, as the encryption says.
+  final String author;
+  final DateTime at;
+
+  /// The group it was published in; null for a status to contacts.
+  final String? group;
+
+  final String text;
+
+  /// Index among the colours, then the gradients.
+  final int background;
+  final int font;
+  final String effect;
+  final String motion;
+
+  /// Set on a voice status.
+  final int? voiceSeconds;
+
+  /// Name of whoever wrote what is shared again.
+  final String? repostedFrom;
+
+  final bool mine;
+  bool seen;
+  bool liked;
+
+  /// Of mine: the conversations it went to.
+  final List<String> targets;
+
+  /// Of mine: who saw it, and whether they liked it.
+  final Map<String, bool> viewers;
+
+  bool get expired => DateTime.now().difference(at) >= statusLife;
+
+  /// What quotes and lists show.
+  String get excerpt {
+    if (voiceSeconds != null) return '🎤';
+    final line = text.replaceAll('\n', ' ');
+    return line.characters60;
+  }
+
+  /// What travels. Nothing about views or targets leaves this device.
+  Map<String, Object?> toContent() => {
+    'v': 1,
+    'type': 'status',
+    'id': id,
+    'at': at.toUtc().toIso8601String(),
+    'text': text,
+    'background': background,
+    'font': font,
+    'effect': effect,
+    'motion': motion,
+    'repostedFrom': ?repostedFrom,
+  };
+
+  Map<String, Object?> toJson() => {
+    ...toContent(),
+    'author': author,
+    'group': ?group,
+    'voice': ?voiceSeconds,
+    'mine': mine,
+    'seen': seen,
+    'liked': liked,
+    'targets': targets,
+    'viewers': viewers,
+  };
+
+  static StatusPost fromJson(Map<String, Object?> json) => StatusPost(
+    id: json['id']! as String,
+    author: json['author']! as String,
+    at: DateTime.parse(json['at']! as String).toLocal(),
+    group: json['group'] as String?,
+    text: json['text'] as String? ?? '',
+    background: json['background'] as int? ?? 0,
+    font: json['font'] as int? ?? 0,
+    effect: json['effect'] as String? ?? 'none',
+    motion: json['motion'] as String? ?? 'none',
+    voiceSeconds: json['voice'] as int?,
+    repostedFrom: json['repostedFrom'] as String?,
+    mine: json['mine'] == true,
+    seen: json['seen'] == true,
+    liked: json['liked'] == true,
+    targets: (json['targets'] as List?)?.cast<String>().toList(),
+    viewers: (json['viewers'] as Map?)?.cast<String, bool>(),
+  );
+}
+
+const statusLife = Duration(hours: 24);
+
+/// Longest voice status, in seconds: it travels in one encrypted part.
+const maxStatusVoiceSeconds = 60;
+
+/// Longer texts are refused: the editor stops at 200.
+const maxStatusText = 500;
+
+extension on String {
+  String get characters60 =>
+      runes.length <= 60 ? this : '${String.fromCharCodes(runes.take(60))}…';
+}

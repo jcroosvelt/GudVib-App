@@ -9,6 +9,7 @@ class ChatMessage {
     required this.sentAt,
     required this.mine,
     this.replyTo,
+    this.statusQuote,
     this.voiceSeconds,
     this.expiresAt,
     this.starred = false,
@@ -40,6 +41,9 @@ class ChatMessage {
   /// Id of the message this one answers. Only the id travels: the quoted text
   /// is read from this device, so nobody can put words in another's mouth.
   final String? replyTo;
+
+  /// Start of the status this message answers, as this device knows it.
+  final String? statusQuote;
 
   /// Length of a voice note. The sound itself is stored apart.
   int? voiceSeconds;
@@ -98,6 +102,7 @@ class ChatMessage {
     'sentAt': sentAt.toUtc().toIso8601String(),
     'mine': mine,
     'replyTo': ?replyTo,
+    'statusQuote': ?statusQuote,
     'voice': ?voiceSeconds,
     'expiresAt': ?expiresAt?.toUtc().toIso8601String(),
     if (starred) 'starred': true,
@@ -118,6 +123,7 @@ class ChatMessage {
     sentAt: DateTime.parse(json['sentAt']! as String),
     mine: json['mine'] == true,
     replyTo: json['replyTo'] as String?,
+    statusQuote: json['statusQuote'] as String?,
     voiceSeconds: json['voice'] as int?,
     expiresAt: DateTime.tryParse('${json['expiresAt']}'),
     starred: json['starred'] == true,
@@ -212,6 +218,7 @@ class Conversation {
     this.membersCanAdd = false,
     this.membersCanEdit = false,
     this.photo = '',
+    this.contact = false,
     List<ChatMessage>? messages,
     this.unread = 0,
     this.pinned = false,
@@ -260,6 +267,10 @@ class Conversation {
   bool maySend(String? userId) => !isGroup || membersCanSend || _admin(userId);
   bool mayAdd(String? userId) => membersCanAdd || _admin(userId);
   bool mayEdit(String? userId) => membersCanEdit || _admin(userId);
+
+  /// I have written to this person: they may see my statuses.
+  bool contact;
+  bool get isContact => !isGroup && (contact || messages.any((m) => m.mine));
 
   Uint8List? _bytes;
   String _decoded = '';
@@ -332,6 +343,7 @@ class Conversation {
       'membersCanEdit': membersCanEdit,
       if (photo.isNotEmpty) 'photo': photo,
     },
+    if (contact) 'contact': true,
     'unread': unread,
     'pinned': pinned,
     'favorite': favorite,
@@ -362,6 +374,7 @@ class Conversation {
     membersCanAdd: json['membersCanAdd'] == true,
     membersCanEdit: json['membersCanEdit'] == true,
     photo: json['photo'] as String? ?? '',
+    contact: json['contact'] == true,
     unread: json['unread'] as int? ?? 0,
     pinned: json['pinned'] == true,
     favorite: json['favorite'] == true,

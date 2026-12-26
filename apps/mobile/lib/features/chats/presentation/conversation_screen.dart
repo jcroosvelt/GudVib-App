@@ -690,7 +690,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         textColor: messageColors.elementAtOrNull(
                           prefs.messageColor,
                         ),
-                        quote: message.replyTo == null
+                        quote: message.statusQuote != null
+                            ? '${l10n.statusReplyLabel} · ${message.statusQuote}'
+                            : message.replyTo == null
                             ? null
                             : switch (chat.message(message.replyTo)) {
                                 final quoted? => shownText(quoted),

@@ -9,6 +9,7 @@ import '../features/account/devices_screen.dart';
 import '../features/account/edit_profile_screen.dart';
 import '../features/account/people_screen.dart';
 import '../features/account/privacy_screen.dart';
+import '../features/stories/presentation/status_audience_screen.dart';
 import '../features/account/security_screen.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/auth/presentation/pin_screen.dart';
@@ -50,6 +51,7 @@ abstract final class Routes {
   static const devices = '/devices';
   static const security = '/security';
   static const storage = '/storage';
+  static const statusAudience = '/status-audience';
   static const favorites = '/favorites';
   static String chat(String id) => '/chat/$id';
   static String groupInfo(String id) => '/chat/$id/info';
@@ -180,6 +182,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.editProfile,
         builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: Routes.statusAudience,
+        builder: (context, state) => const StatusAudienceScreen(),
       ),
       GoRoute(
         path: Routes.privacy,

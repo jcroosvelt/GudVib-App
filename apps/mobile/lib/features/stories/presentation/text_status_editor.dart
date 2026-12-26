@@ -1,12 +1,25 @@
-// Demo only: statuses have no server yet, nothing is published.
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/status_animation.dart';
 import '../../../core/widgets/status_style.dart';
+import '../../../l10n/app_localizations.dart';
+
+/// What the editor hands over to be published.
+typedef StatusDraft = ({
+  String text,
+  int background,
+  int font,
+  TextEffect effect,
+  TextMotion motion,
+});
 
 class TextStatusEditor extends StatefulWidget {
-  const TextStatusEditor({super.key});
+  const TextStatusEditor({super.key, this.onPublish});
+
+  /// True once published, which closes the editor. Null in the demo, where
+  /// nothing is sent.
+  final Future<bool> Function(StatusDraft draft)? onPublish;
 
   @override
   State<TextStatusEditor> createState() => _TextStatusEditorState();
@@ -19,21 +32,54 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
   var _effect = TextEffect.none;
   var _motion = TextMotion.none;
   var _tab = 0;
+  var _publishing = false;
 
   /// What this status uses that a free account may only try.
-  List<String> get _premium => [
-    if (_background.length > 1) 'le dégradé',
-    if (statusFonts.indexWhere((f) => f.$2 == _font) >= freeFonts) 'la police',
-    if (_motion.premium) 'l’animation',
+  List<String> _premium(AppLocalizations l10n) => [
+    if (_background.length > 1) l10n.premiumGradient,
+    if (_fontIndex >= freeFonts) l10n.premiumFont,
+    if (_motion.premium) l10n.premiumMotion,
   ];
 
-  void _publish() {
-    if (_premium.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Statut publié (démo : rien n’est envoyé)'),
-        ),
-      );
+  int get _fontIndex => statusFonts.indexWhere((f) => f.$2 == _font);
+
+  int get _backgroundIndex {
+    final gradient = statusGradients.indexWhere(
+      (g) => g.join() == _background.join(),
+    );
+    return gradient >= 0
+        ? statusColors.length + gradient
+        : statusColors.indexOf(_background.first);
+  }
+
+  Future<void> _publish() async {
+    final l10n = AppLocalizations.of(context);
+    final premium = _premium(l10n);
+    if (premium.isEmpty) {
+      final publish = widget.onPublish;
+      if (publish == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Statut publié (démo : rien n’est envoyé)'),
+          ),
+        );
+        return;
+      }
+      final navigator = Navigator.of(context);
+      setState(() => _publishing = true);
+      final done = await publish((
+        text: _input.text.trim(),
+        background: _backgroundIndex,
+        font: _fontIndex < 0 ? 0 : _fontIndex,
+        effect: _effect,
+        motion: _motion,
+      ));
+      if (!mounted) return;
+      if (done) {
+        navigator.pop();
+      } else {
+        setState(() => _publishing = false);
+      }
       return;
     }
     showDialog<void>(
@@ -41,14 +87,11 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.workspace_premium),
         title: const Text('GudVib Premium'),
-        content: Text(
-          'Réservé au Premium : ${_premium.join(', ')}. '
-          'Choisissez un élément gratuit ou passez au Premium.',
-        ),
+        content: Text(l10n.premiumOnly(premium.join(', '))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Compris'),
+            child: Text(l10n.understood),
           ),
         ],
       ),
@@ -112,12 +155,12 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
   Widget _grid(List<Widget> children) =>
       Wrap(alignment: WrapAlignment.center, runSpacing: 4, children: children);
 
-  Widget _choices() => switch (_tab) {
+  Widget _choices(AppLocalizations l10n) => switch (_tab) {
     0 => _grid([
       for (final (i, color) in statusColors.indexed)
-        _swatch([color], 'Couleur ${i + 1}'),
+        _swatch([color], l10n.colorNumber(i + 1)),
       for (final (i, colors) in statusGradients.indexed)
-        _swatch(colors, 'Dégradé ${i + 1}', premium: true),
+        _swatch(colors, l10n.gradientNumber(i + 1), premium: true),
     ]),
     1 => _grid([
       for (final (i, (label, font)) in statusFonts.indexed)
@@ -146,17 +189,18 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final ink = inkOn(_background);
     final text = _input.text;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Statut texte'),
+        title: Text(l10n.textStatus),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: Spacing.s),
             child: FilledButton(
-              onPressed: text.trim().isEmpty ? null : _publish,
-              child: const Text('Publier'),
+              onPressed: text.trim().isEmpty || _publishing ? null : _publish,
+              child: Text(l10n.publish),
             ),
           ),
         ],
@@ -177,7 +221,7 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
                   padding: const EdgeInsets.all(28),
                   child: AnimatedStatusText(
                     StyledStatusText(
-                      text.isEmpty ? 'Votre texte' : text,
+                      text.isEmpty ? l10n.yourText : text,
                       font: _font,
                       effect: _effect,
                       color: ink,
@@ -195,18 +239,18 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
                 minLines: 1,
                 maxLines: 3,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  hintText: 'Écrivez votre statut…',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  hintText: l10n.writeStatus,
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ),
             SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(value: 0, label: Text('Fond')),
-                ButtonSegment(value: 1, label: Text('Police')),
-                ButtonSegment(value: 2, label: Text('Effet')),
-                ButtonSegment(value: 3, label: Text('Animé')),
+              segments: [
+                ButtonSegment(value: 0, label: Text(l10n.tabBackground)),
+                ButtonSegment(value: 1, label: Text(l10n.tabFont)),
+                ButtonSegment(value: 2, label: Text(l10n.tabEffect)),
+                ButtonSegment(value: 3, label: Text(l10n.tabMotion)),
               ],
               selected: {_tab},
               showSelectedIcon: false,
@@ -217,7 +261,7 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
               child: Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: _choices(),
+                  child: _choices(l10n),
                 ),
               ),
             ),

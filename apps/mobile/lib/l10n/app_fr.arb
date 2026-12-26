@@ -9,7 +9,7 @@
   "groupsEmptyTitle": "Aucun groupe",
   "groupsEmptyBody": "Créez un groupe avec le bouton en bas. Ses messages sont chiffrés de bout en bout.",
   "storiesEmptyTitle": "Aucun statut",
-  "storiesEmptyBody": "Les statuts ne sont pas encore disponibles dans cette version.",
+  "storiesEmptyBody": "Les statuts de vos contacts et de vos groupes apparaîtront ici pendant 24 heures.",
   "callsEmptyTitle": "Aucun appel",
   "callsEmptyBody": "Les appels audio et vidéo ne sont pas encore disponibles dans cette version.",
   "menuOpen": "Ouvrir le menu",
@@ -373,6 +373,139 @@
   "@keepDays": {
     "placeholders": {
       "days": {
+        "type": "int"
+      }
+    }
+  },
+  "seenBy": "Vu par {count}",
+  "@seenBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seenByHint": "Les vues comptent quand les accusés de lecture sont activés.",
+  "like": "J’aime",
+  "unlike": "Je n’aime plus",
+  "repost": "Repartager",
+  "download": "Télécharger",
+  "deleteStatus": "Supprimer ce statut",
+  "justNow": "à l’instant",
+  "minutesAgo": "il y a {count} min",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "il y a {count} h",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "you": "Vous",
+  "replySent": "Réponse envoyée en message privé",
+  "statusSent": "{count, plural, =0{Publié. Aucun contact ne l’a reçu.} =1{Statut envoyé à 1 contact} other{Statut envoyé à {count} contacts}}",
+  "@statusSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusDeleted": "Statut supprimé",
+  "statusInGroup": "Statut publié dans le groupe",
+  "newStatus": "Nouveau statut",
+  "statusIn": "Statut dans {name}",
+  "@statusIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLasts": "Disparaît après 24 h",
+  "audienceOnlyMe": "Personne d’autre que vous ne le verra.",
+  "audienceCount": "{count, plural, =0{Aucun contact ne le recevra pour l’instant.} =1{Pour 1 contact} other{Pour {count} contacts}}",
+  "@audienceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "textStatus": "Statut texte",
+  "voiceStatus": "Statut vocal",
+  "voiceStatusLimit": "Une minute au plus",
+  "statusMediaLater": "Les statuts photo et vidéo arriveront avec le stockage des fichiers.",
+  "stopRecording": "Arrêter l’enregistrement",
+  "publish": "Publier",
+  "muteStatuses": "Masquer ses statuts",
+  "unmuteStatuses": "Réafficher",
+  "recentStatuses": "Statuts récents",
+  "seenStatuses": "Déjà vus",
+  "mutedStatuses": "Statuts masqués",
+  "statusCount": "{count, plural, =1{1 statut} other{{count} statuts}}",
+  "@statusCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusPrivacy": "Qui voit mes statuts",
+  "myContacts": "Mes contacts",
+  "contactsExcept": "Mes contacts sauf…",
+  "onlyThese": "Seulement…",
+  "statusAudienceHint": "Vos contacts sont les personnes à qui vous avez écrit. Le choix vaut pour les prochains statuts, sur cet appareil.",
+  "noContactsYet": "Écrivez d’abord à quelqu’un.",
+  "noMuted": "Aucun statut masqué.",
+  "repostedFrom": "Repartagé de {name}",
+  "@repostedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seeStatus": "Voir le statut",
+  "statusReplyLabel": "Statut",
+  "quickStatus": "Statut",
+  "premiumGradient": "le dégradé",
+  "premiumFont": "la police",
+  "premiumMotion": "l’animation",
+  "premiumOnly": "Réservé au Premium : {items}. Choisissez un élément gratuit ou passez au Premium.",
+  "@premiumOnly": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "understood": "Compris",
+  "yourText": "Votre texte",
+  "writeStatus": "Écrivez votre statut…",
+  "tabBackground": "Fond",
+  "tabFont": "Police",
+  "tabEffect": "Effet",
+  "tabMotion": "Animé",
+  "colorNumber": "Couleur {count}",
+  "@colorNumber": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradientNumber": "Dégradé {count}",
+  "@gradientNumber": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

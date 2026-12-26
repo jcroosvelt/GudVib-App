@@ -40,7 +40,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storiesEmptyBody =>
-      'Stories are not available in this version yet.';
+      'Statuses of your contacts and groups show here for 24 hours.';
 
   @override
   String get callsEmptyTitle => 'No calls yet';
@@ -944,4 +944,216 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mediaLater =>
       'Settings for photos, videos and files will come with sending them.';
+
+  @override
+  String seenBy(int count) {
+    return 'Seen by $count';
+  }
+
+  @override
+  String get seenByHint => 'Views count when read receipts are on.';
+
+  @override
+  String get like => 'Like';
+
+  @override
+  String get unlike => 'Unlike';
+
+  @override
+  String get repost => 'Share again';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get deleteStatus => 'Delete this status';
+
+  @override
+  String get justNow => 'just now';
+
+  @override
+  String minutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get replySent => 'Reply sent as a private message';
+
+  @override
+  String statusSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Status sent to $count contacts',
+      one: 'Status sent to 1 contact',
+      zero: 'Published. No contact received it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusDeleted => 'Status deleted';
+
+  @override
+  String get statusInGroup => 'Status published in the group';
+
+  @override
+  String get newStatus => 'New status';
+
+  @override
+  String statusIn(String name) {
+    return 'Status in $name';
+  }
+
+  @override
+  String get statusLasts => 'Disappears after 24 h';
+
+  @override
+  String get audienceOnlyMe => 'Nobody but you will see it.';
+
+  @override
+  String audienceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'For $count contacts',
+      one: 'For 1 contact',
+      zero: 'No contact will receive it yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get textStatus => 'Text status';
+
+  @override
+  String get voiceStatus => 'Voice status';
+
+  @override
+  String get voiceStatusLimit => 'One minute at most';
+
+  @override
+  String get statusMediaLater =>
+      'Photo and video statuses will come with file storage.';
+
+  @override
+  String get stopRecording => 'Stop recording';
+
+  @override
+  String get publish => 'Publish';
+
+  @override
+  String get muteStatuses => 'Mute statuses';
+
+  @override
+  String get unmuteStatuses => 'Show again';
+
+  @override
+  String get recentStatuses => 'Recent statuses';
+
+  @override
+  String get seenStatuses => 'Already seen';
+
+  @override
+  String get mutedStatuses => 'Muted statuses';
+
+  @override
+  String statusCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count statuses',
+      one: '1 status',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusPrivacy => 'Status privacy';
+
+  @override
+  String get myContacts => 'My contacts';
+
+  @override
+  String get contactsExcept => 'My contacts except…';
+
+  @override
+  String get onlyThese => 'Only…';
+
+  @override
+  String get statusAudienceHint =>
+      'Your contacts are the people you have written to. The choice applies to your next statuses, on this device.';
+
+  @override
+  String get noContactsYet => 'Write to someone first.';
+
+  @override
+  String get noMuted => 'No muted statuses.';
+
+  @override
+  String repostedFrom(String name) {
+    return 'Shared from $name';
+  }
+
+  @override
+  String get seeStatus => 'See status';
+
+  @override
+  String get statusReplyLabel => 'Status';
+
+  @override
+  String get quickStatus => 'Status';
+
+  @override
+  String get premiumGradient => 'the gradient';
+
+  @override
+  String get premiumFont => 'the font';
+
+  @override
+  String get premiumMotion => 'the animation';
+
+  @override
+  String premiumOnly(String items) {
+    return 'Premium only: $items. Choose a free one or get Premium.';
+  }
+
+  @override
+  String get understood => 'Got it';
+
+  @override
+  String get yourText => 'Your text';
+
+  @override
+  String get writeStatus => 'Write your status…';
+
+  @override
+  String get tabBackground => 'Back';
+
+  @override
+  String get tabFont => 'Font';
+
+  @override
+  String get tabEffect => 'Effect';
+
+  @override
+  String get tabMotion => 'Motion';
+
+  @override
+  String colorNumber(int count) {
+    return 'Colour $count';
+  }
+
+  @override
+  String gradientNumber(int count) {
+    return 'Gradient $count';
+  }
 }
