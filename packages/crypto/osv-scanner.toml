@@ -1,0 +1,7 @@
+# proc-macro-error2 is reported as unmaintained, not as vulnerable. It is a
+# build-time macro reached through openmls_rust_crypto; no fixed version exists.
+# The date forces a new look.
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0173"
+ignoreUntil = 2027-03-31
+reason = "Unmaintained build-time macro, transitive through OpenMLS"
