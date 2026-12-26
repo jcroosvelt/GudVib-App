@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../demo/demo_mode.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
@@ -27,6 +28,9 @@ class GudVibApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: ref.watch(routerProvider),
+      builder: ref.watch(demoModeProvider)
+          ? (context, child) => DemoFrame(child: child!)
+          : null,
     );
   }
 }

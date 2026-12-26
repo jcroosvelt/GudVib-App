@@ -10,27 +10,35 @@ final demoModeProvider = Provider<bool>(
   (ref) => const bool.fromEnvironment('GUDVIB_DEMO'),
 );
 
-class DemoBanner extends StatelessWidget {
-  const DemoBanner({super.key});
+/// Thin strip under every screen: it labels the demo without altering the
+/// design of the screens themselves.
+class DemoFrame extends StatelessWidget {
+  const DemoFrame({super.key, required this.child});
+
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      color: scheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.m,
-          vertical: Spacing.s / 2,
+    return Column(
+      children: [
+        Expanded(child: child),
+        Material(
+          color: BrandColors.night,
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              width: double.infinity,
+              child: Text(
+                AppLocalizations.of(context).demoBanner,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 10),
+              ),
+            ),
+          ),
         ),
-        child: Text(
-          AppLocalizations.of(context).demoBanner,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: scheme.onPrimaryContainer),
-        ),
-      ),
+      ],
     );
   }
 }

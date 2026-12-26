@@ -22,10 +22,10 @@ final serverStatusProvider = FutureProvider.autoDispose<ServerStatus>(
     final api = ref.watch(apiClientProvider);
     if (api == null) return ServerStatus.notConfigured;
     final version = await ref.watch(appVersionProvider.future);
-    final body = await api.getJson('meta/compatibility', {
-      'platform': _platform,
-      'version': version,
-    });
+    final body = await api.getJson(
+      'meta/compatibility',
+      query: {'platform': _platform, 'version': version},
+    );
     return switch (body) {
       {'supported': false} => ServerStatus.updateRequired,
       {'supported': true, 'updateAvailable': true} =>

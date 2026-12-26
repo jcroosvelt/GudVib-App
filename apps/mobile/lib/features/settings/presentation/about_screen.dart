@@ -47,14 +47,11 @@ class AboutScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: Spacing.l),
         children: [
           Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(Spacing.l),
-              child: Image.asset(
-                'assets/brand/icon.png',
-                width: 112,
-                height: 112,
-                semanticLabel: 'GudVib',
-              ),
+            child: Image.asset(
+              'assets/brand/mark.png',
+              width: 112,
+              height: 112,
+              semanticLabel: 'GudVib',
             ),
           ),
           const SizedBox(height: Spacing.m),

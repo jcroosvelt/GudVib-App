@@ -23,55 +23,101 @@ class CallsScreen extends ConsumerWidget {
       );
     }
     final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
+    final scheme = theme.colorScheme;
+    const bold = TextStyle(fontWeight: FontWeight.w800, fontSize: 16);
     return ListView(
-      padding: const EdgeInsets.only(bottom: Spacing.m),
+      padding: const EdgeInsets.only(top: 34, bottom: Spacing.m),
       children: [
-        const DemoBanner(),
-        const SizedBox(height: Spacing.l),
-        Icon(Icons.phone_in_talk, size: 96, color: primary),
-        const SizedBox(height: Spacing.m),
+        Center(
+          // The picture has a light background: dark theme uses the icon.
+          child: theme.brightness == Brightness.light
+              ? Image.asset(
+                  'assets/demo/call.png',
+                  width: 230,
+                  height: 121,
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                )
+              : Icon(Icons.phone_in_talk, size: 110, color: scheme.primary),
+        ),
+        const SizedBox(height: Spacing.s),
         Text(
           l10n.stayConnected,
           textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
+          style: bold.copyWith(fontSize: 21),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 6),
+          child: Text(
+            l10n.stayConnectedBody,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 15),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.xl,
-            vertical: Spacing.s,
-          ),
-          child: Text(l10n.stayConnectedBody, textAlign: TextAlign.center),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.xl,
-            vertical: Spacing.s,
-          ),
+          padding: const EdgeInsets.fromLTRB(36, Spacing.s, 36, Spacing.m),
           child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(50),
+              textStyle: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             onPressed: () => comingSoon(context),
             icon: const Icon(Icons.call),
             label: Text(l10n.newCall),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(Spacing.m),
-          child: Text(l10n.recentCalls, style: theme.textTheme.titleSmall),
+          padding: const EdgeInsets.only(left: Spacing.m, right: Spacing.s),
+          child: Row(
+            children: [
+              Expanded(child: Text(l10n.recentCalls, style: bold)),
+              TextButton.icon(
+                iconAlignment: IconAlignment.end,
+                onPressed: () => comingSoon(context),
+                icon: const Icon(Icons.chevron_right, size: 20),
+                label: Text(l10n.seeAll),
+              ),
+            ],
+          ),
         ),
         for (final call in Demo.calls)
           ListTile(
-            leading: Avatar(call.name, group: call.name.startsWith('Groupe')),
-            title: Text(
+            leading: Avatar(
               call.name,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              radius: 24,
+              group: call.name.startsWith('Groupe'),
             ),
-            subtitle: Text(call.when),
+            title: Text(call.name, style: bold.copyWith(fontSize: 15)),
+            subtitle: Row(
+              children: [
+                Icon(
+                  call.video ? Icons.videocam : Icons.call,
+                  size: 16,
+                  color: scheme.outline,
+                ),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    call.detail,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             trailing: IconButton(
               tooltip: call.video ? l10n.videoCall : l10n.audioCall,
-              color: primary,
-              icon: Icon(call.video ? Icons.videocam : Icons.call),
+              color: scheme.primary,
+              icon: Icon(
+                call.video ? Icons.videocam_outlined : Icons.call,
+                size: 27,
+              ),
               onPressed: () => comingSoon(context),
             ),
           ),

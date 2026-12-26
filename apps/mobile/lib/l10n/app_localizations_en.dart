@@ -170,7 +170,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stayConnected => 'Stay connected';
 
   @override
-  String get stayConnectedBody => 'Call your friends and family';
+  String get stayConnectedBody => 'Call your friends and family for free';
 
   @override
   String get newCall => 'New call';
@@ -191,7 +191,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfile => 'Edit profile';
 
   @override
-  String get memberSince => 'Member since 12 January 2026';
+  String get memberSince => 'Member since 1 Jan 2026';
 
   @override
   String get account => 'Account';
@@ -215,4 +215,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String memberCount(int count) {
     return '$count members';
   }
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get noPhoneNumber => 'No phone number needed.';
+
+  @override
+  String get signInNotConfigured => 'Sign-in is not set up in this build yet.';
+
+  @override
+  String get signInFailed => 'Sign-in failed. Try again.';
+
+  @override
+  String get usernameTitle => 'Choose a username';
+
+  @override
+  String get usernameIntro =>
+      'People will find you with this username, no phone number needed.';
+
+  @override
+  String get usernameLabel => 'Username';
+
+  @override
+  String get displayNameLabel => 'Display name';
+
+  @override
+  String get usernameRules =>
+      '3 to 30 characters: unaccented letters, digits, “_” and “.”. Starts with a letter.';
+
+  @override
+  String get usernameAvailable => 'This username is available.';
+
+  @override
+  String get usernameTaken => 'This username is taken.';
+
+  @override
+  String get usernameReserved => 'This username is reserved.';
+
+  @override
+  String get usernameInvalid =>
+      'Invalid username: 3 to 30 unaccented letters, digits, “_” or “.”, starting with a letter.';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get newMessage => 'New message';
+
+  @override
+  String get searchPeople => 'Name or @username';
+
+  @override
+  String get newGroup => 'New group';
+
+  @override
+  String get addContact => 'Add by username';
+
+  @override
+  String get yourContacts => 'Your contacts';
+
+  @override
+  String get nobodyFound => 'No contact found.';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get emoji => 'Emoji';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get media => 'Media';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get noMedia => 'No media';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get more => 'More options';
+
+  @override
+  String get pinned => 'Pinned';
 }

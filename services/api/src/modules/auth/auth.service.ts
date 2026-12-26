@@ -1,0 +1,183 @@
+import { ForbiddenException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type pg from 'pg';
+import { PG_POOL } from '../../database/pg-pool.token.js';
+import type { GoogleSignInBody, SessionResponse } from './dto.js';
+import { GOOGLE_VERIFIER, type GoogleVerifier } from './google-verifier.js';
+import { ProfileService } from './profile.service.js';
+import { ACCESS_TOKEN_SECONDS, TokenService } from './token.service.js';
+
+const SESSION_DAYS = 30;
+
+interface Account {
+  id: string;
+  status: string;
+  security_version: number;
+}
+
+@Injectable()
+export class AuthService {
+  constructor(
+    @Inject(PG_POOL) private readonly pool: pg.Pool,
+    @Inject(GOOGLE_VERIFIER) private readonly google: GoogleVerifier,
+    @Inject(TokenService) private readonly tokens: TokenService,
+    @Inject(ProfileService) private readonly profiles: ProfileService,
+  ) {}
+
+  async signInWithGoogle(body: GoogleSignInBody): Promise<SessionResponse> {
+    this.tokens.assertConfigured();
+    const identity = await this.google.verify(body.idToken);
+    const signIn = () =>
+      this.transaction(async (db) => {
+        const account = await this.findOrCreate(db, identity.subject);
+        if (account.status !== 'active') throw new ForbiddenException();
+        const deviceId = await this.device(db, account.id, body);
+        const session = await this.openSession(db, account, deviceId, randomUUID());
+        await db.query(
+          `INSERT INTO security_events (user_id, event_code) VALUES ($1, 'auth.signed_in')`,
+          [account.id],
+        );
+        return { ...session, suggestedName: identity.name };
+      });
+    try {
+      return await signIn();
+    } catch (error) {
+      // Two first sign-ins raced: the other one created the account.
+      if ((error as { code?: string }).code === '23505') return signIn();
+      throw error;
+    }
+  }
+
+  /** Rotates the refresh token. Replaying an old one ends the whole session. */
+  async refresh(refreshToken: string): Promise<SessionResponse> {
+    this.tokens.assertConfigured();
+    const result = await this.transaction(async (db) => {
+      const { rows } = await db.query<
+        Account & {
+          session_id: string;
+          family_id: string;
+          device_id: string;
+          rotated: boolean;
+          dead: boolean;
+        }
+      >(
+        `SELECT u.id, u.status, u.security_version, s.id AS session_id, s.family_id,
+                s.device_id, s.rotated_at IS NOT NULL AS rotated,
+                (s.revoked_at IS NOT NULL OR s.expires_at <= now()
+                 OR d.status = 'revoked') AS dead
+           FROM device_sessions s
+           JOIN users u ON u.id = s.user_id
+           JOIN user_devices d ON d.id = s.device_id
+          WHERE s.refresh_token_hash = $1
+          FOR UPDATE OF s`,
+        [this.tokens.hashRefresh(refreshToken)],
+      );
+      const row = rows[0];
+      if (!row || row.dead || row.status !== 'active') return null;
+      if (row.rotated) {
+        // Committed before the caller is rejected.
+        await this.revoke(db, row.family_id);
+        await db.query(
+          `INSERT INTO security_events (user_id, event_code) VALUES ($1, 'auth.refresh_reused')`,
+          [row.id],
+        );
+        return null;
+      }
+      await db.query('UPDATE device_sessions SET rotated_at = now() WHERE id = $1', [
+        row.session_id,
+      ]);
+      return this.openSession(db, row, row.device_id, row.family_id);
+    });
+    if (!result) throw new UnauthorizedException();
+    return { ...result, suggestedName: null };
+  }
+
+  async signOut(sessionId: string): Promise<void> {
+    await this.revoke(this.pool, sessionId);
+  }
+
+  private async revoke(db: pg.Pool | pg.PoolClient, familyId: string): Promise<void> {
+    await db.query(
+      'UPDATE device_sessions SET revoked_at = now() WHERE family_id = $1 AND revoked_at IS NULL',
+      [familyId],
+    );
+  }
+
+  private async findOrCreate(db: pg.PoolClient, subject: string): Promise<Account> {
+    const existing = await db.query<Account>(
+      `SELECT u.id, u.status, u.security_version
+         FROM auth_identities a JOIN users u ON u.id = a.user_id
+        WHERE a.provider = 'google' AND a.provider_subject = $1`,
+      [subject],
+    );
+    if (existing.rows[0]) return existing.rows[0];
+    const { rows } = await db.query<Account>(
+      'INSERT INTO users DEFAULT VALUES RETURNING id, status, security_version',
+    );
+    const account = rows[0]!;
+    await db.query(
+      `INSERT INTO auth_identities (user_id, provider, provider_subject)
+       VALUES ($1, 'google', $2)`,
+      [account.id, subject],
+    );
+    await db.query('INSERT INTO user_privacy_settings (user_id) VALUES ($1)', [account.id]);
+    await db.query('INSERT INTO notification_preferences (user_id) VALUES ($1)', [account.id]);
+    return account;
+  }
+
+  private async device(db: pg.PoolClient, userId: string, body: GoogleSignInBody): Promise<string> {
+    if (body.deviceId) {
+      const known = await db.query(
+        `SELECT 1 FROM user_devices WHERE id = $1 AND user_id = $2 AND status <> 'revoked'`,
+        [body.deviceId, userId],
+      );
+      if (known.rowCount) return body.deviceId;
+    }
+    const { rows } = await db.query<{ id: string }>(
+      'INSERT INTO user_devices (user_id, platform) VALUES ($1, $2) RETURNING id',
+      [userId, body.platform],
+    );
+    return rows[0]!.id;
+  }
+
+  private async openSession(
+    db: pg.PoolClient,
+    account: Account,
+    deviceId: string,
+    familyId: string,
+  ): Promise<Omit<SessionResponse, 'suggestedName'>> {
+    const refresh = this.tokens.newRefresh();
+    await db.query(
+      `INSERT INTO device_sessions (user_id, device_id, family_id, refresh_token_hash, expires_at)
+       VALUES ($1, $2, $3, $4, now() + make_interval(days => $5))`,
+      [account.id, deviceId, familyId, refresh.hash, SESSION_DAYS],
+    );
+    return {
+      accessToken: await this.tokens.signAccess({
+        userId: account.id,
+        sessionId: familyId,
+        deviceId,
+        securityVersion: account.security_version,
+      }),
+      expiresIn: ACCESS_TOKEN_SECONDS,
+      refreshToken: refresh.token,
+      deviceId,
+      profile: await this.profiles.find(account.id, db),
+    };
+  }
+
+  private async transaction<T>(work: (db: pg.PoolClient) => Promise<T>): Promise<T> {
+    const db = await this.pool.connect();
+    try {
+      await db.query('BEGIN');
+      const result = await work(db);
+      await db.query('COMMIT');
+      return result;
+    } catch (error) {
+      await db.query('ROLLBACK');
+      throw error;
+    } finally {
+      db.release();
+    }
+  }
+}

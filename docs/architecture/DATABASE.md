@@ -172,7 +172,7 @@ erDiagram
 | user_id | uuid | non |  | users (CASCADE) |
 | platform | text | non |  |  |
 | display_name | text | oui |  |  |
-| identity_public_key | bytea | non |  |  |
+| identity_public_key | bytea | oui |  |  |
 | status | text | non | `'pending'::text` |  |
 | last_active_on | date | oui |  |  |
 | revoked_at | timestamp with time zone | oui |  |  |

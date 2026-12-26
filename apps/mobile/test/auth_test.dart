@@ -1,0 +1,154 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/core/network/api_client.dart';
+import 'package:gudvib/features/auth/data/auth_repository.dart';
+import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/fakes.dart';
+import 'support/pump.dart';
+
+http.Response _json(Object body, [int status = 200]) =>
+    http.Response(jsonEncode(body), status);
+
+Map<String, Object?> _session(int n, {Object? profile}) => {
+  'accessToken': 'access-$n',
+  'refreshToken': 'refresh-$n',
+  'deviceId': 'device-1',
+  'expiresIn': 900,
+  'profile': profile,
+  'suggestedName': 'Marie',
+};
+
+RemoteAuthRepository _repository(
+  MemoryStore store,
+  Future<http.Response> Function(http.Request) handler,
+) => RemoteAuthRepository(
+  api: ApiClient(MockClient(handler), Uri.parse('https://api.example.test')),
+  google: FakeGoogle(),
+  store: store,
+  platform: 'android',
+);
+
+void main() {
+  test('keeps only the refresh token and device id', () async {
+    final store = MemoryStore();
+    final repository = _repository(store, (request) async {
+      expect(request.url.path, '/v1/auth/google');
+      expect(jsonDecode(request.body), {
+        'idToken': 'google-id-token',
+        'platform': 'android',
+      });
+      return _json(_session(1));
+    });
+    final session = await repository.signInWithGoogle();
+    expect(session.account, isNull);
+    expect(session.suggestedName, 'Marie');
+    expect(store.values.values, ['refresh-1', 'device-1']);
+  });
+
+  test('renews an expired access token once, then retries', () async {
+    final store = MemoryStore()..values['gudvib.refresh'] = 'refresh-1';
+    var rotations = 0;
+    final repository = _repository(store, (request) async {
+      if (request.url.path == '/v1/auth/refresh') {
+        rotations++;
+        return _json(_session(rotations + 1));
+      }
+      return request.headers['authorization'] == 'Bearer access-2'
+          ? _json({'available': false, 'reason': 'taken'})
+          : _json({}, 401);
+    });
+    expect(await repository.checkUsername('marie'), UsernameStatus.taken);
+    expect(rotations, 1);
+  });
+
+  test('forgets a session the server no longer accepts', () async {
+    final store = MemoryStore()..values['gudvib.refresh'] = 'old';
+    final repository = _repository(store, (_) async => _json({}, 401));
+    expect(await repository.restore(), isNull);
+    expect(store.values, isEmpty);
+  });
+
+  test('keeps the session when the server is unreachable', () async {
+    final store = MemoryStore()..values['gudvib.refresh'] = 'keep';
+    final repository = _repository(
+      store,
+      (_) async => throw http.ClientException('offline'),
+    );
+    await expectLater(
+      repository.restore(),
+      throwsA(
+        isA<AuthFailure>().having(
+          (e) => e.reason,
+          'reason',
+          AuthFailureReason.offline,
+        ),
+      ),
+    );
+    expect(store.values['gudvib.refresh'], 'keep');
+  });
+
+  testWidgets('a build without configuration says so', (tester) async {
+    await pumpApp(tester, signedIn: false);
+    expect(
+      find.text('La connexion n’est pas encore configurée dans cette version.'),
+      findsOneWidget,
+    );
+    final button = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text('Continuer avec Google'),
+        matching: find.byWidgetPredicate((w) => w is FilledButton),
+      ),
+    );
+    expect(button.onPressed, isNull);
+  });
+
+  testWidgets('signs in, chooses a username and signs out', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, demo: true);
+    await tester.tap(find.text('Continuer avec Google'));
+    await tester.pumpAndSettle();
+
+    Future<void> type(String value) async {
+      await tester.enterText(find.byType(TextField).first, value);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+    }
+
+    FilledButton next() =>
+        tester.widget(find.widgetWithText(FilledButton, 'Continuer'));
+
+    await type('marie');
+    expect(find.text('Ce pseudo est déjà pris.'), findsOneWidget);
+    expect(next().onPressed, isNull);
+    await type('1a');
+    expect(find.textContaining('Pseudo non valide'), findsOneWidget);
+    await type('nouveau.pseudo');
+    expect(find.text('Ce pseudo est disponible.'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Continuer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Marie Dérilus'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Ouvrir le menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('@nouveau.pseudo'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Se déconnecter'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(Drawer),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.tap(find.text('Se déconnecter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continuer avec Google'), findsOneWidget);
+  });
+}

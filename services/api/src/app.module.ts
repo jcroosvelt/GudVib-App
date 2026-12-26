@@ -5,6 +5,13 @@ import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './modules/health/health.controller.js';
+import { AccountController } from './modules/auth/account.controller.js';
+import { AuthController } from './modules/auth/auth.controller.js';
+import { AuthGuard } from './modules/auth/auth.guard.js';
+import { AuthService } from './modules/auth/auth.service.js';
+import { GOOGLE_VERIFIER, GoogleVerifier } from './modules/auth/google-verifier.js';
+import { ProfileService } from './modules/auth/profile.service.js';
+import { TokenService } from './modules/auth/token.service.js';
 import { MetaController } from './modules/meta/meta.controller.js';
 
 @Module({
@@ -17,7 +24,18 @@ import { MetaController } from './modules/meta/meta.controller.js';
       useFactory: (env: Env) => [{ ttl: 60_000, limit: env.RATE_LIMIT_PER_MINUTE }],
     }),
   ],
-  controllers: [HealthController, MetaController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  controllers: [HealthController, MetaController, AuthController, AccountController],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    {
+      provide: GOOGLE_VERIFIER,
+      inject: [ENV],
+      useFactory: (env: Env) => new GoogleVerifier(env.GOOGLE_CLIENT_IDS),
+    },
+    TokenService,
+    AuthService,
+    ProfileService,
+    AuthGuard,
+  ],
 })
 export class AppModule {}

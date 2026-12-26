@@ -4,9 +4,12 @@ import 'package:gudvib/app/app.dart';
 import 'package:gudvib/core/config/app_config.dart';
 import 'package:gudvib/core/network/api_client.dart';
 import 'package:gudvib/demo/demo_mode.dart';
+import 'package:gudvib/features/auth/auth_controller.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import 'fakes.dart';
 
 /// Starts the whole app with a fake HTTP transport (tests only).
 Future<void> pumpApp(
@@ -15,6 +18,7 @@ Future<void> pumpApp(
   Uri? apiBaseUrl,
   http.Client? client,
   bool demo = false,
+  bool signedIn = true,
 }) async {
   PackageInfo.setMockInitialValues(
     appName: 'GudVib',
@@ -28,6 +32,8 @@ Future<void> pumpApp(
       overrides: [
         apiBaseUrlProvider.overrideWithValue(apiBaseUrl),
         demoModeProvider.overrideWithValue(demo),
+        if (!demo && signedIn)
+          authRepositoryProvider.overrideWithValue(SignedInRepository()),
         if (client != null) httpClientProvider.overrideWithValue(client),
       ],
       child: GudVibApp(locale: locale),

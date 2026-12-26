@@ -1,6 +1,6 @@
 /// Fictitious content, shown only when the app is built with
 /// `--dart-define=GUDVIB_DEMO=true`. Nothing here comes from or goes to a
-/// server; each screen says so with a banner.
+/// server; a strip at the bottom of every screen says so.
 library;
 
 enum MessageKind { text, photo, voice }
@@ -30,6 +30,7 @@ class DemoChat {
     this.members = 0,
     this.pinned = false,
     this.online = false,
+    this.read = false,
   });
 
   final String id;
@@ -41,22 +42,65 @@ class DemoChat {
   final int members;
   final bool pinned;
   final bool online;
+
+  /// Our last message has been read.
+  final bool read;
+}
+
+class DemoContact {
+  const DemoContact(this.id, this.name, this.username);
+
+  final String id;
+  final String name;
+  final String username;
 }
 
 class DemoCall {
-  const DemoCall(this.name, this.when, {this.video = false});
+  const DemoCall(this.name, this.detail, {this.video = false});
 
   final String name;
-  final String when;
+  final String detail;
   final bool video;
 }
 
 abstract final class Demo {
   static const myName = 'Alex Démo';
   static const myUsername = '@alexdemo';
-  static const myBio = 'Journaliste • Entrepreneur • Passionné de technologie';
+  static const myBio = 'Compte de démonstration';
 
-  static const contacts = ['Marie', 'Jean', 'Sophia', 'Richard'];
+  /// Drawn placeholder pictures, by display name.
+  static const photos = {
+    myName: 'me',
+    'Marie': 'marie',
+    'Marie Dérilus': 'marie',
+    'Jean': 'jean',
+    'Jean Baptiste': 'jean',
+    'Sophia': 'sophia',
+    'Sophia Joseph': 'sophia',
+    'Richard': 'david',
+    'Richard Louis': 'david',
+    'David Pierre': 'david',
+    'La Famille': 'famille',
+    'Amis de la plage': 'jacmel',
+    'Groupe Études': 'etudes',
+    'Business & Projets': 'business',
+  };
+
+  static String? photo(String name) {
+    final file = photos[name];
+    return file == null ? null : 'assets/demo/$file.jpg';
+  }
+
+  /// Shown with an unseen status.
+  static const statusNames = ['Marie', 'Jean', 'Sophia', 'Richard'];
+
+  static const contacts = [
+    DemoContact('david', 'David Pierre', 'davidp'),
+    DemoContact('jean', 'Jean Baptiste', 'jeanb'),
+    DemoContact('marie', 'Marie Dérilus', 'marie'),
+    DemoContact('richard', 'Richard Louis', 'rich'),
+    DemoContact('sophia', 'Sophia Joseph', 'sophia.j'),
+  ];
 
   static const chats = [
     DemoChat(
@@ -67,6 +111,7 @@ abstract final class Demo {
       unread: 2,
       online: true,
     ),
+    // Shown with the group icon, as in the mock-up.
     DemoChat(
       'famille',
       'La Famille',
@@ -74,18 +119,18 @@ abstract final class Demo {
       '13:50',
       unread: 1,
       group: true,
-      members: 12,
+      members: 128,
       pinned: true,
     ),
     DemoChat(
       'jacmel',
-      'Amis de Jacmel',
+      'Amis de la plage',
       'Super ! 👌',
       '12:18',
       group: true,
       members: 74,
     ),
-    DemoChat('david', 'David Pierre', 'Merci bro !', '11:45'),
+    DemoChat('david', 'David Pierre', 'Merci bro !', '11:45', read: true),
     DemoChat(
       'etudes',
       'Groupe Études',
@@ -93,6 +138,37 @@ abstract final class Demo {
       'Hier',
       group: true,
       members: 56,
+    ),
+  ];
+
+  /// Groups tab: the badge is the unread count shown in the mock-up.
+  static const groups = [
+    DemoChat(
+      'famille',
+      'La Famille',
+      '',
+      '',
+      group: true,
+      members: 128,
+      pinned: true,
+    ),
+    DemoChat(
+      'jacmel',
+      'Amis de la plage',
+      '',
+      '',
+      group: true,
+      members: 74,
+      unread: 3,
+    ),
+    DemoChat('etudes', 'Groupe Études', '', '', group: true, members: 56),
+    DemoChat(
+      'business',
+      'Business & Projets',
+      '',
+      '',
+      group: true,
+      members: 32,
     ),
   ];
 

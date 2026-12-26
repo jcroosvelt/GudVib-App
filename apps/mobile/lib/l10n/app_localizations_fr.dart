@@ -173,7 +173,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stayConnected => 'Restez connecté';
 
   @override
-  String get stayConnectedBody => 'Appelez vos amis et votre famille';
+  String get stayConnectedBody =>
+      'Appelez vos amis et votre famille gratuitement';
 
   @override
   String get newCall => 'Nouvel appel';
@@ -194,7 +195,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get editProfile => 'Modifier le profil';
 
   @override
-  String get memberSince => 'Membre depuis le 12 janvier 2026';
+  String get memberSince => 'Membre depuis le 1 janv. 2026';
 
   @override
   String get account => 'Compte';
@@ -218,4 +219,98 @@ class AppLocalizationsFr extends AppLocalizations {
   String memberCount(int count) {
     return '$count membres';
   }
+
+  @override
+  String get continueWithGoogle => 'Continuer avec Google';
+
+  @override
+  String get noPhoneNumber => 'Aucun numéro de téléphone demandé.';
+
+  @override
+  String get signInNotConfigured =>
+      'La connexion n’est pas encore configurée dans cette version.';
+
+  @override
+  String get signInFailed => 'La connexion a échoué. Réessayez.';
+
+  @override
+  String get usernameTitle => 'Choisissez un pseudo';
+
+  @override
+  String get usernameIntro =>
+      'Les autres vous trouveront avec ce pseudo, sans numéro de téléphone.';
+
+  @override
+  String get usernameLabel => 'Pseudo';
+
+  @override
+  String get displayNameLabel => 'Nom affiché';
+
+  @override
+  String get usernameRules =>
+      '3 à 30 caractères : lettres sans accent, chiffres, « _ » et « . ». Commence par une lettre.';
+
+  @override
+  String get usernameAvailable => 'Ce pseudo est disponible.';
+
+  @override
+  String get usernameTaken => 'Ce pseudo est déjà pris.';
+
+  @override
+  String get usernameReserved => 'Ce pseudo est réservé.';
+
+  @override
+  String get usernameInvalid =>
+      'Pseudo non valide : 3 à 30 lettres sans accent, chiffres, « _ » ou « . », en commençant par une lettre.';
+
+  @override
+  String get continueLabel => 'Continuer';
+
+  @override
+  String get newMessage => 'Nouveau message';
+
+  @override
+  String get searchPeople => 'Nom ou @pseudo';
+
+  @override
+  String get newGroup => 'Nouveau groupe';
+
+  @override
+  String get addContact => 'Ajouter par pseudo';
+
+  @override
+  String get yourContacts => 'Vos contacts';
+
+  @override
+  String get nobodyFound => 'Aucun contact trouvé.';
+
+  @override
+  String get search => 'Rechercher';
+
+  @override
+  String get camera => 'Appareil photo';
+
+  @override
+  String get emoji => 'Émoticônes';
+
+  @override
+  String get seeAll => 'Tout voir';
+
+  @override
+  String get media => 'Médias';
+
+  @override
+  String get about => 'À propos';
+
+  @override
+  String get noMedia => 'Aucun média';
+
+  @override
+  String get changePhoto => 'Changer la photo';
+
+  @override
+  String get more => 'Plus d’options';
+
+  @override
+  String get pinned => 'Épinglé';
 }

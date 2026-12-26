@@ -410,7 +410,7 @@ abstract class AppLocalizations {
   /// No description provided for @stayConnectedBody.
   ///
   /// In fr, this message translates to:
-  /// **'Appelez vos amis et votre famille'**
+  /// **'Appelez vos amis et votre famille gratuitement'**
   String get stayConnectedBody;
 
   /// No description provided for @newCall.
@@ -452,7 +452,7 @@ abstract class AppLocalizations {
   /// No description provided for @memberSince.
   ///
   /// In fr, this message translates to:
-  /// **'Membre depuis le 12 janvier 2026'**
+  /// **'Membre depuis le 1 janv. 2026'**
   String get memberSince;
 
   /// No description provided for @account.
@@ -496,6 +496,186 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count} membres'**
   String memberCount(int count);
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @noPhoneNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun numéro de téléphone demandé.'**
+  String get noPhoneNumber;
+
+  /// No description provided for @signInNotConfigured.
+  ///
+  /// In fr, this message translates to:
+  /// **'La connexion n’est pas encore configurée dans cette version.'**
+  String get signInNotConfigured;
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La connexion a échoué. Réessayez.'**
+  String get signInFailed;
+
+  /// No description provided for @usernameTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un pseudo'**
+  String get usernameTitle;
+
+  /// No description provided for @usernameIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les autres vous trouveront avec ce pseudo, sans numéro de téléphone.'**
+  String get usernameIntro;
+
+  /// No description provided for @usernameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pseudo'**
+  String get usernameLabel;
+
+  /// No description provided for @displayNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom affiché'**
+  String get displayNameLabel;
+
+  /// No description provided for @usernameRules.
+  ///
+  /// In fr, this message translates to:
+  /// **'3 à 30 caractères : lettres sans accent, chiffres, « _ » et « . ». Commence par une lettre.'**
+  String get usernameRules;
+
+  /// No description provided for @usernameAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce pseudo est disponible.'**
+  String get usernameAvailable;
+
+  /// No description provided for @usernameTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce pseudo est déjà pris.'**
+  String get usernameTaken;
+
+  /// No description provided for @usernameReserved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce pseudo est réservé.'**
+  String get usernameReserved;
+
+  /// No description provided for @usernameInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pseudo non valide : 3 à 30 lettres sans accent, chiffres, « _ » ou « . », en commençant par une lettre.'**
+  String get usernameInvalid;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer'**
+  String get continueLabel;
+
+  /// No description provided for @newMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau message'**
+  String get newMessage;
+
+  /// No description provided for @searchPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom ou @pseudo'**
+  String get searchPeople;
+
+  /// No description provided for @newGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau groupe'**
+  String get newGroup;
+
+  /// No description provided for @addContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter par pseudo'**
+  String get addContact;
+
+  /// No description provided for @yourContacts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos contacts'**
+  String get yourContacts;
+
+  /// No description provided for @nobodyFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun contact trouvé.'**
+  String get nobodyFound;
+
+  /// No description provided for @search.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get search;
+
+  /// No description provided for @camera.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareil photo'**
+  String get camera;
+
+  /// No description provided for @emoji.
+  ///
+  /// In fr, this message translates to:
+  /// **'Émoticônes'**
+  String get emoji;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get seeAll;
+
+  /// No description provided for @media.
+  ///
+  /// In fr, this message translates to:
+  /// **'Médias'**
+  String get media;
+
+  /// No description provided for @about.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos'**
+  String get about;
+
+  /// No description provided for @noMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun média'**
+  String get noMedia;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo'**
+  String get changePhoto;
+
+  /// No description provided for @more.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d’options'**
+  String get more;
+
+  /// No description provided for @pinned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épinglé'**
+  String get pinned;
 }
 
 class _AppLocalizationsDelegate

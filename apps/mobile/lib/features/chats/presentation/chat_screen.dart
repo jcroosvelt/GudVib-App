@@ -1,25 +1,29 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/coming_soon.dart';
 import '../../../demo/demo_data.dart';
-import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// A conversation in demo mode. Typed messages stay in memory and are lost
 /// when the screen closes.
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.chat});
+  const ChatScreen({super.key, required this.chat, this.isNew = false});
 
   final DemoChat chat;
+
+  /// Opened from the contacts with no earlier message.
+  final bool isNew;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  final _messages = [...Demo.messages];
+  late final _messages = <DemoMessage>[if (!widget.isNew) ...Demo.messages];
   final _input = TextEditingController();
 
   @override
@@ -40,15 +44,26 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final chat = widget.chat;
+
+    Widget action(IconData icon, String tooltip) => IconButton(
+      tooltip: tooltip,
+      color: scheme.primary,
+      icon: Icon(icon, size: 28),
+      onPressed: () => comingSoon(context),
+    );
+
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 66,
         titleSpacing: 0,
-        backgroundColor: theme.colorScheme.surface,
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
         title: Row(
           children: [
-            Avatar(chat.name, radius: 20, group: chat.group),
-            const SizedBox(width: Spacing.s),
+            Avatar(chat.name, radius: 22, group: chat.group),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,8 +71,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   Text(
                     chat.name,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   Text(
@@ -66,7 +82,10 @@ class _ChatScreenState extends State<ChatScreen> {
                         : chat.online
                         ? l10n.online
                         : '',
-                    style: theme.textTheme.labelSmall,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -74,70 +93,78 @@ class _ChatScreenState extends State<ChatScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            tooltip: l10n.videoCall,
-            color: theme.colorScheme.primary,
-            icon: const Icon(Icons.videocam),
-            onPressed: () => comingSoon(context),
-          ),
-          IconButton(
-            tooltip: l10n.audioCall,
-            color: theme.colorScheme.primary,
-            icon: const Icon(Icons.call),
-            onPressed: () => comingSoon(context),
-          ),
+          action(Icons.videocam_outlined, l10n.videoCall),
+          action(Icons.call_outlined, l10n.audioCall),
+          const SizedBox(width: Spacing.s),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            const DemoBanner(),
-            Expanded(
-              child: ListView.builder(
-                reverse: true,
-                padding: const EdgeInsets.all(Spacing.m),
-                itemCount: _messages.length,
-                itemBuilder: (context, index) =>
-                    _Bubble(_messages[_messages.length - 1 - index]),
+      body: CustomPaint(
+        painter: _Doodles(scheme.onSurface.withValues(alpha: 0.05)),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView.builder(
+                  reverse: true,
+                  padding: const EdgeInsets.all(14),
+                  itemCount: _messages.length,
+                  itemBuilder: (context, index) =>
+                      _Bubble(_messages[_messages.length - 1 - index]),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(Spacing.s),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _input,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      minLines: 1,
-                      maxLines: 4,
-                      decoration: InputDecoration(
-                        hintText: l10n.writeMessage,
-                        filled: true,
-                        isDense: true,
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide.none,
-                          borderRadius: BorderRadius.circular(Spacing.l),
-                        ),
-                        suffixIcon: IconButton(
-                          tooltip: l10n.attach,
-                          icon: const Icon(Icons.attach_file),
-                          onPressed: () => comingSoon(context),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Material(
+                        color: scheme.surfaceContainerLowest,
+                        elevation: 1,
+                        borderRadius: BorderRadius.circular(28),
+                        child: Row(
+                          children: [
+                            IconButton(
+                              tooltip: l10n.emoji,
+                              icon: const Icon(Icons.sentiment_satisfied_alt),
+                              onPressed: () => comingSoon(context),
+                            ),
+                            Expanded(
+                              child: TextField(
+                                controller: _input,
+                                textInputAction: TextInputAction.send,
+                                onSubmitted: (_) => _send(),
+                                minLines: 1,
+                                maxLines: 4,
+                                decoration: InputDecoration(
+                                  hintText: l10n.writeMessage,
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: l10n.attach,
+                              icon: const Icon(Icons.attach_file),
+                              onPressed: () => comingSoon(context),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: Spacing.s),
-                  IconButton.filled(
-                    tooltip: l10n.send,
-                    icon: const Icon(Icons.send),
-                    onPressed: _send,
-                  ),
-                ],
+                    const SizedBox(width: Spacing.s),
+                    IconButton.filled(
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size(52, 52),
+                      ),
+                      tooltip: l10n.send,
+                      icon: const Icon(Icons.send),
+                      onPressed: _send,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -153,42 +180,79 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final mine = message.mine;
-    final background = mine ? scheme.primary : scheme.surfaceContainerHigh;
-    final foreground = mine ? scheme.onPrimary : scheme.onSurface;
-    final content = switch (message.kind) {
-      MessageKind.text => Text(
-        message.text,
-        style: TextStyle(color: foreground, fontSize: 15),
-      ),
-      MessageKind.photo => ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: 220,
-          height: 130,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF3FA9F5), Color(0xFF27C3C9), Color(0xFFF2D9A6)],
+    final text = message.kind == MessageKind.text;
+    final voice = message.kind == MessageKind.voice;
+    final foreground = mine && text ? scheme.onPrimary : scheme.onSurface;
+
+    Widget meta(Color color) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(message.time, style: TextStyle(color: color, fontSize: 11)),
+        if (mine) ...[
+          const SizedBox(width: 3),
+          Icon(Icons.done_all, size: 15, color: color),
+        ],
+      ],
+    );
+
+    final Widget content = switch (message.kind) {
+      MessageKind.text => Wrap(
+        alignment: WrapAlignment.end,
+        crossAxisAlignment: WrapCrossAlignment.end,
+        spacing: 8,
+        children: [
+          Text(
+            message.text,
+            style: TextStyle(
+              color: foreground,
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
             ),
           ),
-          child: const Icon(Icons.beach_access, color: Colors.white, size: 48),
+          meta(mine ? foreground : scheme.onSurfaceVariant),
+        ],
+      ),
+      MessageKind.photo => ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          children: [
+            Image.asset(
+              'assets/demo/beach.jpg',
+              width: 250,
+              height: 140,
+              fit: BoxFit.cover,
+              semanticLabel: message.text,
+            ),
+            Positioned(right: 10, bottom: 6, child: meta(Colors.white)),
+          ],
         ),
       ),
-      MessageKind.voice => Row(
+      MessageKind.voice => Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.play_circle_fill, color: foreground, size: 32),
-          const SizedBox(width: Spacing.s),
-          for (final h in const [8, 16, 12, 22, 14, 24, 10, 18, 12, 20, 8, 14])
-            Container(
-              width: 3,
-              height: h.toDouble(),
-              margin: const EdgeInsets.symmetric(horizontal: 1.5),
-              color: foreground.withValues(alpha: 0.8),
-            ),
-          const SizedBox(width: Spacing.s),
-          Text(message.text, style: TextStyle(color: foreground)),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: scheme.primary,
+                foregroundColor: scheme.onPrimary,
+                child: const Icon(Icons.play_arrow),
+              ),
+              const SizedBox(width: Spacing.s),
+              for (var i = 0; i < 28; i++)
+                Container(
+                  width: 2.5,
+                  height: 6 + 18 * math.sin(i * 1.7).abs(),
+                  margin: const EdgeInsets.symmetric(horizontal: 1),
+                  color: scheme.primary,
+                ),
+              const SizedBox(width: Spacing.s),
+              Text(message.text, style: const TextStyle(fontSize: 12)),
+            ],
+          ),
+          meta(scheme.primary),
         ],
       ),
     };
@@ -196,35 +260,59 @@ class _Bubble extends StatelessWidget {
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 290),
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+        constraints: const BoxConstraints(maxWidth: 300),
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        padding: message.kind == MessageKind.photo
+            ? EdgeInsets.zero
+            : const EdgeInsets.fromLTRB(14, 9, 12, 7),
         decoration: BoxDecoration(
-          color: background,
+          color: voice
+              ? scheme.surfaceContainerLowest
+              : mine
+              ? (text ? scheme.primary : null)
+              : scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(18),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            content,
-            const SizedBox(height: 2),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  message.time,
-                  style: TextStyle(color: foreground, fontSize: 10),
-                ),
-                if (mine) ...[
-                  const SizedBox(width: 3),
-                  Icon(Icons.done_all, size: 14, color: foreground),
-                ],
-              ],
-            ),
-          ],
-        ),
+        child: content,
       ),
     );
   }
+}
+
+/// Faint pattern behind the conversation.
+class _Doodles extends CustomPainter {
+  const _Doodles(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final random = math.Random(7);
+    for (var y = 0.0; y < size.height; y += 34) {
+      for (var x = 0.0; x < size.width; x += 34) {
+        final at = Offset(x + random.nextDouble() * 14, y + random.nextInt(14));
+        switch (random.nextInt(3)) {
+          case 0:
+            canvas.drawCircle(at, 5, paint);
+          case 1:
+            canvas.drawArc(
+              Rect.fromCircle(center: at, radius: 8),
+              random.nextDouble() * 6,
+              3.4,
+              false,
+              paint,
+            );
+          default:
+            canvas.drawLine(at, at + const Offset(8, -6), paint);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Doodles oldDelegate) => oldDelegate.color != color;
 }

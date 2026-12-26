@@ -29,7 +29,11 @@ abstract final class AppTheme {
     ColorScheme.fromSeed(seedColor: BrandColors.royal).copyWith(
       primary: BrandColors.royal,
       onPrimary: Colors.white,
-      surface: const Color(0xFFFAFBFF),
+      surface: const Color(0xFFF9FAFF),
+      surfaceContainerHigh: const Color(0xFFE9EBF7),
+      surfaceContainerLowest: Colors.white,
+      onSurfaceVariant: const Color(0xFF55608A),
+      outlineVariant: const Color(0xFFE3E6F3),
       onSurface: BrandColors.night,
     ),
   );
@@ -60,7 +64,7 @@ abstract final class AppTheme {
         backgroundColor: scheme.surface,
         indicatorColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(color: tabColor(states), size: 26),
+          (states) => IconThemeData(color: tabColor(states), size: 27),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
@@ -68,7 +72,7 @@ abstract final class AppTheme {
             color: tabColor(states),
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w700
-                : FontWeight.w500,
+                : FontWeight.w600,
           ),
         ),
       ),

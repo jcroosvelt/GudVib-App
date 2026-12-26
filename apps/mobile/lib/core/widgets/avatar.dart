@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Initials on a colour derived from the name, until accounts have photos.
+import '../../demo/demo_data.dart';
+
+/// Photo of a demo character, or initials on a colour derived from the name.
 class Avatar extends StatelessWidget {
   const Avatar(
     this.name, {
     super.key,
-    this.radius = 26,
+    this.radius = 28,
     this.group = false,
     this.online = false,
     this.ring = false,
+    this.photo = true,
   });
 
   final String name;
@@ -18,6 +21,9 @@ class Avatar extends StatelessWidget {
 
   /// Coloured ring: an unseen status.
   final bool ring;
+
+  /// False forces the icon or initials.
+  final bool photo;
 
   static const _colors = [
     Color(0xFF0B45E6),
@@ -32,14 +38,18 @@ class Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = name.trim().split(' ').where((w) => w.isNotEmpty).toList();
     final initials = words.take(2).map((w) => w.characters.first).join();
-    final color =
-        _colors[name.codeUnits.fold(0, (a, b) => a + b) % _colors.length];
+    final asset = photo ? Demo.photo(name) : null;
     Widget avatar = CircleAvatar(
       radius: radius,
-      backgroundColor: color,
+      backgroundColor: group
+          ? _colors.first
+          : _colors[name.codeUnits.fold(0, (a, b) => a + b) % _colors.length],
       foregroundColor: Colors.white,
-      child: group
-          ? Icon(Icons.groups, size: radius)
+      backgroundImage: asset == null ? null : AssetImage(asset),
+      child: asset != null
+          ? null
+          : group
+          ? Icon(Icons.groups, size: radius * 1.1)
           : Text(
               initials.toUpperCase(),
               style: TextStyle(
@@ -51,15 +61,23 @@ class Avatar extends StatelessWidget {
     );
     if (ring) {
       avatar = Container(
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.all(2.5),
+        decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.primary,
-            width: 2,
+          gradient: LinearGradient(
+            begin: Alignment.bottomLeft,
+            end: Alignment.topRight,
+            colors: [Color(0xFFFF9A2E), Color(0xFF0B45E6)],
           ),
         ),
-        child: avatar,
+        child: Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Theme.of(context).colorScheme.surface,
+          ),
+          child: avatar,
+        ),
       );
     }
     if (online) {

@@ -4,7 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../demo/demo_data.dart';
 import '../demo/demo_mode.dart';
+import '../features/auth/auth_controller.dart';
+import '../features/auth/presentation/username_screen.dart';
+import '../features/auth/presentation/welcome_screen.dart';
 import '../features/calls/presentation/calls_screen.dart';
+import '../features/contacts/presentation/contacts_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -23,16 +27,55 @@ abstract final class Routes {
   static const about = '/about';
   static const profile = '/profile';
   static const settings = '/settings';
+  static const contacts = '/contacts';
+  static const splash = '/splash';
+  static const welcome = '/welcome';
+  static const username = '/username';
   static String chat(String id) => '/chat/$id';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
   final demo = ref.watch(demoModeProvider);
+  // Re-runs the redirect below whenever the sign-in state changes.
+  final changes = ValueNotifier(0);
+  ref.listen(authProvider, (_, _) => changes.value++);
+  ref.onDispose(changes.dispose);
   final router = GoRouter(
     initialLocation: Routes.chats,
+    refreshListenable: changes,
+    redirect: (context, state) {
+      final here = state.matchedLocation;
+      if (here == Routes.about) return null;
+      final gate = switch (ref.read(authProvider)) {
+        AuthLoading() => Routes.splash,
+        SignedOut() => Routes.welcome,
+        NeedsUsername() => Routes.username,
+        SignedIn() => null,
+      };
+      if (gate == null) {
+        const gates = [Routes.splash, Routes.welcome, Routes.username];
+        return gates.contains(here) ? Routes.chats : null;
+      }
+      // Signing in keeps the welcome screen, with its spinner.
+      if (gate == Routes.splash && here == Routes.welcome) return null;
+      return here == gate ? null : gate;
+    },
     errorBuilder: (context, state) => const _NotFoundScreen(),
     routes: [
       GoRoute(path: '/', redirect: (context, state) => Routes.chats),
+      GoRoute(
+        path: Routes.splash,
+        builder: (context, state) =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      GoRoute(
+        path: Routes.welcome,
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: Routes.username,
+        builder: (context, state) => const UsernameScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             HomeShell(navigationShell: navigationShell),
@@ -51,21 +94,29 @@ final routerProvider = Provider<GoRouter>((ref) {
           builder: (context, state) => const ProfileScreen(),
         ),
         GoRoute(
-          path: Routes.settings,
-          builder: (context, state) => const SettingsScreen(),
+          path: Routes.contacts,
+          builder: (context, state) => const ContactsScreen(),
         ),
         GoRoute(
           path: '/chat/:id',
           builder: (context, state) {
-            final chat = Demo.chats
-                .where((c) => c.id == state.pathParameters['id'])
-                .firstOrNull;
-            return chat == null
+            final id = state.pathParameters['id'];
+            final chat = Demo.chats.where((c) => c.id == id).firstOrNull;
+            if (chat != null) return ChatScreen(chat: chat);
+            final contact = Demo.contacts.where((c) => c.id == id).firstOrNull;
+            return contact == null
                 ? const _NotFoundScreen()
-                : ChatScreen(chat: chat);
+                : ChatScreen(
+                    chat: DemoChat(contact.id, contact.name, '', ''),
+                    isNew: true,
+                  );
           },
         ),
       ],
+      GoRoute(
+        path: Routes.settings,
+        builder: (context, state) => const SettingsScreen(),
+      ),
       GoRoute(
         path: Routes.about,
         builder: (context, state) => const AboutScreen(),

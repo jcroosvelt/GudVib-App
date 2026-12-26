@@ -29,39 +29,35 @@ void main() {
     }
   });
 
-  testWidgets(
-    'side menu lists every entry; only implemented ones are enabled',
-    (tester) async {
-      // Tall surface so the lazy list builds every entry.
-      tester.view.physicalSize = const Size(1200, 4000);
-      tester.view.devicePixelRatio = 2;
-      addTearDown(tester.view.reset);
-      await pumpApp(tester);
-      await tester.tap(find.byTooltip('Ouvrir le menu'));
-      await tester.pumpAndSettle();
+  testWidgets('side menu follows the mock-up; only what exists is enabled', (
+    tester,
+  ) async {
+    // Tall surface so the lazy list builds every entry.
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Ouvrir le menu'));
+    await tester.pumpAndSettle();
 
-      final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
-      expect(tiles.map((tile) => (tile.title! as Text).data), [
-        'Mon profil',
-        'Confidentialité',
-        'Paramètres',
-        'Notifications',
-        'Sécurité',
-        'Appareils connectés',
-        'Stockage',
-        'Aide & Support',
-        'Signalement',
-        'À propos de GudVib',
-        'Se déconnecter',
-      ]);
-      expect(
-        tiles
-            .where((tile) => tile.enabled)
-            .map((tile) => (tile.title! as Text).data),
-        ['À propos de GudVib'],
-      );
-    },
-  );
+    final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
+    expect(tiles.map((tile) => (tile.title! as Text).data), [
+      'Mon profil',
+      'Confidentialité',
+      'Paramètres',
+      'Notifications',
+      'Aide & Support',
+      'À propos de GudVib',
+      'Se déconnecter',
+    ]);
+    // Outside demo mode, only what exists can be tapped.
+    expect(
+      tiles
+          .where((tile) => tile.enabled)
+          .map((tile) => (tile.title! as Text).data),
+      ['Paramètres', 'À propos de GudVib', 'Se déconnecter'],
+    );
+  });
 
   testWidgets('is translated to English', (tester) async {
     await pumpApp(tester, locale: const Locale('en'));

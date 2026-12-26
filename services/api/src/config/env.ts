@@ -26,6 +26,22 @@ const schema = z
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
     PURGE_INTERVAL_SECONDS: z.coerce.number().int().min(0).default(60),
     ENABLE_API_DOCS: flag,
+    /** OAuth client IDs accepted as audience of Google ID tokens. Empty: sign-in is off. */
+    GOOGLE_CLIENT_IDS: z
+      .string()
+      .default('')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean),
+      ),
+    /** Signs access tokens. Absent: sign-in is off. */
+    AUTH_TOKEN_SECRET: z
+      .string()
+      .min(32)
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
   })
   .refine(
     (env) =>

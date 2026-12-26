@@ -25,47 +25,64 @@ class GroupsScreen extends ConsumerWidget {
       );
     }
     final scheme = Theme.of(context).colorScheme;
+    const bold = TextStyle(fontWeight: FontWeight.w800, fontSize: 16);
     return ListView(
       padding: const EdgeInsets.only(bottom: Spacing.m),
       children: [
-        const DemoBanner(),
-        Card(
-          margin: const EdgeInsets.all(Spacing.m),
-          child: ListTile(
-            leading: CircleAvatar(
-              radius: 24,
-              backgroundColor: scheme.primary,
-              foregroundColor: scheme.onPrimary,
-              child: const Icon(Icons.group_add),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, Spacing.m),
+          child: Material(
+            color: scheme.surfaceContainerLowest,
+            elevation: 2,
+            shadowColor: scheme.primary.withValues(alpha: 0.25),
+            borderRadius: BorderRadius.circular(Spacing.m),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 6,
+              ),
+              leading: CircleAvatar(
+                radius: 26,
+                backgroundColor: scheme.primary,
+                foregroundColor: scheme.onPrimary,
+                child: const Icon(Icons.groups, size: 30),
+              ),
+              title: Text(l10n.createGroup, style: bold),
+              subtitle: Text(l10n.createGroupHint),
+              trailing: Icon(Icons.chevron_right, color: scheme.primary),
+              onTap: () => comingSoon(context),
             ),
-            title: Text(
-              l10n.createGroup,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            subtitle: Text(l10n.createGroupHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => comingSoon(context),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.m),
-          child: Text(
-            l10n.yourGroups,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
+          padding: const EdgeInsets.fromLTRB(Spacing.m, 0, Spacing.m, 4),
+          child: Text(l10n.yourGroups, style: bold.copyWith(fontSize: 15)),
         ),
-        for (final group in Demo.chats.where((c) => c.group))
+        for (final group in Demo.groups)
           ListTile(
-            leading: Avatar(group.name, group: true),
-            title: Text(
-              group.name,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 22,
+              vertical: 6,
             ),
-            subtitle: Text(l10n.memberCount(group.members)),
+            leading: Avatar(group.name, group: true),
+            title: Text(group.name, style: bold),
+            subtitle: Text(
+              l10n.memberCount(group.members),
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
             trailing: group.pinned
-                ? Icon(Icons.push_pin, color: scheme.primary)
+                ? Icon(
+                    Icons.push_pin,
+                    color: scheme.primary,
+                    semanticLabel: l10n.pinned,
+                  )
                 : group.unread > 0
-                ? Badge(label: Text('${group.unread}'))
+                ? Badge(
+                    largeSize: 20,
+                    padding: const EdgeInsets.symmetric(horizontal: 7),
+                    backgroundColor: const Color(0xFFD92D3A),
+                    label: Text('${group.unread}'),
+                  )
                 : null,
             onTap: () => context.push(Routes.chat(group.id)),
           ),

@@ -40,10 +40,33 @@ Réserves :
 
 Écrans d'après les maquettes : discussions (recherche), conversation (envoi local,
 non conservé), groupes, statuts, appels, profil, paramètres, menu. Contenu fictif,
-affiché seulement avec `--dart-define=GUDVIB_DEMO=true`, avec un bandeau sur chaque
-écran. Aucun de ces écrans n'est relié à un serveur : ce ne sont **pas** des
-fonctions terminées.
+affiché seulement avec `--dart-define=GUDVIB_DEMO=true`, signalé par une fine
+bande sous chaque écran. Aucun de ces écrans n'est relié à un serveur : ce ne sont
+**pas** des fonctions terminées.
 
-Présents dans les maquettes mais absents du cahier des charges, à confirmer avant
-tout développement réel : « GudVib Premium », abonnés / abonnements / amis, onglet
-« Contacts » de la seconde planche.
+Les maquettes du propriétaire font foi pour la présentation. Le menu latéral suit
+la maquette : sécurité, appareils connectés, stockage et signalement, demandés au
+menu par le cahier des charges, sont rangés dans Paramètres. Les images de
+`apps/mobile/assets/demo/` sont des dessins provisoires propres à la démo (à
+retirer de la version publiée). Police du statut : Caveat (licence OFL, jointe
+dans `assets/fonts/`).
+
+Décidé par le propriétaire (26/12/2026) : les quatre onglets restent ceux du cahier
+des charges (« Groupes » conservé) ; le bouton « nouveau message » ouvre les
+contacts ; « GudVib Premium » est conservé (contenu à définir). À confirmer : les
+compteurs abonnés / abonnements / amis, absents du cahier des charges.
+
+## Connexion Google et pseudo (26/12/2026)
+
+API : `POST /v1/auth/google`, `/auth/refresh`, `/auth/logout`, `GET /v1/me`,
+`POST /v1/me/profile`, `GET /v1/usernames/{pseudo}/availability`. Jetons d'accès de
+15 minutes, jetons de renouvellement à usage unique (un rejeu ferme la session),
+seuls leurs condensats sont stockés ; aucune adresse e-mail conservée. Application :
+écrans d'accueil et de pseudo, jeton gardé dans le coffre de l'appareil.
+
+Testé avec des jetons Google signés localement et PostgreSQL local. **Jamais essayé
+avec Google** : il manque les identifiants OAuth. Pour activer :
+`GOOGLE_CLIENT_IDS` et `AUTH_TOKEN_SECRET` (API), `API_BASE_URL` et
+`GOOGLE_SERVER_CLIENT_ID` (application). Limites : pas de `nonce` sur le jeton
+Google ; version Web de la connexion non prise en charge ; migration `0005` pas
+encore appliquée sur Neon.

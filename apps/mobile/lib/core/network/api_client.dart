@@ -28,29 +28,53 @@ class ApiClient {
   final Duration timeout;
 
   Future<Map<String, Object?>> getJson(
-    String path, [
+    String path, {
     Map<String, String>? query,
-  ]) async {
+    String? token,
+  }) => _send('GET', path, query: query, token: token);
+
+  Future<Map<String, Object?>> postJson(
+    String path, {
+    Map<String, Object?>? body,
+    String? token,
+  }) => _send('POST', path, body: body, token: token);
+
+  Future<Map<String, Object?>> _send(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Map<String, Object?>? body,
+    String? token,
+  }) async {
     final prefix = baseUrl.path.replaceFirst(RegExp(r'/$'), '');
-    final uri = baseUrl.replace(
-      path: '$prefix/v1/$path',
-      queryParameters: query,
+    final request = http.Request(
+      method,
+      baseUrl.replace(path: '$prefix/v1/$path', queryParameters: query),
     );
+    request.headers['accept'] = 'application/json';
+    if (token != null) request.headers['authorization'] = 'Bearer $token';
+    if (body != null) {
+      request.headers['content-type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
     final http.Response response;
     try {
-      response = await _http
-          .get(uri, headers: {'accept': 'application/json'})
-          .timeout(timeout);
+      response = await http.Response.fromStream(
+        await _http.send(request).timeout(timeout),
+      ).timeout(timeout);
     } on TimeoutException {
       throw ApiUnreachable();
     } on http.ClientException {
       throw ApiUnreachable();
     }
-    if (response.statusCode != 200) throw ApiFailure(response.statusCode);
+    if (response.statusCode == 204) return const {};
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw ApiFailure(response.statusCode);
+    }
     try {
-      final Object? body = jsonDecode(response.body);
-      if (body is Map<String, Object?>) {
-        return body;
+      final Object? decoded = jsonDecode(response.body);
+      if (decoded is Map<String, Object?>) {
+        return decoded;
       }
     } on FormatException {
       // Falls through: an unreadable body is a server failure.

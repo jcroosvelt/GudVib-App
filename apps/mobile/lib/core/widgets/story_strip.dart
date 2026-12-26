@@ -18,15 +18,16 @@ class StoryStrip extends StatelessWidget {
       borderRadius: BorderRadius.circular(Spacing.s),
       onTap: () => comingSoon(context),
       child: SizedBox(
-        width: 76,
+        width: 74,
         child: Column(
           children: [
-            SizedBox(height: 62, child: Center(child: avatar)),
+            SizedBox(height: 66, child: Center(child: avatar)),
+            const SizedBox(height: 2),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -35,22 +36,40 @@ class StoryStrip extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(
-        horizontal: Spacing.s,
-        vertical: Spacing.s,
-      ),
+      padding: const EdgeInsets.fromLTRB(Spacing.s, 12, Spacing.s, Spacing.s),
       child: Row(
         children: [
           item(
             mine,
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: scheme.primary,
-              foregroundColor: scheme.onPrimary,
-              child: const Icon(Icons.add, size: 30),
+            Stack(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFFBFE0FF),
+                  ),
+                  child: CircleAvatar(
+                    radius: 28,
+                    backgroundColor: scheme.primary,
+                    foregroundColor: scheme.onPrimary,
+                    child: const Icon(Icons.add, size: 30),
+                  ),
+                ),
+                const Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: CircleAvatar(
+                    radius: 9,
+                    backgroundColor: Color(0xFF12B5D6),
+                    foregroundColor: Colors.white,
+                    child: Icon(Icons.add, size: 15),
+                  ),
+                ),
+              ],
             ),
           ),
-          for (final name in Demo.contacts)
+          for (final name in Demo.statusNames)
             item(name, Avatar(name, ring: true)),
         ],
       ),

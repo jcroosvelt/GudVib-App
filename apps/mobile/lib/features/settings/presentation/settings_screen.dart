@@ -1,7 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../app/shell/brand_nav_bar.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_scaffold.dart';
@@ -10,49 +12,100 @@ import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    Widget row(IconData icon, String label, [String? route]) => ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () =>
-          route == null ? comingSoon(context) : context.push<void>(route),
-    );
+    final scheme = Theme.of(context).colorScheme;
+    final demo = ref.watch(demoModeProvider);
+
+    Widget row(IconData icon, String label, [String? route]) {
+      final VoidCallback? onTap = route != null
+          ? () => context.push(route)
+          : demo
+          ? () => comingSoon(context)
+          : null;
+      return ListTile(
+        dense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+        horizontalTitleGap: 22,
+        iconColor: scheme.onSurface,
+        textColor: scheme.onSurface,
+        enabled: onTap != null,
+        leading: Icon(icon, size: 25),
+        title: Text(
+          label,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      );
+    }
 
     return BrandScaffold(
+      leading: IconButton(
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        icon: const Icon(Icons.arrow_back_ios_new),
+        onPressed: () => context.pop(),
+      ),
       title: Text(l10n.menuSettings),
+      actions: [
+        if (demo)
+          IconButton(
+            tooltip: l10n.search,
+            icon: const Icon(Icons.search, size: 28),
+            onPressed: () => comingSoon(context),
+          ),
+        const SizedBox(width: Spacing.s),
+      ],
+      bottomNavigationBar: BrandNavBar(
+        index: null,
+        onSelected: (i) => context.go(
+          const [Routes.chats, Routes.groups, Routes.stories, Routes.calls][i],
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: Spacing.l),
         children: [
-          const DemoBanner(),
-          Card(
-            margin: const EdgeInsets.all(Spacing.m),
-            child: ListTile(
-              leading: const Avatar(Demo.myName),
-              title: Text(
-                l10n.menuProfile,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+          if (demo)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, Spacing.s),
+              child: Material(
+                color: scheme.surfaceContainerLowest,
+                elevation: 2,
+                shadowColor: scheme.primary.withValues(alpha: 0.25),
+                borderRadius: BorderRadius.circular(Spacing.m),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  leading: const Avatar(Demo.myName, radius: 26),
+                  title: Text(
+                    l10n.menuProfile,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: Text(l10n.manageProfile),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.profile),
+                ),
               ),
-              subtitle: Text(l10n.manageProfile),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(Routes.profile),
             ),
-          ),
-          row(Icons.person, l10n.account),
+          row(Icons.person_outline, l10n.account),
           row(Icons.lock, l10n.menuPrivacy),
           row(Icons.notifications, l10n.menuNotifications),
           row(Icons.contrast, l10n.appearance),
           row(Icons.language, l10n.language),
           row(Icons.sd_storage, l10n.menuStorage),
-          row(Icons.devices, l10n.menuDevices),
-          const Divider(),
-          row(Icons.help, l10n.menuHelp),
-          row(Icons.info, l10n.menuAbout, Routes.about),
+          row(Icons.desktop_windows_outlined, l10n.menuDevices),
+          // Required by the specification, moved here from the menu.
+          row(Icons.shield_outlined, l10n.menuSecurity),
+          const Divider(indent: Spacing.m, endIndent: Spacing.m),
+          row(Icons.help_outline, l10n.menuHelp),
+          row(Icons.flag_outlined, l10n.menuReport),
+          row(Icons.info_outline, l10n.menuAbout, Routes.about),
         ],
       ),
     );

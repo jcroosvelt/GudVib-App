@@ -11,6 +11,16 @@ void _phone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+Future<void> _enter(WidgetTester tester) async {
+  await tester.tap(find.text('Continuer avec Google'));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextField).first, 'alexdemo');
+  await tester.pump(const Duration(milliseconds: 500));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(FilledButton, 'Continuer'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('a normal build shows no fictitious content', (tester) async {
     await pumpApp(tester);
@@ -23,6 +33,7 @@ void main() {
   ) async {
     _phone(tester);
     await pumpApp(tester, demo: true);
+    await _enter(tester);
     expect(find.text(_banner), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'david');
@@ -43,6 +54,7 @@ void main() {
   testWidgets('every tab and menu screen lays out on a phone', (tester) async {
     _phone(tester);
     await pumpApp(tester, demo: true);
+    await _enter(tester);
     for (final tab in ['Groupes', 'Statuts', 'Appels', 'Discussions']) {
       await tester.tap(find.widgetWithText(NavigationDestination, tab));
       await tester.pumpAndSettle();
@@ -54,8 +66,29 @@ void main() {
       await tester.tap(find.widgetWithText(ListTile, entry));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: entry);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byTooltip('Retour'));
       await tester.pumpAndSettle();
     }
+  });
+
+  testWidgets('the new message button opens the contacts', (tester) async {
+    _phone(tester);
+    await pumpApp(tester, demo: true);
+    await _enter(tester);
+    await tester.tap(find.byTooltip('Nouveau message'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vos contacts'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '@jeanb');
+    await tester.pumpAndSettle();
+    expect(find.text('David Pierre'), findsNothing);
+    await tester.tap(find.text('Jean Baptiste'));
+    await tester.pumpAndSettle();
+    expect(find.text('Salut ! Comment ça va ?'), findsNothing);
+    expect(find.byTooltip('Envoyer'), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Nouveau message'), findsOneWidget);
   });
 }
