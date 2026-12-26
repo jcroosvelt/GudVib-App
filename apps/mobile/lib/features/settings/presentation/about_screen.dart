@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/shell/wordmark.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/widgets/brand_scaffold.dart';
@@ -55,7 +54,6 @@ class AboutScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Spacing.m),
-          const Center(child: Wordmark()),
           Center(child: Text(l10n.tagline)),
           const SizedBox(height: Spacing.l),
           ListTile(

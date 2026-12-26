@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
-import '../../../app/shell/wordmark.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../auth_controller.dart';
@@ -36,11 +35,9 @@ class WelcomeScreen extends ConsumerWidget {
                     'assets/brand/mark.png',
                     width: 144,
                     height: 144,
-                    excludeFromSemantics: true,
+                    semanticLabel: 'GudVib',
                   ),
                   const SizedBox(height: Spacing.l),
-                  const Wordmark(color: Colors.white),
-                  const SizedBox(height: Spacing.s),
                   Text(l10n.tagline, style: white, textAlign: TextAlign.center),
                   const SizedBox(height: Spacing.xl * 2),
                   FilledButton.icon(

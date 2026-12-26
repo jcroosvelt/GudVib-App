@@ -9,7 +9,6 @@ import '../../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
 import 'app_menu.dart';
 import 'brand_nav_bar.dart';
-import 'wordmark.dart';
 
 /// Main screen: header of the current tab, side menu and the four tabs.
 class HomeShell extends ConsumerWidget {
@@ -85,23 +84,17 @@ class HomeShell extends ConsumerWidget {
   }
 }
 
+/// The app mark alone, without the name, as the owner asked.
 class _HomeTitle extends StatelessWidget {
   const _HomeTitle();
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Image.asset(
-          'assets/brand/mark.png',
-          width: 44,
-          height: 44,
-          excludeFromSemantics: true,
-        ),
-        const SizedBox(width: Spacing.s),
-        const Flexible(child: Wordmark(color: Colors.white)),
-      ],
+    return Image.asset(
+      'assets/brand/mark.png',
+      width: 52,
+      height: 52,
+      semanticLabel: 'GudVib',
     );
   }
 }
