@@ -279,6 +279,18 @@ class PrivacySection extends ConsumerWidget {
           onTap: () => _go(context, Routes.security),
         ),
         if (demo) ...[
+          const SectionTitle('Captures d’écran'),
+          const DemoSwitch('Autoriser dans mes discussions', initial: false),
+          const DemoSwitch('Autoriser sur mon profil', initial: false),
+          const DemoSwitch('Autoriser sur mes stories', initial: false),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(26, 0, 26, 8),
+            child: Text(
+              'Le blocage ne sera possible que sur Android. Le web et iPhone '
+              'ne l’empêchent pas, et on peut toujours photographier un écran.',
+            ),
+          ),
+          const Divider(),
           const SettingsRow(
             icon: Icons.password,
             label: 'Code PIN de l’application',

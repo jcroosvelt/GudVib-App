@@ -56,30 +56,22 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
         ),
       );
 
-  Widget _strip(List<Widget> children) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    child: Row(children: children),
-  );
+  /// Everything stays on screen: nothing hides beyond the edge.
+  Widget _grid(List<Widget> children) =>
+      Wrap(alignment: WrapAlignment.center, runSpacing: 4, children: children);
 
   Widget _choices() => switch (_tab) {
-    0 => Column(
-      children: [
-        _strip([
-          for (final (i, color) in statusColors.indexed)
-            _swatch([color], 'Couleur ${i + 1}'),
-        ]),
-        _strip([
-          for (final (i, colors) in statusGradients.indexed)
-            _swatch(colors, 'Dégradé ${i + 1}'),
-        ]),
-      ],
-    ),
-    1 => _strip([
+    0 => _grid([
+      for (final (i, color) in statusColors.indexed)
+        _swatch([color], 'Couleur ${i + 1}'),
+      for (final (i, colors) in statusGradients.indexed)
+        _swatch(colors, 'Dégradé ${i + 1}'),
+    ]),
+    1 => _grid([
       for (final (label, font) in statusFonts)
         _chip(label, _font == font, () => _font = font, font),
     ]),
-    _ => _strip([
+    _ => _grid([
       for (final effect in TextEffect.values)
         _chip(effect.label, _effect == effect, () => _effect = effect),
     ]),
@@ -156,7 +148,15 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
               selected: {_tab},
               onSelectionChanged: (tab) => setState(() => _tab = tab.first),
             ),
-            SizedBox(height: 110, child: Center(child: _choices())),
+            SizedBox(
+              height: 210,
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: _choices(),
+                ),
+              ),
+            ),
           ],
         ),
       ),
