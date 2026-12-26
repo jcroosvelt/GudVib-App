@@ -80,7 +80,7 @@ class StoryStrip extends StatelessWidget {
             item(
               group.name,
               Avatar(group.name, ring: true, group: true),
-              () => openStatus(context, group.name, group: true),
+              () => openStatus(context, group.name),
             ),
           for (final name in Demo.statusNames.skip(1))
             item(name, _person(name), () => openStatus(context, name)),

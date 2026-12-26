@@ -8,6 +8,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
+import 'meeting_screens.dart';
 
 class CallsScreen extends ConsumerWidget {
   const CallsScreen({super.key});
@@ -55,7 +56,7 @@ class CallsScreen extends ConsumerWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(36, Spacing.s, 36, Spacing.m),
+          padding: const EdgeInsets.fromLTRB(36, Spacing.s, 36, Spacing.s),
           child: FilledButton.icon(
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
@@ -67,6 +68,17 @@ class CallsScreen extends ConsumerWidget {
             onPressed: () => comingSoon(context),
             icon: const Icon(Icons.call),
             label: Text(l10n.newCall),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(36, 0, 36, Spacing.m),
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(50),
+            ),
+            onPressed: () => openMeetings(context),
+            icon: const Icon(Icons.groups),
+            label: const Text('Mode réunion'),
           ),
         ),
         Padding(

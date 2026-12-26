@@ -103,4 +103,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(StoryStrip).hitTestable(), findsOneWidget);
   });
+
+  testWidgets('a status can be liked; download needs the owner’s consent', (
+    tester,
+  ) async {
+    _phone(tester);
+    await pumpApp(tester, demo: true);
+    await _enter(tester);
+    await tester.tap(find.text('Statuts').last);
+    await tester.pumpAndSettle();
+
+    // The viewer moves on its own: advance by hand.
+    Future<void> open(String ago) async {
+      await tester.tap(find.text(ago));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    await open('il y a 45 min');
+    expect(find.byTooltip('Télécharger'), findsOneWidget);
+    expect(find.byTooltip('Repartager'), findsOneWidget);
+    await tester.tap(find.byTooltip('J’aime'));
+    await tester.pump();
+    expect(find.byTooltip('Je n’aime plus'), findsOneWidget);
+    expect(find.text('Week-end à la mer'), findsOneWidget);
+
+    // Two screens of Marie, then on to Jean, whose status cannot be saved.
+    for (var i = 0; i < 14; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Grosse journée, mais on tient 💪'), findsOneWidget);
+    expect(find.byTooltip('Télécharger'), findsNothing);
+
+    // A swipe goes back to the previous contact.
+    await tester.drag(find.byType(PageView), const Offset(350, 0));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Week-end à la mer'), findsOneWidget);
+
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(PageView), findsNothing);
+  });
+
+  testWidgets('a meeting is joined, controlled and left', (tester) async {
+    _phone(tester);
+    await pumpApp(tester, demo: true);
+    await _enter(tester);
+    await tester.tap(find.text('Appels').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mode réunion'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rejoindre').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Couper le micro'));
+    await tester.pump();
+    await tester.tap(find.text('Participer'));
+    await tester.pumpAndSettle();
+    // The choice made before entering is kept.
+    expect(find.byTooltip('Activer le micro'), findsOneWidget);
+    await tester.tap(find.byTooltip('Lever la main'));
+    await tester.pump();
+    expect(find.text('✋ Vous avez levé la main'), findsOneWidget);
+    await tester.tap(find.byTooltip('Plus d’options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sous-titres'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('programme de samedi'), findsOneWidget);
+    await tester.tap(find.byTooltip('Quitter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nouvelle réunion'), findsOneWidget);
+  });
 }

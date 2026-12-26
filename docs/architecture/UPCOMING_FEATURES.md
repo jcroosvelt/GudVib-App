@@ -57,6 +57,22 @@ distribuée par MLS aux seuls destinataires choisis : « mes contacts », « sau
 « seulement… ». Tables `stories` (existe, expiration 24 h) et `story_views`. La
 notion de contact reste à créer (carnet mutuel), aussi nécessaire aux directs.
 
+## 4 ter. Réagir à un statut
+
+J’aime, repartage, réponse en message privé chiffré, et téléchargement **seulement
+si l’auteur l’autorise** (désactivé par défaut). Ce réglage retire le bouton ; il ne
+peut pas empêcher une capture d’écran, et l’interface le dit. Le repartage élargit
+l’audience : à confirmer, qu’il soit lui aussi soumis à l’accord de l’auteur.
+
+## 5 bis. Mode réunion
+
+Fonctions d’un service de réunion (lien ou code, salle d’attente micro/caméra,
+grille, main levée, réactions, messages, sous-titres, présentation d’écran,
+enregistrement, contrôles de l’organisateur), à l’identité GudVib. Écrans en démo.
+Pour de vrai : WebRTC avec un serveur de relais média (SFU), chiffrement de bout en
+bout des flux (incompatible avec l’enregistrement et les sous-titres côté serveur :
+à faire sur l’appareil), capture d’écran native, coût au volume.
+
 ## 4 bis. Premium et badge
 
 Un badge de vérification suit le nom des comptes Premium (démo seulement). Il

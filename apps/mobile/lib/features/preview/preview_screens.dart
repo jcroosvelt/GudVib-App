@@ -367,6 +367,7 @@ class StoryComposerPreview extends StatefulWidget {
 
 class _StoryComposerPreviewState extends State<StoryComposerPreview> {
   var _audience = 0;
+  var _download = false;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -400,6 +401,16 @@ class _StoryComposerPreviewState extends State<StoryComposerPreview> {
               RadioListTile(value: 2, title: Text('Seulement avec…')),
             ],
           ),
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.download),
+          title: const Text('Autoriser le téléchargement'),
+          subtitle: const Text(
+            'Désactivé, l’application ne propose pas de l’enregistrer. Une '
+            'capture d’écran reste possible.',
+          ),
+          value: _download,
+          onChanged: (on) => setState(() => _download = on),
         ),
         const ListTile(
           leading: Icon(Icons.schedule),
