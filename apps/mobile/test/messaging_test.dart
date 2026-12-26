@@ -69,7 +69,8 @@ void main() {
       'Entendu 👍',
     ]);
     expect(await ann.safetyNumber(chat), await ben.safetyNumber(chat));
-    expect(relay.everything, isNot(contains('midi')));
+    // A phrase with spaces cannot appear by chance in base64.
+    expect(relay.everything, isNot(contains('vous à')));
     expect(
       relay.everything,
       isNot(contains(base64.encode(utf8.encode('Rendez-vous')))),

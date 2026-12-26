@@ -1358,6 +1358,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nouveau code'**
   String get newPin;
+
+  /// No description provided for @privacySecurity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confidentialité et sécurité'**
+  String get privacySecurity;
+
+  /// No description provided for @dataStorage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données et stockage'**
+  String get dataStorage;
+
+  /// No description provided for @accessibility.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accessibilité'**
+  String get accessibility;
+
+  /// No description provided for @invite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inviter une personne'**
+  String get invite;
+
+  /// No description provided for @inviteText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoins-moi sur GudVib : mon pseudo est @{name}.'**
+  String inviteText(String name);
+
+  /// No description provided for @nightMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode de nuit'**
+  String get nightMode;
+
+  /// No description provided for @modeSystem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme le téléphone'**
+  String get modeSystem;
+
+  /// No description provided for @modeLight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jamais'**
+  String get modeLight;
+
+  /// No description provided for @modeDark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours'**
+  String get modeDark;
+
+  /// No description provided for @messageSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille du texte des messages'**
+  String get messageSize;
+
+  /// No description provided for @messageSample.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voici la taille de vos messages.'**
+  String get messageSample;
+
+  /// No description provided for @messageColor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur du texte des messages reçus'**
+  String get messageColor;
+
+  /// No description provided for @enterSends.
+  ///
+  /// In fr, this message translates to:
+  /// **'La touche Entrée envoie'**
+  String get enterSends;
+
+  /// No description provided for @boldText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte en gras'**
+  String get boldText;
+
+  /// No description provided for @reduceMotion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire les animations'**
+  String get reduceMotion;
+
+  /// No description provided for @privacyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo, bio, présence, groupes, comptes bloqués'**
+  String get privacyHint;
 }
 
 class _AppLocalizationsDelegate

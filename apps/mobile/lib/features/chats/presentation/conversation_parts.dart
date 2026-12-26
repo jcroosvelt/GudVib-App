@@ -14,7 +14,13 @@ class Bubble extends StatelessWidget {
     this.starred = false,
     this.color,
     this.child,
+    this.textScale = 1,
+    this.textColor,
   });
+
+  /// Choices of the settings: size of the text, and its colour when received.
+  final double textScale;
+  final Color? textColor;
 
   /// Replaces the text, for a voice note.
   final Widget? child;
@@ -37,7 +43,11 @@ class Bubble extends StatelessWidget {
     final mine = message.mine;
     final text = message.kind == MessageKind.text;
     final voice = message.kind == MessageKind.voice;
-    final foreground = mine && text ? scheme.onPrimary : scheme.onSurface;
+    // A chosen colour is dark: it only applies to light received bubbles.
+    final light = scheme.brightness == Brightness.light;
+    final foreground = mine && text
+        ? scheme.onPrimary
+        : (!mine && light ? textColor : null) ?? scheme.onSurface;
 
     Widget meta(Color color) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -71,7 +81,7 @@ class Bubble extends StatelessWidget {
                   message.text,
                   style: TextStyle(
                     color: foreground,
-                    fontSize: 15,
+                    fontSize: 15 * textScale,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

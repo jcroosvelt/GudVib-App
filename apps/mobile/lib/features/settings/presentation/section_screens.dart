@@ -1,0 +1,564 @@
+// The lines written directly in French belong to features that are not
+// connected yet: they only show in the demo.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
+import '../../../demo/demo_mode.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../auth/auth_controller.dart';
+import '../../auth/presentation/pin_screen.dart';
+import '../../chats/presentation/chat_options.dart';
+import '../../lock/app_lock.dart';
+import '../../lock/biometrics.dart';
+import '../../lock/lock_screen.dart';
+import '../../preview/preview_screens.dart';
+import '../preferences.dart';
+import 'settings_widgets.dart';
+
+/// Leaves the settings pages, then opens a screen of the router.
+void _go(BuildContext context, String route) {
+  final router = GoRouter.of(context);
+  Navigator.of(context, rootNavigator: true).pop();
+  router.push(route);
+}
+
+class AccountSection extends ConsumerWidget {
+  const AccountSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final demo = ref.watch(demoModeProvider);
+    return SectionPage(
+      title: l10n.account,
+      children: [
+        // Display name, username and bio.
+        SettingsRow(
+          icon: Icons.edit,
+          label: l10n.editProfile,
+          onTap: () => _go(context, Routes.editProfile),
+        ),
+        if (demo) ...[
+          SettingsRow(
+            icon: Icons.badge_outlined,
+            label: 'Vos informations',
+            value: 'Nom, prénom, date de naissance, e-mail, situation',
+            onTap: () => openSection(context, const PersonalInfoScreen()),
+          ),
+          SettingsRow(
+            icon: Icons.switch_account,
+            label: 'Ajouter un compte',
+            value: 'Voir les comptes connectés',
+            onTap: () => openPreview(context, const AccountSwitcherPreview()),
+          ),
+        ],
+        SettingsRow(
+          icon: Icons.logout,
+          label: l10n.menuSignOut,
+          onTap: () {
+            Navigator.of(context, rootNavigator: true).pop();
+            ref.read(authProvider.notifier).signOut();
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class PersonalInfoScreen extends StatelessWidget {
+  const PersonalInfoScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => SectionPage(
+    title: 'Vos informations',
+    children: [
+      for (final (label, value) in const [
+        ('Prénom', 'Alex'),
+        ('Nom', 'Démo'),
+        ('Pseudo', '@alexdemo'),
+        ('Date de naissance', '1 janvier 2000'),
+        ('E-mail', 'alex@exemple.org'),
+        ('Situation', 'Non précisée'),
+        ('Bio', 'Bonnes vibes !'),
+      ])
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(label),
+          subtitle: Text(value),
+          trailing: const Icon(Icons.edit, size: 18),
+        ),
+      const ListTile(
+        subtitle: Text(
+          'Date de naissance, e-mail et situation resteront privés tant que '
+          'vous ne les partagez pas.',
+        ),
+      ),
+    ],
+  );
+}
+
+class ChatsSection extends ConsumerWidget {
+  const ChatsSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final demo = ref.watch(demoModeProvider);
+    final prefs = ref.watch(preferencesProvider);
+    void set(Preferences next) =>
+        ref.read(preferencesProvider.notifier).change(next);
+    final modes = {
+      ThemeMode.system: l10n.modeSystem,
+      ThemeMode.light: l10n.modeLight,
+      ThemeMode.dark: l10n.modeDark,
+    };
+    Widget dots(List<Color> colors, int chosen, ValueChanged<int> choose) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          child: Wrap(
+            spacing: 6,
+            children: [
+              for (var i = 0; i < colors.length; i++)
+                IconButton(
+                  tooltip: '${i + 1}',
+                  onPressed: () => choose(i),
+                  icon: CircleAvatar(
+                    radius: 15,
+                    backgroundColor: colors[i],
+                    child: i == chosen
+                        ? const Icon(Icons.check, color: Colors.white, size: 18)
+                        : null,
+                  ),
+                ),
+            ],
+          ),
+        );
+    final primary = Theme.of(context).colorScheme.primary;
+    final ink = Theme.of(context).colorScheme.onSurface;
+    return SectionPage(
+      title: l10n.tabChats,
+      children: [
+        SectionTitle(l10n.chatTheme),
+        dots(
+          [for (final color in chatThemes) color ?? primary],
+          prefs.chatTheme,
+          (i) => set(prefs.copyWith(chatTheme: i)),
+        ),
+        SectionTitle(l10n.nightMode),
+        RadioGroup<ThemeMode>(
+          groupValue: prefs.themeMode,
+          onChanged: (mode) => set(prefs.copyWith(themeMode: mode)),
+          child: Column(
+            children: [
+              for (final entry in modes.entries)
+                RadioListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+                  value: entry.key,
+                  title: Text(entry.value),
+                ),
+            ],
+          ),
+        ),
+        SectionTitle(l10n.messageSize),
+        _SizeSlider(prefs: prefs, set: set),
+        SectionTitle(l10n.messageColor),
+        dots(
+          [for (final color in messageColors) color ?? ink],
+          prefs.messageColor,
+          (i) => set(prefs.copyWith(messageColor: i)),
+        ),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.enterSends),
+          value: prefs.enterSends,
+          onChanged: (on) => set(prefs.copyWith(enterSends: on)),
+        ),
+        if (!demo)
+          SettingsRow(
+            icon: Icons.star_outline,
+            label: l10n.favorites,
+            onTap: () => _go(context, Routes.favorites),
+          ),
+        if (demo) ...[
+          const SettingsRow(
+            icon: Icons.wallpaper,
+            label: 'Fond d’écran des discussions',
+          ),
+          const SettingsRow(
+            icon: Icons.emoji_emotions_outlined,
+            label: 'Autocollants et emojis',
+          ),
+          SettingsRow(
+            icon: Icons.campaign,
+            label: 'Listes de diffusion',
+            onTap: () => openPreview(context, const BroadcastPreview()),
+          ),
+          const DemoSwitch(
+            'Afficher le contenu 18+',
+            hint: 'Réservé aux adultes. Désactivé par le contrôle parental.',
+            initial: false,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _SizeSlider extends StatelessWidget {
+  const _SizeSlider({required this.prefs, required this.set});
+
+  final Preferences prefs;
+  final ValueChanged<Preferences> set;
+
+  @override
+  Widget build(BuildContext context) {
+    final at = messageScales.indexOf(prefs.messageScale);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Slider(
+          max: messageScales.length - 1,
+          divisions: messageScales.length - 1,
+          value: (at < 0 ? 1 : at).toDouble(),
+          label: '${(prefs.messageScale * 100).round()} %',
+          onChanged: (value) =>
+              set(prefs.copyWith(messageScale: messageScales[value.round()])),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          child: Text(
+            AppLocalizations.of(context).messageSample,
+            style: TextStyle(fontSize: 15 * prefs.messageScale),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class PrivacySection extends ConsumerWidget {
+  const PrivacySection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final demo = ref.watch(demoModeProvider);
+    return SectionPage(
+      title: l10n.privacySecurity,
+      children: [
+        // Who sees the photo, the bio, the presence; who may add to groups;
+        // blocked accounts.
+        SettingsRow(
+          icon: Icons.visibility_outlined,
+          label: l10n.menuPrivacy,
+          value: l10n.privacyHint,
+          onTap: () => _go(context, Routes.privacy),
+        ),
+        if (!demo) ...[
+          SettingsRow(
+            icon: Icons.password,
+            label: l10n.appLock,
+            onTap: () => manageLock(context, ref),
+          ),
+          SettingsRow(
+            icon: Icons.verified_user,
+            label: l10n.twoFactor,
+            onTap: () => changeAccountPin(context, ref),
+          ),
+        ],
+        SettingsRow(
+          icon: Icons.desktop_windows_outlined,
+          label: l10n.menuDevices,
+          onTap: () => _go(context, Routes.devices),
+        ),
+        SettingsRow(
+          icon: Icons.shield_outlined,
+          label: l10n.menuSecurity,
+          onTap: () => _go(context, Routes.security),
+        ),
+        if (demo) ...[
+          const SettingsRow(
+            icon: Icons.password,
+            label: 'Code PIN de l’application',
+            value: '4 chiffres, empreinte ou Face ID',
+          ),
+          const DemoChoice('Auto-suppression des messages', [
+            'Désactivée',
+            '24 heures',
+            '7 jours',
+            '90 jours',
+          ]),
+          const DemoChoice('Numéro de téléphone (facultatif)', [
+            'Non renseigné',
+          ]),
+          const DemoChoice('Qui peut m’appeler', [
+            'Mes contacts',
+            'Tout le monde',
+            'Personne',
+          ]),
+          const DemoChoice('Supprimer mon compte s’il est inactif', [
+            'Après 18 mois',
+            'Après 12 mois',
+            'Après 6 mois',
+          ]),
+          const DemoSwitch(
+            'Synchroniser les contacts',
+            hint: 'Rien n’est envoyé sans votre accord.',
+            initial: false,
+          ),
+          const DemoSwitch(
+            'Aperçu des liens',
+            hint: 'Créé sur votre appareil, jamais par nos serveurs.',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Creates, changes or removes the code that closes the app.
+Future<void> manageLock(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  if (!ref.read(lockProvider).hasPin) {
+    await choosePin(context, ref);
+    return;
+  }
+  if (!await askPin(context, ref) || !context.mounted) return;
+  final canScan = await ref.read(biometricsProvider).available();
+  if (!context.mounted) return;
+  final change = await showDialog<bool>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(l10n.appLock),
+      children: [
+        if (canScan)
+          SwitchListTile(
+            title: Text(l10n.biometric),
+            value: ref.read(lockProvider).biometric,
+            onChanged: (on) async {
+              await ref.read(lockProvider.notifier).setBiometric(on);
+              if (context.mounted) Navigator.pop(context);
+            },
+          ),
+        ListTile(
+          title: Text(l10n.changePin),
+          onTap: () => Navigator.pop(context, true),
+        ),
+        ListTile(
+          title: Text(l10n.removeLock),
+          onTap: () => Navigator.pop(context, false),
+        ),
+      ],
+    ),
+  );
+  if (change == null || !context.mounted) return;
+  change
+      ? await choosePin(context, ref)
+      : await ref.read(lockProvider.notifier).remove();
+}
+
+class NotificationsSection extends StatelessWidget {
+  const NotificationsSection({super.key});
+
+  @override
+  Widget build(BuildContext context) => SectionPage(
+    title: 'Notifications',
+    children: [
+      for (final kind in const [
+        'Discussions privées',
+        'Groupes',
+        'Statuts',
+        'Directs',
+      ]) ...[
+        SectionTitle(kind),
+        const DemoSwitch('Afficher les notifications'),
+        const DemoSwitch('Aperçu du message'),
+        const DemoChoice('Son', ['GudVib', 'Carillon', 'Bulle', 'Silencieux']),
+        const DemoChoice('Vibration', [
+          'Normale',
+          'Courte',
+          'Longue',
+          'Aucune',
+        ]),
+        const DemoChoice('Priorité', ['Élevée', 'Normale', 'Discrète']),
+        const DemoChoice('Exceptions', ['Aucune']),
+      ],
+      const SectionTitle('Appels'),
+      const DemoChoice('Sonnerie', ['GudVib', 'Classique', 'Silencieux']),
+      const DemoSwitch('Vibrer'),
+      const SectionTitle('Dans l’application'),
+      const DemoSwitch('Sons'),
+      const DemoSwitch('Vibrations'),
+      const DemoSwitch('Bannière en haut de l’écran'),
+      const SectionTitle('Compteur sur l’icône'),
+      const DemoSwitch('Afficher le compteur'),
+      const DemoSwitch('Compter les discussions en sourdine', initial: false),
+      const SectionTitle('Ne pas déranger'),
+      const DemoSwitch('Plages horaires silencieuses', initial: false),
+      const DemoChoice('Horaires', ['22:00 – 07:00', '23:00 – 06:00']),
+      const DemoSwitch('Réactions à mes messages'),
+      const SettingsRow(
+        icon: Icons.restore,
+        label: 'Réinitialiser toutes les notifications',
+      ),
+    ],
+  );
+}
+
+class DataSection extends ConsumerWidget {
+  const DataSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final demo = ref.watch(demoModeProvider);
+    return SectionPage(
+      title: l10n.dataStorage,
+      children: [
+        if (!demo)
+          SettingsRow(
+            icon: Icons.sd_storage,
+            label: l10n.menuStorage,
+            onTap: () => _go(context, Routes.storage),
+          ),
+        if (demo) ...[
+          const SettingsRow(
+            icon: Icons.sd_storage,
+            label: 'Gérer le stockage',
+            value: '1,4 Go utilisés',
+          ),
+          SettingsRow(
+            icon: Icons.perm_media,
+            label: 'Médias partagés',
+            onTap: () => openPreview(context, const SharedMediaPreview()),
+          ),
+          const SettingsRow(
+            icon: Icons.network_check,
+            label: 'Utilisation du réseau',
+            value: '210 Mo envoyés · 860 Mo reçus',
+          ),
+          const DemoSwitch('Moins de données pour les appels', initial: false),
+          const SectionTitle('Téléchargement automatique'),
+          const DemoChoice('Avec les données mobiles', [
+            'Photos',
+            'Aucun média',
+            'Tous les médias',
+          ]),
+          const DemoChoice('En Wi-Fi', ['Tous les médias', 'Photos', 'Aucun']),
+          const DemoChoice('En itinérance', ['Aucun média', 'Photos']),
+          const DemoChoice('Qualité d’envoi des photos et vidéos', [
+            'Haute qualité',
+            'Économie de données',
+          ]),
+          const DemoChoice('Proxy', ['Désactivé']),
+          const SectionTitle('Sauvegarde'),
+          const SettingsRow(
+            icon: Icons.backup,
+            label: 'Google Drive (compte Gmail)',
+            value: 'Jamais sauvegardé',
+          ),
+          const SettingsRow(
+            icon: Icons.cloud_outlined,
+            label: 'iCloud (iPhone)',
+            value: 'Jamais sauvegardé',
+          ),
+          const DemoChoice('Fréquence', [
+            'Jamais',
+            'Chaque jour',
+            'Chaque semaine',
+            'Chaque mois',
+          ]),
+          const DemoSwitch('Inclure les vidéos', initial: false),
+          const DemoSwitch(
+            'Chiffrer la sauvegarde de bout en bout',
+            hint: 'Ni Google, ni Apple, ni GudVib ne pourront la lire.',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class ParentalSection extends StatelessWidget {
+  const ParentalSection({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SectionPage(
+    title: 'Contrôle parental',
+    children: [
+      DemoSwitch('Activer le contrôle parental', initial: false),
+      SettingsRow(icon: Icons.password, label: 'Code du parent'),
+      DemoSwitch('Bloquer le contenu 18+'),
+      DemoChoice('Qui peut écrire', ['Contacts seulement', 'Tout le monde']),
+      DemoSwitch('Bloquer les directs', initial: false),
+      DemoSwitch('Bloquer les achats Premium'),
+      DemoChoice('Temps d’écran par jour', [
+        'Sans limite',
+        '1 heure',
+        '2 heures',
+      ]),
+    ],
+  );
+}
+
+class AccessibilitySection extends ConsumerWidget {
+  const AccessibilitySection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final prefs = ref.watch(preferencesProvider);
+    void set(Preferences next) =>
+        ref.read(preferencesProvider.notifier).change(next);
+    return SectionPage(
+      title: l10n.accessibility,
+      children: [
+        SectionTitle(l10n.messageSize),
+        _SizeSlider(prefs: prefs, set: set),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.boldText),
+          value: prefs.boldText,
+          onChanged: (on) => set(prefs.copyWith(boldText: on)),
+        ),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.reduceMotion),
+          value: prefs.reduceMotion,
+          onChanged: (on) => set(prefs.copyWith(reduceMotion: on)),
+        ),
+      ],
+    );
+  }
+}
+
+class SupportSection extends ConsumerWidget {
+  const SupportSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final demo = ref.watch(demoModeProvider);
+    return SectionPage(
+      title: l10n.menuHelp,
+      children: [
+        if (demo) ...[
+          const SettingsRow(icon: Icons.help_center, label: 'Centre d’aide'),
+          const SettingsRow(icon: Icons.mail_outline, label: 'Nous contacter'),
+          SettingsRow(icon: Icons.flag_outlined, label: l10n.menuReport),
+          const SettingsRow(
+            icon: Icons.description_outlined,
+            label: 'Conditions et politique de confidentialité',
+          ),
+        ],
+        SettingsRow(
+          icon: Icons.info_outline,
+          label: l10n.menuAbout,
+          onTap: () => _go(context, Routes.about),
+        ),
+      ],
+    );
+  }
+}

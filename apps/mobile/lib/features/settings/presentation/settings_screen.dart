@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,17 +8,16 @@ import '../../../app/shell/brand_nav_bar.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_scaffold.dart';
-import '../../../core/widgets/coming_soon.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../auth/presentation/pin_screen.dart';
-import '../../lock/app_lock.dart';
-import '../../lock/biometrics.dart';
-import '../../lock/lock_screen.dart';
-import '../../preview/preview_screens.dart';
+import '../../auth/auth_controller.dart';
 import '../language.dart';
+import 'section_screens.dart';
+import 'settings_widgets.dart';
 
+/// The settings, in the sections the owner asked for. A section or a line
+/// that nothing answers yet only shows in the demo.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -27,44 +27,7 @@ class SettingsScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final demo = ref.watch(demoModeProvider);
 
-    Future<void> manageLock() async {
-      if (!ref.read(lockProvider).hasPin) {
-        await choosePin(context, ref);
-        return;
-      }
-      if (!await askPin(context, ref) || !context.mounted) return;
-      final canScan = await ref.read(biometricsProvider).available();
-      if (!context.mounted) return;
-      final change = await showDialog<bool>(
-        context: context,
-        builder: (context) => SimpleDialog(
-          title: Text(l10n.appLock),
-          children: [
-            if (canScan)
-              SwitchListTile(
-                title: Text(l10n.biometric),
-                value: ref.read(lockProvider).biometric,
-                onChanged: (on) async {
-                  await ref.read(lockProvider.notifier).setBiometric(on);
-                  if (context.mounted) Navigator.pop(context);
-                },
-              ),
-            ListTile(
-              title: Text(l10n.changePin),
-              onTap: () => Navigator.pop(context, true),
-            ),
-            ListTile(
-              title: Text(l10n.removeLock),
-              onTap: () => Navigator.pop(context, false),
-            ),
-          ],
-        ),
-      );
-      if (change == null || !context.mounted) return;
-      change
-          ? await choosePin(context, ref)
-          : await ref.read(lockProvider.notifier).remove();
-    }
+    void open(Widget screen) => openSection(context, screen);
 
     Future<void> chooseLanguage() async {
       final choice = await showDialog<String>(
@@ -86,35 +49,17 @@ class SettingsScreen extends ConsumerWidget {
           .choose(choice.isEmpty ? null : choice);
     }
 
-    Widget row(
-      IconData icon,
-      String label, [
-      String? route,
-      VoidCallback? action,
-    ]) {
-      final onTap =
-          action ??
-          (route != null
-              ? () => context.push(route)
-              : demo
-              ? () => comingSoon(context)
-              : null);
-      return ListTile(
-        dense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-        horizontalTitleGap: 22,
-        iconColor: scheme.onSurface,
-        textColor: scheme.onSurface,
-        enabled: onTap != null,
-        leading: Icon(icon, size: 25),
-        title: Text(
-          label,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      );
+    /// Copies an invitation: no phone number, only the username.
+    Future<void> invite() async {
+      final state = ref.read(authProvider);
+      final name = state is SignedIn ? state.account.username : 'gudvib';
+      final messenger = ScaffoldMessenger.of(context);
+      await Clipboard.setData(ClipboardData(text: l10n.inviteText(name)));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.copied)));
     }
+
+    Widget row(IconData icon, String label, VoidCallback onTap) =>
+        SettingsRow(icon: icon, label: label, onTap: onTap);
 
     return BrandScaffold(
       leading: IconButton(
@@ -123,15 +68,6 @@ class SettingsScreen extends ConsumerWidget {
         onPressed: () => context.pop(),
       ),
       title: Text(l10n.menuSettings),
-      actions: [
-        if (demo)
-          IconButton(
-            tooltip: l10n.search,
-            icon: const Icon(Icons.search, size: 28),
-            onPressed: () => comingSoon(context),
-          ),
-        const SizedBox(width: Spacing.s),
-      ],
       bottomNavigationBar: BrandNavBar(
         index: null,
         onSelected: (i) => context.go(
@@ -165,35 +101,55 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
             ),
-          row(Icons.person_outline, l10n.account, Routes.editProfile),
-          row(Icons.lock, l10n.menuPrivacy, Routes.privacy),
-          row(Icons.notifications, l10n.menuNotifications),
-          row(Icons.contrast, l10n.appearance),
-          row(Icons.language, l10n.language, null, chooseLanguage),
-          if (!demo) row(Icons.password, l10n.appLock, null, manageLock),
-          if (!demo)
-            row(
-              Icons.verified_user,
-              l10n.twoFactor,
-              null,
-              () => changeAccountPin(context, ref),
-            ),
+          row(
+            Icons.person_outline,
+            l10n.account,
+            () => open(const AccountSection()),
+          ),
+          row(
+            Icons.chat_bubble_outline,
+            l10n.tabChats,
+            () => open(const ChatsSection()),
+          ),
+          row(
+            Icons.lock,
+            l10n.privacySecurity,
+            () => open(const PrivacySection()),
+          ),
           if (demo)
-            for (final (icon, label, screen) in const [
-              (Icons.perm_media, 'Médias partagés', SharedMediaPreview()),
-              (Icons.campaign, 'Listes de diffusion', BroadcastPreview()),
-              (Icons.switch_account, 'Mes comptes', AccountSwitcherPreview()),
-            ])
-              row(icon, label, null, () => openPreview(context, screen)),
-          row(Icons.sd_storage, l10n.menuStorage, demo ? null : Routes.storage),
-          if (!demo) row(Icons.star_outline, l10n.favorites, Routes.favorites),
-          row(Icons.desktop_windows_outlined, l10n.menuDevices, Routes.devices),
-          // Required by the specification, moved here from the menu.
-          row(Icons.shield_outlined, l10n.menuSecurity, Routes.security),
-          const Divider(indent: Spacing.m, endIndent: Spacing.m),
-          row(Icons.help_outline, l10n.menuHelp),
-          row(Icons.flag_outlined, l10n.menuReport),
-          row(Icons.info_outline, l10n.menuAbout, Routes.about),
+            row(
+              Icons.notifications,
+              l10n.menuNotifications,
+              () => open(const NotificationsSection()),
+            ),
+          row(
+            Icons.data_usage,
+            l10n.dataStorage,
+            () => open(const DataSection()),
+          ),
+          row(
+            Icons.desktop_windows_outlined,
+            l10n.menuDevices,
+            () => context.push(Routes.devices),
+          ),
+          row(Icons.language, l10n.language, chooseLanguage),
+          if (demo)
+            row(
+              Icons.family_restroom,
+              'Contrôle parental',
+              () => open(const ParentalSection()),
+            ),
+          row(
+            Icons.accessibility_new,
+            l10n.accessibility,
+            () => open(const AccessibilitySection()),
+          ),
+          row(Icons.person_add_alt, l10n.invite, invite),
+          row(
+            Icons.help_outline,
+            l10n.menuHelp,
+            () => open(const SupportSection()),
+          ),
         ],
       ),
     );

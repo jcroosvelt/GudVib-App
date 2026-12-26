@@ -60,6 +60,8 @@ void main() {
     await _menu(tester, 'Paramètres');
     await tester.tap(find.text('Compte'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Modifier le profil'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Nouveau Nom');
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
@@ -94,7 +96,7 @@ void main() {
     await pumpApp(tester, demo: true, signedIn: false);
     await _enter(tester);
     await _menu(tester, 'Paramètres');
-    await tester.tap(find.text('Appareils connectés'));
+    await tester.tap(find.text('Appareils connectés').last);
     await tester.pumpAndSettle();
     expect(find.text('Web'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Déconnecter'));

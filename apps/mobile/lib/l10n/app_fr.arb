@@ -258,5 +258,28 @@
   "pinLockedServer": "Trop d’essais. Réessayez plus tard.",
   "pinResetPending": "Code oublié : il sera retiré 7 jours après votre demande, si aucun de vos appareils ne se connecte d’ici là. Revenez alors.",
   "currentPin": "Code actuel",
-  "newPin": "Nouveau code"
+  "newPin": "Nouveau code",
+  "privacySecurity": "Confidentialité et sécurité",
+  "dataStorage": "Données et stockage",
+  "accessibility": "Accessibilité",
+  "invite": "Inviter une personne",
+  "inviteText": "Rejoins-moi sur GudVib : mon pseudo est @{name}.",
+  "nightMode": "Mode de nuit",
+  "modeSystem": "Comme le téléphone",
+  "modeLight": "Jamais",
+  "modeDark": "Toujours",
+  "messageSize": "Taille du texte des messages",
+  "messageSample": "Voici la taille de vos messages.",
+  "messageColor": "Couleur du texte des messages reçus",
+  "enterSends": "La touche Entrée envoie",
+  "boldText": "Texte en gras",
+  "reduceMotion": "Réduire les animations",
+  "privacyHint": "Photo, bio, présence, groupes, comptes bloqués",
+  "@inviteText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

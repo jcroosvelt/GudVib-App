@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../demo/demo_mode.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/settings/language.dart';
+import '../features/settings/preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
@@ -16,11 +17,14 @@ class GudVibApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final prefs = ref.watch(preferencesProvider);
+    final demo = ref.watch(demoModeProvider);
     return MaterialApp.router(
       title: 'GudVib',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
+      themeMode: prefs.themeMode,
       locale: locale ?? ref.watch(languageProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       // The Material delegates must come from material_ui, not from the
@@ -30,9 +34,16 @@ class GudVibApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: ref.watch(routerProvider),
-      builder: ref.watch(demoModeProvider)
-          ? (context, child) => DemoFrame(child: child!)
-          : (context, child) => LockGate(child: child!),
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(
+            boldText: media.boldText || prefs.boldText,
+            disableAnimations: media.disableAnimations || prefs.reduceMotion,
+          ),
+          child: demo ? DemoFrame(child: child!) : LockGate(child: child!),
+        );
+      },
     );
   }
 }

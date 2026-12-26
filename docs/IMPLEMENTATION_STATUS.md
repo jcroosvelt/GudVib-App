@@ -166,3 +166,20 @@ avec Google** : il manque les identifiants OAuth. Pour activer :
 `GOOGLE_CLIENT_IDS` et `AUTH_TOKEN_SECRET` (API), `API_BASE_URL` et
 `GOOGLE_SERVER_CLIENT_ID` (application). Limites : pas de `nonce` sur le jeton
 Google ; version Web de la connexion non prise en charge.
+
+## Paramètres (26/12/2026)
+
+Onze rubriques : Compte, Discussions, Confidentialité et sécurité, Notifications,
+Données et stockage, Appareils, Langue, Contrôle parental, Accessibilité, Inviter,
+Aide.
+
+- **Fonctionne** : thème général, mode de nuit, taille et couleur du texte des
+  messages, touche Entrée, texte en gras, réduction des animations (réglages gardés
+  sur l’appareil), invitation par pseudo (copiée), et les écrans déjà reliés au
+  serveur (profil, confidentialité, appareils, sécurité, stockage, à propos).
+- **Démo seulement** (aucun effet, rien d’enregistré) : notifications, sauvegarde
+  Google Drive / iCloud, contrôle parental, contenu 18+, informations personnelles,
+  synchronisation des contacts, aperçu des liens, auto-suppression générale,
+  suppression après inactivité, fond d’écran, autocollants.
+- iCloud suppose une application iOS, qui n’existe pas encore.
+

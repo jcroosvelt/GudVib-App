@@ -672,4 +672,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newPin => 'New code';
+
+  @override
+  String get privacySecurity => 'Privacy and security';
+
+  @override
+  String get dataStorage => 'Data and storage';
+
+  @override
+  String get accessibility => 'Accessibility';
+
+  @override
+  String get invite => 'Invite someone';
+
+  @override
+  String inviteText(String name) {
+    return 'Join me on GudVib: my username is @$name.';
+  }
+
+  @override
+  String get nightMode => 'Night mode';
+
+  @override
+  String get modeSystem => 'Same as phone';
+
+  @override
+  String get modeLight => 'Off';
+
+  @override
+  String get modeDark => 'On';
+
+  @override
+  String get messageSize => 'Message text size';
+
+  @override
+  String get messageSample => 'This is how your messages will look.';
+
+  @override
+  String get messageColor => 'Text colour of received messages';
+
+  @override
+  String get enterSends => 'Enter key sends';
+
+  @override
+  String get boldText => 'Bold text';
+
+  @override
+  String get reduceMotion => 'Reduce motion';
+
+  @override
+  String get privacyHint => 'Photo, bio, last seen, groups, blocked accounts';
 }

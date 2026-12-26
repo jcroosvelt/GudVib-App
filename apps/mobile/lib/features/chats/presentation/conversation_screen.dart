@@ -11,6 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../settings/preferences.dart';
 import '../chats_controller.dart';
 import '../data/chat_models.dart';
 import '../data/messaging.dart';
@@ -397,7 +398,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               .toList();
     final pinned = chat.messages.where((m) => m.pinned).lastOrNull;
     final answered = chat.message(_replyTo);
-    final bubbleColor = chatThemes.elementAtOrNull(chat.theme);
+    final prefs = ref.watch(preferencesProvider);
+    // A conversation's own theme wins over the general one.
+    final bubbleColor = chatThemes.elementAtOrNull(
+      chat.theme == 0 ? prefs.chatTheme : chat.theme,
+    );
     PopupMenuItem<String> option(String value, IconData icon, String label) =>
         PopupMenuItem(
           value: value,
@@ -553,6 +558,10 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         received: false,
                         starred: message.starred,
                         color: bubbleColor,
+                        textScale: prefs.messageScale,
+                        textColor: messageColors.elementAtOrNull(
+                          prefs.messageColor,
+                        ),
                         quote: message.replyTo == null
                             ? null
                             : chat.message(message.replyTo)?.text ??
@@ -645,8 +654,15 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                     Expanded(
                                       child: TextField(
                                         controller: _input,
-                                        textInputAction: TextInputAction.send,
-                                        onSubmitted: (_) => _send(),
+                                        textInputAction: prefs.enterSends
+                                            ? TextInputAction.send
+                                            : TextInputAction.newline,
+                                        keyboardType: prefs.enterSends
+                                            ? TextInputType.text
+                                            : TextInputType.multiline,
+                                        onSubmitted: prefs.enterSends
+                                            ? (_) => _send()
+                                            : null,
                                         minLines: 1,
                                         maxLines: 4,
                                         maxLength: 4000,
