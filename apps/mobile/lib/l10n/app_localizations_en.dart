@@ -450,4 +450,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get encryptionUnavailable =>
       'Encryption is not available on this device: messaging is off.';
+
+  @override
+  String encryptionNotice(String name) {
+    return 'Only you and $name can read these messages. Not even GudVib can.';
+  }
+
+  @override
+  String get learnMore => 'Learn more';
+
+  @override
+  String get encryptionTitle => 'End-to-end encryption';
+
+  @override
+  String get encryptionWhatTitle => 'What does it mean?';
+
+  @override
+  String encryptionWhat(String name) {
+    return 'Each message is locked on your device before it leaves. Only $name’s device can unlock it, like a letter in a box only the two of you can open.';
+  }
+
+  @override
+  String get encryptionServerTitle => 'What about GudVib?';
+
+  @override
+  String get encryptionServer =>
+      'Our servers carry the message without being able to read it, and delete it once received. They do know who writes to whom, and when.';
+
+  @override
+  String get encryptionCheckTitle => 'Check it';
+
+  @override
+  String get encryptionCheck =>
+      'Compare the safety number (the padlock above) with the other person: if it matches, nobody slipped in between you.';
+
+  @override
+  String get encryptionLimitsTitle => 'What it does not protect';
+
+  @override
+  String encryptionLimits(String name) {
+    return '$name can copy or share your messages. Anyone who unlocks your phone can read them. The web version protects less than the app.';
+  }
 }

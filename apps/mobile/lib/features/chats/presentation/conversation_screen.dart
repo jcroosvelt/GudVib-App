@@ -10,6 +10,7 @@ import '../../auth/data/auth_repository.dart';
 import '../chats_controller.dart';
 import '../data/messaging.dart';
 import 'conversation_parts.dart';
+import 'encryption_notice.dart';
 
 /// A real, end-to-end encrypted conversation.
 class ConversationScreen extends ConsumerStatefulWidget {
@@ -167,8 +168,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 child: ListView.builder(
                   reverse: true,
                   padding: const EdgeInsets.all(14),
-                  itemCount: chat.messages.length,
+                  // The notice sits above the oldest message.
+                  itemCount: chat.messages.length + 1,
                   itemBuilder: (context, index) {
+                    if (index == chat.messages.length) {
+                      return EncryptionNotice(chat.displayName);
+                    }
                     final message =
                         chat.messages[chat.messages.length - 1 - index];
                     return Bubble(

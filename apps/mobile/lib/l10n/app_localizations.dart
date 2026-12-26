@@ -940,6 +940,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le chiffrement n’est pas disponible sur cet appareil : l’envoi de messages est désactivé.'**
   String get encryptionUnavailable;
+
+  /// No description provided for @encryptionNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuls vous et {name} pouvez lire ces messages. Même GudVib ne le peut pas.'**
+  String encryptionNotice(String name);
+
+  /// No description provided for @learnMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'En savoir plus'**
+  String get learnMore;
+
+  /// No description provided for @encryptionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffrement de bout en bout'**
+  String get encryptionTitle;
+
+  /// No description provided for @encryptionWhatTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qu’est-ce que cela veut dire ?'**
+  String get encryptionWhatTitle;
+
+  /// No description provided for @encryptionWhat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque message est verrouillé sur votre appareil avant de partir. Seul l’appareil de {name} peut le déverrouiller, comme une lettre dans un coffre dont vous seuls avez la clé.'**
+  String encryptionWhat(String name);
+
+  /// No description provided for @encryptionServerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Et GudVib ?'**
+  String get encryptionServerTitle;
+
+  /// No description provided for @encryptionServer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nos serveurs transportent le message sans pouvoir le lire, puis l’effacent une fois reçu. Ils savent toutefois qui écrit à qui, et quand.'**
+  String get encryptionServer;
+
+  /// No description provided for @encryptionCheckTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier'**
+  String get encryptionCheckTitle;
+
+  /// No description provided for @encryptionCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comparez le numéro de sécurité (le cadenas en haut) avec votre correspondant : s’il est identique, personne ne s’est glissé entre vous.'**
+  String get encryptionCheck;
+
+  /// No description provided for @encryptionLimitsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que cela ne protège pas'**
+  String get encryptionLimitsTitle;
+
+  /// No description provided for @encryptionLimits.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} peut copier ou partager vos messages. Toute personne qui ouvre votre téléphone peut les lire. La version web protège moins bien que l’application.'**
+  String encryptionLimits(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -457,4 +457,45 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get encryptionUnavailable =>
       'Le chiffrement n’est pas disponible sur cet appareil : l’envoi de messages est désactivé.';
+
+  @override
+  String encryptionNotice(String name) {
+    return 'Seuls vous et $name pouvez lire ces messages. Même GudVib ne le peut pas.';
+  }
+
+  @override
+  String get learnMore => 'En savoir plus';
+
+  @override
+  String get encryptionTitle => 'Chiffrement de bout en bout';
+
+  @override
+  String get encryptionWhatTitle => 'Qu’est-ce que cela veut dire ?';
+
+  @override
+  String encryptionWhat(String name) {
+    return 'Chaque message est verrouillé sur votre appareil avant de partir. Seul l’appareil de $name peut le déverrouiller, comme une lettre dans un coffre dont vous seuls avez la clé.';
+  }
+
+  @override
+  String get encryptionServerTitle => 'Et GudVib ?';
+
+  @override
+  String get encryptionServer =>
+      'Nos serveurs transportent le message sans pouvoir le lire, puis l’effacent une fois reçu. Ils savent toutefois qui écrit à qui, et quand.';
+
+  @override
+  String get encryptionCheckTitle => 'Vérifier';
+
+  @override
+  String get encryptionCheck =>
+      'Comparez le numéro de sécurité (le cadenas en haut) avec votre correspondant : s’il est identique, personne ne s’est glissé entre vous.';
+
+  @override
+  String get encryptionLimitsTitle => 'Ce que cela ne protège pas';
+
+  @override
+  String encryptionLimits(String name) {
+    return '$name peut copier ou partager vos messages. Toute personne qui ouvre votre téléphone peut les lire. La version web protège moins bien que l’application.';
+  }
 }

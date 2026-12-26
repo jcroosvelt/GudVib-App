@@ -147,5 +147,16 @@
   "safetyNumber": "Safety number",
   "safetyNumberHelp": "Compare these digits with the other person’s, in person. If they match, nobody stands between you.",
   "safetyNumberLater": "Available after the first message.",
-  "encryptionUnavailable": "Encryption is not available on this device: messaging is off."
+  "encryptionUnavailable": "Encryption is not available on this device: messaging is off.",
+  "encryptionNotice": "Only you and {name} can read these messages. Not even GudVib can.",
+  "learnMore": "Learn more",
+  "encryptionTitle": "End-to-end encryption",
+  "encryptionWhatTitle": "What does it mean?",
+  "encryptionWhat": "Each message is locked on your device before it leaves. Only {name}’s device can unlock it, like a letter in a box only the two of you can open.",
+  "encryptionServerTitle": "What about GudVib?",
+  "encryptionServer": "Our servers carry the message without being able to read it, and delete it once received. They do know who writes to whom, and when.",
+  "encryptionCheckTitle": "Check it",
+  "encryptionCheck": "Compare the safety number (the padlock above) with the other person: if it matches, nobody slipped in between you.",
+  "encryptionLimitsTitle": "What it does not protect",
+  "encryptionLimits": "{name} can copy or share your messages. Anyone who unlocks your phone can read them. The web version protects less than the app."
 }

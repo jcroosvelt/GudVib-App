@@ -161,5 +161,37 @@
   "safetyNumber": "Numéro de sécurité",
   "safetyNumberHelp": "Comparez ces chiffres avec ceux de votre correspondant, de vive voix. S’ils sont identiques, personne ne s’est interposé entre vous.",
   "safetyNumberLater": "Il sera disponible après le premier message.",
-  "encryptionUnavailable": "Le chiffrement n’est pas disponible sur cet appareil : l’envoi de messages est désactivé."
+  "encryptionUnavailable": "Le chiffrement n’est pas disponible sur cet appareil : l’envoi de messages est désactivé.",
+  "encryptionNotice": "Seuls vous et {name} pouvez lire ces messages. Même GudVib ne le peut pas.",
+  "@encryptionNotice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "learnMore": "En savoir plus",
+  "encryptionTitle": "Chiffrement de bout en bout",
+  "encryptionWhatTitle": "Qu’est-ce que cela veut dire ?",
+  "encryptionWhat": "Chaque message est verrouillé sur votre appareil avant de partir. Seul l’appareil de {name} peut le déverrouiller, comme une lettre dans un coffre dont vous seuls avez la clé.",
+  "@encryptionWhat": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "encryptionServerTitle": "Et GudVib ?",
+  "encryptionServer": "Nos serveurs transportent le message sans pouvoir le lire, puis l’effacent une fois reçu. Ils savent toutefois qui écrit à qui, et quand.",
+  "encryptionCheckTitle": "Vérifier",
+  "encryptionCheck": "Comparez le numéro de sécurité (le cadenas en haut) avec votre correspondant : s’il est identique, personne ne s’est glissé entre vous.",
+  "encryptionLimitsTitle": "Ce que cela ne protège pas",
+  "encryptionLimits": "{name} peut copier ou partager vos messages. Toute personne qui ouvre votre téléphone peut les lire. La version web protège moins bien que l’application.",
+  "@encryptionLimits": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
