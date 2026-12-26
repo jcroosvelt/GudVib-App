@@ -217,6 +217,40 @@
         "tags": [
           "account"
         ]
+      },
+      "patch": {
+        "operationId": "ProfileController_update_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
       }
     },
     "/v1/usernames/{username}/availability": {
@@ -251,6 +285,207 @@
         ],
         "tags": [
           "account"
+        ]
+      }
+    },
+    "/v1/me/privacy": {
+      "get": {
+        "operationId": "ProfileController_settings_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacySettings"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      },
+      "patch": {
+        "operationId": "ProfileController_changeSettings_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePrivacyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacySettings"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
+    "/v1/users": {
+      "get": {
+        "operationId": "ProfileController_search_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProfileList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
+    "/v1/users/{username}": {
+      "get": {
+        "operationId": "ProfileController_find_v1",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProfile"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
+    "/v1/me/blocks": {
+      "get": {
+        "operationId": "ProfileController_blocked_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProfileList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
+    "/v1/me/blocks/{username}": {
+      "put": {
+        "operationId": "ProfileController_block_v1",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      },
+      "delete": {
+        "operationId": "ProfileController_unblock_v1",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
         ]
       }
     }
@@ -319,11 +554,16 @@
           },
           "displayName": {
             "type": "string"
+          },
+          "bio": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "username",
-          "displayName"
+          "displayName",
+          "bio"
         ]
       },
       "SessionResponse": {
@@ -428,6 +668,182 @@
         "required": [
           "available",
           "reason"
+        ]
+      },
+      "UpdateProfileBody": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          }
+        }
+      },
+      "PrivacySettings": {
+        "type": "object",
+        "properties": {
+          "discoverableBy": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "invitableBy": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "avatarVisibility": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "bioVisibility": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "presenceVisibility": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "storyVisibility": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "readReceipts": {
+            "type": "boolean"
+          },
+          "typingIndicator": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "discoverableBy",
+          "invitableBy",
+          "avatarVisibility",
+          "bioVisibility",
+          "presenceVisibility",
+          "storyVisibility",
+          "readReceipts",
+          "typingIndicator"
+        ]
+      },
+      "UpdatePrivacyBody": {
+        "type": "object",
+        "properties": {
+          "discoverableBy": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "invitableBy": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "avatarVisibility": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "bioVisibility": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "presenceVisibility": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "storyVisibility": {
+            "type": "string",
+            "enum": [
+              "everyone",
+              "contacts",
+              "nobody"
+            ]
+          },
+          "readReceipts": {
+            "type": "boolean"
+          },
+          "typingIndicator": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PublicProfile": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "username",
+          "displayName",
+          "bio"
+        ]
+      },
+      "PublicProfileList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicProfile"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       }
     }

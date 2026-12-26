@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
 import '../../demo/demo_mode.dart';
+import '../account/account_repository.dart';
 import 'data/auth_repository.dart';
 import 'data/demo_auth_repository.dart';
 import 'data/google_token_source.dart';
@@ -101,6 +102,23 @@ class AuthController extends Notifier<AuthState> {
   /// Throws [AuthFailure] so the form can stay open and explain.
   Future<void> createProfile(String username, String displayName) async {
     state = SignedIn(await _repository.createProfile(username, displayName));
+  }
+
+  /// Throws [AuthFailure] so the form can stay open and explain.
+  Future<void> updateProfile({
+    required String displayName,
+    required String username,
+    required String bio,
+  }) async {
+    state = SignedIn(
+      await ref
+          .read(accountRepositoryProvider)
+          .updateProfile(
+            displayName: displayName,
+            username: username,
+            bio: bio,
+          ),
+    );
   }
 
   Future<void> signOut() async {

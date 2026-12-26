@@ -1,0 +1,151 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/theme/app_theme.dart';
+import '../../core/widgets/brand_scaffold.dart';
+import '../../l10n/app_localizations.dart';
+import '../auth/data/auth_repository.dart';
+import 'account_repository.dart';
+import 'failure_message.dart';
+
+class PrivacyScreen extends ConsumerStatefulWidget {
+  const PrivacyScreen({super.key});
+
+  @override
+  ConsumerState<PrivacyScreen> createState() => _PrivacyScreenState();
+}
+
+class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
+  Privacy? _privacy;
+  var _blocked = <Person>[];
+  AuthFailureReason? _failure;
+
+  AccountRepository get _repository => ref.read(accountRepositoryProvider);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _failure = null);
+    try {
+      final privacy = await _repository.privacy();
+      final blocked = await _repository.blocked();
+      if (!mounted) return;
+      setState(() {
+        _privacy = privacy;
+        _blocked = blocked;
+      });
+    } on AuthFailure catch (error) {
+      if (mounted) setState(() => _failure = error.reason);
+    }
+  }
+
+  /// Shows the server's answer: the screen never claims an unsaved setting.
+  Future<void> _change(Future<void> Function() action) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await action();
+    } on AuthFailure catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(l10n, error.reason))),
+      );
+    }
+  }
+
+  Future<void> _set(String key, Object value) => _change(() async {
+    final privacy = await _repository.setPrivacy(key, value);
+    if (mounted) setState(() => _privacy = privacy);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final privacy = _privacy;
+    final labels = {
+      'discoverableBy': l10n.privacyDiscoverable,
+      'invitableBy': l10n.privacyInvitable,
+      'avatarVisibility': l10n.privacyAvatar,
+      'bioVisibility': l10n.privacyBio,
+      'presenceVisibility': l10n.privacyPresence,
+      'storyVisibility': l10n.privacyStories,
+      'readReceipts': l10n.privacyReadReceipts,
+      'typingIndicator': l10n.privacyTyping,
+    };
+    final audiences = {
+      Audience.everyone: l10n.audienceEveryone,
+      Audience.contacts: l10n.audienceContacts,
+      Audience.nobody: l10n.audienceNobody,
+    };
+    final failure = _failure;
+
+    return BrandScaffold(
+      title: Text(l10n.menuPrivacy),
+      body: failure != null
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(failureMessage(l10n, failure)),
+                  const SizedBox(height: Spacing.m),
+                  FilledButton(onPressed: _load, child: Text(l10n.retry)),
+                ],
+              ),
+            )
+          : privacy == null
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.symmetric(vertical: Spacing.m),
+              children: [
+                for (final key in Privacy.audienceKeys)
+                  ListTile(
+                    title: Text(labels[key]!),
+                    trailing: DropdownButton<Audience>(
+                      value: privacy.audience(key),
+                      underline: const SizedBox.shrink(),
+                      onChanged: (value) {
+                        if (value != null) _set(key, value.name);
+                      },
+                      items: [
+                        for (final entry in audiences.entries)
+                          DropdownMenuItem(
+                            value: entry.key,
+                            child: Text(entry.value),
+                          ),
+                      ],
+                    ),
+                  ),
+                for (final key in Privacy.switchKeys)
+                  SwitchListTile(
+                    title: Text(labels[key]!),
+                    value: privacy.enabled(key),
+                    onChanged: (value) => _set(key, value),
+                  ),
+                const Divider(),
+                ListTile(
+                  title: Text(
+                    l10n.blockedAccounts,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  subtitle: _blocked.isEmpty ? Text(l10n.noBlocked) : null,
+                ),
+                for (final person in _blocked)
+                  ListTile(
+                    title: Text(person.displayName),
+                    subtitle: Text('@${person.username}'),
+                    trailing: TextButton(
+                      onPressed: () => _change(() async {
+                        await _repository.unblock(person.username);
+                        await _load();
+                      }),
+                      child: Text(l10n.unblock),
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+}

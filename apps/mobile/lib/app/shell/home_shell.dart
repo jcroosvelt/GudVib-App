@@ -6,6 +6,7 @@ import '../../core/widgets/brand_scaffold.dart';
 import '../../core/widgets/coming_soon.dart';
 import '../../demo/demo_mode.dart';
 import '../../l10n/app_localizations.dart';
+import '../router.dart';
 import '../theme/app_theme.dart';
 import 'app_menu.dart';
 import 'brand_nav_bar.dart';
@@ -30,8 +31,17 @@ class HomeShell extends ConsumerWidget {
     );
 
     final search = button(Icons.search, l10n.search);
+    // Outside the demo, the one thing that can be searched is people.
     final actions = !demo
-        ? null
+        ? [
+            if (index == 0)
+              IconButton(
+                icon: const Icon(Icons.person_search, size: 28),
+                tooltip: l10n.addContact,
+                onPressed: () => context.push(Routes.people),
+              ),
+            const SizedBox(width: Spacing.s),
+          ]
         : [
             switch (index) {
               1 => button(Icons.add, l10n.createGroup),

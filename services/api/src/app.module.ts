@@ -13,6 +13,9 @@ import { GOOGLE_VERIFIER, GoogleVerifier } from './modules/auth/google-verifier.
 import { ProfileService } from './modules/auth/profile.service.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { MetaController } from './modules/meta/meta.controller.js';
+import { DirectoryService } from './modules/profile/directory.service.js';
+import { PrivacyService } from './modules/profile/privacy.service.js';
+import { ProfileController } from './modules/profile/profile.controller.js';
 
 @Module({
   imports: [
@@ -24,7 +27,13 @@ import { MetaController } from './modules/meta/meta.controller.js';
       useFactory: (env: Env) => [{ ttl: 60_000, limit: env.RATE_LIMIT_PER_MINUTE }],
     }),
   ],
-  controllers: [HealthController, MetaController, AuthController, AccountController],
+  controllers: [
+    HealthController,
+    MetaController,
+    AuthController,
+    AccountController,
+    ProfileController,
+  ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     {
@@ -35,6 +44,8 @@ import { MetaController } from './modules/meta/meta.controller.js';
     TokenService,
     AuthService,
     ProfileService,
+    PrivacyService,
+    DirectoryService,
     AuthGuard,
   ],
 })

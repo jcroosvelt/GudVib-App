@@ -55,7 +55,13 @@ void main() {
       tiles
           .where((tile) => tile.enabled)
           .map((tile) => (tile.title! as Text).data),
-      ['Paramètres', 'À propos de GudVib', 'Se déconnecter'],
+      [
+        'Mon profil',
+        'Confidentialité',
+        'Paramètres',
+        'À propos de GudVib',
+        'Se déconnecter',
+      ],
     );
   });
 

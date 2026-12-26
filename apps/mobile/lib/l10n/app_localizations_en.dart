@@ -308,4 +308,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinned => 'Pinned';
+
+  @override
+  String get errorTooSoon => 'Too soon: try again later.';
+
+  @override
+  String get usernameChangeRule =>
+      'You can change your username once every 30 days.';
+
+  @override
+  String get bio => 'Bio';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get privacyDiscoverable => 'Who can find me';
+
+  @override
+  String get privacyInvitable => 'Who can invite me';
+
+  @override
+  String get privacyAvatar => 'Who sees my photo';
+
+  @override
+  String get privacyBio => 'Who sees my bio';
+
+  @override
+  String get privacyPresence => 'Who sees when I am online';
+
+  @override
+  String get privacyStories => 'Who sees my stories';
+
+  @override
+  String get privacyReadReceipts => 'Read receipts';
+
+  @override
+  String get privacyTyping => 'Typing indicator';
+
+  @override
+  String get audienceEveryone => 'Everyone';
+
+  @override
+  String get audienceContacts => 'Contacts';
+
+  @override
+  String get audienceNobody => 'Nobody';
+
+  @override
+  String get blockedAccounts => 'Blocked accounts';
+
+  @override
+  String get noBlocked => 'No blocked account';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get searchMinimum => 'At least 3 characters';
+
+  @override
+  String blockedDone(String username) {
+    return '@$username is blocked';
+  }
+
+  @override
+  String get displayNameRequired => 'Enter a name.';
 }

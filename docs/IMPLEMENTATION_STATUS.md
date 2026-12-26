@@ -20,17 +20,27 @@ Mis à jour le 26/12/2026. DONE = relié à ce qui doit l'être **et** vérifié
 | CI | `.github/workflows/ci.yml` — voir l'onglet Actions pour le résultat |
 
 Réserves :
-- **Neon** : projet `gudvib` (PostgreSQL 17, us-east-1) créé le 26/12/2026, migrations 0001–0004 appliquées (48 tables, mêmes colonnes, index, contraintes et déclencheurs qu'en local). Aucune API déployée ne l'utilise encore ; rôle applicatif à privilèges limités à créer.
+- **Neon** : projet `gudvib` (PostgreSQL 17, us-east-1) créé le 26/12/2026, migrations 0001–0005 appliquées (48 tables, mêmes colonnes, index, contraintes et déclencheurs qu'en local). Aucune API déployée ne l'utilise encore ; rôle applicatif à privilèges limités à créer.
 - **Signature APK** : `sign-apk.yml` écrit, **jamais exécuté** (clé à créer, [runbook](runbooks/apk.md)).
 - **iOS** : non généré.
 - Splash : écran natif Android seulement ; la reprise de session viendra au Lot 2.
 
-## Lots 2 à 12 : NON COMMENCÉS
+## Lot 2 — Auth / profil : IN PROGRESS
+
+Codé et testé en local (détails plus bas) : connexion Google, pseudo, profil
+(nom, biographie, changement de pseudo tous les 30 jours, ancien pseudo réservé),
+réglages de confidentialité, recherche par pseudo et profil public, blocage.
+Écrans : accueil, pseudo, modification du profil, confidentialité, recherche.
+
+Il manque : un essai avec Google (identifiants OAuth, propriétaire), la photo de
+profil (stockage S3/R2), le `nonce` Google, le signalement. « Contacts seulement »
+masque à tous tant que les contacts n'existent pas.
+
+## Lots 3 à 12 : NON COMMENCÉS
 
 | Lot | Contenu | Bloqué par |
 |---|---|---|
-| 2 Auth / profil | Google, pseudo, confidentialité | Identifiants OAuth Google (propriétaire) |
-| 3 Appareils / sécurité | Sessions, rotation, révocation | Lot 2 |
+| 3 Appareils / sécurité | Sessions, rotation, révocation | — |
 | 4 Socle E2EE | [ADR 0005](decisions/0005-e2ee.md) | Choix de licence et prototype |
 | 5 à 7 | Discussions, groupes, statuts | Lot 4, stockage S3/R2 |
 | 8 Appels | [ADR 0007](decisions/0007-calls-and-media-providers.md) | Compte fournisseur |
@@ -68,5 +78,4 @@ Testé avec des jetons Google signés localement et PostgreSQL local. **Jamais e
 avec Google** : il manque les identifiants OAuth. Pour activer :
 `GOOGLE_CLIENT_IDS` et `AUTH_TOKEN_SECRET` (API), `API_BASE_URL` et
 `GOOGLE_SERVER_CLIENT_ID` (application). Limites : pas de `nonce` sur le jeton
-Google ; version Web de la connexion non prise en charge ; migration `0005` pas
-encore appliquée sur Neon.
+Google ; version Web de la connexion non prise en charge.

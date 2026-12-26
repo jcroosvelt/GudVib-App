@@ -4,6 +4,7 @@ enum AuthFailureReason {
   offline,
   notConfigured,
   usernameTaken,
+  tooManyRequests,
   server,
 }
 
@@ -14,10 +15,24 @@ class AuthFailure implements Exception {
 }
 
 class Account {
-  const Account({required this.username, required this.displayName});
+  const Account({required this.username, required this.displayName, this.bio});
+
+  static Account? fromJson(Map<String, Object?> json) {
+    final username = json['username'];
+    final name = json['displayName'];
+    final bio = json['bio'];
+    return username is String && name is String
+        ? Account(
+            username: username,
+            displayName: name,
+            bio: bio is String ? bio : null,
+          )
+        : null;
+  }
 
   final String username;
   final String displayName;
+  final String? bio;
 }
 
 /// A signed-in session; [account] is null until a username has been chosen.

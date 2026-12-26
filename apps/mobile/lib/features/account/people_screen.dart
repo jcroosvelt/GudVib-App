@@ -1,0 +1,174 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/theme/app_theme.dart';
+import '../../core/widgets/avatar.dart';
+import '../../core/widgets/brand_scaffold.dart';
+import '../../l10n/app_localizations.dart';
+import '../auth/data/auth_repository.dart';
+import 'account_repository.dart';
+import 'failure_message.dart';
+
+/// Finds people by username and lets one block them.
+class PeopleScreen extends ConsumerStatefulWidget {
+  const PeopleScreen({super.key});
+
+  @override
+  ConsumerState<PeopleScreen> createState() => _PeopleScreenState();
+}
+
+class _PeopleScreenState extends ConsumerState<PeopleScreen> {
+  Timer? _delay;
+  var _query = '';
+  var _loading = false;
+  List<Person>? _results;
+  AuthFailureReason? _failure;
+
+  @override
+  void dispose() {
+    _delay?.cancel();
+    super.dispose();
+  }
+
+  void _changed(String value) {
+    _delay?.cancel();
+    _query = normalizeUsername(value);
+    setState(() {
+      _results = null;
+      _failure = null;
+      // The server refuses shorter searches.
+      _loading = _query.length >= 3;
+    });
+    if (_query.length >= 3) {
+      _delay = Timer(const Duration(milliseconds: 400), () => _search(_query));
+    }
+  }
+
+  Future<void> _search(String query) async {
+    try {
+      final results = await ref.read(accountRepositoryProvider).search(query);
+      // An answer to an older query is dropped.
+      if (!mounted || query != _query) return;
+      setState(() {
+        _results = results;
+        _loading = false;
+      });
+    } on AuthFailure catch (error) {
+      if (!mounted || query != _query) return;
+      setState(() {
+        _failure = error.reason;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _open(Person person) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final block = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.l,
+            0,
+            Spacing.l,
+            Spacing.l,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Avatar(person.displayName, radius: 40),
+              const SizedBox(height: Spacing.s),
+              Text(
+                person.displayName,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              Text('@${person.username}'),
+              if (person.bio != null) ...[
+                const SizedBox(height: Spacing.s),
+                Text(person.bio!, textAlign: TextAlign.center),
+              ],
+              const SizedBox(height: Spacing.m),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pop(context, true),
+                icon: const Icon(Icons.block),
+                label: Text(l10n.block),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (block != true || !mounted) return;
+    try {
+      await ref.read(accountRepositoryProvider).block(person.username);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.blockedDone(person.username))),
+      );
+      await _search(_query);
+    } on AuthFailure catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(l10n, error.reason))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final failure = _failure;
+    final results = _results;
+    return BrandScaffold(
+      title: Text(l10n.addContact),
+      body: ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(Spacing.m),
+            child: TextField(
+              autofocus: true,
+              autocorrect: false,
+              onChanged: _changed,
+              decoration: InputDecoration(
+                labelText: l10n.usernameLabel,
+                prefixText: '@',
+                prefixIcon: const Icon(Icons.search),
+                helperText: l10n.searchMinimum,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ),
+          if (_loading) const Center(child: CircularProgressIndicator()),
+          if (failure != null)
+            Padding(
+              padding: const EdgeInsets.all(Spacing.l),
+              child: Column(
+                children: [
+                  Text(failureMessage(l10n, failure)),
+                  TextButton(
+                    onPressed: () => _changed(_query),
+                    child: Text(l10n.retry),
+                  ),
+                ],
+              ),
+            ),
+          if (results != null && results.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(Spacing.l),
+              child: Text(l10n.nobodyFound, textAlign: TextAlign.center),
+            ),
+          for (final person in results ?? const <Person>[])
+            ListTile(
+              leading: Avatar(person.displayName),
+              title: Text(person.displayName),
+              subtitle: Text('@${person.username}'),
+              onTap: () => _open(person),
+            ),
+        ],
+      ),
+    );
+  }
+}

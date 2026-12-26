@@ -34,9 +34,9 @@ class AppMenu extends ConsumerWidget {
       (
         icon: Icons.account_circle,
         label: l10n.menuProfile,
-        route: demo ? Routes.profile : null,
+        route: demo ? Routes.profile : Routes.editProfile,
       ),
-      (icon: Icons.lock, label: l10n.menuPrivacy, route: null),
+      (icon: Icons.lock, label: l10n.menuPrivacy, route: Routes.privacy),
       (icon: Icons.settings, label: l10n.menuSettings, route: Routes.settings),
       (icon: Icons.notifications, label: l10n.menuNotifications, route: null),
       (icon: Icons.help_outline, label: l10n.menuHelp, route: null),

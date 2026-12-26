@@ -1,0 +1,111 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+
+export const AUDIENCES = ['everyone', 'contacts', 'nobody'] as const;
+export type Audience = (typeof AUDIENCES)[number];
+
+export class UpdateProfileBody {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  displayName?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  username?: string;
+
+  /** Empty to remove it. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(400)
+  bio?: string;
+}
+
+export class UpdatePrivacyBody {
+  @ApiPropertyOptional({ enum: AUDIENCES })
+  @IsOptional()
+  @IsIn(AUDIENCES)
+  discoverableBy?: Audience;
+
+  @ApiPropertyOptional({ enum: AUDIENCES })
+  @IsOptional()
+  @IsIn(AUDIENCES)
+  invitableBy?: Audience;
+
+  @ApiPropertyOptional({ enum: AUDIENCES })
+  @IsOptional()
+  @IsIn(AUDIENCES)
+  avatarVisibility?: Audience;
+
+  @ApiPropertyOptional({ enum: AUDIENCES })
+  @IsOptional()
+  @IsIn(AUDIENCES)
+  bioVisibility?: Audience;
+
+  @ApiPropertyOptional({ enum: AUDIENCES })
+  @IsOptional()
+  @IsIn(AUDIENCES)
+  presenceVisibility?: Audience;
+
+  @ApiPropertyOptional({ enum: AUDIENCES })
+  @IsOptional()
+  @IsIn(AUDIENCES)
+  storyVisibility?: Audience;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  readReceipts?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  typingIndicator?: boolean;
+}
+
+export class PrivacySettings {
+  @ApiProperty({ enum: AUDIENCES })
+  discoverableBy: Audience;
+
+  @ApiProperty({ enum: AUDIENCES })
+  invitableBy: Audience;
+
+  @ApiProperty({ enum: AUDIENCES })
+  avatarVisibility: Audience;
+
+  @ApiProperty({ enum: AUDIENCES })
+  bioVisibility: Audience;
+
+  @ApiProperty({ enum: AUDIENCES })
+  presenceVisibility: Audience;
+
+  @ApiProperty({ enum: AUDIENCES })
+  storyVisibility: Audience;
+
+  @ApiProperty()
+  readReceipts: boolean;
+
+  @ApiProperty()
+  typingIndicator: boolean;
+}
+
+/** What one account may see of another. */
+export class PublicProfile {
+  @ApiProperty()
+  username: string;
+
+  @ApiProperty()
+  displayName: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  bio: string | null;
+}
+
+export class PublicProfileList {
+  @ApiProperty({ type: [PublicProfile] })
+  items: PublicProfile[];
+}

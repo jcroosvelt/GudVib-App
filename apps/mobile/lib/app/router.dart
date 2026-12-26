@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../demo/demo_data.dart';
 import '../demo/demo_mode.dart';
+import '../features/account/edit_profile_screen.dart';
+import '../features/account/people_screen.dart';
+import '../features/account/privacy_screen.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/auth/presentation/username_screen.dart';
 import '../features/auth/presentation/welcome_screen.dart';
@@ -31,6 +34,9 @@ abstract final class Routes {
   static const splash = '/splash';
   static const welcome = '/welcome';
   static const username = '/username';
+  static const editProfile = '/profile/edit';
+  static const privacy = '/privacy';
+  static const people = '/people';
   static String chat(String id) => '/chat/$id';
 }
 
@@ -38,7 +44,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   final demo = ref.watch(demoModeProvider);
   // Re-runs the redirect below whenever the sign-in state changes.
   final changes = ValueNotifier(0);
-  ref.listen(authProvider, (_, _) => changes.value++);
+  ref.listen(authProvider, (previous, next) {
+    // Not for a profile edit: refreshing then would undo the screen's pop.
+    if (previous.runtimeType != next.runtimeType) changes.value++;
+  });
   ref.onDispose(changes.dispose);
   final router = GoRouter(
     initialLocation: Routes.chats,
@@ -87,7 +96,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           _branch(Routes.calls, const CallsScreen()),
         ],
       ),
-      // Demo mode only until sign-in exists.
+      // Demo mode only: these screens show fictitious content.
       if (demo) ...[
         GoRoute(
           path: Routes.profile,
@@ -113,6 +122,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           },
         ),
       ],
+      GoRoute(
+        path: Routes.editProfile,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: Routes.privacy,
+        builder: (context, state) => const PrivacyScreen(),
+      ),
+      GoRoute(
+        path: Routes.people,
+        builder: (context, state) => const PeopleScreen(),
+      ),
       GoRoute(
         path: Routes.settings,
         builder: (context, state) => const SettingsScreen(),

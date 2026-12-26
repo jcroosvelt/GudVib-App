@@ -168,7 +168,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(40, 12, 40, Spacing.m),
             child: Text(
-              Demo.myBio,
+              auth is SignedIn ? auth.account.bio ?? Demo.myBio : Demo.myBio,
               textAlign: TextAlign.center,
               style: muted.copyWith(fontSize: 14),
             ),
@@ -191,7 +191,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 foregroundColor: scheme.onSurface,
                 textStyle: const TextStyle(fontWeight: FontWeight.w700),
               ),
-              onPressed: () => comingSoon(context),
+              onPressed: () => context.push(Routes.editProfile),
               icon: Icon(Icons.edit, color: scheme.primary),
               label: Text(l10n.editProfile),
             ),

@@ -44,6 +44,9 @@ export class Profile {
 
   @ApiProperty()
   displayName: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  bio: string | null;
 }
 
 export class SessionResponse {

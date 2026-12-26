@@ -69,7 +69,11 @@ class _ContactsScreenState extends State<ContactsScreen> {
             ),
           ),
           action(Icons.group_add, l10n.newGroup, () => comingSoon(context)),
-          action(Icons.person_add, l10n.addContact, () => comingSoon(context)),
+          action(
+            Icons.person_add,
+            l10n.addContact,
+            () => context.push(Routes.people),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Spacing.m,

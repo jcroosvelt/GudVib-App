@@ -676,6 +676,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Épinglé'**
   String get pinned;
+
+  /// No description provided for @errorTooSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop tôt : réessayez plus tard.'**
+  String get errorTooSoon;
+
+  /// No description provided for @usernameChangeRule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez changer de pseudo une fois tous les 30 jours.'**
+  String get usernameChangeRule;
+
+  /// No description provided for @bio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Biographie'**
+  String get bio;
+
+  /// No description provided for @save.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré'**
+  String get saved;
+
+  /// No description provided for @privacyDiscoverable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui peut me trouver'**
+  String get privacyDiscoverable;
+
+  /// No description provided for @privacyInvitable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui peut m’inviter'**
+  String get privacyInvitable;
+
+  /// No description provided for @privacyAvatar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui voit ma photo'**
+  String get privacyAvatar;
+
+  /// No description provided for @privacyBio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui voit ma biographie'**
+  String get privacyBio;
+
+  /// No description provided for @privacyPresence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui voit ma présence'**
+  String get privacyPresence;
+
+  /// No description provided for @privacyStories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui voit mes statuts'**
+  String get privacyStories;
+
+  /// No description provided for @privacyReadReceipts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accusés de lecture'**
+  String get privacyReadReceipts;
+
+  /// No description provided for @privacyTyping.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indicateur de saisie'**
+  String get privacyTyping;
+
+  /// No description provided for @audienceEveryone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le monde'**
+  String get audienceEveryone;
+
+  /// No description provided for @audienceContacts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacts'**
+  String get audienceContacts;
+
+  /// No description provided for @audienceNobody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne'**
+  String get audienceNobody;
+
+  /// No description provided for @blockedAccounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes bloqués'**
+  String get blockedAccounts;
+
+  /// No description provided for @noBlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun compte bloqué'**
+  String get noBlocked;
+
+  /// No description provided for @block.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquer'**
+  String get block;
+
+  /// No description provided for @unblock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloquer'**
+  String get unblock;
+
+  /// No description provided for @searchMinimum.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au moins 3 caractères'**
+  String get searchMinimum;
+
+  /// No description provided for @blockedDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'@{username} est bloqué'**
+  String blockedDone(String username);
+
+  /// No description provided for @displayNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez un nom.'**
+  String get displayNameRequired;
 }
 
 class _AppLocalizationsDelegate

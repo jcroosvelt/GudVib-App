@@ -103,5 +103,35 @@
   "noMedia": "Aucun média",
   "changePhoto": "Changer la photo",
   "more": "Plus d’options",
-  "pinned": "Épinglé"
+  "pinned": "Épinglé",
+  "errorTooSoon": "Trop tôt : réessayez plus tard.",
+  "usernameChangeRule": "Vous pouvez changer de pseudo une fois tous les 30 jours.",
+  "bio": "Biographie",
+  "save": "Enregistrer",
+  "saved": "Enregistré",
+  "privacyDiscoverable": "Qui peut me trouver",
+  "privacyInvitable": "Qui peut m’inviter",
+  "privacyAvatar": "Qui voit ma photo",
+  "privacyBio": "Qui voit ma biographie",
+  "privacyPresence": "Qui voit ma présence",
+  "privacyStories": "Qui voit mes statuts",
+  "privacyReadReceipts": "Accusés de lecture",
+  "privacyTyping": "Indicateur de saisie",
+  "audienceEveryone": "Tout le monde",
+  "audienceContacts": "Contacts",
+  "audienceNobody": "Personne",
+  "blockedAccounts": "Comptes bloqués",
+  "noBlocked": "Aucun compte bloqué",
+  "block": "Bloquer",
+  "unblock": "Débloquer",
+  "searchMinimum": "Au moins 3 caractères",
+  "blockedDone": "@{username} est bloqué",
+  "@blockedDone": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "displayNameRequired": "Indiquez un nom."
 }

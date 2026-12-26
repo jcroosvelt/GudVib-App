@@ -26,7 +26,7 @@ class RemoteAuthRepository implements AuthRepository {
   @override
   bool get isConfigured => api != null && google.isSupported;
 
-  ApiClient get _api =>
+  ApiClient get client =>
       api ?? (throw AuthFailure(AuthFailureReason.notConfigured));
 
   @override
@@ -37,7 +37,7 @@ class RemoteAuthRepository implements AuthRepository {
     final idToken = await google.idToken();
     final deviceId = await store.read(_deviceKey);
     final body = await _guard(
-      () => _api.postJson(
+      () => client.postJson(
         'auth/google',
         body: {'idToken': idToken, 'platform': platform, 'deviceId': ?deviceId},
       ),
@@ -48,8 +48,8 @@ class RemoteAuthRepository implements AuthRepository {
   @override
   Future<UsernameStatus> checkUsername(String username) async {
     final value = Uri.encodeComponent(normalizeUsername(username));
-    final body = await _authorised(
-      (token) => _api.getJson('usernames/$value/availability', token: token),
+    final body = await authorised(
+      (token) => client.getJson('usernames/$value/availability', token: token),
     );
     if (body['available'] == true) return UsernameStatus.available;
     return switch (body['reason']) {
@@ -61,20 +61,21 @@ class RemoteAuthRepository implements AuthRepository {
 
   @override
   Future<Account> createProfile(String username, String displayName) async {
-    final body = await _authorised(
-      (token) => _api.postJson(
+    final body = await authorised(
+      (token) => client.postJson(
         'me/profile',
         token: token,
         body: {'username': username, 'displayName': displayName},
       ),
     );
-    return _account(body) ?? (throw AuthFailure(AuthFailureReason.server));
+    return Account.fromJson(body) ??
+        (throw AuthFailure(AuthFailureReason.server));
   }
 
   @override
   Future<void> signOut() async {
     try {
-      await _authorised((token) => _api.postJson('auth/logout', token: token));
+      await authorised((token) => client.postJson('auth/logout', token: token));
     } on AuthFailure {
       // Offline or already ended: the local session is removed regardless.
     }
@@ -92,7 +93,7 @@ class RemoteAuthRepository implements AuthRepository {
     if (token == null) return null;
     try {
       return await _keep(
-        await _api.postJson('auth/refresh', body: {'refreshToken': token}),
+        await client.postJson('auth/refresh', body: {'refreshToken': token}),
       );
     } on ApiUnreachable {
       throw AuthFailure(AuthFailureReason.offline);
@@ -118,21 +119,15 @@ class RemoteAuthRepository implements AuthRepository {
     final profile = body['profile'];
     final suggested = body['suggestedName'];
     return AuthSession(
-      account: profile is Map<String, Object?> ? _account(profile) : null,
+      account: profile is Map<String, Object?>
+          ? Account.fromJson(profile)
+          : null,
       suggestedName: suggested is String ? suggested : null,
     );
   }
 
-  Account? _account(Map<String, Object?> json) {
-    final username = json['username'];
-    final name = json['displayName'];
-    return username is String && name is String
-        ? Account(username: username, displayName: name)
-        : null;
-  }
-
   /// Runs a call with the access token, renewing it once if it has expired.
-  Future<Map<String, Object?>> _authorised(
+  Future<Map<String, Object?>> authorised(
     Future<Map<String, Object?>> Function(String token) call,
   ) => _guard(() async {
     try {
@@ -151,6 +146,7 @@ class RemoteAuthRepository implements AuthRepository {
     } on ApiFailure catch (error) {
       throw AuthFailure(switch (error.statusCode) {
         409 => AuthFailureReason.usernameTaken,
+        429 => AuthFailureReason.tooManyRequests,
         503 => AuthFailureReason.notConfigured,
         _ => AuthFailureReason.server,
       });
