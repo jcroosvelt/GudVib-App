@@ -12,7 +12,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import { KeysService } from '../keys/keys.service.js';
 import type { Chat, ChatDevice, CommitBody, Envelope, Peer, SendBody } from './dto.js';
 
-const PAGE = 100;
+const PAGE = 20;
 
 /** Devices signed in with published keys, of the members of chat `$1`. */
 const DEVICES = `

@@ -180,5 +180,10 @@
   "noFavorites": "Sin favoritos",
   "noFavoritesBody": "Mantén pulsado un chat o un mensaje para añadirlo.",
   "storageHint": "Mensajes guardados en este dispositivo.",
-  "systemLanguage": "Idioma del sistema"
+  "systemLanguage": "Idioma del sistema",
+  "voiceMessage": "Mensaje de voz",
+  "recording": "Grabando",
+  "microphoneRefused": "Micrófono no disponible: permítelo para grabar.",
+  "play": "Escuchar",
+  "pause": "Pausa"
 }

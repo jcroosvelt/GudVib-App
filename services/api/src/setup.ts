@@ -1,6 +1,7 @@
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
+import { json } from 'express';
 import helmet from 'helmet';
 import { ApiExceptionFilter } from './common/api-exception.filter.js';
 import { requestLog } from './common/request-log.middleware.js';
@@ -13,6 +14,9 @@ export function configureApp(app: NestExpressApplication): void {
   app.disable('x-powered-by');
   app.use(requestLog);
   app.use(helmet());
+  // Only messages may be large (voice notes). Parsed first, so the general
+  // limit below does not apply to them.
+  app.use(/^\/v1\/chats\/[^/]+\/messages$/, json({ limit: '720kb' }));
   app.useBodyParser('json', { limit: '100kb' });
   app.enableCors({
     origin: env.CORS_ORIGINS.length > 0 ? env.CORS_ORIGINS : false,

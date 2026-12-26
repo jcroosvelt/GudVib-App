@@ -590,4 +590,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get systemLanguage => 'Langue du système';
+
+  @override
+  String get voiceMessage => 'Message vocal';
+
+  @override
+  String get recording => 'Enregistrement';
+
+  @override
+  String get microphoneRefused =>
+      'Micro indisponible : autorisez-le pour enregistrer.';
+
+  @override
+  String get play => 'Écouter';
+
+  @override
+  String get pause => 'Pause';
 }

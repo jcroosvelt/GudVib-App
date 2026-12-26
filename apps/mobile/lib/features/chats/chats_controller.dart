@@ -120,6 +120,14 @@ class ChatsController extends Notifier<ChatsState> {
     }
   }
 
+  Future<void> sendVoice(String chatId, Voice voice, {String? replyTo}) async {
+    try {
+      await state.messaging!.sendVoice(chatId, voice, replyTo: replyTo);
+    } finally {
+      await _reload();
+    }
+  }
+
   /// A change that stays on this device.
   Future<void> edit(
     String chatId,

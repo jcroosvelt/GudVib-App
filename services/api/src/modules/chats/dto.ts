@@ -13,6 +13,8 @@ import {
 
 /** Base64 of the 64 KiB an envelope may hold. */
 const MAX_CIPHERTEXT = 87_380;
+/** Base64 of 512 KiB: a message may carry a voice note. */
+const MAX_MESSAGE = 699_052;
 const MAX_DEVICES = 20;
 
 export class OpenDirectChatBody {
@@ -107,7 +109,7 @@ export class SendBody {
 
   @ApiProperty()
   @IsBase64()
-  @MaxLength(MAX_CIPHERTEXT)
+  @MaxLength(MAX_MESSAGE)
   ciphertext: string;
 }
 

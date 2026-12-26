@@ -50,6 +50,8 @@ class Messaging {
 
   String get _userId => mls.identity.split(':').first;
   String get _historyKey => 'gudvib.chats.${mls.identity}';
+  String _voiceKey(String messageId) =>
+      'gudvib.voice.${mls.identity}.$messageId';
   String _pendingKey(String chatId) => 'gudvib.commit.${mls.identity}.$chatId';
 
   /// MLS group identifier of a chat.
@@ -86,8 +88,44 @@ class Messaging {
   Future<void> _purge() async {
     final raw = await store.read(_historyKey);
     if (raw == null || !raw.contains('"expiresAt"')) return;
-    await _save(await _load());
+    final chats = await _load();
+    await _dropVoices(raw, chats);
+    await _save(chats);
   }
+
+  /// Erases the sound of the voice notes that are no longer in [kept].
+  Future<void> _dropVoices(
+    String before,
+    Map<String, Conversation> kept,
+  ) async {
+    final ids = {
+      for (final chat in kept.values)
+        for (final message in chat.messages) message.id,
+    };
+    for (final chat in jsonDecode(before) as List) {
+      for (final message
+          in (chat as Map<String, Object?>)['messages']! as List) {
+        final map = message as Map<String, Object?>;
+        if (map['voice'] != null && !ids.contains(map['id'])) {
+          await store.delete(_voiceKey(map['id']! as String));
+        }
+      }
+    }
+  }
+
+  Future<Voice?> voice(ChatMessage message) async {
+    final raw = await store.read(_voiceKey(message.id));
+    if (raw == null) return null;
+    final json = jsonDecode(raw) as Map<String, Object?>;
+    return Voice(
+      base64.decode(json['data']! as String),
+      json['mime']! as String,
+      message.voiceSeconds ?? 0,
+    );
+  }
+
+  Future<void> _keepVoice(String id, String data, String mime) =>
+      store.write(_voiceKey(id), jsonEncode({'data': data, 'mime': mime}));
 
   Future<void> _save(Map<String, Conversation> chats) => store.write(
     _historyKey,
@@ -108,10 +146,12 @@ class Messaging {
   /// A change that stays on this device (pin, favourite, theme, removal).
   Future<void> edit(String chatId, void Function(Conversation chat) change) =>
       _locked(() async {
+        final before = await store.read(_historyKey);
         final chats = await _load();
         final chat = chats[chatId];
         if (chat == null) return;
         change(chat);
+        if (before != null) await _dropVoices(before, chats);
         await _save(chats);
       });
 
@@ -189,9 +229,18 @@ class Messaging {
   }
 
   Future<void> send(String chatId, String text, {String? replyTo}) =>
-      _locked(() async => _send(chatId, text, replyTo));
+      _locked(() async => _send(chatId, text, replyTo, null));
 
-  Future<void> _send(String chatId, String text, String? replyTo) async {
+  Future<void> sendVoice(String chatId, Voice voice, {String? replyTo}) =>
+      _locked(() async => _send(chatId, voice.label, replyTo, voice));
+
+  Future<void> _send(
+    String chatId,
+    String text,
+    String? replyTo,
+    Voice? voice,
+  ) async {
+    final sound = voice == null ? null : base64.encode(voice.bytes);
     final id = newId();
     final sentAt = DateTime.now();
     late ChatMessage message;
@@ -207,6 +256,7 @@ class Messaging {
           sentAt: sentAt,
           mine: true,
           replyTo: replyTo,
+          voiceSeconds: voice?.seconds,
           expiresAt: timer > 0 ? sentAt.add(Duration(seconds: timer)) : null,
         );
         final epoch = await _alignDevices(chatId);
@@ -221,6 +271,12 @@ class Messaging {
                 'text': text,
                 'sentAt': sentAt.toUtc().toIso8601String(),
                 'replyTo': ?replyTo,
+                if (voice != null)
+                  'voice': {
+                    'seconds': voice.seconds,
+                    'mime': voice.mime,
+                    'data': sound,
+                  },
                 if ((chat?.timerAt ?? 0) > 0)
                   'timer': {'seconds': timer, 'at': chat!.timerAt},
               }),
@@ -239,6 +295,7 @@ class Messaging {
     }
     final chats = await _load();
     chats[chatId]?.messages.add(message);
+    if (voice != null) await _keepVoice(id, sound!, voice.mime);
     await _save(chats);
   }
 
@@ -466,15 +523,37 @@ class Messaging {
     final sentAt =
         DateTime.tryParse('${content['sentAt']}')?.toLocal() ?? DateTime.now();
     final replyTo = content['replyTo'];
+    int? voiceSeconds;
+    String? sound;
+    String? mime;
+    final voice = content['voice'];
+    if (voice is Map<String, Object?>) {
+      final seconds = voice['seconds'];
+      final data = voice['data'];
+      final type = voice['mime'];
+      if (seconds is int &&
+          seconds > 0 &&
+          seconds <= maxVoiceSeconds &&
+          data is String &&
+          data.length <= maxVoiceBytes * 4 ~/ 3 + 4 &&
+          type is String &&
+          voiceTypes.contains(type)) {
+        voiceSeconds = seconds;
+        sound = data;
+        mime = type;
+      }
+    }
     final message = ChatMessage(
       id: id,
       text: text,
+      voiceSeconds: voiceSeconds,
       sentAt: sentAt,
       mine: sender == _userId,
       replyTo: replyTo is String ? replyTo : null,
       expiresAt: seconds > 0 ? sentAt.add(Duration(seconds: seconds)) : null,
     );
     if (message.expired) return;
+    if (sound != null) await _keepVoice(id, sound, mime!);
     conversation.messages.add(message);
     if (sender != _userId) conversation.unread++;
   }

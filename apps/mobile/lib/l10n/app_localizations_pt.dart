@@ -587,4 +587,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get systemLanguage => 'Idioma do sistema';
+
+  @override
+  String get voiceMessage => 'Mensagem de voz';
+
+  @override
+  String get recording => 'A gravar';
+
+  @override
+  String get microphoneRefused =>
+      'Microfone indisponível: autorize-o para gravar.';
+
+  @override
+  String get play => 'Ouvir';
+
+  @override
+  String get pause => 'Pausa';
 }

@@ -229,5 +229,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "voiceMessage": "Message vocal",
+  "recording": "Enregistrement",
+  "microphoneRefused": "Micro indisponible : autorisez-le pour enregistrer.",
+  "play": "Écouter",
+  "pause": "Pause"
 }

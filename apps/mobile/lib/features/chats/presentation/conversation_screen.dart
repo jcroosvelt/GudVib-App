@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,9 +14,11 @@ import '../../auth/data/auth_repository.dart';
 import '../chats_controller.dart';
 import '../data/chat_models.dart';
 import '../data/messaging.dart';
+import '../data/voice_recorder.dart';
 import 'chat_options.dart';
 import 'conversation_parts.dart';
 import 'encryption_notice.dart';
+import 'voice_player.dart';
 
 /// A real, end-to-end encrypted conversation.
 class ConversationScreen extends ConsumerStatefulWidget {
@@ -37,29 +41,101 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   /// Null when not searching.
   String? _search;
 
+  VoiceRecorder? _recorder;
+  Timer? _tick;
+
+  /// Seconds recorded so far; null when not recording.
+  int? _recording;
+
+  /// Set when recording stopped by itself at the longest length.
+  Voice? _ready;
+
   @override
   void dispose() {
     _input.dispose();
+    _tick?.cancel();
+    _recorder?.dispose();
     super.dispose();
   }
 
   Future<void> _send() async {
     final text = _input.text.trim();
-    if (text.isEmpty || _sending) return;
+    if (text.isEmpty) return;
+    await _deliver(() async {
+      await ref
+          .read(chatsProvider.notifier)
+          .send(widget.chatId, text, replyTo: _replyTo);
+      // Kept in the field until it has left, so that nothing is lost.
+      if (mounted) _input.clear();
+    });
+  }
+
+  Future<void> _record() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final recorder = _recorder ??= VoiceRecorder();
+    var started = false;
+    try {
+      started = await recorder.start();
+    } on Exception {
+      started = false;
+    }
+    if (!mounted) return;
+    if (!started) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.microphoneRefused)));
+      return;
+    }
+    setState(() => _recording = 0);
+    _tick = Timer.periodic(const Duration(milliseconds: 500), (timer) async {
+      if (!mounted) return;
+      setState(() => _recording = recorder.seconds);
+      if (recorder.seconds >= maxVoiceSeconds) {
+        timer.cancel();
+        _ready = await recorder.stop();
+      }
+    });
+  }
+
+  Future<void> _cancelRecording() async {
+    _tick?.cancel();
+    setState(() => _recording = null);
+    _ready = null;
+    await _recorder?.cancel();
+  }
+
+  Future<void> _sendRecording() async {
+    _tick?.cancel();
+    final voice = _ready ?? await _recorder?.stop();
+    if (!mounted) return;
+    if (voice == null) {
+      setState(() => _recording = null);
+      return;
+    }
+    // Kept until it has left, to try again.
+    _ready = voice;
+    await _deliver(() async {
+      await ref
+          .read(chatsProvider.notifier)
+          .sendVoice(widget.chatId, voice, replyTo: _replyTo);
+      if (mounted) {
+        setState(() {
+          _recording = null;
+          _ready = null;
+        });
+      }
+    });
+  }
+
+  Future<void> _deliver(Future<void> Function() send) async {
+    if (_sending) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     void explain(String message) =>
         messenger.showSnackBar(SnackBar(content: Text(message)));
     setState(() => _sending = true);
     try {
-      await ref
-          .read(chatsProvider.notifier)
-          .send(widget.chatId, text, replyTo: _replyTo);
-      // Kept in the field until it has left, so that nothing is lost.
-      if (mounted) {
-        _input.clear();
-        setState(() => _replyTo = null);
-      }
+      await send();
+      if (mounted) setState(() => _replyTo = null);
     } on ChatFailure catch (error) {
       explain(switch (error.problem) {
         ChatProblem.peerNotReady => l10n.peerNotReady,
@@ -486,6 +562,20 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                             ? null
                             : chat.message(message.replyTo)?.text ??
                                   l10n.messageUnavailable,
+                        child: message.voiceSeconds == null
+                            ? null
+                            : VoicePlayer(
+                                load: () async => ref
+                                    .read(chatsProvider)
+                                    .messaging
+                                    ?.voice(message),
+                                label: message.text.replaceFirst('🎤 ', ''),
+                                color: message.mine
+                                    ? scheme.onPrimary
+                                    : scheme.onSurface,
+                                playLabel: l10n.play,
+                                pauseLabel: l10n.pause,
+                              ),
                       ),
                     );
                   },
@@ -508,54 +598,97 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Material(
-                        color: scheme.surfaceContainerLowest,
-                        elevation: 1,
-                        borderRadius: BorderRadius.circular(28),
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 4, right: 18),
-                          child: Row(
-                            children: [
-                              IconButton(
-                                tooltip: l10n.emoji,
-                                icon: const Icon(Icons.emoji_emotions_outlined),
-                                onPressed: () =>
-                                    setState(() => _emoji = !_emoji),
-                              ),
-                              Expanded(
-                                child: TextField(
-                                  controller: _input,
-                                  textInputAction: TextInputAction.send,
-                                  onSubmitted: (_) => _send(),
-                                  minLines: 1,
-                                  maxLines: 4,
-                                  maxLength: 4000,
-                                  decoration: InputDecoration(
-                                    hintText: l10n.writeMessage,
-                                    border: InputBorder.none,
-                                    counterText: '',
-                                  ),
+                child: _recording != null
+                    ? Row(
+                        children: [
+                          IconButton(
+                            tooltip: l10n.cancel,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: _cancelRecording,
+                          ),
+                          Icon(Icons.fiber_manual_record, color: scheme.error),
+                          const SizedBox(width: Spacing.s),
+                          Expanded(
+                            child: Text(
+                              '${l10n.recording} '
+                              '${_recording! ~/ 60}:'
+                              '${(_recording! % 60).toString().padLeft(2, '0')}',
+                            ),
+                          ),
+                          IconButton.filled(
+                            style: IconButton.styleFrom(
+                              fixedSize: const Size(52, 52),
+                            ),
+                            tooltip: l10n.send,
+                            icon: const Icon(Icons.send),
+                            onPressed: _sending ? null : _sendRecording,
+                          ),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: Material(
+                              color: scheme.surfaceContainerLowest,
+                              elevation: 1,
+                              borderRadius: BorderRadius.circular(28),
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 4,
+                                  right: 18,
+                                ),
+                                child: Row(
+                                  children: [
+                                    IconButton(
+                                      tooltip: l10n.emoji,
+                                      icon: const Icon(
+                                        Icons.emoji_emotions_outlined,
+                                      ),
+                                      onPressed: () =>
+                                          setState(() => _emoji = !_emoji),
+                                    ),
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _input,
+                                        textInputAction: TextInputAction.send,
+                                        onSubmitted: (_) => _send(),
+                                        minLines: 1,
+                                        maxLines: 4,
+                                        maxLength: 4000,
+                                        decoration: InputDecoration(
+                                          hintText: l10n.writeMessage,
+                                          border: InputBorder.none,
+                                          counterText: '',
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: Spacing.s),
+                          // The microphone until something is written.
+                          ValueListenableBuilder(
+                            valueListenable: _input,
+                            builder: (context, value, _) {
+                              final empty = value.text.trim().isEmpty;
+                              return IconButton.filled(
+                                style: IconButton.styleFrom(
+                                  fixedSize: const Size(52, 52),
+                                ),
+                                tooltip: empty ? l10n.voiceMessage : l10n.send,
+                                icon: Icon(empty ? Icons.mic : Icons.send),
+                                onPressed: _sending
+                                    ? null
+                                    : empty
+                                    ? _record
+                                    : _send,
+                              );
+                            },
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: Spacing.s),
-                    IconButton.filled(
-                      style: IconButton.styleFrom(
-                        fixedSize: const Size(52, 52),
-                      ),
-                      tooltip: l10n.send,
-                      icon: const Icon(Icons.send),
-                      onPressed: _sending ? null : _send,
-                    ),
-                  ],
-                ),
               ),
               if (_emoji)
                 SizedBox(

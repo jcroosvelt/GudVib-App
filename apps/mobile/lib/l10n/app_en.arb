@@ -187,5 +187,10 @@
   "noFavorites": "No favourites",
   "noFavoritesBody": "Long-press a chat or a message to add it.",
   "storageHint": "Messages kept on this device.",
-  "systemLanguage": "System language"
+  "systemLanguage": "System language",
+  "voiceMessage": "Voice message",
+  "recording": "Recording",
+  "microphoneRefused": "Microphone unavailable: allow it to record.",
+  "play": "Play",
+  "pause": "Pause"
 }

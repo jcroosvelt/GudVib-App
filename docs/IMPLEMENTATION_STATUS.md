@@ -20,7 +20,7 @@ Mis à jour le 26/12/2026. DONE = relié à ce qui doit l'être **et** vérifié
 | CI | `.github/workflows/ci.yml` — voir l'onglet Actions pour le résultat |
 
 Réserves :
-- **Neon** : projet `gudvib` (PostgreSQL 17, us-east-1) créé le 26/12/2026, migrations 0001–0006 appliquées (48 tables, mêmes colonnes, index, contraintes et déclencheurs qu'en local). Aucune API déployée ne l'utilise encore ; rôle applicatif à privilèges limités à créer.
+- **Neon** : projet `gudvib` (PostgreSQL 17, us-east-1) créé le 26/12/2026, migrations 0001–0007 appliquées (48 tables, mêmes colonnes, index, contraintes et déclencheurs qu'en local). Aucune API déployée ne l'utilise encore ; rôle applicatif à privilèges limités à créer.
 - **Signature APK** : `sign-apk.yml` écrit, **jamais exécuté** (clé à créer, [runbook](runbooks/apk.md)).
 - **iOS** : non généré.
 - Splash : écran natif Android seulement ; la reprise de session viendra au Lot 2.
@@ -82,7 +82,14 @@ Les traductions espagnole et portugaise n’ont pas été relues par un locuteur
 
 **Pas encore fait :** réception en temps réel et notifications ; accusés de
 réception et de lecture ; « en train d’écrire » ; réactions et modification ; médias
-partagés ; photos, fichiers et vocaux ; réponse depuis une notification.
+partagés ; photos et fichiers ; réponse depuis une notification.
+
+Messages vocaux (26/12/2026) : 2 minutes au plus, chiffrés dans le message lui-même
+(migration 0007, sans stockage de fichiers), effacés avec leur message. Essayés dans
+Chromium avec un micro simulé ; **jamais sur un téléphone**, et la compilation
+Android avec les nouveaux modules de micro et de lecture n’est pas vérifiée. Sur le
+web, le stockage du navigateur est limité (environ 5 Mo) : quelques dizaines de
+vocaux peuvent le remplir, à corriger avec la base locale.
 Limites : historique gardé dans le coffre de l’appareil (à remplacer par une base
 locale chiffrée) ; un arrêt au milieu d’une réception peut perdre le message en
 cours ; un nouvel appareil ne reçoit les messages qu’après que le correspondant a

@@ -13,7 +13,11 @@ class Bubble extends StatelessWidget {
     this.quote,
     this.starred = false,
     this.color,
+    this.child,
   });
+
+  /// Replaces the text, for a voice note.
+  final Widget? child;
 
   /// Text of the message being answered.
   final String? quote;
@@ -50,67 +54,74 @@ class Bubble extends StatelessWidget {
       ],
     );
 
-    final Widget content = switch (message.kind) {
-      MessageKind.text => Wrap(
-        alignment: WrapAlignment.end,
-        crossAxisAlignment: WrapCrossAlignment.end,
-        spacing: 8,
-        children: [
-          Text(
-            message.text,
-            style: TextStyle(
-              color: foreground,
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          meta(mine ? foreground : scheme.onSurfaceVariant),
-        ],
-      ),
-      MessageKind.photo => ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Stack(
-          children: [
-            Image.asset(
-              'assets/demo/beach.jpg',
-              width: 250,
-              height: 140,
-              fit: BoxFit.cover,
-              semanticLabel: message.text,
-            ),
-            Positioned(right: 10, bottom: 6, child: meta(Colors.white)),
-          ],
-        ),
-      ),
-      MessageKind.voice => Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
+    final custom = child;
+    final Widget content = custom != null
+        ? Column(
             mainAxisSize: MainAxisSize.min,
-            children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: scheme.primary,
-                foregroundColor: scheme.onPrimary,
-                child: const Icon(Icons.play_arrow),
-              ),
-              const SizedBox(width: Spacing.s),
-              for (var i = 0; i < 28; i++)
-                Container(
-                  width: 2.5,
-                  height: 6 + 18 * math.sin(i * 1.7).abs(),
-                  margin: const EdgeInsets.symmetric(horizontal: 1),
-                  color: scheme.primary,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [custom, meta(foreground)],
+          )
+        : switch (message.kind) {
+            MessageKind.text => Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 8,
+              children: [
+                Text(
+                  message.text,
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              const SizedBox(width: Spacing.s),
-              Text(message.text, style: const TextStyle(fontSize: 12)),
-            ],
-          ),
-          meta(scheme.primary),
-        ],
-      ),
-    };
+                meta(mine ? foreground : scheme.onSurfaceVariant),
+              ],
+            ),
+            MessageKind.photo => ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Stack(
+                children: [
+                  Image.asset(
+                    'assets/demo/beach.jpg',
+                    width: 250,
+                    height: 140,
+                    fit: BoxFit.cover,
+                    semanticLabel: message.text,
+                  ),
+                  Positioned(right: 10, bottom: 6, child: meta(Colors.white)),
+                ],
+              ),
+            ),
+            MessageKind.voice => Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: scheme.primary,
+                      foregroundColor: scheme.onPrimary,
+                      child: const Icon(Icons.play_arrow),
+                    ),
+                    const SizedBox(width: Spacing.s),
+                    for (var i = 0; i < 28; i++)
+                      Container(
+                        width: 2.5,
+                        height: 6 + 18 * math.sin(i * 1.7).abs(),
+                        margin: const EdgeInsets.symmetric(horizontal: 1),
+                        color: scheme.primary,
+                      ),
+                    const SizedBox(width: Spacing.s),
+                    Text(message.text, style: const TextStyle(fontSize: 12)),
+                  ],
+                ),
+                meta(scheme.primary),
+              ],
+            ),
+          };
 
     final quote = this.quote;
     return Align(

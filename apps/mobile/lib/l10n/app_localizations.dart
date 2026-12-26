@@ -1184,6 +1184,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Langue du système'**
   String get systemLanguage;
+
+  /// No description provided for @voiceMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get voiceMessage;
+
+  /// No description provided for @recording.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement'**
+  String get recording;
+
+  /// No description provided for @microphoneRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Micro indisponible : autorisez-le pour enregistrer.'**
+  String get microphoneRefused;
+
+  /// No description provided for @play.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écouter'**
+  String get play;
+
+  /// No description provided for @pause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get pause;
 }
 
 class _AppLocalizationsDelegate

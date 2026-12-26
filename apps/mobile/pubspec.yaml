@@ -7,6 +7,7 @@ environment:
   sdk: ^3.14.4
 
 dependencies:
+  audioplayers: ^6.8.1
   ffi: ^2.2.0
   flutter:
     sdk: flutter
@@ -20,6 +21,8 @@ dependencies:
   intl: any # pinned by flutter_localizations
   material_ui: ^1.1.0
   package_info_plus: ^10.2.2
+  path_provider: ^2.1.7
+  record: ^7.2.0
   web: ^1.1.2
 
 dev_dependencies:

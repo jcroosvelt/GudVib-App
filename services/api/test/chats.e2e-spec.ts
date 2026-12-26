@@ -144,11 +144,15 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
     await commit(ben.accessToken, { epoch: 0, commit: bytes('other') }).expect(409);
     await send(ann.accessToken, chat, 0 + 1, 'hello').expect(204);
     await send(ann.accessToken, chat, 2, 'early').expect(409);
+    // Room for a voice note, and a limit all the same.
+    await send(ben.accessToken, chat, 1, 'v'.repeat(500_000)).expect(204);
+    await send(ben.accessToken, chat, 1, 'v'.repeat(600_000)).expect(413);
 
     const waiting = await queue(ben.accessToken);
     expect(waiting.map((e) => e.kind)).toEqual(['welcome', 'message']);
     expect(Buffer.from(waiting[1]!.ciphertext, 'base64').toString()).toBe('hello');
-    expect(await queue(ann.accessToken)).toHaveLength(0);
+    // Ann only has Ben's large one, not her own.
+    expect(await queue(ann.accessToken)).toHaveLength(1);
     // Only the recipient can remove its envelopes.
     const ids = waiting.map((e) => e.id);
     await call(ann.accessToken).post('/v1/me/envelopes/ack').send({ ids }).expect(204);

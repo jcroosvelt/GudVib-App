@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/core/crypto/crypto_engine.dart';
 import 'package:gudvib/core/network/api_client.dart';
 import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
+import 'package:gudvib/features/chats/data/chat_models.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
 import 'package:gudvib/features/keys/device_keys.dart';
 
@@ -136,6 +137,22 @@ void main() {
     expect(mine.messages.first.starred, isTrue);
     expect((await ann.sizes())[chat], greaterThan(0));
     expect((await ben.conversations()).single.messages.first.starred, isFalse);
+  });
+
+  test('a voice note arrives whole and leaves with its message', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    final sound = List.generate(200000, (i) => i % 251);
+    await ann.sendVoice(chat, Voice(sound, 'audio/webm', 65));
+    await ben.sync();
+    final message = (await ben.conversations()).single.messages.single;
+    expect((message.text, message.voiceSeconds), ('🎤 1:05', 65));
+    expect((await ben.voice(message))!.bytes, sound);
+
+    await ben.edit(chat, (c) => c.messages.clear());
+    expect(await ben.voice(message), isNull);
   });
 
   test('nobody to receive: the message is not kept as sent', () async {

@@ -6,6 +6,7 @@ class ChatMessage {
     required this.sentAt,
     required this.mine,
     this.replyTo,
+    this.voiceSeconds,
     this.expiresAt,
     this.starred = false,
     this.pinned = false,
@@ -19,6 +20,9 @@ class ChatMessage {
   /// Id of the message this one answers. Only the id travels: the quoted text
   /// is read from this device, so nobody can put words in another's mouth.
   final String? replyTo;
+
+  /// Length of a voice note. The sound itself is stored apart.
+  final int? voiceSeconds;
 
   /// Set on disappearing messages.
   final DateTime? expiresAt;
@@ -35,6 +39,7 @@ class ChatMessage {
     'sentAt': sentAt.toUtc().toIso8601String(),
     'mine': mine,
     'replyTo': ?replyTo,
+    'voice': ?voiceSeconds,
     'expiresAt': ?expiresAt?.toUtc().toIso8601String(),
     if (starred) 'starred': true,
     if (pinned) 'pinned': true,
@@ -46,11 +51,30 @@ class ChatMessage {
     sentAt: DateTime.parse(json['sentAt']! as String),
     mine: json['mine'] == true,
     replyTo: json['replyTo'] as String?,
+    voiceSeconds: json['voice'] as int?,
     expiresAt: DateTime.tryParse('${json['expiresAt']}'),
     starred: json['starred'] == true,
     pinned: json['pinned'] == true,
   );
 }
+
+/// A recorded voice note.
+class Voice {
+  const Voice(this.bytes, this.mime, this.seconds);
+
+  final List<int> bytes;
+  final String mime;
+  final int seconds;
+
+  /// What lists, quotes and exports show.
+  String get label =>
+      '🎤 ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+}
+
+/// Longest voice note, and its largest size.
+const maxVoiceSeconds = 120;
+const maxVoiceBytes = 370000;
+const voiceTypes = ['audio/webm', 'audio/mp4'];
 
 class Conversation {
   Conversation({
