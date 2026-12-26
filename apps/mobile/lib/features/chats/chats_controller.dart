@@ -171,12 +171,17 @@ class ChatsController extends Notifier<ChatsState> {
         for (final chatId in news.typing) {
           _show(chatId, writing: true);
         }
+        for (final chatId in news.changed) {
+          await loadInvitations();
+          if (state.byId(chatId)?.isGroup ?? false) await refreshGroup(chatId);
+        }
         if (news.waiting) {
           ok = await refresh();
         } else {
           // An empty answer at once means the server did not wait.
           ok =
               news.typing.isNotEmpty ||
+              news.changed.isNotEmpty ||
               DateTime.now().difference(asked) > const Duration(seconds: 1);
         }
       } on Exception {
@@ -270,6 +275,56 @@ class ChatsController extends Notifier<ChatsState> {
     }
   }
 
+  Future<String> createGroup(String name, List<String> usernames) async {
+    try {
+      return await state.messaging!.createGroup(name, usernames);
+    } finally {
+      await _reload();
+    }
+  }
+
+  Future<void> renameGroup(String chatId, String name) =>
+      _then(() => state.messaging!.renameGroup(chatId, name));
+
+  Future<void> addMember(String chatId, String username) =>
+      _then(() => state.messaging!.addMember(chatId, username));
+
+  Future<void> removeMember(String chatId, String username) =>
+      _then(() => state.messaging!.removeMember(chatId, username));
+
+  Future<void> setRole(String chatId, String username, String role) =>
+      _then(() => state.messaging!.setRole(chatId, username, role));
+
+  Future<void> leaveGroup(String chatId) =>
+      _then(() => state.messaging!.leaveGroup(chatId));
+
+  Future<void> refreshGroup(String chatId) =>
+      _then(() async => state.messaging?.refreshGroup(chatId));
+
+  Future<void> loadInvitations() async {
+    try {
+      final found = await state.messaging?.invitations();
+      if (found != null && ref.mounted) {
+        ref.read(invitationsProvider.notifier).show(found);
+      }
+    } on Exception {
+      // Asked again the next time the tab is opened.
+    }
+  }
+
+  Future<void> answerInvitation(String id, {required bool accept}) async {
+    final messaging = state.messaging!;
+    try {
+      await _then(
+        () => accept
+            ? messaging.acceptInvitation(id)
+            : messaging.declineInvitation(id),
+      );
+    } finally {
+      await loadInvitations();
+    }
+  }
+
   /// A change that stays on this device.
   Future<void> edit(
     String chatId,
@@ -293,3 +348,20 @@ class ChatsController extends Notifier<ChatsState> {
 final chatsProvider = NotifierProvider<ChatsController, ChatsState>(
   ChatsController.new,
 );
+
+/// Invitations to groups that have not been answered.
+final invitationsProvider =
+    NotifierProvider<InvitationsController, List<Invitation>>(
+      InvitationsController.new,
+    );
+
+class InvitationsController extends Notifier<List<Invitation>> {
+  @override
+  List<Invitation> build() {
+    // Another account, or another device identity, has its own.
+    ref.watch(chatsProvider.select((s) => s.messaging));
+    return const [];
+  }
+
+  void show(List<Invitation> invitations) => state = invitations;
+}

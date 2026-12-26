@@ -11,7 +11,7 @@ import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { KeysService } from '../keys/keys.service.js';
 import { Arrivals } from './arrivals.js';
-import type { Chat, ChatDevice, CommitBody, Envelope, Peer, SendBody } from './dto.js';
+import type { Chat, ChatDevice, CommitBody, Envelope, Member, Peer, SendBody } from './dto.js';
 
 const PAGE = 20;
 
@@ -64,19 +64,51 @@ export class ChatsService {
 
   async read(userId: string, chatId: string): Promise<Chat> {
     await this.member(this.pool, userId, chatId);
-    const { rows } = await this.pool.query<Peer>(
-      `SELECT p.user_id AS "userId", p.username_normalized AS username,
-              p.display_name AS "displayName"
-         FROM chat_members m JOIN user_profiles p ON p.user_id = m.user_id
-        WHERE m.chat_id = $1 AND m.user_id <> $2`,
-      [chatId, userId],
+    const { rows } = await this.pool.query<Member & { left: boolean; kind: 'direct' | 'group' }>(
+      `SELECT c.kind, m.role, m.left_at IS NOT NULL AS left, p.user_id AS "userId",
+              p.username_normalized AS username, p.display_name AS "displayName"
+         FROM chats c
+         JOIN chat_members m ON m.chat_id = c.id
+         JOIN user_profiles p ON p.user_id = m.user_id
+        WHERE c.id = $1
+        ORDER BY m.joined_at, p.username_normalized`,
+      [chatId],
     );
-    if (!rows[0]) throw new NotFoundException();
+    const kind = rows[0]?.kind ?? 'direct';
+    const present = rows
+      .filter((row) => !row.left)
+      .map(({ userId, username, displayName, role }) => ({ userId, username, displayName, role }));
+    const peer = present.find((member) => member.userId !== userId);
+    if (kind === 'direct' && !peer) throw new NotFoundException();
     const devices = await this.pool.query<ChatDevice>(DEVICES, [chatId]);
+    const invited =
+      kind === 'group'
+        ? await this.pool.query<Peer>(
+            `SELECT p.user_id AS "userId", p.username_normalized AS username,
+                    p.display_name AS "displayName"
+               FROM chat_invitations i JOIN user_profiles p ON p.user_id = i.invitee_id
+              WHERE i.chat_id = $1 AND i.status = 'pending' AND i.expires_at > now()
+              ORDER BY i.created_at, p.username_normalized`,
+            [chatId],
+          )
+        : undefined;
     return {
       id: chatId,
+      kind,
       epoch: await this.epoch(this.pool, chatId),
-      peer: rows[0],
+      ...(kind === 'direct'
+        ? {
+            peer: {
+              userId: peer!.userId,
+              username: peer!.username,
+              displayName: peer!.displayName,
+            },
+          }
+        : {
+            members: present,
+            formerMemberIds: rows.filter((row) => row.left).map((row) => row.userId),
+            invited: invited!.rows,
+          }),
       devices: devices.rows,
     };
   }
@@ -170,9 +202,13 @@ export class ChatsService {
     // Listening first: nothing can slip between the look and the wait.
     const { woken, cancel } = this.arrivals.listen(deviceId, seconds * 1000);
     try {
-      if (await this.queued(deviceId)) return { waiting: true, typing: [] };
-      const typingChat = await woken;
-      return { waiting: await this.queued(deviceId), typing: typingChat ? [typingChat] : [] };
+      if (await this.queued(deviceId)) return { waiting: true, typing: [], changed: [] };
+      const signal = await woken;
+      return {
+        waiting: await this.queued(deviceId),
+        typing: signal?.typing ? [signal.typing] : [],
+        changed: signal?.changed ? [signal.changed] : [],
+      };
     } finally {
       cancel();
     }
@@ -194,7 +230,7 @@ export class ChatsService {
     for (const device of rows) {
       // The identity starts with the account: its own devices are not told.
       if (device.deviceId !== deviceId && !device.identity.startsWith(`${userId}:`)) {
-        this.arrivals.wake(device.deviceId, chatId);
+        this.arrivals.wake(device.deviceId, { typing: chatId });
       }
     }
   }

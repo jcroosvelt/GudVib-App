@@ -133,7 +133,7 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
     const wait = (token: string, seconds: number) =>
       call(token).get(`/v1/me/envelopes/wait?seconds=${seconds}`);
 
-    await wait(ben.accessToken, 1).expect(200, { waiting: false, typing: [] });
+    await wait(ben.accessToken, 1).expect(200, { waiting: false, typing: [], changed: [] });
 
     const started = Date.now();
     const news = wait(ben.accessToken, 25).then((response) => response);
@@ -147,10 +147,10 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
         welcomeDeviceIds: [ben.deviceId],
       })
       .expect(200);
-    expect((await news).body).toEqual({ waiting: true, typing: [] });
+    expect((await news).body).toEqual({ waiting: true, typing: [], changed: [] });
     expect(Date.now() - started).toBeLessThan(10_000);
     // Already queued: no wait at all.
-    await wait(ben.accessToken, 25).expect(200, { waiting: true, typing: [] });
+    await wait(ben.accessToken, 25).expect(200, { waiting: true, typing: [], changed: [] });
 
     await wait(ben.accessToken, 26).expect(400);
     await http().get('/v1/me/envelopes/wait').expect(401);
@@ -170,7 +170,7 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
     let news = wait(1);
     await pause();
     await write().expect(204);
-    expect(await news).toEqual({ waiting: false, typing: [] });
+    expect(await news).toEqual({ waiting: false, typing: [], changed: [] });
 
     await call(ann.accessToken).patch('/v1/me/privacy').send({ typingIndicator: true }).expect(200);
     // Two tabs of one device both hear it, and neither ends the other.
@@ -178,7 +178,7 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
     await pause();
     await write().expect(204);
     for (const heard of await Promise.all(both)) {
-      expect(heard).toEqual({ waiting: false, typing: [chat] });
+      expect(heard).toEqual({ waiting: false, typing: [chat], changed: [] });
     }
 
     // Someone outside the chat learns nothing about it.

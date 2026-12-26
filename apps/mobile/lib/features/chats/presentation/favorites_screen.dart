@@ -22,7 +22,9 @@ class FavoritesScreen extends ConsumerWidget {
           ListTile(
             leading: Avatar(chat.displayName, photo: false),
             title: Text(chat.displayName),
-            subtitle: Text('@${chat.username}'),
+            subtitle: Text(
+              chat.isGroup ? chat.displayName : '@${chat.username}',
+            ),
             trailing: const Icon(Icons.star),
             onTap: () => context.push(Routes.chat(chat.id)),
           ),

@@ -31,7 +31,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (!ref.watch(demoModeProvider)) return const _Conversations();
+    if (!ref.watch(demoModeProvider)) return const ConversationList();
     final chats = Demo.chats
         .where((c) => c.name.toLowerCase().contains(_query.toLowerCase()))
         .toList();
@@ -167,8 +167,11 @@ void _profile(BuildContext context, Conversation chat) {
 }
 
 /// The conversations kept on this device.
-class _Conversations extends ConsumerWidget {
-  const _Conversations();
+class ConversationList extends ConsumerWidget {
+  const ConversationList({this.groups = false, super.key});
+
+  /// The groups, for their tab, or the conversations between two people.
+  final bool groups;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -177,6 +180,23 @@ class _Conversations extends ConsumerWidget {
     final dates = MaterialLocalizations.of(context);
     final state = ref.watch(chatsProvider);
     final typing = state.typing;
+    final conversations = [
+      for (final chat in state.conversations)
+        if (chat.isGroup == groups) chat,
+    ];
+    String preview(Conversation chat) {
+      final last = chat.messages.lastOrNull;
+      if (last == null) {
+        return chat.isGroup
+            ? l10n.memberCount(chat.members.length)
+            : '@${chat.username}';
+      }
+      final text = last.deleted ? l10n.messageDeleted : last.text;
+      return chat.isGroup && !last.mine
+          ? '${chat.authorOf(last)} : $text'
+          : text;
+    }
+
     final ready = state.messaging != null;
     String when(DateTime at) => DateUtils.isSameDay(at, DateTime.now())
         ? dates.formatTimeOfDay(TimeOfDay.fromDateTime(at))
@@ -185,19 +205,19 @@ class _Conversations extends ConsumerWidget {
       children: [
         if (state.loading)
           const Center(child: CircularProgressIndicator())
-        else if (state.conversations.isEmpty)
+        else if (conversations.isEmpty)
           EmptyState(
-            icon: Icons.chat_bubble_outline,
-            title: l10n.chatsEmptyTitle,
+            icon: groups ? Icons.group_outlined : Icons.chat_bubble_outline,
+            title: groups ? l10n.groupsEmptyTitle : l10n.chatsEmptyTitle,
             body: ready || state.failure != null
-                ? l10n.chatsEmptyBody
+                ? (groups ? l10n.groupsEmptyBody : l10n.chatsEmptyBody)
                 : l10n.encryptionUnavailable,
           )
         else
           ListView(
             padding: const EdgeInsets.only(bottom: 88),
             children: [
-              for (final chat in state.conversations)
+              for (final chat in conversations)
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: Spacing.m,
@@ -209,12 +229,18 @@ class _Conversations extends ConsumerWidget {
                   leading: Semantics(
                     container: true,
                     button: true,
-                    label: '@${chat.username}',
+                    label: groups ? l10n.groupInfo : '@${chat.username}',
                     child: InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: () => _profile(context, chat),
+                      onTap: () => groups
+                          ? context.push(Routes.groupInfo(chat.id))
+                          : _profile(context, chat),
                       child: ExcludeSemantics(
-                        child: Avatar(chat.displayName, photo: false),
+                        child: Avatar(
+                          chat.displayName,
+                          photo: false,
+                          group: groups,
+                        ),
                       ),
                     ),
                   ),
@@ -232,11 +258,7 @@ class _Conversations extends ConsumerWidget {
                         ? '🔒 ${l10n.lockedChat}'
                         : typing.contains(chat.id)
                         ? l10n.typingNow
-                        : chat.messages.isEmpty
-                        ? '@${chat.username}'
-                        : chat.messages.last.deleted
-                        ? l10n.messageDeleted
-                        : chat.messages.last.text,
+                        : preview(chat),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: scheme.onSurfaceVariant),
@@ -294,12 +316,13 @@ class _Conversations extends ConsumerWidget {
             right: Spacing.m,
             bottom: Spacing.m,
             child: FloatingActionButton(
-              tooltip: l10n.newMessage,
+              tooltip: groups ? l10n.createGroup : l10n.newMessage,
               backgroundColor: scheme.primary,
               foregroundColor: scheme.onPrimary,
               shape: const CircleBorder(),
-              onPressed: () => context.push(Routes.people),
-              child: const Icon(Icons.edit),
+              onPressed: () =>
+                  context.push(groups ? Routes.newGroup : Routes.people),
+              child: Icon(groups ? Icons.group_add : Icons.edit),
             ),
           ),
       ],

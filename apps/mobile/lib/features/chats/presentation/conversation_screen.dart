@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../../core/widgets/wallpaper.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
@@ -33,6 +35,21 @@ class ConversationScreen extends ConsumerStatefulWidget {
 }
 
 class _ConversationScreenState extends ConsumerState<ConversationScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // A group may have changed since this device last looked.
+    Future.microtask(() async {
+      final chat = ref.read(chatsProvider).byId(widget.chatId);
+      if (chat == null || !chat.isGroup || chat.left) return;
+      try {
+        await ref.read(chatsProvider.notifier).refreshGroup(chat.id);
+      } on AuthFailure {
+        // Shows what this device knows.
+      }
+    });
+  }
+
   final _input = TextEditingController();
   var _sending = false;
   var _emoji = false;
@@ -154,6 +171,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       explain(switch (error.problem) {
         ChatProblem.peerNotReady => l10n.peerNotReady,
         ChatProblem.waitingToBeAdded => l10n.waitingToBeAdded,
+        ChatProblem.notAMember => l10n.notAMember,
       });
     } on AuthFailure catch (error) {
       explain(failureMessage(l10n, error.reason));
@@ -477,6 +495,10 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final pinned = chat.messages.where((m) => m.pinned).lastOrNull;
     final answered = chat.message(_replyTo);
     final writing = ref.watch(chatsProvider).typing.contains(chat.id);
+    final group = chat.isGroup;
+    final handle = group
+        ? chat.members.values.map((m) => m.displayName).join(', ')
+        : '@${chat.username}';
     String shownText(ChatMessage m) => m.deleted ? l10n.messageDeleted : m.text;
     final prefs = ref.watch(preferencesProvider);
     // A conversation's own theme wins over the general one.
@@ -515,10 +537,17 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               backgroundColor: scheme.surface,
               surfaceTintColor: Colors.transparent,
               title: InkWell(
-                onTap: () => _showProfile(chat),
+                onTap: () => group
+                    ? context.push(Routes.groupInfo(chat.id))
+                    : _showProfile(chat),
                 child: Row(
                   children: [
-                    Avatar(chat.displayName, radius: 22, photo: false),
+                    Avatar(
+                      chat.displayName,
+                      radius: 22,
+                      photo: false,
+                      group: group,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -536,9 +565,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                             writing
                                 ? l10n.typingNow
                                 : chat.timer > 0
-                                ? '@${chat.username} · ⏱ '
-                                      '${timerLabel(l10n, chat.timer)}'
-                                : '@${chat.username}',
+                                ? '$handle · ⏱ ${timerLabel(l10n, chat.timer)}'
+                                : handle,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12,
@@ -587,7 +615,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       Icons.delete_sweep_outlined,
                       l10n.clearChat,
                     ),
-                    option('block', Icons.block, l10n.block),
+                    if (!group) option('block', Icons.block, l10n.block),
                   ],
                 ),
               ],
@@ -638,6 +666,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                           ),
                           mine: message.mine,
                         ),
+                        author: group && !message.mine
+                            ? chat.authorOf(message)
+                            : null,
                         received: message.status >= ChatMessage.delivered,
                         seen: message.status >= ChatMessage.read,
                         edited: message.edited && !message.deleted
@@ -702,114 +733,125 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                     onPressed: () => setState(() => _replyTo = null),
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-                child: _recording != null
-                    ? Row(
-                        children: [
-                          IconButton(
-                            tooltip: l10n.cancel,
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: _cancelRecording,
-                          ),
-                          Icon(Icons.fiber_manual_record, color: scheme.error),
-                          const SizedBox(width: Spacing.s),
-                          Expanded(
-                            child: Text(
-                              '${l10n.recording} '
-                              '${_recording! ~/ 60}:'
-                              '${(_recording! % 60).toString().padLeft(2, '0')}',
+              if (chat.left)
+                Padding(
+                  padding: const EdgeInsets.all(Spacing.m),
+                  child: Text(l10n.notAMember, textAlign: TextAlign.center),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                  child: _recording != null
+                      ? Row(
+                          children: [
+                            IconButton(
+                              tooltip: l10n.cancel,
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: _cancelRecording,
                             ),
-                          ),
-                          IconButton.filled(
-                            style: IconButton.styleFrom(
-                              fixedSize: const Size(52, 52),
+                            Icon(
+                              Icons.fiber_manual_record,
+                              color: scheme.error,
                             ),
-                            tooltip: l10n.send,
-                            icon: const Icon(Icons.send),
-                            onPressed: _sending ? null : _sendRecording,
-                          ),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Expanded(
-                            child: Material(
-                              color: scheme.surfaceContainerLowest,
-                              elevation: 1,
-                              borderRadius: BorderRadius.circular(28),
-                              child: Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 4,
-                                  right: 18,
-                                ),
-                                child: Row(
-                                  children: [
-                                    IconButton(
-                                      tooltip: l10n.emoji,
-                                      icon: const Icon(
-                                        Icons.emoji_emotions_outlined,
+                            const SizedBox(width: Spacing.s),
+                            Expanded(
+                              child: Text(
+                                '${l10n.recording} '
+                                '${_recording! ~/ 60}:'
+                                '${(_recording! % 60).toString().padLeft(2, '0')}',
+                              ),
+                            ),
+                            IconButton.filled(
+                              style: IconButton.styleFrom(
+                                fixedSize: const Size(52, 52),
+                              ),
+                              tooltip: l10n.send,
+                              icon: const Icon(Icons.send),
+                              onPressed: _sending ? null : _sendRecording,
+                            ),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            Expanded(
+                              child: Material(
+                                color: scheme.surfaceContainerLowest,
+                                elevation: 1,
+                                borderRadius: BorderRadius.circular(28),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    left: 4,
+                                    right: 18,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      IconButton(
+                                        tooltip: l10n.emoji,
+                                        icon: const Icon(
+                                          Icons.emoji_emotions_outlined,
+                                        ),
+                                        onPressed: () =>
+                                            setState(() => _emoji = !_emoji),
                                       ),
-                                      onPressed: () =>
-                                          setState(() => _emoji = !_emoji),
-                                    ),
-                                    Expanded(
-                                      child: TextField(
-                                        controller: _input,
-                                        onChanged: (value) {
-                                          if (value.trim().isNotEmpty) {
-                                            ref
-                                                .read(chatsProvider.notifier)
-                                                .writing(chat.id);
-                                          }
-                                        },
-                                        textInputAction: prefs.enterSends
-                                            ? TextInputAction.send
-                                            : TextInputAction.newline,
-                                        keyboardType: prefs.enterSends
-                                            ? TextInputType.text
-                                            : TextInputType.multiline,
-                                        onSubmitted: prefs.enterSends
-                                            ? (_) => _send()
-                                            : null,
-                                        minLines: 1,
-                                        maxLines: 4,
-                                        maxLength: 4000,
-                                        decoration: InputDecoration(
-                                          hintText: l10n.writeMessage,
-                                          border: InputBorder.none,
-                                          counterText: '',
+                                      Expanded(
+                                        child: TextField(
+                                          controller: _input,
+                                          onChanged: (value) {
+                                            if (value.trim().isNotEmpty) {
+                                              ref
+                                                  .read(chatsProvider.notifier)
+                                                  .writing(chat.id);
+                                            }
+                                          },
+                                          textInputAction: prefs.enterSends
+                                              ? TextInputAction.send
+                                              : TextInputAction.newline,
+                                          keyboardType: prefs.enterSends
+                                              ? TextInputType.text
+                                              : TextInputType.multiline,
+                                          onSubmitted: prefs.enterSends
+                                              ? (_) => _send()
+                                              : null,
+                                          minLines: 1,
+                                          maxLines: 4,
+                                          maxLength: 4000,
+                                          decoration: InputDecoration(
+                                            hintText: l10n.writeMessage,
+                                            border: InputBorder.none,
+                                            counterText: '',
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: Spacing.s),
-                          // The microphone until something is written.
-                          ValueListenableBuilder(
-                            valueListenable: _input,
-                            builder: (context, value, _) {
-                              final empty = value.text.trim().isEmpty;
-                              return IconButton.filled(
-                                style: IconButton.styleFrom(
-                                  fixedSize: const Size(52, 52),
-                                ),
-                                tooltip: empty ? l10n.voiceMessage : l10n.send,
-                                icon: Icon(empty ? Icons.mic : Icons.send),
-                                onPressed: _sending
-                                    ? null
-                                    : empty
-                                    ? _record
-                                    : _send,
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-              ),
+                            const SizedBox(width: Spacing.s),
+                            // The microphone until something is written.
+                            ValueListenableBuilder(
+                              valueListenable: _input,
+                              builder: (context, value, _) {
+                                final empty = value.text.trim().isEmpty;
+                                return IconButton.filled(
+                                  style: IconButton.styleFrom(
+                                    fixedSize: const Size(52, 52),
+                                  ),
+                                  tooltip: empty
+                                      ? l10n.voiceMessage
+                                      : l10n.send,
+                                  icon: Icon(empty ? Icons.mic : Icons.send),
+                                  onPressed: _sending
+                                      ? null
+                                      : empty
+                                      ? _record
+                                      : _send,
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                ),
               if (_emoji)
                 SizedBox(
                   height: 220,

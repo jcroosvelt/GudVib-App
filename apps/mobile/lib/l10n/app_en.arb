@@ -239,5 +239,37 @@
   "edited": "edited",
   "editing": "Editing a message",
   "pinMessage": "Pin",
-  "typingNow": "typing…"
+  "typingNow": "typing…",
+  "groupName": "Group name",
+  "groupInfo": "Group info",
+  "renameGroup": "Rename the group",
+  "addMember": "Add a member",
+  "removeMember": "Remove from group",
+  "removeMemberQuestion": "Remove {name} from the group?",
+  "makeAdmin": "Make administrator",
+  "removeAdmin": "Remove administrator role",
+  "roleOwner": "Owner",
+  "roleAdmin": "Administrator",
+  "leaveGroup": "Leave the group",
+  "leaveGroupQuestion": "You will no longer receive messages from this group.",
+  "notAMember": "You are no longer a member of this group.",
+  "@removeMemberQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupInvitationFrom": "{name} invites you to a group",
+  "acceptInvitation": "Accept",
+  "declineInvitation": "Decline",
+  "invitationPending": "Invitation sent",
+  "cancelInvitation": "Cancel invitation",
+  "@groupInvitationFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

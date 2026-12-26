@@ -119,23 +119,33 @@ export class KeysService {
 
   /** The account behind a username, if this account may write to it. */
   async contactable(userId: string, username: string): Promise<string> {
+    const found = await this.reach(userId, username);
+    if (!found.direct) throw new ForbiddenException();
+    return found.userId;
+  }
+
+  /**
+   * The account behind a username, and whether it may be written to or added
+   * straight away (`direct`), or only invited.
+   */
+  async reach(userId: string, username: string): Promise<{ userId: string; direct: boolean }> {
     const name = normalizeUsername(username);
     const own = await this.pool.query(
       'SELECT 1 FROM user_profiles WHERE user_id = $1 AND username_normalized = $2',
       [userId, name],
     );
-    if (own.rowCount) return userId;
+    if (own.rowCount) return { userId, direct: true };
     // Hidden, blocked and unknown accounts: 404, as in the directory.
     await this.directory.find(userId, name);
-    const { rows } = await this.pool.query<{ user_id: string }>(
-      `SELECT p.user_id FROM user_profiles p
+    const { rows } = await this.pool.query<{ user_id: string; audience: string }>(
+      `SELECT p.user_id, COALESCE(s.invitable_by, 'everyone') AS audience
+         FROM user_profiles p
          LEFT JOIN user_privacy_settings s ON s.user_id = p.user_id
-        WHERE p.username_normalized = $1
-          AND COALESCE(s.invitable_by, 'everyone') = 'everyone'`,
+        WHERE p.username_normalized = $1`,
       [name],
     );
-    if (!rows[0]) throw new ForbiddenException();
-    return rows[0].user_id;
+    if (!rows[0] || rows[0].audience === 'nobody') throw new ForbiddenException();
+    return { userId: rows[0].user_id, direct: rows[0].audience === 'everyone' };
   }
 
   async take(deviceId: string): Promise<Buffer | undefined> {

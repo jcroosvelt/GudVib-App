@@ -23,7 +23,9 @@ import '../features/settings/presentation/storage_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/chats/presentation/chats_screen.dart';
+import '../features/groups/presentation/group_info_screen.dart';
 import '../features/groups/presentation/groups_screen.dart';
+import '../features/groups/presentation/new_group_screen.dart';
 import '../features/settings/presentation/about_screen.dart';
 import '../features/stories/presentation/stories_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -50,6 +52,8 @@ abstract final class Routes {
   static const storage = '/storage';
   static const favorites = '/favorites';
   static String chat(String id) => '/chat/$id';
+  static String groupInfo(String id) => '/chat/$id/info';
+  static const newGroup = '/new-group';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -160,6 +164,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: '/chat/:id',
           builder: (context, state) =>
               ConversationScreen(chatId: state.pathParameters['id']!),
+          routes: [
+            GoRoute(
+              path: 'info',
+              builder: (context, state) =>
+                  GroupInfoScreen(chatId: state.pathParameters['id']!),
+            ),
+          ],
+        ),
+      if (!demo)
+        GoRoute(
+          path: Routes.newGroup,
+          builder: (context, state) => const NewGroupScreen(),
         ),
       GoRoute(
         path: Routes.editProfile,

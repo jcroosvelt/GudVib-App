@@ -137,7 +137,29 @@ de statut, direct (liste sous les statuts), comptes multiples ; menu de pièces 
 étapes (lot 3, migration 0008), vocaux sans limite, verrouillage par code ou biométrie de
 l’application et de discussions, profil au toucher d’une photo dans la liste.
 
-## Lots 6 à 12 : NON COMMENCÉS
+## Lot 6 — Groupes : IN PROGRESS
+
+Fait et testé (serveur : tests avec PostgreSQL réel ; application : tests avec le
+chiffrement réel et un relais simulé) :
+
+- création, ajout, retrait, départ, rôles propriétaire / administrateur / membre ;
+- ajout direct si la personne l’autorise, sinon invitation à accepter ou refuser
+  (7 jours, annulable) ; « personne » dans la confidentialité refuse les deux ;
+- chiffrement MLS de groupe : le nom et les messages sont illisibles pour le
+  serveur ; un membre retiré ne reçoit plus rien et la clé change avant l’envoi
+  suivant ; un nouveau membre ne lit pas l’historique ;
+- 32 membres au plus dans cette version.
+
+Limites et reste à faire :
+
+- après acceptation d’une invitation, l’accès chiffré attend qu’un membre soit en
+  ligne (ou écrive, ou ouvre le groupe) ;
+- pas d’accusés de réception ni de lecture dans les groupes, pas de photo de
+  groupe, ni de réglages (qui peut écrire, etc.) ;
+- vérification à plusieurs navigateurs en cours ; rien essayé sur téléphone ;
+- migration `0010` à appliquer à la base Neon.
+
+## Lots 7 à 12 : NON COMMENCÉS
 
 | Lot | Contenu | Bloqué par |
 |---|---|---|

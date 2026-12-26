@@ -20,6 +20,9 @@ enum ChatProblem {
   /// This device is not yet in the conversation: the other person adds it by
   /// writing.
   waitingToBeAdded,
+
+  /// Taken out of the group, or gone from it.
+  notAMember,
 }
 
 class ChatFailure implements Exception {
@@ -65,7 +68,8 @@ class Messaging {
 
   Future<Object?> _queue = Future.value();
 
-  String get _userId => mls.identity.split(':').first;
+  String get userId => mls.identity.split(':').first;
+  String get _userId => userId;
   String get _historyKey => 'gudvib.chats.${mls.identity}';
   String _voiceKey(String messageId) =>
       'gudvib.voice.${mls.identity}.$messageId';
@@ -210,17 +214,171 @@ class Messaging {
     Map<String, Object?> chat,
   ) {
     final id = chat['id']! as String;
+    if (chat['kind'] == 'group') {
+      final conversation = chats[id] ??= Conversation(id: id, isGroup: true);
+      conversation
+        ..members = {
+          for (final item in chat['members']! as List)
+            (item as Map<String, Object?>)['userId']! as String:
+                GroupMember.fromJson(item),
+        }
+        ..left = false
+        ..invited = [
+          for (final item in (chat['invited'] as List?) ?? const [])
+            (item as Map<String, Object?>)['username']! as String,
+        ]
+        ..nameFromMembers();
+      return conversation;
+    }
     final peer = chat['peer']! as Map<String, Object?>;
     final conversation = chats[id] ??= Conversation(
       id: id,
       peerId: peer['userId']! as String,
-      username: peer['username']! as String,
-      displayName: peer['displayName']! as String,
     );
     conversation
       ..username = peer['username']! as String
       ..displayName = peer['displayName']! as String;
     return conversation;
+  }
+
+  /// Records what the server says of a chat.
+  Future<void> _remember(Map<String, Object?> chat) async {
+    final chats = await _load();
+    _conversation(chats, chat);
+    await _save(chats);
+  }
+
+  Future<void> _markLeft(String chatId) async {
+    final chats = await _load();
+    final chat = chats[chatId];
+    if (chat == null || !chat.isGroup) return;
+    chat.left = true;
+    await _save(chats);
+  }
+
+  Map<String, Object?> _groupInfo(String name, int at) => {
+    'v': 1,
+    'type': 'group',
+    'name': name,
+    'at': at,
+  };
+
+  /// Creates a group and gives its members its name, which the server never
+  /// sees. Returns its id.
+  Future<String> createGroup(String name, List<String> usernames) async {
+    final id = await _locked(() async {
+      final chat = await _post('chats/group', {'usernames': usernames});
+      final chats = await _load();
+      final conversation = _conversation(chats, chat)
+        ..name = name
+        ..nameAt = DateTime.now().millisecondsSinceEpoch
+        ..nameFromMembers();
+      await _save(chats);
+      return conversation.id;
+    });
+    try {
+      // Adds the devices of the members, which also sends the name.
+      await _sync(id);
+    } on AuthFailure {
+      // The group exists: the next message completes it.
+    } on ChatFailure {
+      // Nobody is ready to receive yet.
+    }
+    return id;
+  }
+
+  /// Brings the encrypted group up to date with the members.
+  Future<void> _sync(String chatId) => _locked(() async {
+    for (var attempt = 0; ; attempt++) {
+      try {
+        await _receive();
+        await _alignDevices(chatId);
+        return;
+      } on AuthFailure catch (error) {
+        if (error.status != 409 || attempt >= 2) rethrow;
+      }
+    }
+  });
+
+  Future<void> renameGroup(String chatId, String name) => _control(
+    chatId,
+    _groupInfo(name, DateTime.now().millisecondsSinceEpoch)..remove('v'),
+  );
+
+  Future<void> _membership(
+    String chatId,
+    Future<Map<String, Object?>> Function() change,
+  ) async {
+    await _locked(() async => _remember(await change()));
+    await _sync(chatId);
+  }
+
+  Future<void> addMember(String chatId, String username) => _membership(
+    chatId,
+    () => _post('chats/$chatId/members', {'username': username}),
+  );
+
+  Future<void> removeMember(String chatId, String username) => _membership(
+    chatId,
+    () => session.authorised(
+      (token) => session.client.deleteJson(
+        'chats/$chatId/members/$username',
+        token: token,
+      ),
+    ),
+  );
+
+  Future<void> setRole(String chatId, String username, String role) => _locked(
+    () async => _remember(
+      await session.authorised(
+        (token) => session.client.putJson(
+          'chats/$chatId/members/$username/role',
+          token: token,
+          body: {'role': role},
+        ),
+      ),
+    ),
+  );
+
+  Future<void> leaveGroup(String chatId) => _locked(() async {
+    await _post('chats/$chatId/leave', const {});
+    await _markLeft(chatId);
+  });
+
+  /// Asks the server who is in the group now, and lets their devices in.
+  Future<void> refreshGroup(String chatId) async {
+    try {
+      await _sync(chatId);
+    } on ChatFailure {
+      // Nobody to let in yet, or this device waits to be let in.
+    } on AuthFailure catch (error) {
+      if (error.status != 404) rethrow;
+      await _locked(() => _markLeft(chatId));
+    }
+  }
+
+  Future<List<Invitation>> invitations() async {
+    final answer = await session.authorised(
+      (token) => session.client.getJson('me/invitations', token: token),
+    );
+    return [
+      for (final item
+          in (answer['items']! as List).cast<Map<String, Object?>>())
+        Invitation(
+          id: item['id']! as String,
+          from: (item['inviter']! as Map)['displayName'] as String,
+          handle: (item['inviter']! as Map)['username'] as String,
+        ),
+    ];
+  }
+
+  /// Joins; a member who is there then lets this device into the encryption.
+  Future<void> acceptInvitation(String id) => _locked(
+    () async => _remember(await _post('me/invitations/$id/accept', const {})),
+  );
+
+  Future<void> declineInvitation(String id) async {
+    await _post('me/invitations/$id/decline', const {});
   }
 
   /// Starts, or finds again, the conversation with a username.
@@ -241,9 +399,11 @@ class Messaging {
         if (!message.mine) message.id,
     ];
     final read = theirs.sublist(max(0, theirs.length - chat.unread));
+    final group = chat.isGroup;
     chat.unread = 0;
     await _save(chats);
-    if (await sendsReadReceipts?.call() ?? false) {
+    // No receipts in groups for now.
+    if (!group && (await sendsReadReceipts?.call() ?? false)) {
       await _receipt(chatId, 'read', read);
     }
   });
@@ -325,6 +485,9 @@ class Messaging {
         await _save(chats);
       });
 
+  bool _wrote(ChatMessage message, String sender) =>
+      message.mine ? sender == _userId : message.from == sender;
+
   /// What someone did to messages. Only an author corrects or deletes, and
   /// who the author is comes from the encrypted group.
   Future<void> _apply(
@@ -333,6 +496,24 @@ class Messaging {
     Map<String, Object?> content,
   ) async {
     final mine = sender == _userId;
+    if (content['type'] == 'group') {
+      final name = content['name'];
+      final at = content['at'];
+      if (!chat.isGroup || name is! String || at is! int || name.length > 60) {
+        return;
+      }
+      // The first name is taken from whoever brought this device in; later
+      // ones only from an administrator.
+      if (chat.name.isNotEmpty &&
+          (at <= chat.nameAt || !(chat.members[sender]?.admin ?? false))) {
+        return;
+      }
+      chat
+        ..name = name
+        ..nameAt = at
+        ..nameFromMembers();
+      return;
+    }
     if (content['type'] == 'receipt') {
       final ids = content['ids'];
       if (mine || ids is! List) return;
@@ -356,18 +537,20 @@ class Messaging {
         final reaction = text.isEmpty ? null : text;
         if (mine) {
           message.myReaction = reaction;
+        } else if (reaction == null) {
+          message.otherReactions.remove(sender);
         } else {
-          message.theirReaction = reaction;
+          message.otherReactions[sender] = reaction;
         }
       case 'edit'
-          when message.mine == mine &&
+          when _wrote(message, sender) &&
               message.voiceSeconds == null &&
               text is String &&
               text.trim().isNotEmpty:
         message
           ..text = text
           ..edited = true;
-      case 'delete' when message.mine == mine:
+      case 'delete' when _wrote(message, sender):
         if (message.voiceSeconds != null) {
           await blobs.delete(_voiceKey(message.id));
         }
@@ -376,7 +559,7 @@ class Messaging {
           ..text = ''
           ..voiceSeconds = null
           ..myReaction = null
-          ..theirReaction = null
+          ..otherReactions.clear()
           ..starred = false
           ..pinned = false;
     }
@@ -452,6 +635,10 @@ class Messaging {
           });
           break;
         } on AuthFailure catch (error) {
+          if (error.status == 404) {
+            await _markLeft(chatId);
+            throw ChatFailure(ChatProblem.notAMember);
+          }
           if (error.status != 409 || attempt >= 2) rethrow;
           epoch = null;
         }
@@ -464,6 +651,7 @@ class Messaging {
         text: text,
         sentAt: sentAt,
         mine: true,
+        from: _userId,
         replyTo: replyTo,
         voiceSeconds: voice?.seconds,
         expiresAt: timer > 0 ? sentAt.add(Duration(seconds: timer)) : null,
@@ -510,7 +698,8 @@ class Messaging {
 
   /// Returns once the server has something for this device, or after a while.
   /// Holds nothing back: sending goes on meanwhile.
-  Future<({bool waiting, List<String> typing})> waitForNews() async {
+  Future<({bool waiting, List<String> typing, List<String> changed})>
+  waitForNews() async {
     final answer = await session.authorised(
       (token) => session.client.getJson(
         'me/envelopes/wait',
@@ -521,6 +710,7 @@ class Messaging {
     return (
       waiting: answer['waiting'] == true,
       typing: [...?(answer['typing'] as List?)?.whereType<String>()],
+      changed: [...?(answer['changed'] as List?)?.whereType<String>()],
     );
   }
 
@@ -546,8 +736,14 @@ class Messaging {
         (device as Map<String, Object?>)['identity']! as String:
             device['deviceId']! as String,
     };
-    final peerId = (chat['peer']! as Map<String, Object?>)['userId']! as String;
-    if (!devices.keys.any((identity) => identity.startsWith('$peerId:'))) {
+    await _remember(chat);
+    final peerId = (chat['peer'] as Map<String, Object?>?)?['userId'];
+    // Someone other than this account must be able to receive.
+    if (!devices.keys.any(
+      (identity) => peerId == null
+          ? !identity.startsWith('$_userId:')
+          : identity.startsWith('$peerId:'),
+    )) {
       throw ChatFailure(ChatProblem.peerNotReady);
     }
 
@@ -606,7 +802,7 @@ class Messaging {
       'groupId': _group(chatId),
       'contacts': added,
     });
-    return _publish(chatId, {
+    final joined = await _publish(chatId, {
       'epoch': epoch,
       'commit': change['commit'],
       'welcome': change['welcome'],
@@ -614,6 +810,17 @@ class Messaging {
         for (final contact in added) devices[contact['identity']],
       ],
     });
+    // The newcomers cannot read what was sent before: tell them the name.
+    final known = (await _load())[chatId];
+    if (known != null && known.isGroup && known.name.isNotEmpty) {
+      await _transmit(
+        chatId,
+        joined,
+        newId(),
+        _groupInfo(known.name, known.nameAt),
+      );
+    }
+    return joined;
   }
 
   /// Sends a change and applies it once the server has accepted it.
@@ -637,7 +844,7 @@ class Messaging {
       epoch = answer['epoch']! as int;
     } on AuthFailure catch (error) {
       // Offline or a server fault: try again later.
-      if (error.status != 409 && error.status != 400 && error.status != 403) {
+      if (!const [400, 403, 404, 409].contains(error.status)) {
         rethrow;
       }
     }
@@ -666,7 +873,9 @@ class Messaging {
       try {
         // A change of ours that the server accepted comes before theirs.
         await _finishCommit(chatId);
-        if (envelope['kind'] == 'welcome') {
+        if (envelope['kind'] == 'removed') {
+          await _removed(chats, chatId);
+        } else if (envelope['kind'] == 'welcome') {
           await _join(chats, chatId, envelope['ciphertext']! as String);
         } else {
           await _process(chats, chatId, envelope);
@@ -674,6 +883,10 @@ class Messaging {
       } on MlsFailure {
         // Unreadable for this device (sent before it joined, or replayed):
         // it never will be, so it is dropped.
+      } on AuthFailure catch (error) {
+        // A group this account is no longer in: nothing to read it with.
+        if (error.status != 404) rethrow;
+        chats[chatId]?.left = chats[chatId]?.isGroup ?? false;
       }
       // Saved before the server is told it may forget.
       await _save(chats);
@@ -688,6 +901,11 @@ class Messaging {
     return true;
   }
 
+  /// The notice of removal, checked against what the server says now.
+  Future<void> _removed(Map<String, Conversation> chats, String chatId) async {
+    _conversation(chats, await _get('chats/$chatId'));
+  }
+
   Future<void> _join(
     Map<String, Conversation> chats,
     String chatId,
@@ -699,7 +917,13 @@ class Messaging {
       await mls.run({'op': 'forgetGroup', 'groupId': _group(chatId)});
     }
     final joined = await mls.run({'op': 'join', 'welcome': welcome});
-    final allowed = [_userId, conversation.peerId];
+    final allowed = [
+      _userId,
+      conversation.peerId,
+      ...conversation.members.keys,
+      // Gone, but their devices may not have been taken out yet.
+      ...?(chat['formerMemberIds'] as List?),
+    ];
     final strangers = (joined['members']! as List).any((member) {
       final identity = (member as Map<String, Object?>)['identity']! as String;
       return !allowed.contains(identity.split(':').first);
@@ -727,8 +951,12 @@ class Messaging {
     }
     // Who wrote it comes from the encrypted group, not from the server.
     final sender = (result['sender']! as String).split(':').first;
-    final conversation =
+    var conversation =
         chats[chatId] ?? _conversation(chats, await _get('chats/$chatId'));
+    if (conversation.isGroup && !conversation.members.containsKey(sender)) {
+      // Someone new: ask who they are.
+      conversation = _conversation(chats, await _get('chats/$chatId'));
+    }
     final Object? content;
     try {
       content = jsonDecode(
@@ -796,6 +1024,7 @@ class Messaging {
       voiceSeconds: voiceSeconds,
       sentAt: sentAt,
       mine: sender == _userId,
+      from: sender,
       replyTo: replyTo is String ? replyTo : null,
       expiresAt: seconds > 0 ? sentAt.add(Duration(seconds: seconds)) : null,
     );
@@ -804,7 +1033,7 @@ class Messaging {
     conversation.messages.add(message);
     if (sender != _userId) {
       conversation.unread++;
-      (_toAcknowledge[chatId] ??= []).add(id);
+      if (!conversation.isGroup) (_toAcknowledge[chatId] ??= []).add(id);
     }
   }
 }

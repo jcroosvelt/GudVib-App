@@ -1496,6 +1496,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'en train d’écrire…'**
   String get typingNow;
+
+  /// No description provided for @groupName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du groupe'**
+  String get groupName;
+
+  /// No description provided for @groupInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Infos du groupe'**
+  String get groupInfo;
+
+  /// No description provided for @renameGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renommer le groupe'**
+  String get renameGroup;
+
+  /// No description provided for @addMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un membre'**
+  String get addMember;
+
+  /// No description provided for @removeMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer du groupe'**
+  String get removeMember;
+
+  /// No description provided for @removeMemberQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} du groupe ?'**
+  String removeMemberQuestion(String name);
+
+  /// No description provided for @makeAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nommer administrateur'**
+  String get makeAdmin;
+
+  /// No description provided for @removeAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer le rôle d’administrateur'**
+  String get removeAdmin;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Propriétaire'**
+  String get roleOwner;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administrateur'**
+  String get roleAdmin;
+
+  /// No description provided for @leaveGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter le groupe'**
+  String get leaveGroup;
+
+  /// No description provided for @leaveGroupQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne recevrez plus les messages de ce groupe.'**
+  String get leaveGroupQuestion;
+
+  /// No description provided for @notAMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne faites plus partie de ce groupe.'**
+  String get notAMember;
+
+  /// No description provided for @groupInvitationFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} vous invite dans un groupe'**
+  String groupInvitationFrom(String name);
+
+  /// No description provided for @acceptInvitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get acceptInvitation;
+
+  /// No description provided for @declineInvitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get declineInvitation;
+
+  /// No description provided for @invitationPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation envoyée'**
+  String get invitationPending;
+
+  /// No description provided for @cancelInvitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l’invitation'**
+  String get cancelInvitation;
 }
 
 class _AppLocalizationsDelegate

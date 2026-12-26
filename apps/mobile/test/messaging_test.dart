@@ -251,6 +251,120 @@ void main() {
     }
   });
 
+  test('a group: its name, its authors, and who is taken out', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final cam = await person(relay, 'cam');
+    Future<Conversation> of(Messaging who) async =>
+        (await who.conversations()).single;
+
+    final group = await ann.createGroup('Plage samedi', ['ben']);
+    await ben.sync();
+    expect((await of(ben)).name, 'Plage samedi');
+    expect((await of(ben)).messages, isEmpty);
+    // The server never saw the name.
+    expect(relay.everything, isNot(contains('Plage')));
+
+    await ann.send(group, 'à 9 h ?');
+    await ben.sync();
+    await ben.send(group, 'oui');
+    await ann.addMember(group, 'cam');
+    await cam.sync();
+    // The newcomer learns the name, not what was said before.
+    expect((await of(cam)).name, 'Plage samedi');
+    expect((await of(cam)).messages, isEmpty);
+
+    await cam.send(group, 'moi aussi');
+    await ben.sync();
+    await ann.sync();
+    for (final who in [ann, ben]) {
+      final chat = await of(who);
+      expect(chat.authorOf(chat.messages.last), 'cam');
+      expect(chat.members.keys, containsAll(['ann', 'ben', 'cam']));
+    }
+    expect(await ann.safetyNumber(group), await cam.safetyNumber(group));
+
+    // Nobody corrects or deletes another member's message.
+    final first = (await of(cam)).messages.first.id;
+    await ben.correct(group, first, 'non');
+    final mine = (await of(ann)).messages.last;
+    await ben.deleteForAll(group, mine.id);
+    await ann.sync();
+    await cam.sync();
+    expect((await of(cam)).messages.first.text, 'moi aussi');
+    expect((await of(ann)).messages.last.deleted, isFalse);
+    // Two reactions on one message.
+    await ben.react(group, first, '👍');
+    await ann.sync();
+    await ann.react(group, first, '👍');
+    await cam.sync();
+    expect((await of(cam)).message(first)!.reactions, '👍 2');
+
+    // Only an administrator renames.
+    await ben.renameGroup(group, 'Pirate');
+    await ann.sync();
+    expect((await of(ann)).name, 'Plage samedi');
+    await ann.renameGroup(group, 'Plage dimanche');
+    await cam.sync();
+    expect((await of(cam)).name, 'Plage dimanche');
+
+    await ann.removeMember(group, 'cam');
+    await cam.sync();
+    expect((await of(cam)).left, isTrue);
+    final before = (await of(cam)).messages.length;
+    await ann.send(group, 'sans cam');
+    expect(relay.recipientsOfLast, [ben.mls.identity]);
+    await cam.sync();
+    expect((await of(cam)).messages, hasLength(before));
+    await expectLater(cam.send(group, 'allô ?'), throwsA(isA<ChatFailure>()));
+    await ben.sync();
+    expect((await of(ben)).messages.last.text, 'sans cam');
+
+    // Added back, the group opens again.
+    await ann.addMember(group, 'cam');
+    await ann.send(group, 'revoilà');
+    await cam.sync();
+    expect((await of(cam)).left, isFalse);
+    expect((await of(cam)).messages.last.text, 'revoilà');
+
+    await ben.leaveGroup(group);
+    expect((await of(ben)).left, isTrue);
+    await ann.send(group, 'sans ben');
+    expect(relay.recipientsOfLast, [cam.mls.identity]);
+    await cam.sync();
+    expect((await of(cam)).messages.last.text, 'sans ben');
+  });
+
+  test('an invitation: nothing is read before it is accepted', () async {
+    final relay = FakeRelay()..askFirst.add('cam');
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final cam = await person(relay, 'cam');
+
+    final group = await ann.createGroup('Surprise', ['ben', 'cam']);
+    await ann.send(group, 'avant');
+    await cam.sync();
+    expect(await cam.conversations(), isEmpty);
+    expect((await ann.conversations()).single.invited, ['cam']);
+
+    final invitation = (await cam.invitations()).single;
+    expect(invitation.from, 'ann');
+    await cam.acceptInvitation(invitation.id);
+    await expectLater(cam.send(group, 'trop tôt'), throwsA(isA<ChatFailure>()));
+    // A member who is there lets the newcomer in.
+    await ben.sync();
+    await ben.refreshGroup(group);
+    await cam.sync();
+    final joined = (await cam.conversations()).single;
+    expect(joined.name, 'Surprise');
+    expect(joined.messages, isEmpty);
+    await cam.send(group, 'me voilà');
+    await ann.sync();
+    expect((await ann.conversations()).single.messages.last.text, 'me voilà');
+    expect((await ann.conversations()).single.invited, isEmpty);
+  });
+
   test('nobody to receive: the message is not kept as sent', () async {
     final relay = FakeRelay();
     final ann = await person(relay, 'ann');

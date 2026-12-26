@@ -1,0 +1,325 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type pg from 'pg';
+import { PG_POOL } from '../../database/pg-pool.token.js';
+import { KeysService } from '../keys/keys.service.js';
+import { Arrivals } from './arrivals.js';
+import { ChatsService } from './chats.service.js';
+import type { Chat, Invitation, Peer } from './dto.js';
+
+/** Enough for this first version: each member may have several devices. */
+export const MAX_MEMBERS = 32;
+
+type Role = 'owner' | 'admin' | 'member';
+
+/**
+ * Who is in a group and who runs it. The name and the messages are encrypted
+ * between the members: the server never sees them.
+ */
+@Injectable()
+export class GroupsService {
+  constructor(
+    @Inject(PG_POOL) private readonly pool: pg.Pool,
+    @Inject(KeysService) private readonly keys: KeysService,
+    @Inject(ChatsService) private readonly chats: ChatsService,
+    @Inject(Arrivals) private readonly arrivals: Arrivals,
+  ) {}
+
+  /** Adds those who allow it, and invites those who only accept invitations. */
+  async create(userId: string, usernames: string[]): Promise<Chat> {
+    const others = new Map<string, boolean>();
+    for (const username of usernames) {
+      const found = await this.keys.reach(userId, username);
+      others.set(found.userId, found.direct);
+    }
+    others.delete(userId);
+    if (!others.size) throw new BadRequestException();
+    const chosen = (direct: boolean) => [...others].filter((o) => o[1] === direct).map((o) => o[0]);
+    const id = await this.transaction(async (db) => {
+      const { rows } = await db.query<{ id: string }>(
+        `INSERT INTO chats (kind) VALUES ('group') RETURNING id`,
+      );
+      const chatId = rows[0]!.id;
+      await db.query(`INSERT INTO chat_members (chat_id, user_id, role) VALUES ($1, $2, 'owner')`, [
+        chatId,
+        userId,
+      ]);
+      await db.query(
+        `INSERT INTO chat_members (chat_id, user_id)
+         SELECT $1, member FROM unnest($2::uuid[]) AS member`,
+        [chatId, chosen(true)],
+      );
+      await db.query(
+        `INSERT INTO chat_invitations (chat_id, inviter_id, invitee_id)
+         SELECT $1, $2, invitee FROM unnest($3::uuid[]) AS invitee`,
+        [chatId, userId, chosen(false)],
+      );
+      return chatId;
+    });
+    await this.signal(chosen(false), id);
+    return this.chats.read(userId, id);
+  }
+
+  async add(userId: string, chatId: string, username: string): Promise<Chat> {
+    const added = await this.keys.reach(userId, username);
+    await this.transaction(async (db) => {
+      await this.require(db, userId, chatId, ['owner', 'admin']);
+      if (await this.present(db, chatId, added.userId)) return;
+      if (added.direct) return this.enter(db, chatId, userId, added.userId);
+      // An expired invitation makes way for the new one.
+      await db.query(
+        `UPDATE chat_invitations SET status = 'revoked'
+          WHERE chat_id = $1 AND invitee_id = $2 AND status = 'pending'`,
+        [chatId, added.userId],
+      );
+      await db.query(
+        'INSERT INTO chat_invitations (chat_id, inviter_id, invitee_id) VALUES ($1, $2, $3)',
+        [chatId, userId, added.userId],
+      );
+    });
+    if (!added.direct) await this.signal([added.userId], chatId);
+    return this.chats.read(userId, chatId);
+  }
+
+  async invitations(userId: string): Promise<Invitation[]> {
+    const { rows } = await this.pool.query<Peer & { id: string; chatId: string }>(
+      `SELECT i.id, i.chat_id AS "chatId", p.user_id AS "userId",
+              p.username_normalized AS username, p.display_name AS "displayName"
+         FROM chat_invitations i
+         JOIN user_profiles p ON p.user_id = i.inviter_id
+        WHERE i.invitee_id = $1 AND i.status = 'pending' AND i.expires_at > now()
+          AND NOT EXISTS (SELECT 1 FROM user_blocks b
+                           WHERE b.blocker_id = $1 AND b.blocked_id = i.inviter_id)
+        ORDER BY i.created_at DESC`,
+      [userId],
+    );
+    return rows.map(({ id, chatId, ...inviter }) => ({ id, chatId, inviter }));
+  }
+
+  async accept(userId: string, invitationId: string): Promise<Chat> {
+    const chatId = await this.transaction(async (db) => {
+      const invitation = await this.pending(db, userId, invitationId);
+      // The invitation is only as good as the one who sent it still is.
+      await this.require(db, invitation.inviterId, invitation.chatId, ['owner', 'admin']);
+      if (!(await this.present(db, invitation.chatId, userId))) {
+        await this.enter(db, invitation.chatId, invitation.inviterId, userId);
+      }
+      await db.query(`UPDATE chat_invitations SET status = 'accepted' WHERE id = $1`, [
+        invitationId,
+      ]);
+      return invitation.chatId;
+    });
+    // A member who is there lets the newcomer into the encrypted group.
+    const { rows } = await this.pool.query<{ user_id: string }>(
+      'SELECT user_id FROM chat_members WHERE chat_id = $1 AND left_at IS NULL AND user_id <> $2',
+      [chatId, userId],
+    );
+    await this.signal(
+      rows.map((row) => row.user_id),
+      chatId,
+    );
+    return this.chats.read(userId, chatId);
+  }
+
+  async decline(userId: string, invitationId: string): Promise<void> {
+    await this.transaction(async (db) => {
+      await this.pending(db, userId, invitationId);
+      await db.query(`UPDATE chat_invitations SET status = 'declined' WHERE id = $1`, [
+        invitationId,
+      ]);
+    });
+  }
+
+  private async pending(db: pg.PoolClient, userId: string, invitationId: string) {
+    const { rows } = await db.query<{ chatId: string; inviterId: string }>(
+      `SELECT chat_id AS "chatId", inviter_id AS "inviterId" FROM chat_invitations
+        WHERE id = $1 AND invitee_id = $2 AND status = 'pending' AND expires_at > now()
+        FOR UPDATE`,
+      [invitationId, userId],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    return rows[0];
+  }
+
+  private async present(db: pg.PoolClient, chatId: string, userId: string) {
+    const { rowCount } = await db.query(
+      'SELECT 1 FROM chat_members WHERE chat_id = $1 AND user_id = $2 AND left_at IS NULL',
+      [chatId, userId],
+    );
+    return !!rowCount;
+  }
+
+  private async enter(db: pg.PoolClient, chatId: string, actor: string, userId: string) {
+    const { rows } = await db.query<{ count: number }>(
+      'SELECT count(*)::int AS count FROM chat_members WHERE chat_id = $1 AND left_at IS NULL',
+      [chatId],
+    );
+    if (rows[0]!.count >= MAX_MEMBERS) throw new ConflictException();
+    await db.query(
+      `INSERT INTO chat_members (chat_id, user_id) VALUES ($1, $2)
+       ON CONFLICT (chat_id, user_id)
+       DO UPDATE SET left_at = NULL, role = 'member', joined_at = now()`,
+      [chatId, userId],
+    );
+    await this.record(db, chatId, actor, userId, 'member_added');
+  }
+
+  /** Tells the devices of these accounts that something changed in the chat. */
+  private async signal(userIds: string[], chatId: string) {
+    const { rows } = await this.pool.query<{ id: string }>(
+      `SELECT id FROM user_devices WHERE user_id = ANY($1) AND status <> 'revoked'`,
+      [userIds],
+    );
+    rows.forEach((row) => this.arrivals.wake(row.id, { changed: chatId }));
+  }
+
+  /** The owner can remove anyone else; an administrator, plain members. */
+  async remove(userId: string, deviceId: string, chatId: string, username: string): Promise<Chat> {
+    const devices = await this.transaction(async (db) => {
+      const role = await this.require(db, userId, chatId, ['owner', 'admin']);
+      // Removing someone who has not answered cancels the invitation.
+      const invited = await db.query(
+        `UPDATE chat_invitations i SET status = 'revoked' FROM user_profiles p
+          WHERE p.user_id = i.invitee_id AND p.username_normalized = lower($2)
+            AND i.chat_id = $1 AND i.status = 'pending'`,
+        [chatId, username],
+      );
+      if (invited.rowCount) return [];
+      const target = await this.member(db, chatId, username);
+      if (target.userId === userId) throw new BadRequestException();
+      if (target.role === 'owner' || (target.role === 'admin' && role !== 'owner')) {
+        throw new ForbiddenException();
+      }
+      const gone = await this.drop(db, chatId, target.userId);
+      if (gone.length) {
+        // No content: only says that the group is closed to these devices.
+        await db.query(
+          `INSERT INTO message_envelopes
+             (chat_id, sender_device_id, recipient_device_id, client_message_id,
+              protocol_version, kind, ciphertext)
+           SELECT $1, $2, device, $3, 1, 'removed', '\\x00'
+             FROM unnest($4::uuid[]) AS device`,
+          [chatId, deviceId, randomUUID(), gone],
+        );
+      }
+      await this.record(db, chatId, userId, target.userId, 'member_removed');
+      return gone;
+    });
+    devices.forEach((id) => this.arrivals.wake(id));
+    return this.chats.read(userId, chatId);
+  }
+
+  async setRole(userId: string, chatId: string, username: string, role: 'admin' | 'member') {
+    await this.transaction(async (db) => {
+      await this.require(db, userId, chatId, ['owner']);
+      const target = await this.member(db, chatId, username);
+      if (target.userId === userId) throw new BadRequestException();
+      await db.query('UPDATE chat_members SET role = $3 WHERE chat_id = $1 AND user_id = $2', [
+        chatId,
+        target.userId,
+        role,
+      ]);
+      await this.record(db, chatId, userId, target.userId, 'role_changed');
+    });
+    return this.chats.read(userId, chatId);
+  }
+
+  async leave(userId: string, chatId: string): Promise<void> {
+    await this.transaction(async (db) => {
+      const role = await this.require(db, userId, chatId, ['owner', 'admin', 'member']);
+      await this.drop(db, chatId, userId);
+      await this.record(db, chatId, userId, userId, 'member_left');
+      if (role !== 'owner') return;
+      // The group keeps an owner: the longest-standing administrator, or member.
+      await db.query(
+        `UPDATE chat_members SET role = 'owner'
+          WHERE id = (SELECT id FROM chat_members
+                       WHERE chat_id = $1 AND left_at IS NULL
+                       ORDER BY (role = 'admin') DESC, joined_at, id LIMIT 1)`,
+        [chatId],
+      );
+    });
+  }
+
+  /** Marks the member gone and forgets what was still waiting for them. */
+  private async drop(db: pg.PoolClient, chatId: string, userId: string): Promise<string[]> {
+    const { rows } = await db.query<{ id: string }>(
+      `SELECT id FROM user_devices
+        WHERE user_id = $1 AND status <> 'revoked' AND identity_public_key IS NOT NULL`,
+      [userId],
+    );
+    const devices = rows.map((row) => row.id);
+    await db.query('UPDATE chat_members SET left_at = now() WHERE chat_id = $1 AND user_id = $2', [
+      chatId,
+      userId,
+    ]);
+    await db.query(
+      'DELETE FROM message_envelopes WHERE chat_id = $1 AND recipient_device_id = ANY($2)',
+      [chatId, devices],
+    );
+    return devices;
+  }
+
+  /** Locks the group and checks what this account may do in it. */
+  private async require(db: pg.PoolClient, userId: string, chatId: string, roles: Role[]) {
+    const group = await db.query(
+      `SELECT 1 FROM chats WHERE id = $1 AND kind = 'group' FOR UPDATE`,
+      [chatId],
+    );
+    const { rows } = await db.query<{ role: Role }>(
+      'SELECT role FROM chat_members WHERE chat_id = $1 AND user_id = $2 AND left_at IS NULL',
+      [chatId, userId],
+    );
+    // Other people's groups do not exist for this account.
+    if (!group.rowCount || !rows[0]) throw new NotFoundException();
+    if (!roles.includes(rows[0].role)) throw new ForbiddenException();
+    return rows[0].role;
+  }
+
+  private async member(db: pg.PoolClient, chatId: string, username: string) {
+    const { rows } = await db.query<{ userId: string; role: Role }>(
+      `SELECT m.user_id AS "userId", m.role FROM chat_members m
+         JOIN user_profiles p ON p.user_id = m.user_id
+        WHERE m.chat_id = $1 AND m.left_at IS NULL AND p.username_normalized = lower($2)`,
+      [chatId, username],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    return rows[0];
+  }
+
+  private async record(
+    db: pg.PoolClient,
+    chatId: string,
+    actor: string,
+    target: string,
+    change: string,
+  ) {
+    await db.query(
+      `INSERT INTO group_change_events (chat_id, actor_id, target_user_id, change_type)
+       VALUES ($1, $2, $3, $4)`,
+      [chatId, actor, target, change],
+    );
+  }
+
+  private async transaction<T>(action: (db: pg.PoolClient) => Promise<T>): Promise<T> {
+    const db = await this.pool.connect();
+    try {
+      await db.query('BEGIN');
+      const result = await action(db);
+      await db.query('COMMIT');
+      return result;
+    } catch (error) {
+      await db.query('ROLLBACK');
+      throw error;
+    } finally {
+      db.release();
+    }
+  }
+}

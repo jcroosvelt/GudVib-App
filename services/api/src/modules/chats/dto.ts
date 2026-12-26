@@ -1,8 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsBase64,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -17,7 +19,8 @@ import { Type } from 'class-transformer';
 const MAX_CIPHERTEXT = 87_380;
 /** Base64 of 512 KiB: a message may carry a voice note. */
 const MAX_MESSAGE = 699_052;
-const MAX_DEVICES = 20;
+/** A group of 32 people with a few devices each. */
+const MAX_DEVICES = 100;
 
 export class OpenDirectChatBody {
   @ApiProperty()
@@ -48,6 +51,34 @@ export class ChatDevice {
   signatureKey: string;
 }
 
+export class Member extends Peer {
+  @ApiProperty({ enum: ['owner', 'admin', 'member'] })
+  role: 'owner' | 'admin' | 'member';
+}
+
+export class CreateGroupBody {
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(31)
+  @IsString({ each: true })
+  @MaxLength(31, { each: true })
+  usernames: string[];
+}
+
+export class MemberBody {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(31)
+  username: string;
+}
+
+export class RoleBody {
+  @ApiProperty({ enum: ['admin', 'member'] })
+  @IsIn(['admin', 'member'])
+  role: 'admin' | 'member';
+}
+
 export class Chat {
   @ApiProperty()
   id: string;
@@ -56,8 +87,24 @@ export class Chat {
   @ApiProperty()
   epoch: number;
 
-  @ApiProperty({ type: Peer })
-  peer: Peer;
+  @ApiProperty({ enum: ['direct', 'group'] })
+  kind: 'direct' | 'group';
+
+  /** The other person of a direct chat. */
+  @ApiPropertyOptional({ type: Peer })
+  peer?: Peer;
+
+  /** Members of a group. */
+  @ApiPropertyOptional({ type: [Member] })
+  members?: Member[];
+
+  /** People invited to a group who have not answered. */
+  @ApiPropertyOptional({ type: [Peer] })
+  invited?: Peer[];
+
+  /** Accounts that left, whose devices may not have been removed yet. */
+  @ApiPropertyOptional({ type: [String] })
+  formerMemberIds?: string[];
 
   /** Devices that must be in the conversation. */
   @ApiProperty({ type: [ChatDevice] })
@@ -127,7 +174,7 @@ export class Envelope {
   @ApiProperty()
   chatId: string;
 
-  @ApiProperty({ enum: ['message', 'commit', 'welcome'] })
+  @ApiProperty({ enum: ['message', 'commit', 'welcome', 'removed'] })
   kind: string;
 
   @ApiProperty()
@@ -166,4 +213,24 @@ export class News {
 
   @ApiProperty({ type: [String], description: 'Chats where someone is writing.' })
   typing: string[];
+
+  @ApiProperty({ type: [String], description: 'Chats whose members or invitations changed.' })
+  changed: string[];
+}
+
+/** An invitation to a group. The group's name is not known to the server. */
+export class Invitation {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  chatId: string;
+
+  @ApiProperty({ type: Peer })
+  inviter: Peer;
+}
+
+export class InvitationList {
+  @ApiProperty({ type: [Invitation] })
+  items: Invitation[];
 }

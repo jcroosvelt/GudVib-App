@@ -22,6 +22,14 @@ class FakeRelay {
   final _devices = <_Device>[];
   final _chats = <String, Set<String>>{};
   final _epochs = <String, int>{};
+
+  /// Roles of the members of each group, and who left it.
+  final _roles = <String, Map<String, String>>{};
+  final _former = <String, Set<String>>{};
+
+  /// Accounts that only accept invitations, and the invitations sent.
+  final askFirst = <String>{};
+  final _invited = <String, ({String chat, String from, String to})>{};
   final _seen = StringBuffer();
   var _next = 0;
   var recipientsOfLast = <String>[];
@@ -89,9 +97,65 @@ class FakeRelay {
         _chats[id] = {user, peer};
         return ok(_chat(user, id));
       }
+      if (path.join('/') == 'chats/group') {
+        final id = 'group-${_next++}';
+        final others = (body['usernames']! as List).cast<String>();
+        final direct = others.where((o) => !askFirst.contains(o));
+        _roles[id] = {user: 'owner', for (final o in direct) o: 'member'};
+        _chats[id] = {user, ...direct};
+        for (final o in others.where(askFirst.contains)) {
+          _invited['invite-${_next++}'] = (chat: id, from: user, to: o);
+        }
+        return ok(_chat(user, id));
+      }
+      if (path.join('/').startsWith('me/invitations')) {
+        if (path.length == 2) {
+          return ok({
+            'items': [
+              for (final MapEntry(:key, :value) in _invited.entries)
+                if (value.to == user)
+                  {
+                    'id': key,
+                    'chatId': value.chat,
+                    'inviter': {
+                      'userId': value.from,
+                      'username': value.from,
+                      'displayName': value.from,
+                    },
+                  },
+            ],
+          });
+        }
+        final invitation = _invited.remove(path[2])!;
+        if (path[3] == 'decline') return http.Response('', 204);
+        _chats[invitation.chat]!.add(user);
+        _roles[invitation.chat]![user] = 'member';
+        return ok(_chat(user, invitation.chat));
+      }
       final chat = path[1];
+      if (!_chats[chat]!.contains(user)) return http.Response('{}', 404);
       if (path.length == 2) return ok(_chat(user, chat));
       switch (path[2]) {
+        case 'members' when path.length == 3:
+          final name = body['username']! as String;
+          _chats[chat]!.add(name);
+          _former[chat]?.remove(name);
+          _roles[chat]![name] = 'member';
+          return ok(_chat(user, chat));
+        case 'members' when path.length == 4:
+          final gone = _of(chat).where((d) => d.user == path[3]).toList();
+          _leave(chat, path[3]);
+          for (final d in gone) {
+            d.queue.removeWhere((e) => e['chatId'] == chat);
+            _queue(d, chat, 'removed', 'AA==');
+          }
+          return ok(_chat(user, chat));
+        case 'members':
+          _roles[chat]![path[3]] = body['role']! as String;
+          return ok(_chat(user, chat));
+        case 'leave':
+          _leave(chat, user);
+          return http.Response('', 204);
         case 'key-packages':
           final ids = (body['deviceIds']! as List).toSet();
           return ok({
@@ -136,6 +200,12 @@ class FakeRelay {
     });
   }
 
+  void _leave(String chat, String user) {
+    _chats[chat]!.remove(user);
+    _roles[chat]!.remove(user);
+    (_former[chat] ??= {}).add(user);
+  }
+
   void _queue(_Device to, String chat, String kind, String ciphertext) =>
       to.queue.add({
         'id': 'e${_next++}',
@@ -145,15 +215,39 @@ class FakeRelay {
       });
 
   Map<String, Object?> _chat(String user, String id) {
+    final devices = [
+      for (final d in _of(id))
+        {'deviceId': d.id, 'identity': d.identity, 'signatureKey': d.key},
+    ];
+    final roles = _roles[id];
+    if (roles != null) {
+      return {
+        'id': id,
+        'kind': 'group',
+        'epoch': _epochs[id] ?? 0,
+        'members': [
+          for (final MapEntry(:key, :value) in roles.entries)
+            {'userId': key, 'username': key, 'displayName': key, 'role': value},
+        ],
+        'formerMemberIds': [...?_former[id]],
+        'invited': [
+          for (final value in _invited.values)
+            if (value.chat == id)
+              {
+                'userId': value.to,
+                'username': value.to,
+                'displayName': value.to,
+              },
+        ],
+        'devices': devices,
+      };
+    }
     final peer = _chats[id]!.firstWhere((u) => u != user);
     return {
       'id': id,
       'epoch': _epochs[id] ?? 0,
       'peer': {'userId': peer, 'username': peer, 'displayName': peer},
-      'devices': [
-        for (final d in _of(id))
-          {'deviceId': d.id, 'identity': d.identity, 'signatureKey': d.key},
-      ],
+      'devices': devices,
     };
   }
 }

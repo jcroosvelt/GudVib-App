@@ -750,4 +750,63 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get typingNow => 'digitando…';
+
+  @override
+  String get groupName => 'Nome do grupo';
+
+  @override
+  String get groupInfo => 'Informações do grupo';
+
+  @override
+  String get renameGroup => 'Renomear o grupo';
+
+  @override
+  String get addMember => 'Adicionar um membro';
+
+  @override
+  String get removeMember => 'Remover do grupo';
+
+  @override
+  String removeMemberQuestion(String name) {
+    return 'Remover $name do grupo?';
+  }
+
+  @override
+  String get makeAdmin => 'Tornar administrador';
+
+  @override
+  String get removeAdmin => 'Remover função de administrador';
+
+  @override
+  String get roleOwner => 'Proprietário';
+
+  @override
+  String get roleAdmin => 'Administrador';
+
+  @override
+  String get leaveGroup => 'Sair do grupo';
+
+  @override
+  String get leaveGroupQuestion =>
+      'Você não receberá mais as mensagens deste grupo.';
+
+  @override
+  String get notAMember => 'Você não faz mais parte deste grupo.';
+
+  @override
+  String groupInvitationFrom(String name) {
+    return '$name convidou você para um grupo';
+  }
+
+  @override
+  String get acceptInvitation => 'Aceitar';
+
+  @override
+  String get declineInvitation => 'Recusar';
+
+  @override
+  String get invitationPending => 'Convite enviado';
+
+  @override
+  String get cancelInvitation => 'Cancelar o convite';
 }

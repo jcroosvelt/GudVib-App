@@ -288,5 +288,37 @@
   "edited": "modifié",
   "editing": "Modification du message",
   "pinMessage": "Épingler",
-  "typingNow": "en train d’écrire…"
+  "typingNow": "en train d’écrire…",
+  "groupName": "Nom du groupe",
+  "groupInfo": "Infos du groupe",
+  "renameGroup": "Renommer le groupe",
+  "addMember": "Ajouter un membre",
+  "removeMember": "Retirer du groupe",
+  "removeMemberQuestion": "Retirer {name} du groupe ?",
+  "makeAdmin": "Nommer administrateur",
+  "removeAdmin": "Retirer le rôle d’administrateur",
+  "roleOwner": "Propriétaire",
+  "roleAdmin": "Administrateur",
+  "leaveGroup": "Quitter le groupe",
+  "leaveGroupQuestion": "Vous ne recevrez plus les messages de ce groupe.",
+  "notAMember": "Vous ne faites plus partie de ce groupe.",
+  "@removeMemberQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupInvitationFrom": "{name} vous invite dans un groupe",
+  "acceptInvitation": "Accepter",
+  "declineInvitation": "Refuser",
+  "invitationPending": "Invitation envoyée",
+  "cancelInvitation": "Annuler l’invitation",
+  "@groupInvitationFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

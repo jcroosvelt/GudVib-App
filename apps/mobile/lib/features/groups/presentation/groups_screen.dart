@@ -6,11 +6,15 @@ import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/coming_soon.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/story_strip.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
+import '../../account/failure_message.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../chats/chats_controller.dart';
+import '../../chats/data/chat_models.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../chats/presentation/chats_screen.dart';
 
 class GroupsScreen extends ConsumerWidget {
   const GroupsScreen({super.key});
@@ -19,11 +23,7 @@ class GroupsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     if (!ref.watch(demoModeProvider)) {
-      return EmptyState(
-        icon: Icons.group_outlined,
-        title: l10n.groupsEmptyTitle,
-        body: l10n.groupsEmptyBody,
-      );
+      return const _Groups();
     }
     final scheme = Theme.of(context).colorScheme;
     const bold = TextStyle(fontWeight: FontWeight.w800, fontSize: 16);
@@ -88,6 +88,86 @@ class GroupsScreen extends ConsumerWidget {
                 : null,
             onTap: () => context.push(Routes.chat(group.id)),
           ),
+      ],
+    );
+  }
+}
+
+/// Invitations waiting for an answer, then the groups of this device.
+class _Groups extends ConsumerStatefulWidget {
+  const _Groups();
+
+  @override
+  ConsumerState<_Groups> createState() => _GroupsState();
+}
+
+class _GroupsState extends ConsumerState<_Groups> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(chatsProvider.notifier).loadInvitations());
+  }
+
+  Future<void> _answer(Invitation invitation, bool accept) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref
+          .read(chatsProvider.notifier)
+          .answerInvitation(invitation.id, accept: accept);
+    } on AuthFailure catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(l10n, error.reason))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // The messaging may only be ready after this screen.
+    ref.listen(
+      chatsProvider.select((s) => s.messaging),
+      (_, messaging) => ref.read(chatsProvider.notifier).loadInvitations(),
+    );
+    return Column(
+      children: [
+        for (final invitation in ref.watch(invitationsProvider))
+          Card(
+            margin: const EdgeInsets.fromLTRB(
+              Spacing.m,
+              Spacing.s,
+              Spacing.m,
+              0,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.s),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: Avatar(invitation.from, group: true),
+                    title: Text(l10n.groupInvitationFrom(invitation.from)),
+                    subtitle: Text('@${invitation.handle}'),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => _answer(invitation, false),
+                        child: Text(l10n.declineInvitation),
+                      ),
+                      const SizedBox(width: Spacing.s),
+                      FilledButton(
+                        onPressed: () => _answer(invitation, true),
+                        child: Text(l10n.acceptInvitation),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const Expanded(child: ConversationList(groups: true)),
       ],
     );
   }

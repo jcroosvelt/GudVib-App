@@ -12,10 +12,14 @@ class ChatMessage {
     this.pinned = false,
     this.status = 0,
     this.myReaction,
-    this.theirReaction,
+    Map<String, String>? otherReactions,
     this.edited = false,
     this.deleted = false,
-  });
+    this.from,
+  }) : otherReactions = otherReactions ?? {};
+
+  /// Account that wrote it, as the encrypted group says.
+  final String? from;
 
   final String id;
   String text;
@@ -36,13 +40,26 @@ class ChatMessage {
   static const read = 2;
 
   String? myReaction;
-  String? theirReaction;
+
+  /// Reactions of the others, by account.
+  final Map<String, String> otherReactions;
+  String? get theirReaction => otherReactions.values.firstOrNull;
   bool edited;
 
   /// Deleted for everyone: only the trace remains.
   bool deleted;
 
-  String get reactions => [?myReaction, ?theirReaction].join(' ');
+  /// Each emoji once, with its count when several chose it.
+  String get reactions {
+    final counts = <String, int>{};
+    for (final emoji in [?myReaction, ...otherReactions.values]) {
+      counts[emoji] = (counts[emoji] ?? 0) + 1;
+    }
+    return [
+      for (final MapEntry(:key, :value) in counts.entries)
+        value > 1 ? '$key $value' : key,
+    ].join(' ');
+  }
 
   /// Time left to correct or to take back a message of mine.
   bool get canEdit =>
@@ -76,7 +93,8 @@ class ChatMessage {
     if (pinned) 'pinned': true,
     if (status != sent) 'status': status,
     'myReaction': ?myReaction,
-    'theirReaction': ?theirReaction,
+    if (otherReactions.isNotEmpty) 'reactions': otherReactions,
+    'from': ?from,
     if (edited) 'edited': true,
     if (deleted) 'deleted': true,
   };
@@ -93,7 +111,8 @@ class ChatMessage {
     pinned: json['pinned'] == true,
     status: json['status'] as int? ?? sent,
     myReaction: json['myReaction'] as String?,
-    theirReaction: json['theirReaction'] as String?,
+    otherReactions: (json['reactions'] as Map?)?.cast<String, String>(),
+    from: json['from'] as String?,
     edited: json['edited'] == true,
     deleted: json['deleted'] == true,
   );
@@ -119,12 +138,60 @@ const voicePartBytes = 360000;
 const maxVoiceParts = 600;
 const voiceTypes = ['audio/webm', 'audio/mp4'];
 
+/// An invitation to a group. Its name is only known once inside.
+class Invitation {
+  const Invitation({
+    required this.id,
+    required this.from,
+    required this.handle,
+  });
+
+  final String id;
+  final String from;
+  final String handle;
+}
+
+/// Someone in a group, as the server lists them.
+class GroupMember {
+  const GroupMember({
+    required this.username,
+    required this.displayName,
+    required this.role,
+  });
+
+  final String username;
+  final String displayName;
+
+  /// `owner`, `admin` or `member`.
+  final String role;
+
+  bool get admin => role != 'member';
+
+  Map<String, Object?> toJson() => {
+    'username': username,
+    'displayName': displayName,
+    'role': role,
+  };
+
+  static GroupMember fromJson(Map<String, Object?> json) => GroupMember(
+    username: json['username']! as String,
+    displayName: json['displayName']! as String,
+    role: json['role']! as String,
+  );
+}
+
 class Conversation {
   Conversation({
     required this.id,
-    required this.peerId,
-    required this.username,
-    required this.displayName,
+    this.peerId = '',
+    this.username = '',
+    this.displayName = '',
+    this.isGroup = false,
+    this.name = '',
+    this.nameAt = 0,
+    Map<String, GroupMember>? members,
+    this.left = false,
+    List<String>? invited,
     List<ChatMessage>? messages,
     this.unread = 0,
     this.pinned = false,
@@ -133,12 +200,41 @@ class Conversation {
     this.theme = 0,
     this.timer = 0,
     this.timerAt = 0,
-  }) : messages = messages ?? [];
+  }) : messages = messages ?? [],
+       members = members ?? {},
+       invited = invited ?? [];
 
   final String id;
   final String peerId;
   String username;
   String displayName;
+
+  final bool isGroup;
+
+  /// Name of a group. It travels encrypted: empty until it has arrived.
+  String name;
+  int nameAt;
+
+  /// Members of a group, by account.
+  Map<String, GroupMember> members;
+
+  /// No longer a member of the group: nothing more can be sent or received.
+  bool left;
+
+  /// Usernames invited to the group who have not answered.
+  List<String> invited;
+
+  /// What lists and headers show for a group.
+  void nameFromMembers() {
+    if (!isGroup) return;
+    displayName = name.isNotEmpty
+        ? name
+        : members.values.map((m) => m.displayName).join(', ');
+  }
+
+  /// Who wrote [message], when it has to be said.
+  String authorOf(ChatMessage message) =>
+      members[message.from]?.displayName ?? displayName;
 
   /// Oldest first.
   final List<ChatMessage> messages;
@@ -165,6 +261,17 @@ class Conversation {
     'peerId': peerId,
     'username': username,
     'displayName': displayName,
+    if (isGroup) ...{
+      'group': true,
+      'name': name,
+      'nameAt': nameAt,
+      'members': {
+        for (final MapEntry(:key, :value) in members.entries)
+          key: value.toJson(),
+      },
+      if (left) 'left': true,
+      if (invited.isNotEmpty) 'invited': invited,
+    },
     'unread': unread,
     'pinned': pinned,
     'favorite': favorite,
@@ -180,6 +287,16 @@ class Conversation {
     peerId: json['peerId']! as String,
     username: json['username']! as String,
     displayName: json['displayName']! as String,
+    isGroup: json['group'] == true,
+    name: json['name'] as String? ?? '',
+    nameAt: json['nameAt'] as int? ?? 0,
+    members: {
+      for (final MapEntry(:key, :value)
+          in ((json['members'] as Map?) ?? const {}).entries)
+        key as String: GroupMember.fromJson(value as Map<String, Object?>),
+    },
+    left: json['left'] == true,
+    invited: (json['invited'] as List?)?.cast<String>().toList(),
     unread: json['unread'] as int? ?? 0,
     pinned: json['pinned'] == true,
     favorite: json['favorite'] == true,

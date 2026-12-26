@@ -19,6 +19,8 @@ import { KeysController } from './modules/keys/keys.controller.js';
 import { KeysService } from './modules/keys/keys.service.js';
 import { ChatsController } from './modules/chats/chats.controller.js';
 import { Arrivals } from './modules/chats/arrivals.js';
+import { GroupsController, InvitationsController } from './modules/chats/groups.controller.js';
+import { GroupsService } from './modules/chats/groups.service.js';
 import { ChatsService } from './modules/chats/chats.service.js';
 import { liveKitRooms, MEDIA_ROOMS } from './modules/meetings/media-rooms.js';
 import { MeetingsController } from './modules/meetings/meetings.controller.js';
@@ -47,6 +49,8 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     DevicesController,
     KeysController,
     ChatsController,
+    GroupsController,
+    InvitationsController,
     MeetingsController,
   ],
   providers: [
@@ -66,6 +70,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     KeysService,
     ChatsService,
     Arrivals,
+    GroupsService,
     { provide: MEDIA_ROOMS, inject: [ENV], useFactory: liveKitRooms },
     MeetingsService,
     AuthGuard,

@@ -20,7 +20,11 @@ class Bubble extends StatelessWidget {
     this.edited,
     this.faded = false,
     this.reactions = '',
+    this.author,
   });
+
+  /// Who wrote it, in a group.
+  final String? author;
 
   /// The other side has read it.
   final bool seen;
@@ -51,6 +55,26 @@ class Bubble extends StatelessWidget {
   final bool received;
 
   final DemoMessage message;
+
+  Widget _signed(ColorScheme scheme, Widget content) {
+    final author = this.author;
+    if (author == null) return content;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          author,
+          style: TextStyle(
+            color: scheme.primary,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content,
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -173,30 +197,33 @@ class Bubble extends StatelessWidget {
               : scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(18),
         ),
-        child: quote == null
-            ? content
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 6),
-                    padding: const EdgeInsets.only(left: 8),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        left: BorderSide(color: foreground, width: 3),
+        child: _signed(
+          scheme,
+          quote == null
+              ? content
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.only(left: 8),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          left: BorderSide(color: foreground, width: 3),
+                        ),
+                      ),
+                      child: Text(
+                        quote,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: foreground, fontSize: 13),
                       ),
                     ),
-                    child: Text(
-                      quote,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: foreground, fontSize: 13),
-                    ),
-                  ),
-                  content,
-                ],
-              ),
+                    content,
+                  ],
+                ),
+        ),
       ),
     );
     if (reactions.isEmpty) return bubble;

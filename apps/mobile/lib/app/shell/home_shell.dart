@@ -40,6 +40,12 @@ class HomeShell extends ConsumerWidget {
                 tooltip: l10n.addContact,
                 onPressed: () => context.push(Routes.people),
               ),
+            if (index == 1)
+              IconButton(
+                icon: const Icon(Icons.group_add, size: 28),
+                tooltip: l10n.createGroup,
+                onPressed: () => context.push(Routes.newGroup),
+              ),
             const SizedBox(width: Spacing.s),
           ]
         : [
