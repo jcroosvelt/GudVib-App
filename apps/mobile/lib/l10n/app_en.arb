@@ -274,5 +274,35 @@
   },
   "groupEncryptionNotice": "Only the members of this group can read these messages. Not even GudVib can.",
   "groupEncryptionWhat": "Every message is locked on your device before it leaves. Only the devices of the group’s members can unlock it.",
-  "groupEncryptionLimits": "Members of the group can copy or share your messages. Anyone who opens your phone can read them. The web version protects less well than the app."
+  "groupEncryptionLimits": "Members of the group can copy or share your messages. Anyone who opens your phone can read them. The web version protects less well than the app.",
+  "addMembers": "Add members",
+  "nameTheGroup": "Name the group",
+  "selectedCount": "{count, plural, =1{1 person chosen} other{{count} people chosen}}",
+  "searchResults": "Other results",
+  "searchUsername": "Search a username",
+  "next": "Next",
+  "groupEncrypted": "End-to-end encrypted messages",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickAdd": "Add",
+  "quickPin": "Pin",
+  "quickUnpin": "Unpin",
+  "quickFavorite": "Favourite",
+  "quickLock": "Lock",
+  "quickUnlock": "Unlock",
+  "members": "Members",
+  "groupPhoto": "Group picture",
+  "choosePhoto": "Choose a picture",
+  "removePhoto": "Remove the picture",
+  "photoUnreadable": "This picture cannot be read.",
+  "membersCan": "Members can",
+  "settingSend": "Send messages",
+  "settingAdd": "Add members",
+  "settingEdit": "Change the name and picture",
+  "adminsOnly": "Only administrators can write in this group."
 }

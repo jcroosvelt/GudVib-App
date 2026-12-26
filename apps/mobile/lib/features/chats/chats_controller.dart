@@ -275,16 +275,34 @@ class ChatsController extends Notifier<ChatsState> {
     }
   }
 
-  Future<String> createGroup(String name, List<String> usernames) async {
+  Future<String> createGroup(
+    String name,
+    List<String> usernames, {
+    String photo = '',
+  }) async {
     try {
-      return await state.messaging!.createGroup(name, usernames);
+      return await state.messaging!.createGroup(name, usernames, photo: photo);
     } finally {
       await _reload();
     }
   }
 
-  Future<void> renameGroup(String chatId, String name) =>
-      _then(() => state.messaging!.renameGroup(chatId, name));
+  Future<void> editGroup(String chatId, {String? name, String? photo}) =>
+      _then(() => state.messaging!.editGroup(chatId, name: name, photo: photo));
+
+  Future<void> setGroupSettings(
+    String chatId, {
+    required bool membersCanSend,
+    required bool membersCanAdd,
+    required bool membersCanEdit,
+  }) => _then(
+    () => state.messaging!.setGroupSettings(
+      chatId,
+      membersCanSend: membersCanSend,
+      membersCanAdd: membersCanAdd,
+      membersCanEdit: membersCanEdit,
+    ),
+  );
 
   Future<void> addMember(String chatId, String username) =>
       _then(() => state.messaging!.addMember(chatId, username));

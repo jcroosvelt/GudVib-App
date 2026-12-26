@@ -1622,6 +1622,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les membres du groupe peuvent copier ou partager vos messages. Toute personne qui ouvre votre téléphone peut les lire. La version web protège moins bien que l’application.'**
   String get groupEncryptionLimits;
+
+  /// No description provided for @addMembers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter des membres'**
+  String get addMembers;
+
+  /// No description provided for @nameTheGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donner un nom au groupe'**
+  String get nameTheGroup;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 personne choisie} other{{count} personnes choisies}}'**
+  String selectedCount(int count);
+
+  /// No description provided for @searchResults.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres résultats'**
+  String get searchResults;
+
+  /// No description provided for @searchUsername.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un pseudo'**
+  String get searchUsername;
+
+  /// No description provided for @next.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get next;
+
+  /// No description provided for @groupEncrypted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages chiffrés de bout en bout'**
+  String get groupEncrypted;
+
+  /// No description provided for @quickAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get quickAdd;
+
+  /// No description provided for @quickPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épingler'**
+  String get quickPin;
+
+  /// No description provided for @quickUnpin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désépingler'**
+  String get quickUnpin;
+
+  /// No description provided for @quickFavorite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Favori'**
+  String get quickFavorite;
+
+  /// No description provided for @quickLock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verrouiller'**
+  String get quickLock;
+
+  /// No description provided for @quickUnlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get quickUnlock;
+
+  /// No description provided for @members.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membres'**
+  String get members;
+
+  /// No description provided for @groupPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du groupe'**
+  String get groupPhoto;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une photo'**
+  String get choosePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get removePhoto;
+
+  /// No description provided for @photoUnreadable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo ne peut pas être lue.'**
+  String get photoUnreadable;
+
+  /// No description provided for @membersCan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les membres peuvent'**
+  String get membersCan;
+
+  /// No description provided for @settingSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer des messages'**
+  String get settingSend;
+
+  /// No description provided for @settingAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter des membres'**
+  String get settingAdd;
+
+  /// No description provided for @settingEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le nom et la photo'**
+  String get settingEdit;
+
+  /// No description provided for @adminsOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuls les administrateurs peuvent écrire dans ce groupe.'**
+  String get adminsOnly;
 }
 
 class _AppLocalizationsDelegate

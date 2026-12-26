@@ -1208,6 +1208,51 @@
         ]
       }
     },
+    "/v1/chats/{id}/settings": {
+      "put": {
+        "operationId": "GroupsController_settings_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chat"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "groups"
+        ]
+      }
+    },
     "/v1/chats/{id}/leave": {
       "post": {
         "operationId": "GroupsController_leave_v1",
@@ -2005,6 +2050,25 @@
           "username"
         ]
       },
+      "GroupSettings": {
+        "type": "object",
+        "properties": {
+          "membersCanSend": {
+            "type": "boolean"
+          },
+          "membersCanAdd": {
+            "type": "boolean"
+          },
+          "membersCanEdit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "membersCanSend",
+          "membersCanAdd",
+          "membersCanEdit"
+        ]
+      },
       "Peer": {
         "type": "object",
         "properties": {
@@ -2086,6 +2150,9 @@
               "direct",
               "group"
             ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/GroupSettings"
           },
           "peer": {
             "$ref": "#/components/schemas/Peer"

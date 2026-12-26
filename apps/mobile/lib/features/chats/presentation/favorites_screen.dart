@@ -20,7 +20,12 @@ class FavoritesScreen extends ConsumerWidget {
       for (final chat in chats)
         if (chat.favorite && !chat.locked)
           ListTile(
-            leading: Avatar(chat.displayName, photo: false),
+            leading: Avatar(
+              chat.displayName,
+              photo: false,
+              group: chat.isGroup,
+              image: chat.photoBytes,
+            ),
             title: Text(chat.displayName),
             subtitle: Text(
               chat.isGroup ? chat.displayName : '@${chat.username}',

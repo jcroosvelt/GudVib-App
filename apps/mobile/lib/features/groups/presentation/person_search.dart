@@ -8,11 +8,20 @@ import '../../../core/widgets/avatar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../chats/chats_controller.dart';
 import '../../../features/account/failure_message.dart';
 
 /// Finds accounts by the start of their username.
 class PersonSearch extends ConsumerStatefulWidget {
-  const PersonSearch({required this.onTap, this.trailing, super.key});
+  const PersonSearch({
+    required this.onTap,
+    this.trailing,
+    this.exclude = const {},
+    super.key,
+  });
+
+  /// Usernames not to offer.
+  final Set<String> exclude;
 
   final void Function(Person person) onTap;
   final Widget? Function(Person person)? trailing;
@@ -22,20 +31,26 @@ class PersonSearch extends ConsumerStatefulWidget {
 }
 
 class _PersonSearchState extends ConsumerState<PersonSearch> {
+  final _text = TextEditingController();
   Timer? _delay;
   var _query = '';
+
+  /// The last search the server answered.
+  var _answered = '';
   List<Person> _results = const [];
   AuthFailureReason? _failure;
 
   @override
   void dispose() {
     _delay?.cancel();
+    _text.dispose();
     super.dispose();
   }
 
   void _changed(String value) {
     _query = value.trim();
     _delay?.cancel();
+    _answered = '';
     // The server refuses shorter searches.
     if (_query.length < 3) {
       setState(() => _results = const []);
@@ -48,6 +63,7 @@ class _PersonSearchState extends ConsumerState<PersonSearch> {
         if (!mounted || query != _query) return;
         setState(() {
           _results = found;
+          _answered = query;
           _failure = null;
         });
       } on AuthFailure catch (error) {
@@ -66,19 +82,35 @@ class _PersonSearchState extends ConsumerState<PersonSearch> {
         Padding(
           padding: const EdgeInsets.all(Spacing.m),
           child: TextField(
+            controller: _text,
             autocorrect: false,
             onChanged: _changed,
             decoration: InputDecoration(
-              labelText: l10n.usernameLabel,
-              prefixText: '@',
-              prefixIcon: const Icon(Icons.search),
+              hintText: l10n.searchUsername,
               helperText: l10n.searchMinimum,
-              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(28),
+                borderSide: BorderSide.none,
+              ),
             ),
           ),
         ),
-        if (failure != null) Text(failureMessage(l10n, failure)),
-        for (final person in _results)
+        if (failure != null)
+          Text(failureMessage(l10n, failure))
+        else if (_query.length >= 3 && _answered == _query && _results.isEmpty)
+          Text(l10n.nobodyFound),
+        for (final person in [
+          // Without a search, the people this account already writes to.
+          if (_query.length < 3)
+            for (final chat in ref.watch(chatsProvider).conversations)
+              if (!chat.isGroup)
+                Person(username: chat.username, displayName: chat.displayName),
+          ..._results,
+        ].where((p) => !widget.exclude.contains(p.username)))
           ListTile(
             leading: Avatar(person.displayName, photo: false),
             title: Text(person.displayName),

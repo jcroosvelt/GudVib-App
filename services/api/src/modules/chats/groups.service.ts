@@ -11,8 +11,8 @@ import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { KeysService } from '../keys/keys.service.js';
 import { Arrivals } from './arrivals.js';
-import { ChatsService } from './chats.service.js';
-import type { Chat, Invitation, Peer } from './dto.js';
+import { ChatsService, groupSettings } from './chats.service.js';
+import type { Chat, GroupSettings, Invitation, Peer } from './dto.js';
 
 /** Enough for this first version: each member may have several devices. */
 export const MAX_MEMBERS = 32;
@@ -70,7 +70,7 @@ export class GroupsService {
   async add(userId: string, chatId: string, username: string): Promise<Chat> {
     const added = await this.keys.reach(userId, username);
     await this.transaction(async (db) => {
-      await this.require(db, userId, chatId, ['owner', 'admin']);
+      await this.requireAdder(db, userId, chatId);
       if (await this.present(db, chatId, added.userId)) return;
       if (added.direct) return this.enter(db, chatId, userId, added.userId);
       // An expired invitation makes way for the new one.
@@ -107,7 +107,7 @@ export class GroupsService {
     const chatId = await this.transaction(async (db) => {
       const invitation = await this.pending(db, userId, invitationId);
       // The invitation is only as good as the one who sent it still is.
-      await this.require(db, invitation.inviterId, invitation.chatId, ['owner', 'admin']);
+      await this.requireAdder(db, invitation.inviterId, invitation.chatId);
       if (!(await this.present(db, invitation.chatId, userId))) {
         await this.enter(db, invitation.chatId, invitation.inviterId, userId);
       }
@@ -231,6 +231,40 @@ export class GroupsService {
     return this.chats.read(userId, chatId);
   }
 
+  async setSettings(userId: string, chatId: string, settings: GroupSettings): Promise<Chat> {
+    await this.transaction(async (db) => {
+      await this.require(db, userId, chatId, ['owner', 'admin']);
+      // Administrators keep every permission; their rows mark the settings as chosen.
+      const granted = [
+        ['send_messages', settings.membersCanSend],
+        ['invite', settings.membersCanAdd],
+        ['edit_metadata', settings.membersCanEdit],
+      ] as const;
+      await db.query('DELETE FROM group_roles_permissions WHERE chat_id = $1', [chatId]);
+      await db.query(
+        `INSERT INTO group_roles_permissions (chat_id, role, permission)
+         SELECT $1::uuid, role, permission
+           FROM unnest(ARRAY['owner', 'admin']) AS role,
+                unnest(ARRAY['invite', 'remove_member', 'edit_metadata',
+                             'send_messages', 'manage_roles']) AS permission
+          WHERE role = 'owner' OR permission <> 'manage_roles'
+         UNION ALL
+         SELECT $1::uuid, 'member', permission FROM unnest($2::text[]) AS permission`,
+        [chatId, granted.filter(([, on]) => on).map(([permission]) => permission)],
+      );
+      await this.record(db, chatId, userId, userId, 'metadata_changed');
+    });
+    const { rows } = await this.pool.query<{ user_id: string }>(
+      'SELECT user_id FROM chat_members WHERE chat_id = $1 AND left_at IS NULL',
+      [chatId],
+    );
+    await this.signal(
+      rows.map((row) => row.user_id),
+      chatId,
+    );
+    return this.chats.read(userId, chatId);
+  }
+
   async leave(userId: string, chatId: string): Promise<void> {
     await this.transaction(async (db) => {
       const role = await this.require(db, userId, chatId, ['owner', 'admin', 'member']);
@@ -281,6 +315,14 @@ export class GroupsService {
     if (!group.rowCount || !rows[0]) throw new NotFoundException();
     if (!roles.includes(rows[0].role)) throw new ForbiddenException();
     return rows[0].role;
+  }
+
+  /** Administrators, and members when the group allows it. */
+  private async requireAdder(db: pg.PoolClient, userId: string, chatId: string) {
+    const role = await this.require(db, userId, chatId, ['owner', 'admin', 'member']);
+    if (role === 'member' && !(await groupSettings(db, chatId)).membersCanAdd) {
+      throw new ForbiddenException();
+    }
   }
 
   private async member(db: pg.PoolClient, chatId: string, username: string) {

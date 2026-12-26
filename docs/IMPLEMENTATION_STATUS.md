@@ -137,37 +137,45 @@ de statut, direct (liste sous les statuts), comptes multiples ; menu de pièces 
 étapes (lot 3, migration 0008), vocaux sans limite, verrouillage par code ou biométrie de
 l’application et de discussions, profil au toucher d’une photo dans la liste.
 
-## Lot 6 — Groupes : IN PROGRESS
+## Lot 6 — Groupes : CODÉ ET TESTÉ EN LOCAL, essai réel en attente
 
 Fait et testé (serveur : tests avec PostgreSQL réel ; application : tests avec le
-chiffrement réel et un relais simulé) :
+chiffrement réel et un relais simulé ; parcours à trois navigateurs avec un serveur
+local et une connexion Google simulée) :
 
-- création, ajout, retrait, départ, rôles propriétaire / administrateur / membre ;
+- création en deux étapes (membres, puis nom et photo), ajout, retrait, départ,
+  rôles propriétaire / administrateur / membre ;
 - ajout direct si la personne l’autorise, sinon invitation à accepter ou refuser
   (7 jours, annulable) ; « personne » dans la confidentialité refuse les deux ;
-- chiffrement MLS de groupe : le nom et les messages sont illisibles pour le
-  serveur ; un membre retiré ne reçoit plus rien et la clé change avant l’envoi
+- chiffrement MLS de groupe : le nom, la photo et les messages sont illisibles pour
+  le serveur ; un membre retiré ne reçoit plus rien et la clé change avant l’envoi
   suivant ; un nouveau membre ne lit pas l’historique ;
+- photo de groupe : carré JPEG de 320 px, sans les données de la prise de vue,
+  envoyé chiffré (sans R2) ;
+- réglages des administrateurs : les membres peuvent écrire, ajouter des membres,
+  changer le nom et la photo. L’ajout est contrôlé par le serveur ; l’écriture, le
+  nom et la photo sont contrôlés par chaque appareil, le serveur ne pouvant pas
+  distinguer les messages (les réactions restent ouvertes à tous) ;
+- coches : « distribué » puis « lu » quand tous les membres l’ont été ;
+- page « Infos du groupe » avec épinglage, favori et verrouillage ;
 - 32 membres au plus dans cette version.
 
-Limites et reste à faire :
+Limites :
 
 - après acceptation d’une invitation, l’accès chiffré attend qu’un membre soit en
   ligne (ou écrive, ou ouvre le groupe) ;
-- pas d’accusés de réception ni de lecture dans les groupes, pas de photo de
-  groupe, ni de réglages (qui peut écrire, etc.) ;
-- vérifié à trois navigateurs avec un serveur local et une connexion Google
-  simulée : création, invitation acceptée, messages, retrait ; rien essayé sur
+- serveur non déployé et connexion Google réelle non configurée : rien essayé sur
   téléphone ;
-- défaut connu (web, mode accessibilité activé) : sur « Créer un groupe », le
-  champ de recherche se vide quand un résultat s’affiche ;
 - migration `0010` appliquée à la base Neon.
+
+Relèvent d’autres lots : fichiers et médias (5), statuts de groupe (7), appels de
+groupe (8), notifications (5, Firebase).
 
 ## Lots 7 à 12 : NON COMMENCÉS
 
 | Lot | Contenu | Bloqué par |
 |---|---|---|
-| 6, 7 | Groupes, statuts | Cloudflare R2 pour les fichiers |
+| 7 | Statuts | Cloudflare R2 pour les fichiers |
 | 8 Appels | Réunions chiffrées codées (ci-dessous) ; appels à deux à faire | Compte LiveKit, serveur en ligne |
 | 9 à 12 | Multi-appareils, vie privée, bêta, release | Lots précédents |
 

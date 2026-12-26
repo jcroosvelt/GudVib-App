@@ -815,4 +815,81 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get groupEncryptionLimits =>
       'Members of the group can copy or share your messages. Anyone who opens your phone can read them. The web version protects less well than the app.';
+
+  @override
+  String get addMembers => 'Add members';
+
+  @override
+  String get nameTheGroup => 'Name the group';
+
+  @override
+  String selectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people chosen',
+      one: '1 person chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchResults => 'Other results';
+
+  @override
+  String get searchUsername => 'Search a username';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get groupEncrypted => 'End-to-end encrypted messages';
+
+  @override
+  String get quickAdd => 'Add';
+
+  @override
+  String get quickPin => 'Pin';
+
+  @override
+  String get quickUnpin => 'Unpin';
+
+  @override
+  String get quickFavorite => 'Favourite';
+
+  @override
+  String get quickLock => 'Lock';
+
+  @override
+  String get quickUnlock => 'Unlock';
+
+  @override
+  String get members => 'Members';
+
+  @override
+  String get groupPhoto => 'Group picture';
+
+  @override
+  String get choosePhoto => 'Choose a picture';
+
+  @override
+  String get removePhoto => 'Remove the picture';
+
+  @override
+  String get photoUnreadable => 'This picture cannot be read.';
+
+  @override
+  String get membersCan => 'Members can';
+
+  @override
+  String get settingSend => 'Send messages';
+
+  @override
+  String get settingAdd => 'Add members';
+
+  @override
+  String get settingEdit => 'Change the name and picture';
+
+  @override
+  String get adminsOnly => 'Only administrators can write in this group.';
 }

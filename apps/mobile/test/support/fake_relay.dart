@@ -27,6 +27,8 @@ class FakeRelay {
   final _roles = <String, Map<String, String>>{};
   final _former = <String, Set<String>>{};
 
+  final _settings = <String, Map<String, Object?>>{};
+
   /// Accounts that only accept invitations, and the invitations sent.
   final askFirst = <String>{};
   final _invited = <String, ({String chat, String from, String to})>{};
@@ -136,6 +138,9 @@ class FakeRelay {
       if (!_chats[chat]!.contains(user)) return http.Response('{}', 404);
       if (path.length == 2) return ok(_chat(user, chat));
       switch (path[2]) {
+        case 'settings':
+          _settings[chat] = body;
+          return ok(_chat(user, chat));
         case 'members' when path.length == 3:
           final name = body['username']! as String;
           _chats[chat]!.add(name);
@@ -230,6 +235,13 @@ class FakeRelay {
             {'userId': key, 'username': key, 'displayName': key, 'role': value},
         ],
         'formerMemberIds': [...?_former[id]],
+        'settings':
+            _settings[id] ??
+            {
+              'membersCanSend': true,
+              'membersCanAdd': false,
+              'membersCanEdit': false,
+            },
         'invited': [
           for (final value in _invited.values)
             if (value.chat == id)

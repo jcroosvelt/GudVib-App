@@ -15,7 +15,14 @@ import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@ne
 import { Throttle } from '@nestjs/throttler';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
-import { Chat, CreateGroupBody, InvitationList, MemberBody, RoleBody } from './dto.js';
+import {
+  Chat,
+  CreateGroupBody,
+  GroupSettings,
+  InvitationList,
+  MemberBody,
+  RoleBody,
+} from './dto.js';
 import { GroupsService } from './groups.service.js';
 
 @ApiTags('groups')
@@ -64,6 +71,16 @@ export class GroupsController {
     @Body() body: RoleBody,
   ): Promise<Chat> {
     return this.groups.setRole(auth.userId, id, username, body.role);
+  }
+
+  @Put(':id/settings')
+  @ApiOkResponse({ type: Chat })
+  settings(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: GroupSettings,
+  ): Promise<Chat> {
+    return this.groups.setSettings(auth.userId, id, body);
   }
 
   @Post(':id/leave')

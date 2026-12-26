@@ -13,7 +13,13 @@ import 'chat_models.dart';
 /// One year: longer values from the other side are ignored.
 const _longestTimer = 31536000;
 
+/// Characters of a group picture once encoded: a small square.
+const maxGroupPhoto = 120000;
+
 enum ChatProblem {
+  /// Only the administrators write in this group.
+  adminsOnly,
+
   /// The other person has no device ready to receive encrypted messages.
   peerNotReady,
 
@@ -232,6 +238,13 @@ class Messaging {
             (item as Map<String, Object?>)['username']! as String,
         ]
         ..nameFromMembers();
+      final settings = chat['settings'];
+      if (settings is Map<String, Object?>) {
+        conversation
+          ..membersCanSend = settings['membersCanSend'] != false
+          ..membersCanAdd = settings['membersCanAdd'] == true
+          ..membersCanEdit = settings['membersCanEdit'] == true;
+      }
       return conversation;
     }
     final peer = chat['peer']! as Map<String, Object?>;
@@ -260,21 +273,49 @@ class Messaging {
     await _save(chats);
   }
 
-  Map<String, Object?> _groupInfo(String name, int at) => {
+  Map<String, Object?> _groupInfo(String name, int at, String photo) => {
     'v': 1,
     'type': 'group',
     'name': name,
     'at': at,
+    'photo': photo,
   };
+
+  /// Who may write, add and rename, decided by the administrators.
+  Future<void> setGroupSettings(
+    String chatId, {
+    required bool membersCanSend,
+    required bool membersCanAdd,
+    required bool membersCanEdit,
+  }) => _locked(
+    () async => _remember(
+      await session.authorised(
+        (token) => session.client.putJson(
+          'chats/$chatId/settings',
+          token: token,
+          body: {
+            'membersCanSend': membersCanSend,
+            'membersCanAdd': membersCanAdd,
+            'membersCanEdit': membersCanEdit,
+          },
+        ),
+      ),
+    ),
+  );
 
   /// Creates a group and gives its members its name, which the server never
   /// sees. Returns its id.
-  Future<String> createGroup(String name, List<String> usernames) async {
+  Future<String> createGroup(
+    String name,
+    List<String> usernames, {
+    String photo = '',
+  }) async {
     final id = await _locked(() async {
       final chat = await _post('chats/group', {'usernames': usernames});
       final chats = await _load();
       final conversation = _conversation(chats, chat)
         ..name = name
+        ..photo = photo
         ..nameAt = DateTime.now().millisecondsSinceEpoch
         ..nameFromMembers();
       await _save(chats);
@@ -304,10 +345,19 @@ class Messaging {
     }
   });
 
-  Future<void> renameGroup(String chatId, String name) => _control(
-    chatId,
-    _groupInfo(name, DateTime.now().millisecondsSinceEpoch)..remove('v'),
-  );
+  /// Changes the name, the picture, or both. An empty picture removes it.
+  Future<void> editGroup(String chatId, {String? name, String? photo}) async {
+    final chat = await _locked(() async => (await _load())[chatId]);
+    if (chat == null || !chat.isGroup) return;
+    await _control(
+      chatId,
+      _groupInfo(
+        name ?? chat.name,
+        DateTime.now().millisecondsSinceEpoch,
+        photo ?? chat.photo,
+      )..remove('v'),
+    );
+  }
 
   Future<void> _membership(
     String chatId,
@@ -403,11 +453,9 @@ class Messaging {
         if (!message.mine) message.id,
     ];
     final read = theirs.sublist(max(0, theirs.length - chat.unread));
-    final group = chat.isGroup;
     chat.unread = 0;
     await _save(chats);
-    // No receipts in groups for now.
-    if (!group && (await sendsReadReceipts?.call() ?? false)) {
+    if (await sendsReadReceipts?.call() ?? false) {
       await _receipt(chatId, 'read', read);
     }
   });
@@ -503,15 +551,17 @@ class Messaging {
     if (content['type'] == 'group') {
       final name = content['name'];
       final at = content['at'];
+      final photo = content['photo'];
       if (!chat.isGroup || name is! String || at is! int || name.length > 60) {
         return;
       }
       // The first name is taken from whoever brought this device in; later
-      // ones only from an administrator.
+      // ones only from someone allowed to change it.
       if (chat.name.isNotEmpty &&
-          (at <= chat.nameAt || !(chat.members[sender]?.admin ?? false))) {
+          (at <= chat.nameAt || !chat.mayEdit(sender))) {
         return;
       }
+      if (photo is String && photo.length <= maxGroupPhoto) chat.photo = photo;
       chat
         ..name = name
         ..nameAt = at
@@ -526,9 +576,24 @@ class Messaging {
           : ChatMessage.delivered;
       for (final id in ids) {
         final message = chat.message(id is String ? id : null);
-        if (message != null && message.mine && message.status < status) {
-          message.status = status;
+        if (message == null || !message.mine) continue;
+        var reached = status;
+        if (chat.isGroup) {
+          // A tick of a group stands for everyone in it.
+          (status == ChatMessage.read ? message.readBy : message.deliveredTo)
+              .add(sender);
+          final others = chat.members.keys.where((id) => id != _userId);
+          reached = others.every(message.readBy.contains)
+              ? ChatMessage.read
+              : others.every(
+                  (id) =>
+                      message.deliveredTo.contains(id) ||
+                      message.readBy.contains(id),
+                )
+              ? ChatMessage.delivered
+              : ChatMessage.sent;
         }
+        if (message.status < reached) message.status = reached;
       }
       return;
     }
@@ -536,6 +601,9 @@ class Messaging {
     final message = chat.message(target is String ? target : null);
     if (message == null || message.deleted) return;
     final text = content['text'];
+    // Only a reaction or taking one's own message back stays open to members
+    // of a group where administrators alone write.
+    if (content['type'] == 'edit' && !chat.maySend(sender)) return;
     switch (content['type']) {
       case 'reaction' when text is String && text.length <= 16:
         final reaction = text.isEmpty ? null : text;
@@ -613,6 +681,9 @@ class Messaging {
           if (epoch == null) {
             await _receive();
             final chat = (await _load())[chatId];
+            if (chat != null && !chat.maySend(_userId)) {
+              throw ChatFailure(ChatProblem.adminsOnly);
+            }
             timer = chat?.timer ?? 0;
             timerAt = chat?.timerAt ?? 0;
             epoch = await _alignDevices(chatId);
@@ -821,7 +892,7 @@ class Messaging {
         chatId,
         joined,
         newId(),
-        _groupInfo(known.name, known.nameAt),
+        _groupInfo(known.name, known.nameAt, known.photo),
       );
     }
     return joined;
@@ -980,6 +1051,8 @@ class Messaging {
     final id = content['id'];
     final text = content['text'];
     if (id is! String || text is! String) return;
+    // Every device holds the rule: the sender is known from the encryption.
+    if (!conversation.maySend(sender)) return;
     if (conversation.messages.any((m) => m.id == id)) return;
     var seconds = 0;
     final timer = content['timer'];
@@ -1040,7 +1113,7 @@ class Messaging {
     conversation.messages.add(message);
     if (sender != _userId) {
       conversation.unread++;
-      if (!conversation.isGroup) (_toAcknowledge[chatId] ??= []).add(id);
+      (_toAcknowledge[chatId] ??= []).add(id);
     }
   }
 }

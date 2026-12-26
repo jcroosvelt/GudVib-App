@@ -302,10 +302,10 @@ void main() {
     expect((await of(cam)).message(first)!.reactions, '👍 2');
 
     // Only an administrator renames.
-    await ben.renameGroup(group, 'Pirate');
+    await ben.editGroup(group, name: 'Pirate');
     await ann.sync();
     expect((await of(ann)).name, 'Plage samedi');
-    await ann.renameGroup(group, 'Plage dimanche');
+    await ann.editGroup(group, name: 'Plage dimanche');
     await cam.sync();
     expect((await of(cam)).name, 'Plage dimanche');
 
@@ -340,6 +340,67 @@ void main() {
     expect(relay.recipientsOfLast, [cam.mls.identity]);
     await cam.sync();
     expect((await of(cam)).messages.last.text, 'sans ben');
+  });
+
+  test('a group: its picture, ticks, and who may write', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben', tellsWhenRead: true);
+    final cam = await person(relay, 'cam', tellsWhenRead: true);
+    Future<Conversation> of(Messaging who) async =>
+        (await who.conversations()).single;
+    late final String group;
+    Future<void> settings({required bool send, required bool edit}) async {
+      await ann.setGroupSettings(
+        group,
+        membersCanSend: send,
+        membersCanAdd: false,
+        membersCanEdit: edit,
+      );
+      await ben.refreshGroup(group);
+      await cam.refreshGroup(group);
+    }
+
+    group = await ann.createGroup('Plage', ['ben', 'cam'], photo: 'aW1n');
+    await ben.sync();
+    await cam.sync();
+    expect((await of(ben)).photo, 'aW1n');
+    expect(relay.everything, isNot(contains('aW1n')));
+
+    // A tick stands for everyone: one member is not enough.
+    await ann.send(group, 'on y va ?');
+    await ben.sync();
+    await ann.sync();
+    expect((await of(ann)).messages.last.status, ChatMessage.sent);
+    await cam.sync();
+    await ann.sync();
+    expect((await of(ann)).messages.last.status, ChatMessage.delivered);
+    await ben.markRead(group);
+    await ann.sync();
+    expect((await of(ann)).messages.last.status, ChatMessage.delivered);
+    await cam.markRead(group);
+    await ann.sync();
+    expect((await of(ann)).messages.last.status, ChatMessage.read);
+
+    // Members change nothing by default, then may once allowed.
+    await ben.editGroup(group, photo: '');
+    await ann.sync();
+    expect((await of(ann)).photo, 'aW1n');
+    await settings(send: true, edit: true);
+    await ben.editGroup(group, photo: 'bmV3');
+    await ann.sync();
+    expect((await of(ann)).photo, 'bmV3');
+    expect((await of(ann)).name, 'Plage');
+
+    await settings(send: false, edit: false);
+    await expectLater(ben.send(group, 'moi ?'), throwsA(isA<ChatFailure>()));
+    await ann.send(group, 'annonce');
+    await ben.sync();
+    expect((await of(ben)).messages.last.text, 'annonce');
+    // Members still react.
+    await ben.react(group, (await of(ben)).messages.last.id, '👍');
+    await ann.sync();
+    expect((await of(ann)).messages.last.reactions, '👍');
   });
 
   test('an invitation: nothing is read before it is accepted', () async {

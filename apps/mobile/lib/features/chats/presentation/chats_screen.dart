@@ -150,7 +150,13 @@ void _profile(BuildContext context, Conversation chat) {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Avatar(chat.displayName, radius: 56, photo: false),
+          Avatar(
+            chat.displayName,
+            radius: 56,
+            photo: false,
+            group: chat.isGroup,
+            image: chat.photoBytes,
+          ),
           const SizedBox(height: Spacing.m),
           Text(chat.displayName, style: Theme.of(context).textTheme.titleLarge),
           Text('@${chat.username}'),
@@ -240,6 +246,7 @@ class ConversationList extends ConsumerWidget {
                           chat.displayName,
                           photo: false,
                           group: groups,
+                          image: chat.photoBytes,
                         ),
                       ),
                     ),

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../demo/demo_data.dart';
@@ -12,7 +14,11 @@ class Avatar extends StatelessWidget {
     this.online = false,
     this.ring = false,
     this.photo = true,
+    this.image,
   });
+
+  /// Picture kept on this device, shown instead of anything else.
+  final Uint8List? image;
 
   final String name;
   final double radius;
@@ -38,14 +44,19 @@ class Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = name.trim().split(' ').where((w) => w.isNotEmpty).toList();
     final initials = words.take(2).map((w) => w.characters.first).join();
-    final asset = photo ? Demo.photo(name) : null;
+    final ImageProvider<Object>? asset = image != null
+        ? MemoryImage(image!)
+        : switch (photo ? Demo.photo(name) : null) {
+            final path? => AssetImage(path),
+            null => null,
+          };
     Widget avatar = CircleAvatar(
       radius: radius,
       backgroundColor: group
           ? _colors.first
           : _colors[name.codeUnits.fold(0, (a, b) => a + b) % _colors.length],
       foregroundColor: Colors.white,
-      backgroundImage: asset == null ? null : AssetImage(asset),
+      backgroundImage: asset,
       child: asset != null
           ? null
           : group

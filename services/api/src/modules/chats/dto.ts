@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsBase64,
   IsIn,
   IsInt,
@@ -56,6 +57,23 @@ export class Member extends Peer {
   role: 'owner' | 'admin' | 'member';
 }
 
+/** What plain members may do, besides reading. Administrators always may. */
+export class GroupSettings {
+  /** Enforced by each device: the server cannot tell messages apart. */
+  @ApiProperty()
+  @IsBoolean()
+  membersCanSend: boolean;
+
+  @ApiProperty()
+  @IsBoolean()
+  membersCanAdd: boolean;
+
+  /** Name and photo. They are encrypted, so each device enforces it. */
+  @ApiProperty()
+  @IsBoolean()
+  membersCanEdit: boolean;
+}
+
 export class CreateGroupBody {
   @ApiProperty({ type: [String] })
   @IsArray()
@@ -89,6 +107,9 @@ export class Chat {
 
   @ApiProperty({ enum: ['direct', 'group'] })
   kind: 'direct' | 'group';
+
+  @ApiPropertyOptional({ type: GroupSettings })
+  settings?: GroupSettings;
 
   /** The other person of a direct chat. */
   @ApiPropertyOptional({ type: Peer })

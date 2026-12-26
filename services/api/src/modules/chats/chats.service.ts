@@ -11,7 +11,16 @@ import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { KeysService } from '../keys/keys.service.js';
 import { Arrivals } from './arrivals.js';
-import type { Chat, ChatDevice, CommitBody, Envelope, Member, Peer, SendBody } from './dto.js';
+import type {
+  Chat,
+  GroupSettings,
+  ChatDevice,
+  CommitBody,
+  Envelope,
+  Member,
+  Peer,
+  SendBody,
+} from './dto.js';
 
 const PAGE = 20;
 
@@ -32,6 +41,23 @@ const DEVICES = `
  * Relays ciphertext between devices. The server orders changes to the group
  * and keeps each envelope only until the device has it, at most 30 days.
  */
+/** Without rows of its own, a group has the default settings. */
+export async function groupSettings(
+  db: pg.Pool | pg.PoolClient,
+  chatId: string,
+): Promise<GroupSettings> {
+  const { rows } = await db.query<{ role: string; permission: string }>(
+    'SELECT role, permission FROM group_roles_permissions WHERE chat_id = $1',
+    [chatId],
+  );
+  const members = new Set(rows.filter((r) => r.role === 'member').map((r) => r.permission));
+  return {
+    membersCanSend: !rows.length || members.has('send_messages'),
+    membersCanAdd: members.has('invite'),
+    membersCanEdit: members.has('edit_metadata'),
+  };
+}
+
 @Injectable()
 export class ChatsService {
   constructor(
@@ -108,6 +134,7 @@ export class ChatsService {
             members: present,
             formerMemberIds: rows.filter((row) => row.left).map((row) => row.userId),
             invited: invited!.rows,
+            settings: await groupSettings(this.pool, chatId),
           }),
       devices: devices.rows,
     };

@@ -208,4 +208,34 @@ describe('Encrypted groups (real PostgreSQL)', () => {
     await as(eve).patch('/v1/me/privacy').send({ invitableBy: 'nobody' }).expect(200);
     await as(dan).post(`/v1/chats/${chat}/members`).send({ username: eve.username }).expect(403);
   });
+
+  it('lets administrators choose what plain members may do', async () => {
+    const [ann, ben, cam] = [await ready('sa'), await ready('sb'), await ready('sc')];
+    const as = (who: typeof ann) => call(who.accessToken);
+    const created = await as(ann)
+      .post('/v1/chats/group')
+      .send({ usernames: [ben.username] })
+      .expect(200);
+    const chat = created.body.id as string;
+    expect(created.body.settings).toEqual({
+      membersCanSend: true,
+      membersCanAdd: false,
+      membersCanEdit: false,
+    });
+    await as(ben).post(`/v1/chats/${chat}/members`).send({ username: cam.username }).expect(403);
+
+    const open = { membersCanSend: false, membersCanAdd: true, membersCanEdit: true };
+    // Only administrators change the settings.
+    await as(ben).put(`/v1/chats/${chat}/settings`).send(open).expect(403);
+    await as(cam).put(`/v1/chats/${chat}/settings`).send(open).expect(404);
+    const changed = await as(ann).put(`/v1/chats/${chat}/settings`).send(open).expect(200);
+    expect(changed.body.settings).toEqual(open);
+    expect((await as(ben).get(`/v1/chats/${chat}`).expect(200)).body.settings).toEqual(open);
+
+    await as(ben).post(`/v1/chats/${chat}/members`).send({ username: cam.username }).expect(200);
+    // Turning everything off stays different from the defaults.
+    const closed = { membersCanSend: false, membersCanAdd: false, membersCanEdit: false };
+    const last = await as(ann).put(`/v1/chats/${chat}/settings`).send(closed).expect(200);
+    expect(last.body.settings).toEqual(closed);
+  });
 });

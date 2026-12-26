@@ -172,6 +172,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         ChatProblem.peerNotReady => l10n.peerNotReady,
         ChatProblem.waitingToBeAdded => l10n.waitingToBeAdded,
         ChatProblem.notAMember => l10n.notAMember,
+        ChatProblem.adminsOnly => l10n.adminsOnly,
       });
     } on AuthFailure catch (error) {
       explain(failureMessage(l10n, error.reason));
@@ -445,7 +446,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Avatar(chat.displayName, radius: 48, photo: false),
+            Avatar(
+              chat.displayName,
+              radius: 48,
+              photo: false,
+              group: chat.isGroup,
+              image: chat.photoBytes,
+            ),
             const SizedBox(height: Spacing.m),
             Text(
               chat.displayName,
@@ -547,6 +554,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       radius: 22,
                       photo: false,
                       group: group,
+                      image: chat.photoBytes,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -733,10 +741,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                     onPressed: () => setState(() => _replyTo = null),
                   ),
                 ),
-              if (chat.left)
+              if (chat.left ||
+                  !chat.maySend(ref.watch(chatsProvider).messaging?.userId))
                 Padding(
                   padding: const EdgeInsets.all(Spacing.m),
-                  child: Text(l10n.notAMember, textAlign: TextAlign.center),
+                  child: Text(
+                    chat.left ? l10n.notAMember : l10n.adminsOnly,
+                    textAlign: TextAlign.center,
+                  ),
                 )
               else
                 Padding(

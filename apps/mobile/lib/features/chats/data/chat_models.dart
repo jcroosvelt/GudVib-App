@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 /// A message as kept on this device.
 class ChatMessage {
   ChatMessage({
@@ -16,7 +19,15 @@ class ChatMessage {
     this.edited = false,
     this.deleted = false,
     this.from,
-  }) : otherReactions = otherReactions ?? {};
+    Set<String>? deliveredTo,
+    Set<String>? readBy,
+  }) : otherReactions = otherReactions ?? {},
+       deliveredTo = deliveredTo ?? {},
+       readBy = readBy ?? {};
+
+  /// Members of a group who said they got, or read, a message of mine.
+  final Set<String> deliveredTo;
+  final Set<String> readBy;
 
   /// Account that wrote it, as the encrypted group says.
   final String? from;
@@ -95,6 +106,8 @@ class ChatMessage {
     'myReaction': ?myReaction,
     if (otherReactions.isNotEmpty) 'reactions': otherReactions,
     'from': ?from,
+    if (deliveredTo.isNotEmpty) 'deliveredTo': deliveredTo.toList(),
+    if (readBy.isNotEmpty) 'readBy': readBy.toList(),
     if (edited) 'edited': true,
     if (deleted) 'deleted': true,
   };
@@ -113,6 +126,8 @@ class ChatMessage {
     myReaction: json['myReaction'] as String?,
     otherReactions: (json['reactions'] as Map?)?.cast<String, String>(),
     from: json['from'] as String?,
+    deliveredTo: (json['deliveredTo'] as List?)?.cast<String>().toSet(),
+    readBy: (json['readBy'] as List?)?.cast<String>().toSet(),
     edited: json['edited'] == true,
     deleted: json['deleted'] == true,
   );
@@ -193,6 +208,10 @@ class Conversation {
     this.left = false,
     Map<String, String>? formerNames,
     List<String>? invited,
+    this.membersCanSend = true,
+    this.membersCanAdd = false,
+    this.membersCanEdit = false,
+    this.photo = '',
     List<ChatMessage>? messages,
     this.unread = 0,
     this.pinned = false,
@@ -228,6 +247,35 @@ class Conversation {
 
   /// Usernames invited to the group who have not answered.
   List<String> invited;
+
+  /// What plain members of a group may do. Administrators always may.
+  bool membersCanSend;
+  bool membersCanAdd;
+  bool membersCanEdit;
+
+  /// Small picture of a group, base64. It travels encrypted, like the name.
+  String photo;
+
+  bool _admin(String? userId) => members[userId]?.admin ?? false;
+  bool maySend(String? userId) => !isGroup || membersCanSend || _admin(userId);
+  bool mayAdd(String? userId) => membersCanAdd || _admin(userId);
+  bool mayEdit(String? userId) => membersCanEdit || _admin(userId);
+
+  Uint8List? _bytes;
+  String _decoded = '';
+
+  /// The picture, decoded once.
+  Uint8List? get photoBytes {
+    if (photo != _decoded) {
+      _decoded = photo;
+      try {
+        _bytes = photo.isEmpty ? null : base64.decode(photo);
+      } on FormatException {
+        _bytes = null;
+      }
+    }
+    return _bytes;
+  }
 
   /// What lists and headers show for a group.
   void nameFromMembers() {
@@ -279,6 +327,10 @@ class Conversation {
       if (left) 'left': true,
       if (formerNames.isNotEmpty) 'formerNames': formerNames,
       if (invited.isNotEmpty) 'invited': invited,
+      'membersCanSend': membersCanSend,
+      'membersCanAdd': membersCanAdd,
+      'membersCanEdit': membersCanEdit,
+      if (photo.isNotEmpty) 'photo': photo,
     },
     'unread': unread,
     'pinned': pinned,
@@ -306,6 +358,10 @@ class Conversation {
     left: json['left'] == true,
     formerNames: (json['formerNames'] as Map?)?.cast<String, String>(),
     invited: (json['invited'] as List?)?.cast<String>().toList(),
+    membersCanSend: json['membersCanSend'] != false,
+    membersCanAdd: json['membersCanAdd'] == true,
+    membersCanEdit: json['membersCanEdit'] == true,
+    photo: json['photo'] as String? ?? '',
     unread: json['unread'] as int? ?? 0,
     pinned: json['pinned'] == true,
     favorite: json['favorite'] == true,
