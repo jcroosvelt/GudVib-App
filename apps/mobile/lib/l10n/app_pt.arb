@@ -225,5 +225,11 @@
   "enterSends": "A tecla Enter envia",
   "boldText": "Texto em negrito",
   "reduceMotion": "Reduzir animações",
-  "privacyHint": "Foto, bio, presença, grupos, bloqueados"
+  "privacyHint": "Foto, bio, presença, grupos, bloqueados",
+  "editMessage": "Editar",
+  "deleteForAll": "Apagar para todos",
+  "messageDeleted": "Mensagem apagada",
+  "edited": "editada",
+  "editing": "Editando uma mensagem",
+  "pinMessage": "Fixar"
 }

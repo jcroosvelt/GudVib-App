@@ -225,5 +225,11 @@
   "enterSends": "La tecla Intro envía",
   "boldText": "Texto en negrita",
   "reduceMotion": "Reducir animaciones",
-  "privacyHint": "Foto, bio, presencia, grupos, bloqueados"
+  "privacyHint": "Foto, bio, presencia, grupos, bloqueados",
+  "editMessage": "Editar",
+  "deleteForAll": "Eliminar para todos",
+  "messageDeleted": "Mensaje eliminado",
+  "edited": "editado",
+  "editing": "Editando un mensaje",
+  "pinMessage": "Fijar"
 }

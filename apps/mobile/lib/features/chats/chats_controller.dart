@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../account/account_repository.dart';
 import '../auth/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/session_store.dart';
@@ -61,6 +62,7 @@ class ChatsController extends Notifier<ChatsState> {
         mls: mls,
         store: const SecureSessionStore(),
         blobs: deviceBlobs(const SecureSessionStore()),
+        sendsReadReceipts: _sendsReadReceipts,
       );
       state = ChatsState(
         messaging: messaging,
@@ -73,6 +75,15 @@ class ChatsController extends Notifier<ChatsState> {
       if (!ref.mounted) return;
       state = ChatsState(loading: false, failure: error.reason);
       _timer = Timer(_every, _start);
+    }
+  }
+
+  Future<bool> _sendsReadReceipts() async {
+    try {
+      final privacy = await ref.read(accountRepositoryProvider).privacy();
+      return privacy.enabled('readReceipts');
+    } on AuthFailure {
+      return false;
     }
   }
 
@@ -125,6 +136,23 @@ class ChatsController extends Notifier<ChatsState> {
   Future<void> sendVoice(String chatId, Voice voice, {String? replyTo}) async {
     try {
       await state.messaging!.sendVoice(chatId, voice, replyTo: replyTo);
+    } finally {
+      await _reload();
+    }
+  }
+
+  Future<void> react(String chatId, String messageId, String emoji) =>
+      _then(() => state.messaging!.react(chatId, messageId, emoji));
+
+  Future<void> correct(String chatId, String messageId, String text) =>
+      _then(() => state.messaging!.correct(chatId, messageId, text));
+
+  Future<void> deleteForAll(String chatId, String messageId) =>
+      _then(() => state.messaging!.deleteForAll(chatId, messageId));
+
+  Future<void> _then(Future<void> Function() action) async {
+    try {
+      await action();
     } finally {
       await _reload();
     }

@@ -1454,6 +1454,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Photo, bio, présence, groupes, comptes bloqués'**
   String get privacyHint;
+
+  /// No description provided for @editMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get editMessage;
+
+  /// No description provided for @deleteForAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer pour tout le monde'**
+  String get deleteForAll;
+
+  /// No description provided for @messageDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message supprimé'**
+  String get messageDeleted;
+
+  /// No description provided for @edited.
+  ///
+  /// In fr, this message translates to:
+  /// **'modifié'**
+  String get edited;
+
+  /// No description provided for @editing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modification du message'**
+  String get editing;
+
+  /// No description provided for @pinMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épingler'**
+  String get pinMessage;
 }
 
 class _AppLocalizationsDelegate

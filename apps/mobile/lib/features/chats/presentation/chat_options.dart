@@ -63,7 +63,7 @@ String transcript(BuildContext context, Conversation chat) {
   final l10n = AppLocalizations.of(context);
   final dates = MaterialLocalizations.of(context);
   return [
-    for (final message in chat.messages)
+    for (final message in chat.messages.where((m) => !m.deleted))
       '[${dates.formatCompactDate(message.sentAt)} '
           '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(message.sentAt))}] '
           '${message.mine ? l10n.me : chat.displayName}: ${message.text}',

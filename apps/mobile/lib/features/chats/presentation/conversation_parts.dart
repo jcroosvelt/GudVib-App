@@ -16,7 +16,22 @@ class Bubble extends StatelessWidget {
     this.child,
     this.textScale = 1,
     this.textColor,
+    this.seen = false,
+    this.edited,
+    this.faded = false,
+    this.reactions = '',
   });
+
+  /// The other side has read it.
+  final bool seen;
+
+  /// Word shown beside the time of a corrected message.
+  final String? edited;
+
+  /// A message that was deleted: only its trace.
+  final bool faded;
+
+  final String reactions;
 
   /// Choices of the settings: size of the text, and its colour when received.
   final double textScale;
@@ -56,10 +71,17 @@ class Bubble extends StatelessWidget {
           Icon(Icons.star, size: 12, color: color),
           const SizedBox(width: 3),
         ],
-        Text(message.time, style: TextStyle(color: color, fontSize: 11)),
+        Text(
+          edited == null ? message.time : '$edited ${message.time}',
+          style: TextStyle(color: color, fontSize: 11),
+        ),
         if (mine) ...[
           const SizedBox(width: 3),
-          Icon(received ? Icons.done_all : Icons.done, size: 15, color: color),
+          Icon(
+            received || seen ? Icons.done_all : Icons.done,
+            size: 15,
+            color: seen ? const Color(0xFF53D8FB) : color,
+          ),
         ],
       ],
     );
@@ -83,6 +105,7 @@ class Bubble extends StatelessWidget {
                     color: foreground,
                     fontSize: 15 * textScale,
                     fontWeight: FontWeight.w500,
+                    fontStyle: faded ? FontStyle.italic : null,
                   ),
                 ),
                 meta(mine ? foreground : scheme.onSurfaceVariant),
@@ -134,7 +157,7 @@ class Bubble extends StatelessWidget {
           };
 
     final quote = this.quote;
-    return Align(
+    final bubble = Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         constraints: const BoxConstraints(maxWidth: 300),
@@ -175,6 +198,24 @@ class Bubble extends StatelessWidget {
                 ],
               ),
       ),
+    );
+    if (reactions.isEmpty) return bubble;
+    return Column(
+      crossAxisAlignment: mine
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [
+        bubble,
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(reactions, style: const TextStyle(fontSize: 14)),
+        ),
+      ],
     );
   }
 }

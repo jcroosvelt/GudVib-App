@@ -82,9 +82,27 @@ export en texte (presse-papiers), blocage, gestion du stockage, langues françai
 anglais, espagnol et portugais. Épingles, favoris et thèmes restent sur l’appareil.
 Les traductions espagnole et portugaise n’ont pas été relues par un locuteur natif.
 
-**Pas encore fait :** réception en temps réel et notifications ; accusés de
-réception et de lecture ; « en train d’écrire » ; réactions et modification ; médias
-partagés ; photos et fichiers ; réponse depuis une notification.
+Accusés, réactions, modification et suppression pour tout le monde (26/12/2026) :
+
+- Ce sont des messages chiffrés comme les autres : le serveur ne sait pas les
+  distinguer d’un message.
+- Une coche : parti ; deux coches : arrivé ; deux coches bleues : lu. La lecture
+  n’est signalée que si le réglage « confirmations de lecture » est activé
+  (désactivé par défaut).
+- Seul l’auteur, identifié par le groupe chiffré, peut modifier (pendant 15 minutes,
+  texte seulement) ou supprimer pour tout le monde (pendant 48 heures). Ces délais
+  sont appliqués à l’envoi par l’application, pas vérifiés à la réception.
+- La suppression pour tout le monde ne peut pas reprendre ce qui a été copié,
+  capturé ou exporté, ni agir sur une application modifiée.
+- Un accusé perdu n’est pas renvoyé : une coche peut manquer.
+
+Testé dans `test/messaging_test.dart` avec la vraie bibliothèque, et dans deux
+Chromium avec un serveur local et une connexion Google simulée (réaction,
+modification, suppression, deux coches). Les coches bleues ne sont vérifiées que par
+les tests. Jamais sur un téléphone.
+
+**Pas encore fait :** réception en temps réel et notifications ; « en train
+d’écrire » ; médias partagés ; photos et fichiers ; réponse depuis une notification.
 
 Messages vocaux (26/12/2026) : sans limite de durée, envoyés en parties chiffrées
 (migration 0007, sans stockage de fichiers), gardés chiffrés sur l’appareil. Essayés dans

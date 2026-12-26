@@ -47,7 +47,14 @@ class Messaging {
     required this.mls,
     required this.store,
     required this.blobs,
+    this.sendsReadReceipts,
   });
+
+  /// Whether this account tells others what it has read. Off when unknown.
+  final Future<bool> Function()? sendsReadReceipts;
+
+  /// Messages received and not yet acknowledged to their author.
+  final _toAcknowledge = <String, List<String>>{};
 
   final RemoteAuthRepository session;
   final MlsClient mls;
@@ -229,9 +236,151 @@ class Messaging {
     final chats = await _load();
     final chat = chats[chatId];
     if (chat == null || chat.unread == 0) return;
+    final theirs = [
+      for (final message in chat.messages)
+        if (!message.mine) message.id,
+    ];
+    final read = theirs.sublist(max(0, theirs.length - chat.unread));
     chat.unread = 0;
     await _save(chats);
+    if (await sendsReadReceipts?.call() ?? false) {
+      await _receipt(chatId, 'read', read);
+    }
   });
+
+  /// Best effort: a lost receipt only leaves a tick missing, so it never
+  /// changes the group and is not retried.
+  Future<void> _receipt(String chatId, String status, List<String> ids) async {
+    if (ids.isEmpty) return;
+    try {
+      final chat = await _get('chats/$chatId');
+      final group = await _members(chatId);
+      if (group == null || group['epoch'] != chat['epoch']) return;
+      await _transmit(chatId, group['epoch']! as int, newId(), {
+        'v': 1,
+        'type': 'receipt',
+        'status': status,
+        'ids': ids,
+      });
+    } on AuthFailure {
+      return;
+    } on MlsFailure {
+      return;
+    }
+  }
+
+  /// Encrypts for the group of [epoch] and hands it to the server.
+  Future<void> _transmit(
+    String chatId,
+    int epoch,
+    String messageId,
+    Map<String, Object?> content,
+  ) async {
+    final encrypted = await mls.run({
+      'op': 'encrypt',
+      'groupId': _group(chatId),
+      'plaintext': base64.encode(utf8.encode(jsonEncode(content))),
+    });
+    await _post('chats/$chatId/messages', {
+      'clientMessageId': messageId,
+      'epoch': epoch,
+      'ciphertext': encrypted['message'],
+    });
+  }
+
+  /// An empty emoji takes the reaction back.
+  Future<void> react(String chatId, String messageId, String emoji) => _control(
+    chatId,
+    {'type': 'reaction', 'target': messageId, 'text': emoji},
+  );
+
+  Future<void> correct(String chatId, String messageId, String text) =>
+      _control(chatId, {'type': 'edit', 'target': messageId, 'text': text});
+
+  Future<void> deleteForAll(String chatId, String messageId) =>
+      _control(chatId, {'type': 'delete', 'target': messageId});
+
+  /// A change to a message: sent like a message, then applied here.
+  Future<void> _control(String chatId, Map<String, Object?> change) =>
+      _locked(() async {
+        final content = {'v': 1, ...change};
+        for (var attempt = 0; ; attempt++) {
+          try {
+            await _receive();
+            await _transmit(
+              chatId,
+              await _alignDevices(chatId),
+              newId(),
+              content,
+            );
+            break;
+          } on AuthFailure catch (error) {
+            if (error.status != 409 || attempt >= 2) rethrow;
+          }
+        }
+        final chats = await _load();
+        final chat = chats[chatId];
+        if (chat == null) return;
+        await _apply(chat, _userId, content);
+        await _save(chats);
+      });
+
+  /// What someone did to messages. Only an author corrects or deletes, and
+  /// who the author is comes from the encrypted group.
+  Future<void> _apply(
+    Conversation chat,
+    String sender,
+    Map<String, Object?> content,
+  ) async {
+    final mine = sender == _userId;
+    if (content['type'] == 'receipt') {
+      final ids = content['ids'];
+      if (mine || ids is! List) return;
+      final status = content['status'] == 'read'
+          ? ChatMessage.read
+          : ChatMessage.delivered;
+      for (final id in ids) {
+        final message = chat.message(id is String ? id : null);
+        if (message != null && message.mine && message.status < status) {
+          message.status = status;
+        }
+      }
+      return;
+    }
+    final target = content['target'];
+    final message = chat.message(target is String ? target : null);
+    if (message == null || message.deleted) return;
+    final text = content['text'];
+    switch (content['type']) {
+      case 'reaction' when text is String && text.length <= 16:
+        final reaction = text.isEmpty ? null : text;
+        if (mine) {
+          message.myReaction = reaction;
+        } else {
+          message.theirReaction = reaction;
+        }
+      case 'edit'
+          when message.mine == mine &&
+              message.voiceSeconds == null &&
+              text is String &&
+              text.trim().isNotEmpty:
+        message
+          ..text = text
+          ..edited = true;
+      case 'delete' when message.mine == mine:
+        if (message.voiceSeconds != null) {
+          await blobs.delete(_voiceKey(message.id));
+        }
+        message
+          ..deleted = true
+          ..text = ''
+          ..voiceSeconds = null
+          ..myReaction = null
+          ..theirReaction = null
+          ..starred = false
+          ..pinned = false;
+    }
+  }
 
   /// Sixty digits to compare with the other person, or null before the first
   /// message.
@@ -281,38 +430,25 @@ class Messaging {
             timerAt = chat?.timerAt ?? 0;
             epoch = await _alignDevices(chatId);
           }
-          final encrypted = await mls.run({
-            'op': 'encrypt',
-            'groupId': _group(chatId),
-            'plaintext': base64.encode(
-              utf8.encode(
-                jsonEncode({
-                  'v': 1,
-                  'id': id,
-                  'text': text,
-                  'sentAt': sentAt.toUtc().toIso8601String(),
-                  'replyTo': ?replyTo,
-                  if (voice != null)
-                    'voice': {
-                      'seconds': voice.seconds,
-                      'mime': voice.mime,
-                      'data': base64.encode(
-                        voice.bytes.sublist(
-                          part * voicePartBytes,
-                          min((part + 1) * voicePartBytes, voice.bytes.length),
-                        ),
-                      ),
-                      if (parts > 1) ...{'part': part, 'parts': parts},
-                    },
-                  if (timerAt > 0) 'timer': {'seconds': timer, 'at': timerAt},
-                }),
-              ),
-            ),
-          });
-          await _post('chats/$chatId/messages', {
-            'clientMessageId': parts == 1 ? id : newId(),
-            'epoch': epoch,
-            'ciphertext': encrypted['message'],
+          await _transmit(chatId, epoch, parts == 1 ? id : newId(), {
+            'v': 1,
+            'id': id,
+            'text': text,
+            'sentAt': sentAt.toUtc().toIso8601String(),
+            'replyTo': ?replyTo,
+            if (voice != null)
+              'voice': {
+                'seconds': voice.seconds,
+                'mime': voice.mime,
+                'data': base64.encode(
+                  voice.bytes.sublist(
+                    part * voicePartBytes,
+                    min((part + 1) * voicePartBytes, voice.bytes.length),
+                  ),
+                ),
+                if (parts > 1) ...{'part': part, 'parts': parts},
+              },
+            if (timerAt > 0) 'timer': {'seconds': timer, 'at': timerAt},
           });
           break;
         } on AuthFailure catch (error) {
@@ -522,6 +658,11 @@ class Messaging {
       done.add(envelope['id']! as String);
     }
     await _post('me/envelopes/ack', {'ids': done});
+    final received = {..._toAcknowledge};
+    _toAcknowledge.clear();
+    for (final entry in received.entries) {
+      await _receipt(entry.key, 'delivered', entry.value);
+    }
     return true;
   }
 
@@ -575,6 +716,10 @@ class Messaging {
       return;
     }
     if (content is! Map<String, Object?>) return;
+    if (content['type'] != null) {
+      await _apply(conversation, sender, content);
+      return;
+    }
     final id = content['id'];
     final text = content['text'];
     if (id is! String || text is! String) return;
@@ -635,6 +780,9 @@ class Messaging {
     if (message.expired) return;
     if (sound != null) await _keepVoice(id, sound, mime!);
     conversation.messages.add(message);
-    if (sender != _userId) conversation.unread++;
+    if (sender != _userId) {
+      conversation.unread++;
+      (_toAcknowledge[chatId] ??= []).add(id);
+    }
   }
 }

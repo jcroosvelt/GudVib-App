@@ -722,4 +722,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyHint => 'Photo, bio, last seen, groups, blocked accounts';
+
+  @override
+  String get editMessage => 'Edit';
+
+  @override
+  String get deleteForAll => 'Delete for everyone';
+
+  @override
+  String get messageDeleted => 'Message deleted';
+
+  @override
+  String get edited => 'edited';
+
+  @override
+  String get editing => 'Editing a message';
+
+  @override
+  String get pinMessage => 'Pin';
 }

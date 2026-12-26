@@ -10,10 +10,15 @@ class ChatMessage {
     this.expiresAt,
     this.starred = false,
     this.pinned = false,
+    this.status = 0,
+    this.myReaction,
+    this.theirReaction,
+    this.edited = false,
+    this.deleted = false,
   });
 
   final String id;
-  final String text;
+  String text;
   final DateTime sentAt;
   final bool mine;
 
@@ -22,7 +27,33 @@ class ChatMessage {
   final String? replyTo;
 
   /// Length of a voice note. The sound itself is stored apart.
-  final int? voiceSeconds;
+  int? voiceSeconds;
+
+  /// For my messages: [sent], [delivered] or [read].
+  int status;
+  static const sent = 0;
+  static const delivered = 1;
+  static const read = 2;
+
+  String? myReaction;
+  String? theirReaction;
+  bool edited;
+
+  /// Deleted for everyone: only the trace remains.
+  bool deleted;
+
+  String get reactions => [?myReaction, ?theirReaction].join(' ');
+
+  /// Time left to correct or to take back a message of mine.
+  bool get canEdit =>
+      mine &&
+      !deleted &&
+      voiceSeconds == null &&
+      DateTime.now().difference(sentAt) < const Duration(minutes: 15);
+  bool get canDeleteForAll =>
+      mine &&
+      !deleted &&
+      DateTime.now().difference(sentAt) < const Duration(hours: 48);
 
   /// Set on disappearing messages.
   final DateTime? expiresAt;
@@ -43,6 +74,11 @@ class ChatMessage {
     'expiresAt': ?expiresAt?.toUtc().toIso8601String(),
     if (starred) 'starred': true,
     if (pinned) 'pinned': true,
+    if (status != sent) 'status': status,
+    'myReaction': ?myReaction,
+    'theirReaction': ?theirReaction,
+    if (edited) 'edited': true,
+    if (deleted) 'deleted': true,
   };
 
   static ChatMessage fromJson(Map<String, Object?> json) => ChatMessage(
@@ -55,6 +91,11 @@ class ChatMessage {
     expiresAt: DateTime.tryParse('${json['expiresAt']}'),
     starred: json['starred'] == true,
     pinned: json['pinned'] == true,
+    status: json['status'] as int? ?? sent,
+    myReaction: json['myReaction'] as String?,
+    theirReaction: json['theirReaction'] as String?,
+    edited: json['edited'] == true,
+    deleted: json['deleted'] == true,
   );
 }
 

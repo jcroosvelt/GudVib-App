@@ -232,5 +232,11 @@
   "enterSends": "Enter key sends",
   "boldText": "Bold text",
   "reduceMotion": "Reduce motion",
-  "privacyHint": "Photo, bio, last seen, groups, blocked accounts"
+  "privacyHint": "Photo, bio, last seen, groups, blocked accounts",
+  "editMessage": "Edit",
+  "deleteForAll": "Delete for everyone",
+  "messageDeleted": "Message deleted",
+  "edited": "edited",
+  "editing": "Editing a message",
+  "pinMessage": "Pin"
 }

@@ -27,7 +27,11 @@ void main() {
         (throw StateError('Build it: infra/build-env/build-crypto.sh host'));
   });
 
-  Future<Messaging> person(FakeRelay relay, String name) async {
+  Future<Messaging> person(
+    FakeRelay relay,
+    String name, {
+    bool tellsWhenRead = false,
+  }) async {
     final store = MemoryStore();
     final session = RemoteAuthRepository(
       api: ApiClient(relay.client(name), Uri.parse('https://api.example')),
@@ -43,6 +47,7 @@ void main() {
       mls: mls!,
       store: store,
       blobs: SealedBlobs(MemoryBlobs(), store),
+      sendsReadReceipts: () async => tellsWhenRead,
     );
   }
 
@@ -75,7 +80,8 @@ void main() {
       relay.everything,
       isNot(contains(base64.encode(utf8.encode('Rendez-vous')))),
     );
-    // Delivered envelopes are gone.
+    // Delivered envelopes are gone, once the last receipt is fetched too.
+    await ben.sync();
     expect(relay.waiting, 0);
     await ben.markRead(chat);
     theirs = (await ben.conversations()).single;
@@ -99,9 +105,9 @@ void main() {
 
     relay.revoke(phone.mls.identity);
     await ann.send(chat, 'trois');
+    expect(relay.recipientsOfLast, [tablet.mls.identity]);
     await tablet.sync();
     expect((await tablet.conversations()).single.messages.last.text, 'trois');
-    expect(relay.recipientsOfLast, [tablet.mls.identity]);
   });
 
   test('both writing first still ends in one conversation', () async {
@@ -175,6 +181,74 @@ void main() {
     expect(message.text, '🎤 30:00');
     expect((await ben.voice(message))!.bytes, sound);
     expect((await ann.voice(message))!.bytes, sound);
+  });
+
+  test('ticks follow delivery, and reading only if allowed', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben', tellsWhenRead: true);
+    final chat = await ann.open('ben');
+    Future<int> tick() async =>
+        (await ann.conversations()).single.messages.first.status;
+
+    await ann.send(chat, 'vu ?');
+    expect(await tick(), ChatMessage.sent);
+    await ben.sync();
+    await ann.sync();
+    expect(await tick(), ChatMessage.delivered);
+    await ben.markRead(chat);
+    await ann.sync();
+    expect(await tick(), ChatMessage.read);
+
+    // Ann does not tell: Ben only learns that it arrived.
+    await ben.send(chat, 'oui');
+    await ann.sync();
+    await ann.markRead(chat);
+    await ben.sync();
+    expect(
+      (await ben.conversations()).single.messages.last.status,
+      ChatMessage.delivered,
+    );
+    // Receipts are not messages.
+    expect((await ben.conversations()).single.messages, hasLength(2));
+    expect(relay.waiting, 0);
+  });
+
+  test('reactions, corrections and deletion for everyone', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    await ann.send(chat, 'rendez-vous lundi');
+    await ben.sync();
+    Future<ChatMessage> at(Messaging who) async =>
+        (await who.conversations()).single.messages.first;
+    final id = (await at(ben)).id;
+
+    await ben.react(chat, id, '👍');
+    await ann.sync();
+    expect((await at(ann)).theirReaction, '👍');
+    expect((await at(ben)).myReaction, '👍');
+
+    await ann.correct(chat, id, 'rendez-vous mardi');
+    await ben.sync();
+    expect((await at(ben)).text, 'rendez-vous mardi');
+    expect((await at(ben)).edited, isTrue);
+
+    // Only the author may correct or delete, whatever the other app sends.
+    await ben.correct(chat, id, 'jamais');
+    await ben.deleteForAll(chat, id);
+    await ann.sync();
+    expect((await at(ann)).text, 'rendez-vous mardi');
+    expect((await at(ann)).deleted, isFalse);
+
+    await ann.deleteForAll(chat, id);
+    await ben.sync();
+    for (final who in [ann, ben]) {
+      final message = await at(who);
+      expect((message.deleted, message.text), (true, ''));
+      expect(message.reactions, isEmpty);
+    }
   });
 
   test('nobody to receive: the message is not kept as sent', () async {

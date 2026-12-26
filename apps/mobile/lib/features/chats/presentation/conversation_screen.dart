@@ -39,6 +39,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   /// Id of the message being answered.
   String? _replyTo;
 
+  /// Id of the message being corrected.
+  String? _editing;
+
   /// Null when not searching.
   String? _search;
 
@@ -62,6 +65,15 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   Future<void> _send() async {
     final text = _input.text.trim();
     if (text.isEmpty) return;
+    final editing = _editing;
+    if (editing != null) {
+      return _deliver(() async {
+        await ref
+            .read(chatsProvider.notifier)
+            .correct(widget.chatId, editing, text);
+        if (mounted) _stopEditing();
+      });
+    }
     await _deliver(() async {
       await ref
           .read(chatsProvider.notifier)
@@ -69,6 +81,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       // Kept in the field until it has left, so that nothing is lost.
       if (mounted) _input.clear();
     });
+  }
+
+  void _stopEditing() {
+    _input.clear();
+    setState(() => _editing = null);
   }
 
   Future<void> _record() async {
@@ -205,18 +222,52 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            item(Icons.reply, l10n.reply, 'reply'),
-            item(Icons.copy, l10n.copy, 'copy'),
-            item(
-              message.starred ? Icons.star : Icons.star_outline,
-              message.starred ? l10n.removeFavorite : l10n.addFavorite,
-              'star',
-            ),
-            item(
-              Icons.push_pin_outlined,
-              message.pinned ? l10n.unpin : l10n.pin,
-              'pin',
-            ),
+            if (!message.deleted) ...[
+              Padding(
+                padding: const EdgeInsets.only(bottom: Spacing.s),
+                child: Wrap(
+                  spacing: 4,
+                  children: [
+                    for (final emoji in const [
+                      '👍',
+                      '❤️',
+                      '😂',
+                      '😮',
+                      '😢',
+                      '🙏',
+                    ])
+                      IconButton(
+                        isSelected: message.myReaction == emoji,
+                        onPressed: () => Navigator.pop(context, 'react:$emoji'),
+                        icon: Text(emoji, style: const TextStyle(fontSize: 24)),
+                        style: IconButton.styleFrom(
+                          backgroundColor: message.myReaction == emoji
+                              ? Theme.of(context).colorScheme.primaryContainer
+                              : null,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              item(Icons.reply, l10n.reply, 'reply'),
+              item(Icons.copy, l10n.copy, 'copy'),
+              if (message.canEdit)
+                item(Icons.edit_outlined, l10n.editMessage, 'edit'),
+              if (message.canDeleteForAll)
+                item(Icons.delete_forever, l10n.deleteForAll, 'deleteAll'),
+            ],
+            if (!message.deleted)
+              item(
+                message.starred ? Icons.star : Icons.star_outline,
+                message.starred ? l10n.removeFavorite : l10n.addFavorite,
+                'star',
+              ),
+            if (!message.deleted)
+              item(
+                Icons.push_pin_outlined,
+                message.pinned ? l10n.unpin : l10n.pinMessage,
+                'pin',
+              ),
             item(Icons.delete_outline, l10n.deleteForMe, 'delete'),
           ],
         ),
@@ -227,9 +278,35 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       final found = chat.message(message.id);
       if (found != null) change(found);
     });
+    if (action.startsWith('react:')) {
+      // The same emoji again takes it back.
+      final emoji = action.substring(6);
+      return _deliver(
+        () => ref
+            .read(chatsProvider.notifier)
+            .react(
+              widget.chatId,
+              message.id,
+              message.myReaction == emoji ? '' : emoji,
+            ),
+      );
+    }
     switch (action) {
       case 'reply':
+        _editing = null;
         setState(() => _replyTo = message.id);
+      case 'edit':
+        _input.text = message.text;
+        setState(() {
+          _editing = message.id;
+          _replyTo = null;
+        });
+      case 'deleteAll':
+        await _deliver(
+          () => ref
+              .read(chatsProvider.notifier)
+              .deleteForAll(widget.chatId, message.id),
+        );
       case 'copy':
         await Clipboard.setData(ClipboardData(text: message.text));
         messenger.showSnackBar(SnackBar(content: Text(l10n.copied)));
@@ -398,6 +475,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               .toList();
     final pinned = chat.messages.where((m) => m.pinned).lastOrNull;
     final answered = chat.message(_replyTo);
+    String shownText(ChatMessage m) => m.deleted ? l10n.messageDeleted : m.text;
     final prefs = ref.watch(preferencesProvider);
     // A conversation's own theme wins over the general one.
     final bubbleColor = chatThemes.elementAtOrNull(
@@ -549,13 +627,19 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       onSecondaryTap: () => _messageActions(message),
                       child: Bubble(
                         DemoMessage(
-                          message.text,
+                          shownText(message),
                           dates.formatTimeOfDay(
                             TimeOfDay.fromDateTime(message.sentAt),
                           ),
                           mine: message.mine,
                         ),
-                        received: false,
+                        received: message.status >= ChatMessage.delivered,
+                        seen: message.status >= ChatMessage.read,
+                        edited: message.edited && !message.deleted
+                            ? l10n.edited
+                            : null,
+                        faded: message.deleted,
+                        reactions: message.reactions,
                         starred: message.starred,
                         color: bubbleColor,
                         textScale: prefs.messageScale,
@@ -564,8 +648,10 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         ),
                         quote: message.replyTo == null
                             ? null
-                            : chat.message(message.replyTo)?.text ??
-                                  l10n.messageUnavailable,
+                            : switch (chat.message(message.replyTo)) {
+                                final quoted? => shownText(quoted),
+                                null => l10n.messageUnavailable,
+                              },
                         child: message.voiceSeconds == null
                             ? null
                             : VoicePlayer(
@@ -585,12 +671,23 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   },
                 ),
               ),
+              if (_editing != null)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.edit_outlined),
+                  title: Text(l10n.editing),
+                  trailing: IconButton(
+                    tooltip: l10n.cancel,
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: _stopEditing,
+                  ),
+                ),
               if (answered != null)
                 ListTile(
                   dense: true,
                   leading: const Icon(Icons.reply),
                   title: Text(
-                    answered.text,
+                    shownText(answered),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

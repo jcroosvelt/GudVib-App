@@ -281,5 +281,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "editMessage": "Modifier",
+  "deleteForAll": "Supprimer pour tout le monde",
+  "messageDeleted": "Message supprimé",
+  "edited": "modifié",
+  "editing": "Modification du message",
+  "pinMessage": "Épingler"
 }

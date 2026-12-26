@@ -231,6 +231,8 @@ class _Conversations extends ConsumerWidget {
                         ? '🔒 ${l10n.lockedChat}'
                         : chat.messages.isEmpty
                         ? '@${chat.username}'
+                        : chat.messages.last.deleted
+                        ? l10n.messageDeleted
                         : chat.messages.last.text,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

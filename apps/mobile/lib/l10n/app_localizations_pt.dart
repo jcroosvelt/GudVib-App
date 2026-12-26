@@ -729,4 +729,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyHint => 'Foto, bio, presença, grupos, bloqueados';
+
+  @override
+  String get editMessage => 'Editar';
+
+  @override
+  String get deleteForAll => 'Apagar para todos';
+
+  @override
+  String get messageDeleted => 'Mensagem apagada';
+
+  @override
+  String get edited => 'editada';
+
+  @override
+  String get editing => 'Editando uma mensagem';
+
+  @override
+  String get pinMessage => 'Fixar';
 }
