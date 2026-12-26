@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../demo/demo_data.dart';
 import '../demo/demo_mode.dart';
+import '../features/account/devices_screen.dart';
 import '../features/account/edit_profile_screen.dart';
 import '../features/account/people_screen.dart';
 import '../features/account/privacy_screen.dart';
+import '../features/account/security_screen.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/auth/presentation/username_screen.dart';
 import '../features/auth/presentation/welcome_screen.dart';
@@ -37,6 +39,8 @@ abstract final class Routes {
   static const editProfile = '/profile/edit';
   static const privacy = '/privacy';
   static const people = '/people';
+  static const devices = '/devices';
+  static const security = '/security';
   static String chat(String id) => '/chat/$id';
 }
 
@@ -133,6 +137,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.people,
         builder: (context, state) => const PeopleScreen(),
+      ),
+      GoRoute(
+        path: Routes.devices,
+        builder: (context, state) => const DevicesScreen(),
+      ),
+      GoRoute(
+        path: Routes.security,
+        builder: (context, state) => const SecurityScreen(),
       ),
       GoRoute(
         path: Routes.settings,

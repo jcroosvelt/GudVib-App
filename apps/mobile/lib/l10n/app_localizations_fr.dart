@@ -385,4 +385,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get displayNameRequired => 'Indiquez un nom.';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get disconnect => 'Déconnecter';
+
+  @override
+  String get disconnectQuestion =>
+      'Déconnecter cet appareil ? Il devra se reconnecter.';
+
+  @override
+  String get disconnectOthers => 'Déconnecter les autres appareils';
+
+  @override
+  String get disconnectOthersQuestion =>
+      'Déconnecter tous les autres appareils ?';
+
+  @override
+  String get thisDevice => 'Cet appareil';
+
+  @override
+  String get recentActivity => 'Activité récente';
+
+  @override
+  String get eventSignedIn => 'Connexion au compte';
+
+  @override
+  String get eventReused => 'Session fermée : jeton réutilisé';
+
+  @override
+  String get eventDeviceAdded => 'Nouvel appareil ajouté';
+
+  @override
+  String get eventDeviceRevoked => 'Appareil déconnecté';
+
+  @override
+  String lastActive(String date) {
+    return 'Dernière activité : $date';
+  }
 }

@@ -20,6 +20,10 @@ class RemoteAuthRepository implements AuthRepository {
   final SessionStore store;
   final String platform;
 
+  /// Called when the server has ended this session (revoked from another
+  /// device, or expired).
+  void Function()? onSessionEnded;
+
   String? _accessToken;
   Future<AuthSession?>? _refreshing;
 
@@ -133,7 +137,12 @@ class RemoteAuthRepository implements AuthRepository {
     try {
       return await call(_accessToken ?? '');
     } on ApiFailure catch (error) {
-      if (error.statusCode != 401 || await _refresh() == null) rethrow;
+      if (error.statusCode != 401) rethrow;
+      if (await _refresh() == null) {
+        _accessToken = null;
+        onSessionEnded?.call();
+        rethrow;
+      }
       return call(_accessToken ?? '');
     }
   });

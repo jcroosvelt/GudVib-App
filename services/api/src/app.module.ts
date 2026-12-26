@@ -12,6 +12,8 @@ import { AuthService } from './modules/auth/auth.service.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from './modules/auth/google-verifier.js';
 import { ProfileService } from './modules/auth/profile.service.js';
 import { TokenService } from './modules/auth/token.service.js';
+import { DevicesController } from './modules/devices/devices.controller.js';
+import { DevicesService } from './modules/devices/devices.service.js';
 import { MetaController } from './modules/meta/meta.controller.js';
 import { DirectoryService } from './modules/profile/directory.service.js';
 import { PrivacyService } from './modules/profile/privacy.service.js';
@@ -33,6 +35,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     AuthController,
     AccountController,
     ProfileController,
+    DevicesController,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
@@ -46,6 +49,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     ProfileService,
     PrivacyService,
     DirectoryService,
+    DevicesService,
     AuthGuard,
   ],
 })

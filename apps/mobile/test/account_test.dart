@@ -89,6 +89,54 @@ void main() {
     expect(find.text('Aucun contact trouvé.'), findsOneWidget);
   });
 
+  testWidgets('signs another device out after confirmation', (tester) async {
+    _phone(tester);
+    await pumpApp(tester, demo: true, signedIn: false);
+    await _enter(tester);
+    await _menu(tester, 'Paramètres');
+    await tester.tap(find.text('Appareils connectés'));
+    await tester.pumpAndSettle();
+    expect(find.text('Web'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Déconnecter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Déconnecter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Web'), findsNothing);
+    expect(find.text('Cet appareil'), findsOneWidget);
+  });
+
+  test('a session revoked elsewhere is reported as ended', () async {
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('auth/google')) {
+        return http.Response(
+          jsonEncode({
+            'accessToken': 'a',
+            'refreshToken': 'r',
+            'deviceId': 'd',
+          }),
+          200,
+        );
+      }
+      return http.Response('{}', 401);
+    });
+    final store = MemoryStore();
+    final session = RemoteAuthRepository(
+      api: ApiClient(client, Uri.parse('https://api.example')),
+      google: FakeGoogle(),
+      store: store,
+      platform: 'android',
+    );
+    var ended = false;
+    session.onSessionEnded = () => ended = true;
+    await session.signInWithGoogle();
+    await expectLater(
+      RemoteAccountRepository(session).devices(),
+      throwsA(isA<AuthFailure>()),
+    );
+    expect(ended, isTrue);
+    expect(store.values.containsKey('gudvib.refresh'), isFalse);
+  });
+
   test('the server is asked to save a setting, and its answer kept', () async {
     final sent = <String>[];
     final client = MockClient((request) async {

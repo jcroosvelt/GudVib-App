@@ -133,5 +133,24 @@
       }
     }
   },
-  "displayNameRequired": "Indiquez un nom."
+  "displayNameRequired": "Indiquez un nom.",
+  "cancel": "Annuler",
+  "disconnect": "Déconnecter",
+  "disconnectQuestion": "Déconnecter cet appareil ? Il devra se reconnecter.",
+  "disconnectOthers": "Déconnecter les autres appareils",
+  "disconnectOthersQuestion": "Déconnecter tous les autres appareils ?",
+  "thisDevice": "Cet appareil",
+  "recentActivity": "Activité récente",
+  "eventSignedIn": "Connexion au compte",
+  "eventReused": "Session fermée : jeton réutilisé",
+  "eventDeviceAdded": "Nouvel appareil ajouté",
+  "eventDeviceRevoked": "Appareil déconnecté",
+  "lastActive": "Dernière activité : {date}",
+  "@lastActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

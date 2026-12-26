@@ -814,6 +814,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Indiquez un nom.'**
   String get displayNameRequired;
+
+  /// No description provided for @cancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get cancel;
+
+  /// No description provided for @disconnect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déconnecter'**
+  String get disconnect;
+
+  /// No description provided for @disconnectQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déconnecter cet appareil ? Il devra se reconnecter.'**
+  String get disconnectQuestion;
+
+  /// No description provided for @disconnectOthers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déconnecter les autres appareils'**
+  String get disconnectOthers;
+
+  /// No description provided for @disconnectOthersQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déconnecter tous les autres appareils ?'**
+  String get disconnectOthersQuestion;
+
+  /// No description provided for @thisDevice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet appareil'**
+  String get thisDevice;
+
+  /// No description provided for @recentActivity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activité récente'**
+  String get recentActivity;
+
+  /// No description provided for @eventSignedIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion au compte'**
+  String get eventSignedIn;
+
+  /// No description provided for @eventReused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session fermée : jeton réutilisé'**
+  String get eventReused;
+
+  /// No description provided for @eventDeviceAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel appareil ajouté'**
+  String get eventDeviceAdded;
+
+  /// No description provided for @eventDeviceRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareil déconnecté'**
+  String get eventDeviceRevoked;
+
+  /// No description provided for @lastActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière activité : {date}'**
+  String lastActive(String date);
 }
 
 class _AppLocalizationsDelegate

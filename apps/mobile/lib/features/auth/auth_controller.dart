@@ -58,6 +58,9 @@ class AuthController extends Notifier<AuthState> {
   @override
   AuthState build() {
     final repository = ref.watch(authRepositoryProvider);
+    if (repository is RemoteAuthRepository) {
+      repository.onSessionEnded = () => state = const SignedOut();
+    }
     if (!repository.isConfigured) {
       return const SignedOut(AuthFailureReason.notConfigured);
     }

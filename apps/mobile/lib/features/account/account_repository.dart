@@ -67,7 +67,53 @@ class Person {
   }
 }
 
-/// Profile, privacy and directory. Calls throw [AuthFailure].
+/// A device signed in to the account.
+class Device {
+  const Device({
+    required this.id,
+    required this.platform,
+    required this.current,
+    this.lastActiveOn,
+  });
+
+  final String id;
+  final String platform;
+  final bool current;
+
+  /// `AAAA-MM-JJ`: the server keeps no time of day.
+  final String? lastActiveOn;
+
+  static Device? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final id = json['id'];
+    final platform = json['platform'];
+    final day = json['lastActiveOn'];
+    return id is String && platform is String
+        ? Device(
+            id: id,
+            platform: platform,
+            current: json['current'] == true,
+            lastActiveOn: day is String ? day : null,
+          )
+        : null;
+  }
+}
+
+class SecurityEvent {
+  const SecurityEvent(this.code, this.at);
+
+  final String code;
+  final DateTime at;
+
+  static SecurityEvent? fromJson(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final code = json['code'];
+    final at = DateTime.tryParse('${json['at']}');
+    return code is String && at != null ? SecurityEvent(code, at) : null;
+  }
+}
+
+/// Profile, privacy, directory and devices. Calls throw [AuthFailure].
 abstract interface class AccountRepository {
   Future<Account> updateProfile({
     required String displayName,
@@ -86,6 +132,14 @@ abstract interface class AccountRepository {
   Future<void> block(String username);
 
   Future<void> unblock(String username);
+
+  Future<List<Device>> devices();
+
+  Future<void> revokeDevice(String id);
+
+  Future<void> revokeOtherDevices();
+
+  Future<List<SecurityEvent>> securityEvents();
 }
 
 class RemoteAccountRepository implements AccountRepository {
@@ -135,14 +189,49 @@ class RemoteAccountRepository implements AccountRepository {
   Future<List<Person>> _people(
     String path, [
     Map<String, String>? query,
+  ]) async => [
+    for (final item in await _items(path, query)) ?Person.fromJson(item),
+  ];
+
+  Future<List<Object?>> _items(
+    String path, [
+    Map<String, String>? query,
   ]) async {
     final body = await _session.authorised(
       (token) => _api.getJson(path, query: query, token: token),
     );
     final items = body['items'];
     if (items is! List) throw AuthFailure(AuthFailureReason.server);
-    return [for (final item in items) ?Person.fromJson(item)];
+    return items;
   }
+
+  @override
+  Future<List<Device>> devices() async => [
+    for (final item in await _items('me/devices')) ?Device.fromJson(item),
+  ];
+
+  @override
+  Future<void> revokeDevice(String id) async {
+    await _session.authorised(
+      (token) => _api.deleteJson(
+        'me/devices/${Uri.encodeComponent(id)}',
+        token: token,
+      ),
+    );
+  }
+
+  @override
+  Future<void> revokeOtherDevices() async {
+    await _session.authorised(
+      (token) => _api.postJson('me/devices/revoke-others', token: token),
+    );
+  }
+
+  @override
+  Future<List<SecurityEvent>> securityEvents() async => [
+    for (final item in await _items('me/security-events'))
+      ?SecurityEvent.fromJson(item),
+  ];
 
   @override
   Future<void> block(String username) async {
@@ -169,6 +258,20 @@ class RemoteAccountRepository implements AccountRepository {
 class DemoAccountRepository implements AccountRepository {
   Privacy _privacy = Privacy.defaults;
   final _blocked = <String>{};
+  final _devices = [
+    const Device(
+      id: 'this',
+      platform: 'android',
+      current: true,
+      lastActiveOn: '2026-12-26',
+    ),
+    const Device(
+      id: 'other',
+      platform: 'web',
+      current: false,
+      lastActiveOn: '2026-12-20',
+    ),
+  ];
 
   static final _people = [
     for (final c in Demo.contacts)
@@ -212,6 +315,23 @@ class DemoAccountRepository implements AccountRepository {
 
   @override
   Future<void> unblock(String username) async => _blocked.remove(username);
+
+  @override
+  Future<List<Device>> devices() async => [..._devices];
+
+  @override
+  Future<void> revokeDevice(String id) async =>
+      _devices.removeWhere((d) => d.id == id);
+
+  @override
+  Future<void> revokeOtherDevices() async =>
+      _devices.removeWhere((d) => !d.current);
+
+  @override
+  Future<List<SecurityEvent>> securityEvents() async => [
+    SecurityEvent('auth.signed_in', DateTime.utc(2026, 12, 26, 9, 15)),
+    SecurityEvent('device.added', DateTime.utc(2026, 12, 20, 18, 2)),
+  ];
 }
 
 final accountRepositoryProvider = Provider<AccountRepository>((ref) {

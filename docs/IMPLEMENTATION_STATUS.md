@@ -36,11 +36,20 @@ Il manque : un essai avec Google (identifiants OAuth, propriétaire), la photo d
 profil (stockage S3/R2), le `nonce` Google, le signalement. « Contacts seulement »
 masque à tous tant que les contacts n'existent pas.
 
-## Lots 3 à 12 : NON COMMENCÉS
+## Lot 3 — Appareils / sécurité : IN PROGRESS
+
+Codé et testé en local : liste des appareils connectés, déconnexion immédiate d'un
+appareil ou de tous les autres, journal d'activité du compte, retour à l'écran de
+connexion quand la session est fermée ailleurs. Déjà en place : rotation des
+jetons, détection de réutilisation, coffre sécurisé, limites de débit par adresse.
+
+Il manque : notification des autres appareils (push), verrouillage biométrique ou
+PIN facultatif, limites par compte, clés d'appareil (Lot 4).
+
+## Lots 4 à 12 : NON COMMENCÉS
 
 | Lot | Contenu | Bloqué par |
 |---|---|---|
-| 3 Appareils / sécurité | Sessions, rotation, révocation | — |
 | 4 Socle E2EE | [ADR 0005](decisions/0005-e2ee.md) | Choix de licence et prototype |
 | 5 à 7 | Discussions, groupes, statuts | Lot 4, stockage S3/R2 |
 | 8 Appels | [ADR 0007](decisions/0007-calls-and-media-providers.md) | Compte fournisseur |

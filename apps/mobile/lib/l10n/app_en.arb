@@ -126,5 +126,17 @@
   "unblock": "Unblock",
   "searchMinimum": "At least 3 characters",
   "blockedDone": "@{username} is blocked",
-  "displayNameRequired": "Enter a name."
+  "displayNameRequired": "Enter a name.",
+  "cancel": "Cancel",
+  "disconnect": "Sign out",
+  "disconnectQuestion": "Sign this device out? It will have to sign in again.",
+  "disconnectOthers": "Sign out other devices",
+  "disconnectOthersQuestion": "Sign out every other device?",
+  "thisDevice": "This device",
+  "recentActivity": "Recent activity",
+  "eventSignedIn": "Signed in",
+  "eventReused": "Session ended: token reused",
+  "eventDeviceAdded": "New device added",
+  "eventDeviceRevoked": "Device signed out",
+  "lastActive": "Last active: {date}"
 }

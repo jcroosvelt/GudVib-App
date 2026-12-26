@@ -380,4 +380,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get displayNameRequired => 'Enter a name.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get disconnect => 'Sign out';
+
+  @override
+  String get disconnectQuestion =>
+      'Sign this device out? It will have to sign in again.';
+
+  @override
+  String get disconnectOthers => 'Sign out other devices';
+
+  @override
+  String get disconnectOthersQuestion => 'Sign out every other device?';
+
+  @override
+  String get thisDevice => 'This device';
+
+  @override
+  String get recentActivity => 'Recent activity';
+
+  @override
+  String get eventSignedIn => 'Signed in';
+
+  @override
+  String get eventReused => 'Session ended: token reused';
+
+  @override
+  String get eventDeviceAdded => 'New device added';
+
+  @override
+  String get eventDeviceRevoked => 'Device signed out';
+
+  @override
+  String lastActive(String date) {
+    return 'Last active: $date';
+  }
 }

@@ -99,9 +99,9 @@ class SettingsScreen extends ConsumerWidget {
           row(Icons.contrast, l10n.appearance),
           row(Icons.language, l10n.language),
           row(Icons.sd_storage, l10n.menuStorage),
-          row(Icons.desktop_windows_outlined, l10n.menuDevices),
+          row(Icons.desktop_windows_outlined, l10n.menuDevices, Routes.devices),
           // Required by the specification, moved here from the menu.
-          row(Icons.shield_outlined, l10n.menuSecurity),
+          row(Icons.shield_outlined, l10n.menuSecurity, Routes.security),
           const Divider(indent: Spacing.m, endIndent: Spacing.m),
           row(Icons.help_outline, l10n.menuHelp),
           row(Icons.flag_outlined, l10n.menuReport),

@@ -137,6 +137,10 @@ export class AuthService {
       'INSERT INTO user_devices (user_id, platform) VALUES ($1, $2) RETURNING id',
       [userId, body.platform],
     );
+    await db.query(
+      `INSERT INTO security_events (user_id, event_code) VALUES ($1, 'device.added')`,
+      [userId],
+    );
     return rows[0]!.id;
   }
 
@@ -147,6 +151,9 @@ export class AuthService {
     familyId: string,
   ): Promise<Omit<SessionResponse, 'suggestedName'>> {
     const refresh = this.tokens.newRefresh();
+    await db.query('UPDATE user_devices SET last_active_on = current_date WHERE id = $1', [
+      deviceId,
+    ]);
     await db.query(
       `INSERT INTO device_sessions (user_id, device_id, family_id, refresh_token_hash, expires_at)
        VALUES ($1, $2, $3, $4, now() + make_interval(days => $5))`,
