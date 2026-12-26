@@ -18,7 +18,7 @@ class FavoritesScreen extends ConsumerWidget {
     final chats = ref.watch(chatsProvider).conversations;
     final rows = [
       for (final chat in chats)
-        if (chat.favorite)
+        if (chat.favorite && !chat.locked)
           ListTile(
             leading: Avatar(chat.displayName, photo: false),
             title: Text(chat.displayName),
@@ -26,7 +26,7 @@ class FavoritesScreen extends ConsumerWidget {
             trailing: const Icon(Icons.star),
             onTap: () => context.push(Routes.chat(chat.id)),
           ),
-      for (final chat in chats)
+      for (final chat in chats.where((c) => !c.locked))
         for (final message in chat.messages.reversed)
           if (message.starred)
             ListTile(

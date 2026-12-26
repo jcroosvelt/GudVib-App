@@ -1086,7 +1086,7 @@ abstract class AppLocalizations {
   /// No description provided for @pin.
   ///
   /// In fr, this message translates to:
-  /// **'Épingler'**
+  /// **'Code (6 à 8 chiffres)'**
   String get pin;
 
   /// No description provided for @unpin.
@@ -1214,6 +1214,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pause'**
   String get pause;
+
+  /// No description provided for @appLock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verrouillage de l’application'**
+  String get appLock;
+
+  /// No description provided for @pinAgain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encore une fois'**
+  String get pinAgain;
+
+  /// No description provided for @choosePin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un code'**
+  String get choosePin;
+
+  /// No description provided for @pinTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au moins 6 chiffres.'**
+  String get pinTooShort;
+
+  /// No description provided for @pinDifferent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les deux codes diffèrent.'**
+  String get pinDifferent;
+
+  /// No description provided for @pinWrong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect.'**
+  String get pinWrong;
+
+  /// No description provided for @pinWait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d’essais : attendez 30 secondes.'**
+  String get pinWait;
+
+  /// No description provided for @unlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déverrouiller'**
+  String get unlock;
+
+  /// No description provided for @changePin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le code'**
+  String get changePin;
+
+  /// No description provided for @removeLock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer le verrouillage'**
+  String get removeLock;
+
+  /// No description provided for @forgotPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code oublié ?'**
+  String get forgotPin;
+
+  /// No description provided for @forgotPinWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans le code, il faut tout effacer : messages de cet appareil et connexion.'**
+  String get forgotPinWarning;
+
+  /// No description provided for @eraseAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout effacer'**
+  String get eraseAll;
+
+  /// No description provided for @lockChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Verrouiller la discussion'**
+  String get lockChat;
+
+  /// No description provided for @unlockChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer le verrou'**
+  String get unlockChat;
+
+  /// No description provided for @lockedChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussion verrouillée'**
+  String get lockedChat;
 }
 
 class _AppLocalizationsDelegate

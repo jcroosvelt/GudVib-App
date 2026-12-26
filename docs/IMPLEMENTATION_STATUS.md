@@ -95,17 +95,12 @@ locale chiffrée) ; un arrêt au milieu d’une réception peut perdre le messag
 cours ; un nouvel appareil ne reçoit les messages qu’après que le correspondant a
 écrit.
 
-## Demandes du propriétaire non commencées (26/12/2026)
+## Demandes du propriétaire à connecter (26/12/2026)
 
-- Partage de position dans les discussions.
-- Galerie intégrée pour photos et vidéos (compressées, très lisibles) ; « fichier »
-  pour le reste, et photo ou vidéo envoyée comme fichier sans perte de qualité.
-- Vue des médias partagés d’une discussion ; favoris de médias.
-- Verrouillage de l’application et de discussions.
-- Listes de diffusion, reçues même sans être contact, refusables dans la confidentialité.
-- Profil ou statut au toucher d’une photo ; confidentialité des statuts ; voix dans un statut.
-- Directs audio et vidéo avec notification aux contacts.
-- Plusieurs comptes sans se déconnecter.
+Architecture : [UPCOMING_FEATURES](architecture/UPCOMING_FEATURES.md). Écrans en mode
+démo seulement : galerie, document, position, médias partagés, diffusion, création
+de statut, direct (liste sous les statuts), comptes multiples ; menu de pièces jointes et barre de saisie proches de WhatsApp. Fait pour de vrai : verrouillage par code de
+l’application et de discussions, profil au toucher d’une photo dans la liste.
 
 ## Lots 6 à 12 : NON COMMENCÉS
 

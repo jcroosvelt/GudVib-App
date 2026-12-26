@@ -5,6 +5,7 @@ import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/coming_soon.dart';
 import '../../../demo/demo_data.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../preview/preview_screens.dart';
 import 'conversation_parts.dart';
 
 /// A conversation in demo mode. Typed messages stay in memory and are lost
@@ -144,6 +145,11 @@ class _ChatScreenState extends State<ChatScreen> {
                             IconButton(
                               tooltip: l10n.attach,
                               icon: const Icon(Icons.attach_file),
+                              onPressed: () => showAttachSheet(context),
+                            ),
+                            IconButton(
+                              tooltip: l10n.camera,
+                              icon: const Icon(Icons.photo_camera_outlined),
                               onPressed: () => comingSoon(context),
                             ),
                           ],
@@ -151,13 +157,19 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                     ),
                     const SizedBox(width: Spacing.s),
-                    IconButton.filled(
-                      style: IconButton.styleFrom(
-                        fixedSize: const Size(52, 52),
-                      ),
-                      tooltip: l10n.send,
-                      icon: const Icon(Icons.send),
-                      onPressed: _send,
+                    ValueListenableBuilder(
+                      valueListenable: _input,
+                      builder: (context, value, _) {
+                        final empty = value.text.trim().isEmpty;
+                        return IconButton.filled(
+                          style: IconButton.styleFrom(
+                            fixedSize: const Size(52, 52),
+                          ),
+                          tooltip: empty ? l10n.voiceMessage : l10n.send,
+                          icon: Icon(empty ? Icons.mic : Icons.send),
+                          onPressed: empty ? () => comingSoon(context) : _send,
+                        );
+                      },
                     ),
                   ],
                 ),

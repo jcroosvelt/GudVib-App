@@ -86,6 +86,7 @@ class Conversation {
     this.unread = 0,
     this.pinned = false,
     this.favorite = false,
+    this.locked = false,
     this.theme = 0,
     this.timer = 0,
     this.timerAt = 0,
@@ -103,6 +104,9 @@ class Conversation {
   /// Choices of this device only.
   bool pinned;
   bool favorite;
+
+  /// Opening it asks for the PIN.
+  bool locked;
   int theme;
 
   /// Seconds before new messages disappear, 0 to keep them. Both sides follow
@@ -121,6 +125,7 @@ class Conversation {
     'unread': unread,
     'pinned': pinned,
     'favorite': favorite,
+    'locked': locked,
     'theme': theme,
     'timer': timer,
     'timerAt': timerAt,
@@ -135,6 +140,7 @@ class Conversation {
     unread: json['unread'] as int? ?? 0,
     pinned: json['pinned'] == true,
     favorite: json['favorite'] == true,
+    locked: json['locked'] == true,
     theme: json['theme'] as int? ?? 0,
     timer: json['timer'] as int? ?? 0,
     timerAt: json['timerAt'] as int? ?? 0,

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../demo/demo_mode.dart';
+import '../features/lock/lock_screen.dart';
 import '../features/settings/language.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
@@ -31,7 +32,7 @@ class GudVibApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       builder: ref.watch(demoModeProvider)
           ? (context, child) => DemoFrame(child: child!)
-          : null,
+          : (context, child) => LockGate(child: child!),
     );
   }
 }

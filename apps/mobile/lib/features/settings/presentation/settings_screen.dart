@@ -11,6 +11,9 @@ import '../../../core/widgets/coming_soon.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../lock/app_lock.dart';
+import '../../lock/lock_screen.dart';
+import '../../preview/preview_screens.dart';
 import '../language.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -21,6 +24,34 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final demo = ref.watch(demoModeProvider);
+
+    Future<void> manageLock() async {
+      if (!ref.read(lockProvider).hasPin) {
+        await choosePin(context, ref);
+        return;
+      }
+      if (!await askPin(context, ref) || !context.mounted) return;
+      final change = await showDialog<bool>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text(l10n.appLock),
+          children: [
+            ListTile(
+              title: Text(l10n.changePin),
+              onTap: () => Navigator.pop(context, true),
+            ),
+            ListTile(
+              title: Text(l10n.removeLock),
+              onTap: () => Navigator.pop(context, false),
+            ),
+          ],
+        ),
+      );
+      if (change == null || !context.mounted) return;
+      change
+          ? await choosePin(context, ref)
+          : await ref.read(lockProvider.notifier).remove();
+    }
 
     Future<void> chooseLanguage() async {
       final choice = await showDialog<String>(
@@ -126,6 +157,14 @@ class SettingsScreen extends ConsumerWidget {
           row(Icons.notifications, l10n.menuNotifications),
           row(Icons.contrast, l10n.appearance),
           row(Icons.language, l10n.language, null, chooseLanguage),
+          if (!demo) row(Icons.password, l10n.appLock, null, manageLock),
+          if (demo)
+            for (final (icon, label, screen) in const [
+              (Icons.perm_media, 'Médias partagés', SharedMediaPreview()),
+              (Icons.campaign, 'Listes de diffusion', BroadcastPreview()),
+              (Icons.switch_account, 'Mes comptes', AccountSwitcherPreview()),
+            ])
+              row(icon, label, null, () => openPreview(context, screen)),
           row(Icons.sd_storage, l10n.menuStorage, demo ? null : Routes.storage),
           if (!demo) row(Icons.star_outline, l10n.favorites, Routes.favorites),
           row(Icons.desktop_windows_outlined, l10n.menuDevices, Routes.devices),

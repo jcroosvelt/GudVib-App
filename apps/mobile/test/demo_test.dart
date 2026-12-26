@@ -47,6 +47,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_banner), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Bonsoir');
+    await tester.pump();
     await tester.tap(find.byTooltip('Envoyer'));
     await tester.pumpAndSettle();
     expect(find.text('Bonsoir'), findsOneWidget);
@@ -86,7 +87,7 @@ void main() {
     await tester.tap(find.text('Jean Baptiste'));
     await tester.pumpAndSettle();
     expect(find.text('Salut ! Comment ça va ?'), findsNothing);
-    expect(find.byTooltip('Envoyer'), findsOneWidget);
+    expect(find.byTooltip('Message vocal'), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();

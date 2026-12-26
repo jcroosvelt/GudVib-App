@@ -537,7 +537,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get removeFavorite => 'Retirer des favoris';
 
   @override
-  String get pin => 'Épingler';
+  String get pin => 'Code (6 à 8 chiffres)';
 
   @override
   String get unpin => 'Désépingler';
@@ -606,4 +606,53 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pause => 'Pause';
+
+  @override
+  String get appLock => 'Verrouillage de l’application';
+
+  @override
+  String get pinAgain => 'Encore une fois';
+
+  @override
+  String get choosePin => 'Choisir un code';
+
+  @override
+  String get pinTooShort => 'Au moins 6 chiffres.';
+
+  @override
+  String get pinDifferent => 'Les deux codes diffèrent.';
+
+  @override
+  String get pinWrong => 'Code incorrect.';
+
+  @override
+  String get pinWait => 'Trop d’essais : attendez 30 secondes.';
+
+  @override
+  String get unlock => 'Déverrouiller';
+
+  @override
+  String get changePin => 'Changer le code';
+
+  @override
+  String get removeLock => 'Retirer le verrouillage';
+
+  @override
+  String get forgotPin => 'Code oublié ?';
+
+  @override
+  String get forgotPinWarning =>
+      'Sans le code, il faut tout effacer : messages de cet appareil et connexion.';
+
+  @override
+  String get eraseAll => 'Tout effacer';
+
+  @override
+  String get lockChat => 'Verrouiller la discussion';
+
+  @override
+  String get unlockChat => 'Retirer le verrou';
+
+  @override
+  String get lockedChat => 'Discussion verrouillée';
 }

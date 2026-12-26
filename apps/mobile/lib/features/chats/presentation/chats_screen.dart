@@ -11,6 +11,8 @@ import '../../../core/widgets/story_strip.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../lock/app_lock.dart';
+import '../../lock/lock_screen.dart';
 import '../chats_controller.dart';
 import '../data/chat_models.dart';
 import 'chat_options.dart';
@@ -95,6 +97,12 @@ Future<void> _actions(
             chat.favorite ? l10n.removeFavorite : l10n.addFavorite,
             'favorite',
           ),
+          item(
+            sheet,
+            chat.locked ? Icons.lock_open : Icons.lock_outline,
+            chat.locked ? l10n.unlockChat : l10n.lockChat,
+            'lock',
+          ),
           item(sheet, Icons.ios_share, l10n.exportChat, 'export'),
           item(sheet, Icons.delete_sweep_outlined, l10n.clearChat, 'clear'),
         ],
@@ -103,7 +111,16 @@ Future<void> _actions(
   );
   if (action == null || !context.mounted) return;
   final chats = ref.read(chatsProvider.notifier);
+  // A locked conversation gives nothing away without the PIN.
+  if (chat.locked && action != 'pin' && action != 'favorite') {
+    if (!await askPin(context, ref) || !context.mounted) return;
+  }
   switch (action) {
+    case 'lock':
+      if (!chat.locked && !ref.read(lockProvider).hasPin) {
+        if (!await choosePin(context, ref)) return;
+      }
+      await chats.edit(chat.id, (c) => c.locked = !chat.locked);
     case 'pin':
       await chats.edit(chat.id, (c) => c.pinned = !chat.pinned);
     case 'favorite':
@@ -123,6 +140,29 @@ Future<void> _actions(
         });
       }
   }
+}
+
+void _profile(BuildContext context, Conversation chat) {
+  showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Avatar(chat.displayName, radius: 56, photo: false),
+          const SizedBox(height: Spacing.m),
+          Text(chat.displayName, style: Theme.of(context).textTheme.titleLarge),
+          Text('@${chat.username}'),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(AppLocalizations.of(context).close),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The conversations kept on this device.
@@ -162,7 +202,12 @@ class _Conversations extends ConsumerWidget {
                   ),
                   minVerticalPadding: 10,
                   horizontalTitleGap: 12,
-                  leading: Avatar(chat.displayName, photo: false),
+                  // The photo alone shows who it is.
+                  leading: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => _profile(context, chat),
+                    child: Avatar(chat.displayName, photo: false),
+                  ),
                   title: Text(
                     chat.displayName,
                     maxLines: 1,
@@ -173,7 +218,9 @@ class _Conversations extends ConsumerWidget {
                     ),
                   ),
                   subtitle: Text(
-                    chat.messages.isEmpty
+                    chat.locked
+                        ? '🔒 ${l10n.lockedChat}'
+                        : chat.messages.isEmpty
                         ? '@${chat.username}'
                         : chat.messages.last.text,
                     maxLines: 1,
@@ -219,7 +266,12 @@ class _Conversations extends ConsumerWidget {
                         const SizedBox(height: 18),
                     ],
                   ),
-                  onTap: () => context.push(Routes.chat(chat.id)),
+                  onTap: () async {
+                    if (chat.locked && !await askPin(context, ref)) return;
+                    if (context.mounted) {
+                      await context.push(Routes.chat(chat.id));
+                    }
+                  },
                 ),
             ],
           ),

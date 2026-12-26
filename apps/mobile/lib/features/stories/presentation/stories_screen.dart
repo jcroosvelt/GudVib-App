@@ -8,6 +8,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/story_strip.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../preview/preview_screens.dart';
 
 class StoriesScreen extends ConsumerWidget {
   const StoriesScreen({super.key});
@@ -22,12 +23,70 @@ class StoriesScreen extends ConsumerWidget {
         body: l10n.storiesEmptyBody,
       );
     }
-    return Column(
+    return ListView(
+      padding: const EdgeInsets.only(bottom: Spacing.m),
       children: [
         const StoryStrip(),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      openPreview(context, const StoryComposerPreview()),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Statut'),
+                ),
+              ),
+              const SizedBox(width: Spacing.s),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => openPreview(context, const LivePreview()),
+                  icon: const Icon(Icons.sensors),
+                  label: const Text('Direct'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(Spacing.m, Spacing.m, Spacing.m, 4),
+          child: Text(
+            'Directs',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          ),
+        ),
+        for (final (name, title, viewers, video) in const [
+          ('Jean Baptiste', 'Coucher de soleil', 128, true),
+          ('Sophia Joseph', 'On discute', 34, false),
+        ])
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFD92D3A), width: 2.5),
+              ),
+              child: Avatar(name),
+            ),
+            title: Text(
+              name,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            subtitle: Text('$title · $viewers en ligne'),
+            trailing: Badge(
+              backgroundColor: const Color(0xFFD92D3A),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              largeSize: 22,
+              label: Text(video ? 'VIDÉO' : 'AUDIO'),
+            ),
+            onTap: () => comingSoon(context),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, Spacing.s, 14, 0),
+          child: SizedBox(
+            height: 420,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: const _SampleStatus(),
