@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// Colours of the interface mock-ups (royal blue) and of the logo.
 abstract final class BrandColors {
   static const night = Color(0xFF101A45);
-  static const nightSurface = Color(0xFF0E0F2E);
+  static const nightSurface = Color(0xFF121214);
   static const royal = Color(0xFF0B45E6);
   static const royalDeep = Color(0xFF0A31B8);
   static const sky = Color(0xFFA9C1FF);
@@ -45,7 +45,15 @@ abstract final class AppTheme {
     ).copyWith(
       primary: BrandColors.sky,
       onPrimary: BrandColors.night,
+      // Neutral blacks, those of the dark wallpaper.
       surface: BrandColors.nightSurface,
+      surfaceContainerLowest: const Color(0xFF1A1A1E),
+      surfaceContainerLow: const Color(0xFF1B1B1F),
+      surfaceContainer: const Color(0xFF1F1F23),
+      surfaceContainerHigh: const Color(0xFF27272C),
+      surfaceContainerHighest: const Color(0xFF313137),
+      onSurfaceVariant: const Color(0xFFB4B6C4),
+      outlineVariant: const Color(0xFF2C2C30),
       onSurface: const Color(0xFFF1F3FF),
     ),
   );

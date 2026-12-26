@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/shell/wordmark.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/widgets/wallpaper.dart';
 import '../../../l10n/app_localizations.dart';
 import '../auth_controller.dart';
 import '../data/auth_repository.dart';
@@ -20,11 +20,12 @@ class WelcomeScreen extends ConsumerWidget {
     final failure = state is SignedOut ? state.failure : null;
     final loading = state is AuthLoading;
     final notConfigured = failure == AuthFailureReason.notConfigured;
-    const white = TextStyle(color: Colors.white);
+    final dark = theme.brightness == Brightness.dark;
+    final ink = dark ? Colors.white : BrandColors.night;
+    final muted = TextStyle(color: theme.colorScheme.onSurfaceVariant);
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(gradient: brandGradient(theme.brightness)),
+      body: Wallpaper(
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -39,16 +40,37 @@ class WelcomeScreen extends ConsumerWidget {
                     excludeFromSemantics: true,
                   ),
                   const SizedBox(height: Spacing.l),
-                  const Wordmark(color: Colors.white),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(text: 'Gud'),
+                        TextSpan(
+                          text: 'Vib',
+                          style: TextStyle(
+                            color: dark
+                                ? const Color(0xFF6A45FF)
+                                : const Color(0xFF4A24E6),
+                          ),
+                        ),
+                      ],
+                    ),
+                    semanticsLabel: 'GudVib',
+                    style: theme.textTheme.displayMedium?.copyWith(
+                      color: ink,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const SizedBox(height: Spacing.s),
-                  Text(l10n.tagline, style: white, textAlign: TextAlign.center),
+                  Text(l10n.tagline, style: muted, textAlign: TextAlign.center),
                   const SizedBox(height: Spacing.xl * 2),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: BrandColors.night,
-                      disabledBackgroundColor: Colors.white70,
-                      disabledForegroundColor: BrandColors.night,
+                      backgroundColor: BrandColors.royal,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor:
+                          theme.colorScheme.surfaceContainerHigh,
+                      disabledForegroundColor:
+                          theme.colorScheme.onSurfaceVariant,
                       minimumSize: const Size.fromHeight(52),
                     ),
                     onPressed: loading || notConfigured
@@ -65,7 +87,7 @@ class WelcomeScreen extends ConsumerWidget {
                   const SizedBox(height: Spacing.m),
                   Text(
                     l10n.noPhoneNumber,
-                    style: white,
+                    style: muted,
                     textAlign: TextAlign.center,
                   ),
                   if (failure != null) ...[
@@ -79,14 +101,17 @@ class WelcomeScreen extends ConsumerWidget {
                           AuthFailureReason.offline => l10n.serverOffline,
                           _ => l10n.signInFailed,
                         },
-                        style: white.copyWith(fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          color: ink,
+                          fontWeight: FontWeight.w700,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ),
                   ],
                   const SizedBox(height: Spacing.l),
                   TextButton(
-                    style: TextButton.styleFrom(foregroundColor: Colors.white),
+                    style: TextButton.styleFrom(foregroundColor: ink),
                     onPressed: () => context.push(Routes.about),
                     child: Text(l10n.menuAbout),
                   ),

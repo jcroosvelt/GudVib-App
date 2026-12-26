@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/wallpaper.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/premium_badge.dart';
@@ -98,8 +99,7 @@ class _ChatScreenState extends State<ChatScreen> {
           const SizedBox(width: Spacing.s),
         ],
       ),
-      body: CustomPaint(
-        painter: Doodles(scheme.onSurface.withValues(alpha: 0.05)),
+      body: Wallpaper(
         child: SafeArea(
           child: Column(
             children: [

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/widgets/wallpaper.dart';
 import '../demo/demo_data.dart';
 import '../demo/demo_mode.dart';
 import '../features/account/devices_screen.dart';
@@ -94,8 +95,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', redirect: (context, state) => Routes.chats),
       GoRoute(
         path: Routes.splash,
-        builder: (context, state) =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
+        builder: (context, state) => const Scaffold(
+          body: Wallpaper(child: Center(child: CircularProgressIndicator())),
+        ),
       ),
       GoRoute(
         path: Routes.welcome,

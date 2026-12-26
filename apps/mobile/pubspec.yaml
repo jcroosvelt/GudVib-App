@@ -82,5 +82,6 @@ flutter:
         - asset: assets/fonts/status/PressStart2P-Regular.ttf
   assets:
     - assets/brand/mark.png
+    - assets/brand/doodles.png
     - assets/demo/
     - assets/fonts/status/

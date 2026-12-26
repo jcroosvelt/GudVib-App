@@ -113,6 +113,13 @@ locale chiffrée) ; un arrêt au milieu d’une réception peut perdre le messag
 cours ; un nouvel appareil ne reçoit les messages qu’après que le correspondant a
 écrit.
 
+## Fonds d’écran et modes clair / sombre (26/12/2026)
+
+Motif fourni par le propriétaire (logo retiré du motif), blanc en mode clair et noir
+en mode sombre : connexion, chargement et discussions. Le mode suit l’appareil, ou se
+choisit dans Paramètres, Apparence. L’écran de lancement Android a les mêmes fonds
+(**jamais compilé ni vu sur un téléphone**).
+
 ## Demandes du propriétaire à connecter (26/12/2026)
 
 Architecture : [UPCOMING_FEATURES](architecture/UPCOMING_FEATURES.md). Écrans en mode
