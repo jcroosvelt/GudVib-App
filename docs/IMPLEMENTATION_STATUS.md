@@ -43,8 +43,10 @@ appareil ou de tous les autres, journal d'activité du compte, retour à l'écra
 connexion quand la session est fermée ailleurs. Déjà en place : rotation des
 jetons, détection de réutilisation, coffre sécurisé, limites de débit par adresse.
 
-Il manque : notification des autres appareils (push), verrouillage biométrique ou
-PIN facultatif, limites par compte.
+Ajouté le 26/12/2026 : vérification en deux étapes (code à 4 chiffres) et
+verrouillage par code ou biométrie.
+
+Il manque : notification des autres appareils (push), limites par compte.
 
 ## Lot 4 — Socle de chiffrement : IN PROGRESS
 
@@ -84,12 +86,10 @@ Les traductions espagnole et portugaise n’ont pas été relues par un locuteur
 réception et de lecture ; « en train d’écrire » ; réactions et modification ; médias
 partagés ; photos et fichiers ; réponse depuis une notification.
 
-Messages vocaux (26/12/2026) : 2 minutes au plus, chiffrés dans le message lui-même
-(migration 0007, sans stockage de fichiers), effacés avec leur message. Essayés dans
+Messages vocaux (26/12/2026) : sans limite de durée, envoyés en parties chiffrées
+(migration 0007, sans stockage de fichiers), gardés chiffrés sur l’appareil. Essayés dans
 Chromium avec un micro simulé ; **jamais sur un téléphone**, et la compilation
-Android avec les nouveaux modules de micro et de lecture n’est pas vérifiée. Sur le
-web, le stockage du navigateur est limité (environ 5 Mo) : quelques dizaines de
-vocaux peuvent le remplir, à corriger avec la base locale.
+Android avec les nouveaux modules de micro et de lecture n’est pas vérifiée. 
 Limites : historique gardé dans le coffre de l’appareil (à remplacer par une base
 locale chiffrée) ; un arrêt au milieu d’une réception peut perdre le message en
 cours ; un nouvel appareil ne reçoit les messages qu’après que le correspondant a
