@@ -37,6 +37,15 @@ flutter:
   uses-material-design: true
   generate: true
   fonts:
+    - family: GreatVibes
+      fonts:
+        - asset: assets/fonts/status/GreatVibes-Regular.ttf
+    - family: Monoton
+      fonts:
+        - asset: assets/fonts/status/Monoton-Regular.ttf
+    - family: Bangers
+      fonts:
+        - asset: assets/fonts/status/Bangers-Regular.ttf
     - family: Caveat
       fonts:
         - asset: assets/fonts/Caveat.ttf

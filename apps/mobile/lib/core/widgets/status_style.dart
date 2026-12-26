@@ -33,6 +33,7 @@ const statusGradients = <List<Color>>[
   [Color(0xFF0F2027), Color(0xFF2C5364)],
 ];
 
+/// The first [freeFonts] are free, the others come with Premium.
 const statusFonts = <(String, String?)>[
   ('Normal', null),
   ('Pacifico', 'Pacifico'),
@@ -45,7 +46,12 @@ const statusFonts = <(String, String?)>[
   ('Satisfy', 'Satisfy'),
   ('Abril', 'AbrilFatface'),
   ('Pixel', 'PressStart2P'),
+  ('Manuscrit', 'Caveat'),
+  ('Élégant', 'GreatVibes'),
+  ('Enseigne', 'Monoton'),
+  ('BD', 'Bangers'),
 ];
+const freeFonts = 5;
 
 enum TextEffect {
   none('Aucun'),

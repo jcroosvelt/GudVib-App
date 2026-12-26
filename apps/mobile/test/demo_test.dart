@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/core/widgets/status_animation.dart';
 import 'package:gudvib/core/widgets/status_style.dart';
 import 'package:gudvib/core/widgets/story_strip.dart';
 import 'package:material_ui/material_ui.dart';
@@ -191,8 +192,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(statusColors, hasLength(15));
-    // The normal font and no effect, then ten of each.
-    expect(statusFonts, hasLength(11));
+    // Five free fonts and ten Premium ones; five free movements and ten
+    // Premium ones, besides none.
+    expect(statusFonts, hasLength(15));
+    expect(freeFonts, 5);
+    expect(TextMotion.values.where((m) => m.premium), hasLength(10));
+    expect(TextMotion.values.where((m) => !m.premium), hasLength(6));
     expect(TextEffect.values, hasLength(11));
     expect(inkOn([const Color(0xFFFFFFFF)]), Colors.black);
 
@@ -218,5 +223,24 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: effect.name);
     }
+
+    // A free status publishes; a Premium movement is refused.
+    await tester.tap(find.text('Publier'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Statut publié'), findsOneWidget);
+    await tester.tap(find.text('Animé'));
+    await tester.pumpAndSettle();
+    for (final motion in TextMotion.values) {
+      await tester.ensureVisible(find.text(motion.label));
+      await tester.tap(find.text(motion.label));
+      // Movements repeat: pumpAndSettle would never return.
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 550));
+        expect(tester.takeException(), isNull, reason: motion.name);
+      }
+    }
+    await tester.tap(find.text('Publier'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Réservé au Premium'), findsOneWidget);
   });
 }

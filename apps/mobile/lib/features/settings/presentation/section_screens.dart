@@ -280,9 +280,9 @@ class PrivacySection extends ConsumerWidget {
         ),
         if (demo) ...[
           const SectionTitle('Captures d’écran'),
-          const DemoSwitch('Autoriser dans mes discussions', initial: false),
-          const DemoSwitch('Autoriser sur mon profil', initial: false),
-          const DemoSwitch('Autoriser sur mes stories', initial: false),
+          const DemoSwitch('Autoriser dans mes discussions'),
+          const DemoSwitch('Autoriser sur mon profil'),
+          const DemoSwitch('Autoriser sur mes stories'),
           const Padding(
             padding: EdgeInsets.fromLTRB(26, 0, 26, 8),
             child: Text(

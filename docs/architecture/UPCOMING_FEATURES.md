@@ -83,7 +83,7 @@ les abonnements (achats intégrés) et un champ fourni par le serveur.
 ## 4 quater. Captures d’écran
 
 L’utilisateur autorise ou non les captures de ses discussions, de son profil et de
-ses stories (interrupteurs en démo ; refus par défaut, **choix proposé**). La règle
+ses stories (interrupteurs en démo ; **autorisées par défaut**, choix de l’utilisateur). La règle
 suit le contenu : le serveur la transmet et l’application de celui qui regarde
 l’applique. Android : `FLAG_SECURE` sur les écrans concernés. iOS : détection
 seulement. Web : impossible. Ne jamais la présenter comme une garantie.

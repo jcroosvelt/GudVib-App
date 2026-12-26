@@ -11,6 +11,9 @@ void main() {
     for (final font in const [
       'abrilfatface',
       'anton',
+      'bangers',
+      'greatvibes',
+      'monoton',
       'bebasneue',
       'dancingscript',
       'lobster',
