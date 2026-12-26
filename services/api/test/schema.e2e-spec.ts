@@ -91,7 +91,10 @@ describe('Database schema', () => {
       "SELECT prosrc FROM pg_proc WHERE proname = 'gudvib_purge_expired'",
     );
     const missing = tables.rows.filter(
-      (t) => !source.rows[0]!.prosrc.includes(`'${t.table_name}'`),
+      (t) =>
+        !source.rows[0]!.prosrc.includes(`'${t.table_name}'`) &&
+        // Swept by the API, which erases the stored file first (MediaService).
+        t.table_name !== 'attachment_uploads',
     );
     expect(missing).toEqual([]);
   });

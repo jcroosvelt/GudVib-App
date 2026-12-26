@@ -348,6 +348,7 @@ erDiagram
 | status | text | non | `'pending'::text` |  |
 | expires_at | timestamp with time zone | non | `(now() + '01:00:00'::interval)` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| keep_seconds | integer | non | `2592000` |  |
 
 ### message_attachments
 

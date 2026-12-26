@@ -22,6 +22,9 @@ import { Arrivals } from './modules/chats/arrivals.js';
 import { GroupsController, InvitationsController } from './modules/chats/groups.controller.js';
 import { GroupsService } from './modules/chats/groups.service.js';
 import { ChatsService } from './modules/chats/chats.service.js';
+import { MediaContentController, MediaController } from './modules/media/media.controller.js';
+import { MediaService } from './modules/media/media.service.js';
+import { MEDIA_STORE, mediaStore } from './modules/media/media-store.js';
 import { liveKitRooms, MEDIA_ROOMS } from './modules/meetings/media-rooms.js';
 import { MeetingsController } from './modules/meetings/meetings.controller.js';
 import { MeetingsService } from './modules/meetings/meetings.service.js';
@@ -52,6 +55,8 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     GroupsController,
     InvitationsController,
     MeetingsController,
+    MediaContentController,
+    MediaController,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
@@ -73,6 +78,8 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     GroupsService,
     { provide: MEDIA_ROOMS, inject: [ENV], useFactory: liveKitRooms },
     MeetingsService,
+    { provide: MEDIA_STORE, inject: [ENV], useFactory: mediaStore },
+    MediaService,
     AuthGuard,
   ],
 })

@@ -21,3 +21,4 @@ coverage/
 packages/crypto/target/
 apps/mobile/android/app/src/main/jniLibs/
 apps/mobile/web/crypto/
+.media/

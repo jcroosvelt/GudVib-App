@@ -55,6 +55,15 @@ const schema = z
       .or(z.literal('').transform(() => undefined)),
     LIVEKIT_API_KEY: z.string().optional(),
     LIVEKIT_API_SECRET: z.string().optional(),
+    /** Where encrypted files go. `local` is a folder, for development and tests. */
+    MEDIA_STORE: z.enum(['off', 'local', 'r2']).default('off'),
+    MEDIA_DIR: z.string().default('.media'),
+    /** Largest file accepted, before encryption. 100 MB without Premium. */
+    MEDIA_MAX_BYTES: z.coerce.number().int().positive().max(262_144_000).default(104_857_600),
+    R2_ACCOUNT_ID: z.string().optional(),
+    R2_ACCESS_KEY_ID: z.string().optional(),
+    R2_SECRET_ACCESS_KEY: z.string().optional(),
+    R2_BUCKET: z.string().optional(),
     /** Communication modules switched on, comma separated. None by default. */
     COMMUNICATION_MODULES: z
       .string()
@@ -66,6 +75,22 @@ const schema = z
           .filter(Boolean),
       )
       .pipe(z.array(z.enum(['meetings']))),
+  })
+  .refine(
+    (env) =>
+      env.MEDIA_STORE !== 'r2' ||
+      Boolean(
+        env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET,
+      ),
+    { message: 'r2 needs the four R2_ values', path: ['MEDIA_STORE'] },
+  )
+  .refine((env) => env.MEDIA_STORE !== 'local' || env.NODE_ENV !== 'production', {
+    message: 'the local storage is not for production',
+    path: ['MEDIA_STORE'],
+  })
+  .refine((env) => env.MEDIA_STORE !== 'local' || Boolean(env.AUTH_TOKEN_SECRET), {
+    message: 'the local storage needs AUTH_TOKEN_SECRET',
+    path: ['MEDIA_STORE'],
   })
   .refine((env) => env.NODE_ENV !== 'production' || !env.LIVEKIT_URL?.startsWith('ws:'), {
     message: 'LIVEKIT_URL must use TLS in production',

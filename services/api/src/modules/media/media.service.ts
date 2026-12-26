@@ -1,0 +1,162 @@
+import { randomUUID } from 'node:crypto';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  PayloadTooLargeException,
+  ServiceUnavailableException,
+  type OnApplicationBootstrap,
+  type OnModuleDestroy,
+} from '@nestjs/common';
+import type pg from 'pg';
+import { ENV, type Env } from '../../config/env.js';
+import { PG_POOL } from '../../database/pg-pool.token.js';
+import type { CompleteUploadBody, CreateUploadBody, Download, Upload } from './dto.js';
+import { MEDIA_STORE, type MediaStore } from './media-store.js';
+
+/** A status lives one day, a file of a conversation at most thirty. */
+const KEEP_SECONDS = { status: 86_400, message: 2_592_000 };
+
+/** Encryption adds a tag of 16 bytes to each block of 1 MiB. */
+const sealedSize = (bytes: number) => bytes + Math.ceil(bytes / 1_048_576) * 16;
+
+/** Uploads one account may have in progress. */
+const MAX_PENDING = 20;
+
+@Injectable()
+export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
+  private readonly logger = new Logger(MediaService.name);
+  private timer?: NodeJS.Timeout;
+
+  constructor(
+    @Inject(PG_POOL) private readonly pool: pg.Pool,
+    @Inject(ENV) private readonly env: Env,
+    @Inject(MEDIA_STORE) private readonly store: MediaStore | null,
+  ) {}
+
+  onApplicationBootstrap(): void {
+    if (this.env.PURGE_INTERVAL_SECONDS === 0) return;
+    this.timer = setInterval(() => {
+      this.sweep().catch((error: Error) => this.logger.warn(`Sweep failed: ${error.name}`));
+    }, this.env.PURGE_INTERVAL_SECONDS * 1000);
+    this.timer.unref();
+  }
+
+  onModuleDestroy(): void {
+    clearInterval(this.timer);
+  }
+
+  private get storage(): MediaStore {
+    if (!this.store) throw new ServiceUnavailableException({ reason: 'media_off' });
+    return this.store;
+  }
+
+  async create(userId: string, body: CreateUploadBody): Promise<Upload> {
+    const storage = this.storage;
+    if (body.byteSize > sealedSize(this.env.MEDIA_MAX_BYTES)) throw new PayloadTooLargeException();
+    const { rows: pending } = await this.pool.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM attachment_uploads
+        WHERE user_id = $1 AND status = 'pending' AND expires_at > now()`,
+      [userId],
+    );
+    if (pending[0]!.n >= MAX_PENDING) throw new ConflictException();
+    const id = randomUUID();
+    await this.pool.query(
+      `INSERT INTO attachment_uploads (id, user_id, object_key, byte_size, keep_seconds)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [id, userId, id, body.byteSize, KEEP_SECONDS[body.purpose]],
+    );
+    return { id, url: await storage.uploadUrl(id, body.byteSize) };
+  }
+
+  /** The file is in: share it with the conversations that will carry its key. */
+  async complete(userId: string, id: string, body: CompleteUploadBody): Promise<void> {
+    const storage = this.storage;
+    const { rows } = await this.pool.query<{ byte_size: string; keep_seconds: number }>(
+      `SELECT byte_size, keep_seconds FROM attachment_uploads
+        WHERE id = $1 AND user_id = $2 AND status <> 'aborted' AND expires_at > now()`,
+      [id, userId],
+    );
+    const upload = rows[0];
+    if (!upload) throw new NotFoundException();
+    if ((await storage.size(id)) !== Number(upload.byte_size)) {
+      throw new BadRequestException({ reason: 'incomplete' });
+    }
+    const chatIds = [...new Set(body.chatIds)];
+    const { rowCount } = await this.pool.query(
+      'SELECT 1 FROM chat_members WHERE user_id = $1 AND chat_id = ANY($2) AND left_at IS NULL',
+      [userId, chatIds],
+    );
+    if (rowCount !== chatIds.length) throw new NotFoundException();
+    await this.pool.query(
+      `INSERT INTO message_attachments
+         (chat_id, uploader_id, object_key, byte_size, digest_sha256, expires_at)
+       SELECT chat, $2, $3, $4, $5, now() + make_interval(secs => $6)
+         FROM unnest($1::uuid[]) AS chat
+       ON CONFLICT (object_key, chat_id) DO NOTHING`,
+      [
+        chatIds,
+        userId,
+        id,
+        upload.byte_size,
+        Buffer.from(body.digest, 'base64'),
+        upload.keep_seconds,
+      ],
+    );
+    await this.pool.query(
+      `UPDATE attachment_uploads
+          SET status = 'completed', expires_at = now() + make_interval(secs => keep_seconds)
+        WHERE id = $1 AND status = 'pending'`,
+      [id],
+    );
+  }
+
+  /** Only for the uploader and the members of a conversation it was shared with. */
+  async download(userId: string, id: string): Promise<Download> {
+    const storage = this.storage;
+    const { rows } = await this.pool.query<{ byte_size: string }>(
+      `SELECT u.byte_size FROM attachment_uploads u
+        WHERE u.id = $1 AND u.status = 'completed' AND u.expires_at > now()
+          AND (u.user_id = $2 OR EXISTS (
+                SELECT 1 FROM message_attachments a
+                  JOIN chat_members m ON m.chat_id = a.chat_id AND m.left_at IS NULL
+                 WHERE a.object_key = u.object_key AND a.expires_at > now() AND m.user_id = $2))`,
+      [id, userId],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    return { url: await storage.downloadUrl(id), byteSize: Number(rows[0].byte_size) };
+  }
+
+  /** Takes back a file of one's own, for everyone. */
+  async remove(userId: string, id: string): Promise<void> {
+    const storage = this.storage;
+    const { rows } = await this.pool.query(
+      'SELECT 1 FROM attachment_uploads WHERE id = $1 AND user_id = $2',
+      [id, userId],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    await storage.remove(id);
+    await this.forget(id);
+  }
+
+  /** Erases the files whose time is over, then their trace. */
+  async sweep(): Promise<number> {
+    const { rows } = await this.pool.query<{ object_key: string }>(
+      'SELECT object_key FROM attachment_uploads WHERE expires_at <= now() LIMIT 500',
+    );
+    for (const { object_key: key } of rows) {
+      // Without a storage there is no file to erase.
+      await this.store?.remove(key);
+      await this.forget(key);
+    }
+    return rows.length;
+  }
+
+  private async forget(key: string): Promise<void> {
+    await this.pool.query('DELETE FROM message_attachments WHERE object_key = $1', [key]);
+    await this.pool.query('DELETE FROM attachment_uploads WHERE object_key = $1', [key]);
+  }
+}

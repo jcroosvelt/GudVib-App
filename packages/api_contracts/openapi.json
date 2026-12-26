@@ -1496,6 +1496,141 @@
           "meetings"
         ]
       }
+    },
+    "/v1/media": {
+      "post": {
+        "operationId": "MediaController_create_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUploadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Upload"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/v1/media/{id}/complete": {
+      "post": {
+        "operationId": "MediaController_complete_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteUploadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/v1/media/{id}": {
+      "get": {
+        "operationId": "MediaController_download_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Download"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "media"
+        ]
+      },
+      "delete": {
+        "operationId": "MediaController_remove_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "media"
+        ]
+      }
     }
   },
   "info": {
@@ -2437,6 +2572,76 @@
       "RemoveParticipantBody": {
         "type": "object",
         "properties": {}
+      },
+      "CreateUploadBody": {
+        "type": "object",
+        "properties": {
+          "byteSize": {
+            "type": "number",
+            "description": "Size of the encrypted file."
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "message",
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "byteSize",
+          "purpose"
+        ]
+      },
+      "Upload": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url"
+        ]
+      },
+      "CompleteUploadBody": {
+        "type": "object",
+        "properties": {
+          "chatIds": {
+            "description": "Conversations that may fetch it.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "digest": {
+            "type": "string",
+            "description": "SHA-256 of the encrypted file, base64."
+          }
+        },
+        "required": [
+          "chatIds",
+          "digest"
+        ]
+      },
+      "Download": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "byteSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "url",
+          "byteSize"
+        ]
       }
     }
   }
