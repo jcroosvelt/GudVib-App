@@ -1,0 +1,50 @@
+# APKs are built outside GitHub (infra/build-env/build-apk.sh) and pushed to
+# apk/unsigned/. This workflow only signs them with the key held in secrets.
+name: Sign APK
+
+on:
+  push:
+    paths: ['apk/unsigned/*.apk']
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Add required reviewers to this environment to approve each signature.
+    environment: release-signing
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sign every unsigned APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Android signing secrets are missing, see docs/runbooks/apk.md"
+            exit 1
+          fi
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          keystore="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$keystore"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+          mkdir -p signed
+          for apk in apk/unsigned/*.apk; do
+            badging=$("$tools/aapt2" dump badging "$apk")
+            grep -q "^package: name='com.gudvib.app'" <<<"$badging" || { echo "::error::unexpected package in $apk"; exit 1; }
+            if grep -q '^application-debuggable' <<<"$badging"; then echo "::error::$apk is debuggable"; exit 1; fi
+            out="signed/$(basename "${apk%.apk}")-signed.apk"
+            "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
+              --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD --out "$out" "$apk"
+            "$tools/apksigner" verify --print-certs "$out"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gudvib-signed-apk
+          path: signed/*.apk
+          retention-days: 30

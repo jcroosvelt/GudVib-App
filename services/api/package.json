@@ -1,0 +1,57 @@
+{
+  "name": "@gudvib/api",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "nest build",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:prod": "node dist/main.js",
+    "lint": "oxlint --type-aware --deny-warnings src/ test/ scripts/",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"{src,test,scripts}/**/*.ts\"",
+    "format:check": "prettier --check \"{src,test,scripts}/**/*.ts\"",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "migrate:up": "node-pg-migrate up -m migrations",
+    "migrate:down": "node-pg-migrate down -m migrations",
+    "openapi": "nest build && node dist/openapi.js ../../packages/api_contracts/openapi.json",
+    "docs:db": "node scripts/generate-db-docs.ts ../../docs/architecture/DATABASE.md"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
+    "@nestjs/swagger": "^12.2.0",
+    "@nestjs/throttler": "^6.8.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "helmet": "^9.0.0",
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.1.0",
+    "@nestjs/schematics": "^12.1.0",
+    "@nestjs/testing": "^12.7.6",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

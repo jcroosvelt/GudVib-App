@@ -1,0 +1,49 @@
+import { z } from 'zod';
+
+const flag = z
+  .enum(['true', 'false'])
+  .default('false')
+  .transform((value) => value === 'true');
+
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    /** Comma-separated list of exact browser origins. Empty: no cross-origin access. */
+    CORS_ORIGINS: z
+      .string()
+      .default('')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean),
+      )
+      .refine((origins) => !origins.includes('*'), 'wildcard origins are not allowed'),
+    /** Number of reverse proxies in front of the API (used for rate limiting). */
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+    RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
+    PURGE_INTERVAL_SECONDS: z.coerce.number().int().min(0).default(60),
+    ENABLE_API_DOCS: flag,
+  })
+  .refine(
+    (env) =>
+      env.NODE_ENV !== 'production' ||
+      /[?&]sslmode=(require|verify-ca|verify-full)/.test(env.DATABASE_URL),
+    { message: 'DATABASE_URL must require TLS in production', path: ['DATABASE_URL'] },
+  );
+
+export type Env = z.infer<typeof schema>;
+
+export const ENV = Symbol('ENV');
+
+/** Fails fast on bad configuration. Never echoes the offending values. */
+export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
+  const result = schema.safeParse(source);
+  if (result.success) return result.data;
+  const problems = result.error.issues
+    .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+    .join('; ');
+  throw new Error(`Invalid configuration — ${problems}`);
+}

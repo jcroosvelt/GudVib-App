@@ -1,0 +1,91 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/shell/wordmark.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../core/network/api_client.dart';
+import '../../../l10n/app_localizations.dart';
+import '../data/server_status_repository.dart';
+import '../domain/server_status.dart';
+
+class AboutScreen extends ConsumerWidget {
+  const AboutScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final version = ref.watch(appVersionProvider).value;
+    final status = ref.watch(serverStatusProvider);
+
+    final (IconData icon, String message) = status.when(
+      skipLoadingOnRefresh: false,
+      loading: () => (Icons.sync, l10n.serverChecking),
+      data: (value) => switch (value) {
+        ServerStatus.upToDate => (Icons.cloud_done_outlined, l10n.serverOk),
+        ServerStatus.updateAvailable => (
+          Icons.system_update,
+          l10n.serverUpdateAvailable,
+        ),
+        ServerStatus.updateRequired => (
+          Icons.warning_amber,
+          l10n.serverUpdateRequired,
+        ),
+        ServerStatus.notConfigured => (
+          Icons.cloud_off_outlined,
+          l10n.serverNotConfigured,
+        ),
+      },
+      error: (error, _) => error is ApiUnreachable
+          ? (Icons.wifi_off, l10n.serverOffline)
+          : (Icons.error_outline, l10n.serverError),
+    );
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.menuAbout)),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(vertical: Spacing.l),
+        children: [
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(Spacing.l),
+              child: Image.asset(
+                'assets/brand/icon.png',
+                width: 112,
+                height: 112,
+                semanticLabel: 'GudVib',
+              ),
+            ),
+          ),
+          const SizedBox(height: Spacing.m),
+          const Center(child: Wordmark()),
+          Center(child: Text(l10n.tagline)),
+          const SizedBox(height: Spacing.l),
+          ListTile(
+            leading: const Icon(Icons.tag),
+            title: Text(l10n.aboutVersion),
+            subtitle: Text(version ?? '—'),
+          ),
+          ListTile(
+            leading: Icon(icon),
+            title: Text(l10n.aboutServer),
+            subtitle: Text(message),
+          ),
+          if (status.hasError && !status.isLoading)
+            Center(
+              child: OutlinedButton.icon(
+                onPressed: () => ref.invalidate(serverStatusProvider),
+                icon: const Icon(Icons.refresh),
+                label: Text(l10n.retry),
+              ),
+            ),
+          ListTile(
+            leading: const Icon(Icons.description_outlined),
+            title: Text(l10n.licenses),
+            onTap: () =>
+                showLicensePage(context: context, applicationName: 'GudVib'),
+          ),
+        ],
+      ),
+    );
+  }
+}

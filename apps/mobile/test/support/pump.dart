@@ -1,0 +1,49 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/app/app.dart';
+import 'package:gudvib/core/config/app_config.dart';
+import 'package:gudvib/core/network/api_client.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
+/// Starts the whole app with a fake HTTP transport (tests only).
+Future<void> pumpApp(
+  WidgetTester tester, {
+  Locale locale = const Locale('fr'),
+  Uri? apiBaseUrl,
+  http.Client? client,
+}) async {
+  PackageInfo.setMockInitialValues(
+    appName: 'GudVib',
+    packageName: 'com.gudvib.app',
+    version: '0.1.0',
+    buildNumber: '1',
+    buildSignature: '',
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        apiBaseUrlProvider.overrideWithValue(apiBaseUrl),
+        if (client != null) httpClientProvider.overrideWithValue(client),
+      ],
+      child: GudVibApp(locale: locale),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> openAbout(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Ouvrir le menu'));
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(
+    find.text('Informations'),
+    200,
+    scrollable: find.descendant(
+      of: find.byType(Drawer),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await tester.tap(find.text('Informations'));
+  await tester.pumpAndSettle();
+}

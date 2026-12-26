@@ -1,0 +1,3 @@
+# Telemetry-only postinstall of a transitive dependency: never run it.
+ignoredBuiltDependencies:
+  - '@scarf/scarf'

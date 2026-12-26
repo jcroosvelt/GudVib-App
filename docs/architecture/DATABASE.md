@@ -1,0 +1,646 @@
+# Base de données
+
+> Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
+
+48 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+[ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
+[DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
+
+## Diagramme entité-relation
+
+```mermaid
+erDiagram
+  users ||--o{ auth_identities : user_id
+  users ||--o{ user_profiles : user_id
+  users ||--o{ username_history : user_id
+  users ||--o{ user_privacy_settings : user_id
+  users ||--o{ user_blocks : blocker_id
+  users ||--o{ user_blocks : blocked_id
+  users ||--o{ user_reports : reporter_id
+  users ||--o{ user_reports : reported_id
+  users ||--o{ user_devices : user_id
+  users ||--o{ device_sessions : user_id
+  user_devices ||--o{ device_sessions : device_id
+  user_devices ||--o{ device_key_bundles : device_id
+  users ||--o{ key_transparency_records : user_id
+  user_devices ||--o{ key_transparency_records : device_id
+  users ||--o{ account_recovery_options : user_id
+  chats ||--o{ chat_members : chat_id
+  users ||--o{ chat_members : user_id
+  chats ||--o{ chat_invitations : chat_id
+  users ||--o{ chat_invitations : inviter_id
+  users ||--o{ chat_invitations : invitee_id
+  chats ||--o{ message_envelopes : chat_id
+  user_devices ||--o{ message_envelopes : sender_device_id
+  user_devices ||--o{ message_envelopes : recipient_device_id
+  message_envelopes ||--o{ message_delivery_receipts : envelope_id
+  user_devices ||--o{ message_delivery_receipts : device_id
+  message_envelopes ||--o{ message_read_receipts : envelope_id
+  users ||--o{ message_read_receipts : user_id
+  message_envelopes ||--o{ message_reactions : envelope_id
+  users ||--o{ message_reactions : user_id
+  chats ||--o{ message_edits_deletes : chat_id
+  user_devices ||--o{ message_edits_deletes : actor_device_id
+  users ||--o{ attachment_uploads : user_id
+  chats ||--o{ message_attachments : chat_id
+  users ||--o{ message_attachments : uploader_id
+  chats ||--o{ group_metadata : chat_id
+  chats ||--o{ group_roles_permissions : chat_id
+  chats ||--o{ group_key_epochs : chat_id
+  chats ||--o{ group_change_events : chat_id
+  users ||--o{ group_change_events : actor_id
+  users ||--o{ group_change_events : target_user_id
+  users ||--o{ stories : owner_id
+  stories ||--o{ story_media : story_id
+  stories ||--o{ story_audience : story_id
+  users ||--o{ story_audience : user_id
+  stories ||--o{ story_views : story_id
+  users ||--o{ story_views : viewer_id
+  stories ||--o{ story_reactions : story_id
+  users ||--o{ story_reactions : user_id
+  chats ||--o{ call_sessions : chat_id
+  users ||--o{ call_sessions : initiator_id
+  call_sessions ||--o{ call_participants : call_id
+  users ||--o{ call_participants : user_id
+  user_devices ||--o{ call_participants : device_id
+  call_sessions ||--o{ call_signaling_events : call_id
+  user_devices ||--o{ call_signaling_events : sender_device_id
+  user_devices ||--o{ call_signaling_events : recipient_device_id
+  user_devices ||--o{ push_tokens : device_id
+  users ||--o{ notification_preferences : user_id
+  user_devices ||--o{ user_presence : device_id
+  chats ||--o{ typing_indicators : chat_id
+  user_devices ||--o{ typing_indicators : device_id
+  user_devices ||--o{ sync_cursors : device_id
+  chats ||--o{ sync_cursors : chat_id
+  users ||--o{ security_events : user_id
+  users ||--o{ user_export_jobs : user_id
+  users ||--o{ abuse_limits : user_id
+```
+
+## Dictionnaire des données
+
+### users
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| status | text | non | `'active'::text` |  |
+| security_version | integer | non | `1` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### auth_identities
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| provider | text | non |  |  |
+| provider_subject | text | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### user_profiles
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| display_name | text | non |  |  |
+| username_normalized | text | non |  |  |
+| avatar_object_key | text | oui |  |  |
+| bio | text | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### username_history
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | oui |  | users (SET NULL) |
+| username_normalized | text | non |  |  |
+| reserved_until | timestamp with time zone | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### user_privacy_settings
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| discoverable_by | text | non | `'everyone'::text` |  |
+| invitable_by | text | non | `'everyone'::text` |  |
+| avatar_visibility | text | non | `'everyone'::text` |  |
+| bio_visibility | text | non | `'contacts'::text` |  |
+| presence_visibility | text | non | `'nobody'::text` |  |
+| story_visibility | text | non | `'contacts'::text` |  |
+| read_receipts_enabled | boolean | non | `false` |  |
+| typing_enabled | boolean | non | `false` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### user_blocks
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| blocker_id | uuid | non |  | users (CASCADE) |
+| blocked_id | uuid | non |  | users (CASCADE) |
+| scope | text | non | `'all'::text` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### user_reports
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| reporter_id | uuid | oui |  | users (SET NULL) |
+| reported_id | uuid | oui |  | users (SET NULL) |
+| reason_code | text | non |  |  |
+| details | text | oui |  |  |
+| status | text | non | `'open'::text` |  |
+| expires_at | timestamp with time zone | non | `(now() + '365 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### user_devices
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| platform | text | non |  |  |
+| display_name | text | oui |  |  |
+| identity_public_key | bytea | non |  |  |
+| status | text | non | `'pending'::text` |  |
+| last_active_on | date | oui |  |  |
+| revoked_at | timestamp with time zone | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### device_sessions
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| device_id | uuid | non |  | user_devices (CASCADE) |
+| family_id | uuid | non |  |  |
+| refresh_token_hash | bytea | non |  |  |
+| rotated_at | timestamp with time zone | oui |  |  |
+| revoked_at | timestamp with time zone | oui |  |  |
+| expires_at | timestamp with time zone | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### device_key_bundles
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| device_id | uuid | non |  | user_devices (CASCADE) |
+| kind | text | non |  |  |
+| key_id | bigint | non |  |  |
+| public_data | bytea | non |  |  |
+| signature | bytea | oui |  |  |
+| consumed_at | timestamp with time zone | oui |  |  |
+| expires_at | timestamp with time zone | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### key_transparency_records
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| device_id | uuid | oui |  | user_devices (SET NULL) |
+| sequence | bigint | non |  |  |
+| change_type | text | non |  |  |
+| key_hash | bytea | non |  |  |
+| previous_hash | bytea | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### account_recovery_options
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| method | text | non |  |  |
+| verifier_hash | bytea | oui |  |  |
+| encrypted_payload | bytea | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### chats
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| kind | text | non |  |  |
+| direct_key | bytea | oui |  |  |
+| disappearing_seconds | integer | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### chat_members
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| user_id | uuid | non |  | users (CASCADE) |
+| role | text | non | `'member'::text` |  |
+| joined_at | timestamp with time zone | non | `now()` |  |
+| left_at | timestamp with time zone | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### chat_invitations
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| inviter_id | uuid | non |  | users (CASCADE) |
+| invitee_id | uuid | non |  | users (CASCADE) |
+| status | text | non | `'pending'::text` |  |
+| expires_at | timestamp with time zone | non | `(now() + '7 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### message_envelopes
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| sender_device_id | uuid | oui |  | user_devices (SET NULL) |
+| recipient_device_id | uuid | oui |  | user_devices (CASCADE) |
+| client_message_id | uuid | non |  |  |
+| protocol_version | smallint | non |  |  |
+| ciphertext | bytea | non |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '30 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### message_delivery_receipts
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| envelope_id | uuid | non |  | message_envelopes (CASCADE) |
+| device_id | uuid | non |  | user_devices (CASCADE) |
+| delivered_at | timestamp with time zone | non | `now()` |  |
+| expires_at | timestamp with time zone | non | `(now() + '30 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### message_read_receipts
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| envelope_id | uuid | non |  | message_envelopes (CASCADE) |
+| user_id | uuid | non |  | users (CASCADE) |
+| read_at | timestamp with time zone | non | `now()` |  |
+| expires_at | timestamp with time zone | non | `(now() + '7 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### message_reactions
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| envelope_id | uuid | non |  | message_envelopes (CASCADE) |
+| user_id | uuid | non |  | users (CASCADE) |
+| encrypted_reaction | bytea | non |  |  |
+| removed_at | timestamp with time zone | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### message_edits_deletes
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| target_message_id | uuid | non |  |  |
+| actor_device_id | uuid | oui |  | user_devices (SET NULL) |
+| action | text | non |  |  |
+| version | integer | non |  |  |
+| ciphertext | bytea | oui |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '30 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### attachment_uploads
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| object_key | text | non |  |  |
+| byte_size | bigint | non |  |  |
+| status | text | non | `'pending'::text` |  |
+| expires_at | timestamp with time zone | non | `(now() + '01:00:00'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### message_attachments
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| uploader_id | uuid | oui |  | users (SET NULL) |
+| object_key | text | non |  |  |
+| byte_size | bigint | non |  |  |
+| digest_sha256 | bytea | non |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '30 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### group_metadata
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| encrypted_metadata | bytea | non |  |  |
+| version | integer | non | `1` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### group_roles_permissions
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| role | text | non |  |  |
+| permission | text | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### group_key_epochs
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| epoch | bigint | non |  |  |
+| state | text | non | `'active'::text` |  |
+| commit_message | bytea | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### group_change_events
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| actor_id | uuid | oui |  | users (SET NULL) |
+| target_user_id | uuid | oui |  | users (SET NULL) |
+| change_type | text | non |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '90 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### stories
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| owner_id | uuid | non |  | users (CASCADE) |
+| encrypted_manifest | bytea | non |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '24:00:00'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### story_media
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| story_id | uuid | non |  | stories (CASCADE) |
+| object_key | text | non |  |  |
+| byte_size | bigint | non |  |  |
+| digest_sha256 | bytea | non |  |  |
+| duration_ms | integer | oui |  |  |
+| expires_at | timestamp with time zone | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### story_audience
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| story_id | uuid | non |  | stories (CASCADE) |
+| user_id | uuid | non |  | users (CASCADE) |
+| rule | text | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### story_views
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| story_id | uuid | non |  | stories (CASCADE) |
+| viewer_id | uuid | non |  | users (CASCADE) |
+| expires_at | timestamp with time zone | non | `(now() + '48:00:00'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### story_reactions
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| story_id | uuid | non |  | stories (CASCADE) |
+| user_id | uuid | non |  | users (CASCADE) |
+| encrypted_reaction | bytea | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### call_sessions
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| initiator_id | uuid | oui |  | users (SET NULL) |
+| media | text | non |  |  |
+| state | text | non | `'ringing'::text` |  |
+| answered_at | timestamp with time zone | oui |  |  |
+| ended_at | timestamp with time zone | oui |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '30 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### call_participants
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| call_id | uuid | non |  | call_sessions (CASCADE) |
+| user_id | uuid | non |  | users (CASCADE) |
+| device_id | uuid | oui |  | user_devices (SET NULL) |
+| role | text | non |  |  |
+| state | text | non | `'invited'::text` |  |
+| joined_at | timestamp with time zone | oui |  |  |
+| left_at | timestamp with time zone | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### call_signaling_events
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| call_id | uuid | non |  | call_sessions (CASCADE) |
+| sender_device_id | uuid | oui |  | user_devices (CASCADE) |
+| recipient_device_id | uuid | oui |  | user_devices (CASCADE) |
+| encrypted_payload | bytea | non |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '00:02:00'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### push_tokens
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| device_id | uuid | non |  | user_devices (CASCADE) |
+| provider | text | non |  |  |
+| token | text | non |  |  |
+| revoked_at | timestamp with time zone | oui |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '90 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### notification_preferences
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| show_preview | boolean | non | `false` |  |
+| messages | boolean | non | `true` |  |
+| groups | boolean | non | `true` |  |
+| stories | boolean | non | `false` |  |
+| calls | boolean | non | `true` |  |
+| muted_until | timestamp with time zone | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### user_presence
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| device_id | uuid | non |  | user_devices (CASCADE) |
+| expires_at | timestamp with time zone | non | `(now() + '00:01:00'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### typing_indicators
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| device_id | uuid | non |  | user_devices (CASCADE) |
+| expires_at | timestamp with time zone | non | `(now() + '00:00:10'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### sync_cursors
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| device_id | uuid | non |  | user_devices (CASCADE) |
+| chat_id | uuid | non |  | chats (CASCADE) |
+| last_envelope_id | uuid | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### rate_limit_counters
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| key_hash | bytea | non |  |  |
+| window_start | timestamp with time zone | non |  |  |
+| hits | integer | non | `1` |  |
+| expires_at | timestamp with time zone | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### security_events
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | oui |  | users (CASCADE) |
+| event_code | text | non |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '90 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### admin_audit_logs
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| admin_ref | text | non |  |  |
+| action_code | text | non |  |  |
+| target_id | uuid | oui |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '365 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### data_deletion_jobs
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  |  |
+| status | text | non | `'scheduled'::text` |  |
+| scheduled_at | timestamp with time zone | non |  |  |
+| completed_at | timestamp with time zone | oui |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '90 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### user_export_jobs
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| status | text | non | `'pending'::text` |  |
+| object_key | text | oui |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '7 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### feature_flags
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| key | text | non |  |  |
+| enabled | boolean | non | `false` |  |
+| rollout_percent | smallint | non | `0` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### app_versions
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| platform | text | non |  |  |
+| minimum_version | text | non |  |  |
+| latest_version | text | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### service_health_events
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| component | text | non |  |  |
+| event_code | text | non |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '14 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### abuse_limits
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| restriction | text | non |  |  |
+| reason_code | text | non |  |  |
+| expires_at | timestamp with time zone | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |

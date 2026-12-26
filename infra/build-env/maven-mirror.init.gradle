@@ -1,0 +1,26 @@
+// Optional Gradle init script for build machines that Maven Central throttles
+// (HTTP 429): tries Google's mirror of Maven Central first.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def prefer = { repositories ->
+    def repo = repositories.maven { url = mirror }
+    repositories.remove(repo)
+    repositories.addFirst(repo)
+}
+beforeSettings { settings ->
+    prefer(settings.pluginManagement.repositories)
+    settings.pluginManagement.repositories.google()
+    settings.pluginManagement.repositories.gradlePluginPortal()
+}
+settingsEvaluated { settings ->
+    def central = settings.dependencyResolutionManagement.repositories
+    if (!central.isEmpty()) {
+        // This build declares its repositories in settings (Flutter's Gradle
+        // plugin): projects must not add their own.
+        prefer(central)
+    } else {
+        settings.gradle.beforeProject { project ->
+            prefer(project.buildscript.repositories)
+        }
+        settings.gradle.afterProject { project -> prefer(project.repositories) }
+    }
+}

@@ -1,0 +1,29 @@
+# Runbook — APK
+
+Les APK sont **compilés hors de GitHub** (session de développement) puis **signés par
+GitHub Actions** (`sign-apk.yml`).
+
+## Une seule fois : la clé de signature (propriétaire)
+Sur votre ordinateur, jamais dans le dépôt :
+
+```bash
+keytool -genkeypair -v -keystore gudvib-release.jks -alias gudvib \
+  -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 gudvib-release.jks      # macOS : base64 -i gudvib-release.jks
+```
+
+Sur GitHub : *Settings → Environments → `release-signing`*, ajouter les secrets
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+`ANDROID_KEY_PASSWORD`. **Sauvegardez la clé et les mots de passe** : sans eux, plus aucune
+mise à jour de l'application n'est possible.
+
+## À chaque version
+1. `API_BASE_URL=https://… infra/build-env/build-apk.sh`
+2. Committer `apk/unsigned/*.apk` et pousser.
+3. Télécharger l'artefact `gudvib-signed-apk` du workflow « Sign APK ».
+
+Les APK ajoutés à Git restent dans son historique (quelques dizaines de Mo chacun) : ne
+pousser que les versions à signer.
+
+## Si Maven Central répond 429
+Copier `infra/build-env/maven-mirror.init.gradle` dans `~/.gradle/init.d/`.
