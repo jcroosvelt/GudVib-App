@@ -892,4 +892,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminsOnly => 'Only administrators can write in this group.';
+
+  @override
+  String get whoAddsMe => 'Who can add me to a group';
+
+  @override
+  String get addedDirectly => 'You are added directly.';
+
+  @override
+  String get addedByInvitation => 'You get an invitation to accept or decline.';
+
+  @override
+  String get addedNever => 'Neither added nor invited.';
+
+  @override
+  String get groupReadReceipts => 'Read receipts in groups';
+
+  @override
+  String get groupTyping => 'Typing indicator in groups';
+
+  @override
+  String get needsGeneralSetting => 'Turn on the general setting above first.';
+
+  @override
+  String get keepVoices => 'Keep voice messages';
+
+  @override
+  String get keepVoicesHint =>
+      'After that, the sound is erased from this device. Favourites are kept.';
+
+  @override
+  String get keepAlways => 'Always';
+
+  @override
+  String keepDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get removeVoices => 'Delete voice messages';
+
+  @override
+  String get removeVoicesHint => 'Text and favourites are kept.';
+
+  @override
+  String get voiceNotes => 'Voice';
+
+  @override
+  String get textMessages => 'Messages';
+
+  @override
+  String get mediaLater =>
+      'Settings for photos, videos and files will come with sending them.';
 }

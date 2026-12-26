@@ -30,6 +30,9 @@ class Preferences {
     this.enterSends = true,
     this.reduceMotion = false,
     this.boldText = false,
+    this.groupReadReceipts = true,
+    this.groupTyping = true,
+    this.keepVoiceDays = 0,
   });
 
   final ThemeMode themeMode;
@@ -42,6 +45,13 @@ class Preferences {
   final bool reduceMotion;
   final bool boldText;
 
+  /// Within what the account already shares: groups can be told less.
+  final bool groupReadReceipts;
+  final bool groupTyping;
+
+  /// Days the sound of a voice note stays on this device, 0 for always.
+  final int keepVoiceDays;
+
   Preferences copyWith({
     ThemeMode? themeMode,
     double? messageScale,
@@ -50,6 +60,9 @@ class Preferences {
     bool? enterSends,
     bool? reduceMotion,
     bool? boldText,
+    bool? groupReadReceipts,
+    bool? groupTyping,
+    int? keepVoiceDays,
   }) => Preferences(
     themeMode: themeMode ?? this.themeMode,
     messageScale: messageScale ?? this.messageScale,
@@ -58,6 +71,9 @@ class Preferences {
     enterSends: enterSends ?? this.enterSends,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     boldText: boldText ?? this.boldText,
+    groupReadReceipts: groupReadReceipts ?? this.groupReadReceipts,
+    groupTyping: groupTyping ?? this.groupTyping,
+    keepVoiceDays: keepVoiceDays ?? this.keepVoiceDays,
   );
 
   Map<String, Object> toJson() => {
@@ -68,6 +84,9 @@ class Preferences {
     'enterSends': enterSends,
     'reduceMotion': reduceMotion,
     'boldText': boldText,
+    'groupReadReceipts': groupReadReceipts,
+    'groupTyping': groupTyping,
+    'keepVoiceDays': keepVoiceDays,
   };
 
   factory Preferences.fromJson(Map<String, Object?> json) => Preferences(
@@ -79,6 +98,9 @@ class Preferences {
     enterSends: json['enterSends'] != false,
     reduceMotion: json['reduceMotion'] == true,
     boldText: json['boldText'] == true,
+    groupReadReceipts: json['groupReadReceipts'] != false,
+    groupTyping: json['groupTyping'] != false,
+    keepVoiceDays: json['keepVoiceDays'] as int? ?? 0,
   );
 }
 

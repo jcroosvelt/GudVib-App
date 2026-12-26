@@ -1760,6 +1760,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Seuls les administrateurs peuvent écrire dans ce groupe.'**
   String get adminsOnly;
+
+  /// No description provided for @whoAddsMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui peut m’ajouter à un groupe'**
+  String get whoAddsMe;
+
+  /// No description provided for @addedDirectly.
+  ///
+  /// In fr, this message translates to:
+  /// **'On vous ajoute directement.'**
+  String get addedDirectly;
+
+  /// No description provided for @addedByInvitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevez une invitation à accepter ou refuser.'**
+  String get addedByInvitation;
+
+  /// No description provided for @addedNever.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ni ajout ni invitation.'**
+  String get addedNever;
+
+  /// No description provided for @groupReadReceipts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accusés de lecture dans les groupes'**
+  String get groupReadReceipts;
+
+  /// No description provided for @groupTyping.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indicateur de saisie dans les groupes'**
+  String get groupTyping;
+
+  /// No description provided for @needsGeneralSetting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez d’abord le réglage général ci-dessus.'**
+  String get needsGeneralSetting;
+
+  /// No description provided for @keepVoices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conserver les messages vocaux'**
+  String get keepVoices;
+
+  /// No description provided for @keepVoicesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passé ce délai, le son est effacé de cet appareil. Les favoris sont gardés.'**
+  String get keepVoicesHint;
+
+  /// No description provided for @keepAlways.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours'**
+  String get keepAlways;
+
+  /// No description provided for @keepDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} jours'**
+  String keepDays(int days);
+
+  /// No description provided for @removeVoices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer les messages vocaux'**
+  String get removeVoices;
+
+  /// No description provided for @removeVoicesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le texte et les favoris sont gardés.'**
+  String get removeVoicesHint;
+
+  /// No description provided for @voiceNotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vocaux'**
+  String get voiceNotes;
+
+  /// No description provided for @textMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get textMessages;
+
+  /// No description provided for @mediaLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les réglages des photos, vidéos et fichiers arriveront avec leur envoi.'**
+  String get mediaLater;
 }
 
 class _AppLocalizationsDelegate

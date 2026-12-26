@@ -902,4 +902,58 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get adminsOnly =>
       'Seuls les administrateurs peuvent écrire dans ce groupe.';
+
+  @override
+  String get whoAddsMe => 'Qui peut m’ajouter à un groupe';
+
+  @override
+  String get addedDirectly => 'On vous ajoute directement.';
+
+  @override
+  String get addedByInvitation =>
+      'Vous recevez une invitation à accepter ou refuser.';
+
+  @override
+  String get addedNever => 'Ni ajout ni invitation.';
+
+  @override
+  String get groupReadReceipts => 'Accusés de lecture dans les groupes';
+
+  @override
+  String get groupTyping => 'Indicateur de saisie dans les groupes';
+
+  @override
+  String get needsGeneralSetting =>
+      'Activez d’abord le réglage général ci-dessus.';
+
+  @override
+  String get keepVoices => 'Conserver les messages vocaux';
+
+  @override
+  String get keepVoicesHint =>
+      'Passé ce délai, le son est effacé de cet appareil. Les favoris sont gardés.';
+
+  @override
+  String get keepAlways => 'Toujours';
+
+  @override
+  String keepDays(int days) {
+    return '$days jours';
+  }
+
+  @override
+  String get removeVoices => 'Supprimer les messages vocaux';
+
+  @override
+  String get removeVoicesHint => 'Le texte et les favoris sont gardés.';
+
+  @override
+  String get voiceNotes => 'Vocaux';
+
+  @override
+  String get textMessages => 'Messages';
+
+  @override
+  String get mediaLater =>
+      'Les réglages des photos, vidéos et fichiers arriveront avec leur envoi.';
 }

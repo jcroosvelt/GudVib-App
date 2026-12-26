@@ -429,12 +429,18 @@ class DataSection extends ConsumerWidget {
     return SectionPage(
       title: l10n.dataStorage,
       children: [
-        if (!demo)
+        if (!demo) ...[
           SettingsRow(
             icon: Icons.sd_storage,
             label: l10n.menuStorage,
             onTap: () => _go(context, Routes.storage),
           ),
+          const _KeepVoices(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(26, 8, 26, 8),
+            child: Text(l10n.mediaLater),
+          ),
+        ],
         if (demo) ...[
           const SettingsRow(
             icon: Icons.sd_storage,
@@ -489,6 +495,61 @@ class DataSection extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// How long this device keeps the sound of voice notes.
+class _KeepVoices extends ConsumerWidget {
+  const _KeepVoices();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final prefs = ref.watch(preferencesProvider);
+    final choices = {
+      0: l10n.keepAlways,
+      30: l10n.keepDays(30),
+      90: l10n.keepDays(90),
+      365: l10n.keepDays(365),
+    };
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+      horizontalTitleGap: 22,
+      leading: const Icon(Icons.mic_none, size: 25),
+      title: Text(
+        l10n.keepVoices,
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+      ),
+      subtitle: Text(choices[prefs.keepVoiceDays] ?? l10n.keepAlways),
+      onTap: () async {
+        final days = await showDialog<int>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: Text(l10n.keepVoices),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: Text(l10n.keepVoicesHint),
+              ),
+              for (final MapEntry(:key, :value) in choices.entries)
+                ListTile(
+                  title: Text(value),
+                  trailing: key == prefs.keepVoiceDays
+                      ? const Icon(Icons.check)
+                      : null,
+                  onTap: () => Navigator.pop(context, key),
+                ),
+            ],
+          ),
+        );
+        if (days == null) return;
+        await ref
+            .read(preferencesProvider.notifier)
+            .change(
+              ref.read(preferencesProvider).copyWith(keepVoiceDays: days),
+            );
+      },
     );
   }
 }

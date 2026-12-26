@@ -353,5 +353,28 @@
   "settingSend": "Envoyer des messages",
   "settingAdd": "Ajouter des membres",
   "settingEdit": "Changer le nom et la photo",
-  "adminsOnly": "Seuls les administrateurs peuvent écrire dans ce groupe."
+  "adminsOnly": "Seuls les administrateurs peuvent écrire dans ce groupe.",
+  "whoAddsMe": "Qui peut m’ajouter à un groupe",
+  "addedDirectly": "On vous ajoute directement.",
+  "addedByInvitation": "Vous recevez une invitation à accepter ou refuser.",
+  "addedNever": "Ni ajout ni invitation.",
+  "groupReadReceipts": "Accusés de lecture dans les groupes",
+  "groupTyping": "Indicateur de saisie dans les groupes",
+  "needsGeneralSetting": "Activez d’abord le réglage général ci-dessus.",
+  "keepVoices": "Conserver les messages vocaux",
+  "keepVoicesHint": "Passé ce délai, le son est effacé de cet appareil. Les favoris sont gardés.",
+  "keepAlways": "Toujours",
+  "keepDays": "{days} jours",
+  "removeVoices": "Supprimer les messages vocaux",
+  "removeVoicesHint": "Le texte et les favoris sont gardés.",
+  "voiceNotes": "Vocaux",
+  "textMessages": "Messages",
+  "mediaLater": "Les réglages des photos, vidéos et fichiers arriveront avec leur envoi.",
+  "@keepDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -27,10 +27,15 @@ void main() {
         (throw StateError('Build it: infra/build-env/build-crypto.sh host'));
   });
 
+  /// Days voice notes are kept, for every device of a test.
+  var keepDays = 0;
+  setUp(() => keepDays = 0);
+
   Future<Messaging> person(
     FakeRelay relay,
     String name, {
     bool tellsWhenRead = false,
+    bool tellsGroups = true,
   }) async {
     final store = MemoryStore();
     final session = RemoteAuthRepository(
@@ -48,8 +53,42 @@ void main() {
       store: store,
       blobs: SealedBlobs(MemoryBlobs(), store),
       sendsReadReceipts: () async => tellsWhenRead,
+      sendsGroupReceipts: () => tellsGroups,
+      voiceDays: () => keepDays,
     );
   }
+
+  test('voice notes leave the device after the chosen time', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    final sound = Voice(List.filled(2000, 7), 'audio/webm', 4);
+    await ann.sendVoice(chat, sound);
+    await ann.sendVoice(chat, sound);
+    expect((await ann.sizes())[chat]!.voices, greaterThan(4000));
+    // Both are a month and a half old, and one is a favourite.
+    await ann.edit(chat, (c) {
+      for (var i = 0; i < c.messages.length; i++) {
+        final json = c.messages[i].toJson();
+        json['sentAt'] = DateTime.now()
+            .subtract(const Duration(days: 45))
+            .toUtc()
+            .toIso8601String();
+        c.messages[i] = ChatMessage.fromJson(json)..starred = i == 0;
+      }
+    });
+    keepDays = 90;
+    await ann.sync();
+    var messages = (await ann.conversations()).single.messages;
+    expect(messages.map((m) => m.voiceSeconds), [4, 4]);
+    keepDays = 30;
+    await ann.sync();
+    messages = (await ann.conversations()).single.messages;
+    expect(messages.map((m) => m.voiceSeconds), [4, null]);
+    expect(await ann.voice(messages.last), isNull);
+    expect(await ann.voice(messages.first), isNotNull);
+  });
 
   test('two people exchange messages the server cannot read', () async {
     final relay = FakeRelay();
@@ -148,7 +187,7 @@ void main() {
     await ann.edit(chat, (c) => c.messages.first.starred = true);
     mine = (await ann.conversations()).single;
     expect(mine.messages.first.starred, isTrue);
-    expect((await ann.sizes())[chat], greaterThan(0));
+    expect((await ann.sizes())[chat]!.messages, greaterThan(0));
     expect((await ben.conversations()).single.messages.first.starred, isFalse);
   });
 
@@ -401,6 +440,24 @@ void main() {
     await ben.react(group, (await of(ben)).messages.last.id, '👍');
     await ann.sync();
     expect((await of(ann)).messages.last.reactions, '👍');
+  });
+
+  test('groups can be told less than direct chats', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(
+      relay,
+      'ben',
+      tellsWhenRead: true,
+      tellsGroups: false,
+    );
+    final group = await ann.createGroup('Discret', ['ben']);
+    await ann.send(group, 'lu ?');
+    await ben.sync();
+    await ben.markRead(group);
+    await ann.sync();
+    final chat = (await ann.conversations()).single;
+    expect(chat.messages.last.status, ChatMessage.delivered);
   });
 
   test('an invitation: nothing is read before it is accepted', () async {

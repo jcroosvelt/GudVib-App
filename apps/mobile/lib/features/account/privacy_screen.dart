@@ -5,6 +5,8 @@ import '../../app/theme/app_theme.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/data/auth_repository.dart';
+import '../settings/preferences.dart';
+import '../settings/presentation/settings_widgets.dart';
 import 'account_repository.dart';
 import 'failure_message.dart';
 
@@ -81,6 +83,9 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
       Audience.nobody: l10n.audienceNobody,
     };
     final failure = _failure;
+    final local = ref.watch(preferencesProvider);
+    void setLocal(Preferences next) =>
+        ref.read(preferencesProvider.notifier).change(next);
 
     return BrandScaffold(
       title: Text(l10n.menuPrivacy),
@@ -101,29 +106,79 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
               padding: const EdgeInsets.symmetric(vertical: Spacing.m),
               children: [
                 for (final key in Privacy.audienceKeys)
-                  ListTile(
-                    title: Text(labels[key]!),
-                    trailing: DropdownButton<Audience>(
-                      value: privacy.audience(key),
-                      underline: const SizedBox.shrink(),
-                      onChanged: (value) {
-                        if (value != null) _set(key, value.name);
-                      },
-                      items: [
-                        for (final entry in audiences.entries)
-                          DropdownMenuItem(
-                            value: entry.key,
-                            child: Text(entry.value),
-                          ),
-                      ],
+                  if (key != 'invitableBy')
+                    ListTile(
+                      title: Text(labels[key]!),
+                      trailing: DropdownButton<Audience>(
+                        value: privacy.audience(key),
+                        underline: const SizedBox.shrink(),
+                        onChanged: (value) {
+                          if (value != null) _set(key, value.name);
+                        },
+                        items: [
+                          for (final entry in audiences.entries)
+                            DropdownMenuItem(
+                              value: entry.key,
+                              child: Text(entry.value),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
                 for (final key in Privacy.switchKeys)
                   SwitchListTile(
                     title: Text(labels[key]!),
                     value: privacy.enabled(key),
                     onChanged: (value) => _set(key, value),
                   ),
+                const Divider(),
+                SectionTitle(l10n.tabGroups),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(l10n.whoAddsMe),
+                ),
+                RadioGroup<Audience>(
+                  groupValue: privacy.audience('invitableBy'),
+                  onChanged: (value) {
+                    if (value != null) _set('invitableBy', value.name);
+                  },
+                  child: Column(
+                    children: [
+                      for (final (audience, hint) in [
+                        (Audience.everyone, l10n.addedDirectly),
+                        (Audience.contacts, l10n.addedByInvitation),
+                        (Audience.nobody, l10n.addedNever),
+                      ])
+                        RadioListTile(
+                          value: audience,
+                          title: Text(audiences[audience]!),
+                          subtitle: Text(hint),
+                        ),
+                    ],
+                  ),
+                ),
+                SwitchListTile(
+                  title: Text(l10n.groupReadReceipts),
+                  subtitle: privacy.enabled('readReceipts')
+                      ? null
+                      : Text(l10n.needsGeneralSetting),
+                  value:
+                      privacy.enabled('readReceipts') &&
+                      local.groupReadReceipts,
+                  onChanged: privacy.enabled('readReceipts')
+                      ? (on) => setLocal(local.copyWith(groupReadReceipts: on))
+                      : null,
+                ),
+                SwitchListTile(
+                  title: Text(l10n.groupTyping),
+                  subtitle: privacy.enabled('typingIndicator')
+                      ? null
+                      : Text(l10n.needsGeneralSetting),
+                  value:
+                      privacy.enabled('typingIndicator') && local.groupTyping,
+                  onChanged: privacy.enabled('typingIndicator')
+                      ? (on) => setLocal(local.copyWith(groupTyping: on))
+                      : null,
+                ),
                 const Divider(),
                 ListTile(
                   title: Text(

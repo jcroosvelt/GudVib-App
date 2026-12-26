@@ -6,6 +6,7 @@ import '../account/account_repository.dart';
 import '../auth/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/session_store.dart';
+import '../settings/preferences.dart';
 import 'data/chat_models.dart';
 import 'data/messaging.dart';
 import '../../core/storage/blob_store.dart';
@@ -86,6 +87,8 @@ class ChatsController extends Notifier<ChatsState> {
         (last != null && now.difference(last) < _typingEvery)) {
       return;
     }
+    final group = state.byId(chatId)?.isGroup ?? false;
+    if (group && !ref.read(preferencesProvider).groupTyping) return;
     _signalled[chatId] = now;
     try {
       final asked = _askedTyping;
@@ -133,6 +136,9 @@ class ChatsController extends Notifier<ChatsState> {
         store: const SecureSessionStore(),
         blobs: deviceBlobs(const SecureSessionStore()),
         sendsReadReceipts: _sendsReadReceipts,
+        sendsGroupReceipts: () =>
+            ref.read(preferencesProvider).groupReadReceipts,
+        voiceDays: () => ref.read(preferencesProvider).keepVoiceDays,
       );
       state = ChatsState(
         messaging: messaging,
@@ -312,6 +318,9 @@ class ChatsController extends Notifier<ChatsState> {
 
   Future<void> setRole(String chatId, String username, String role) =>
       _then(() => state.messaging!.setRole(chatId, username, role));
+
+  Future<void> removeVoices(String chatId) =>
+      _then(() => state.messaging!.removeVoices(chatId));
 
   Future<void> leaveGroup(String chatId) =>
       _then(() => state.messaging!.leaveGroup(chatId));

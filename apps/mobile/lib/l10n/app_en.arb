@@ -304,5 +304,28 @@
   "settingSend": "Send messages",
   "settingAdd": "Add members",
   "settingEdit": "Change the name and picture",
-  "adminsOnly": "Only administrators can write in this group."
+  "adminsOnly": "Only administrators can write in this group.",
+  "whoAddsMe": "Who can add me to a group",
+  "addedDirectly": "You are added directly.",
+  "addedByInvitation": "You get an invitation to accept or decline.",
+  "addedNever": "Neither added nor invited.",
+  "groupReadReceipts": "Read receipts in groups",
+  "groupTyping": "Typing indicator in groups",
+  "needsGeneralSetting": "Turn on the general setting above first.",
+  "keepVoices": "Keep voice messages",
+  "keepVoicesHint": "After that, the sound is erased from this device. Favourites are kept.",
+  "keepAlways": "Always",
+  "keepDays": "{days} days",
+  "removeVoices": "Delete voice messages",
+  "removeVoicesHint": "Text and favourites are kept.",
+  "voiceNotes": "Voice",
+  "textMessages": "Messages",
+  "mediaLater": "Settings for photos, videos and files will come with sending them.",
+  "@keepDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

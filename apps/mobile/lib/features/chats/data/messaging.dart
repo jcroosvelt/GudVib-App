@@ -57,7 +57,15 @@ class Messaging {
     required this.store,
     required this.blobs,
     this.sendsReadReceipts,
+    this.sendsGroupReceipts,
+    this.voiceDays,
   });
+
+  /// Whether groups are told too.
+  final bool Function()? sendsGroupReceipts;
+
+  /// Days the sound of a voice note is kept, 0 or null for always.
+  final int Function()? voiceDays;
 
   /// Whether this account tells others what it has read. Off when unknown.
   final Future<bool> Function()? sendsReadReceipts;
@@ -116,11 +124,44 @@ class Messaging {
 
   Future<void> _purge() async {
     final raw = await store.read(_historyKey);
-    if (raw == null || !raw.contains('"expiresAt"')) return;
+    final days = voiceDays?.call() ?? 0;
+    if (raw == null) return;
+    if (!raw.contains('"expiresAt"') && !(days > 0 && _hasVoice(raw))) return;
     final chats = await _load();
     await _dropVoices(raw, chats);
+    if (days > 0) {
+      final limit = DateTime.now().subtract(Duration(days: days));
+      for (final chat in chats.values) {
+        await _forgetSounds(chat, (m) => m.sentAt.isBefore(limit));
+      }
+    }
     await _save(chats);
   }
+
+  bool _hasVoice(String raw) => raw.contains('"voice":');
+
+  /// Erases the sound of the voice notes that [chosen] picks, favourites
+  /// excepted. The message and its length stay.
+  Future<void> _forgetSounds(
+    Conversation chat,
+    bool Function(ChatMessage message) chosen,
+  ) async {
+    for (final message in chat.messages) {
+      if (message.voiceSeconds == null || message.starred) continue;
+      if (!chosen(message)) continue;
+      await blobs.delete(_voiceKey(message.id));
+      message.voiceSeconds = null;
+    }
+  }
+
+  /// Frees the space the voice notes of a conversation take on this device.
+  Future<void> removeVoices(String chatId) => _locked(() async {
+    final chats = await _load();
+    final chat = chats[chatId];
+    if (chat == null) return;
+    await _forgetSounds(chat, (_) => true);
+    await _save(chats);
+  });
 
   /// Erases the sound of the voice notes that are no longer in [kept].
   Future<void> _dropVoices(
@@ -195,11 +236,22 @@ class Messaging {
       ..timerAt = DateTime.now().millisecondsSinceEpoch;
   });
 
-  /// Size of the history of each conversation, in bytes.
-  Future<Map<String, int>> sizes() async => {
-    for (final chat in (await _load()).values)
-      chat.id: utf8.encode(jsonEncode(chat.toJson())).length,
-  };
+  /// Bytes each conversation takes here: its messages, and its voice notes.
+  Future<Map<String, ({int messages, int voices})>> sizes() async {
+    final result = <String, ({int messages, int voices})>{};
+    for (final chat in (await _load()).values) {
+      var voices = 0;
+      for (final message in chat.messages) {
+        if (message.voiceSeconds == null) continue;
+        voices += (await blobs.get(_voiceKey(message.id)))?.length ?? 0;
+      }
+      result[chat.id] = (
+        messages: utf8.encode(jsonEncode(chat.toJson())).length,
+        voices: voices,
+      );
+    }
+    return result;
+  }
 
   Future<Map<String, Object?>> _get(String path) =>
       session.authorised((token) => session.client.getJson(path, token: token));
@@ -455,6 +507,7 @@ class Messaging {
     final read = theirs.sublist(max(0, theirs.length - chat.unread));
     chat.unread = 0;
     await _save(chats);
+    if (chat.isGroup && !(sendsGroupReceipts?.call() ?? true)) return;
     if (await sendsReadReceipts?.call() ?? false) {
       await _receipt(chatId, 'read', read);
     }
