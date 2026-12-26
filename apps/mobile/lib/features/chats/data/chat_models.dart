@@ -1,10 +1,14 @@
 /// A message as kept on this device.
 class ChatMessage {
-  const ChatMessage({
+  ChatMessage({
     required this.id,
     required this.text,
     required this.sentAt,
     required this.mine,
+    this.replyTo,
+    this.expiresAt,
+    this.starred = false,
+    this.pinned = false,
   });
 
   final String id;
@@ -12,11 +16,28 @@ class ChatMessage {
   final DateTime sentAt;
   final bool mine;
 
+  /// Id of the message this one answers. Only the id travels: the quoted text
+  /// is read from this device, so nobody can put words in another's mouth.
+  final String? replyTo;
+
+  /// Set on disappearing messages.
+  final DateTime? expiresAt;
+
+  /// Kept on this device only.
+  bool starred;
+  bool pinned;
+
+  bool get expired => expiresAt?.isBefore(DateTime.now()) ?? false;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'text': text,
     'sentAt': sentAt.toUtc().toIso8601String(),
     'mine': mine,
+    'replyTo': ?replyTo,
+    'expiresAt': ?expiresAt?.toUtc().toIso8601String(),
+    if (starred) 'starred': true,
+    if (pinned) 'pinned': true,
   };
 
   static ChatMessage fromJson(Map<String, Object?> json) => ChatMessage(
@@ -24,6 +45,10 @@ class ChatMessage {
     text: json['text']! as String,
     sentAt: DateTime.parse(json['sentAt']! as String),
     mine: json['mine'] == true,
+    replyTo: json['replyTo'] as String?,
+    expiresAt: DateTime.tryParse('${json['expiresAt']}'),
+    starred: json['starred'] == true,
+    pinned: json['pinned'] == true,
   );
 }
 
@@ -35,6 +60,11 @@ class Conversation {
     required this.displayName,
     List<ChatMessage>? messages,
     this.unread = 0,
+    this.pinned = false,
+    this.favorite = false,
+    this.theme = 0,
+    this.timer = 0,
+    this.timerAt = 0,
   }) : messages = messages ?? [];
 
   final String id;
@@ -46,12 +76,30 @@ class Conversation {
   final List<ChatMessage> messages;
   int unread;
 
+  /// Choices of this device only.
+  bool pinned;
+  bool favorite;
+  int theme;
+
+  /// Seconds before new messages disappear, 0 to keep them. Both sides follow
+  /// the latest choice, told apart by [timerAt].
+  int timer;
+  int timerAt;
+
+  ChatMessage? message(String? id) =>
+      messages.where((m) => m.id == id).firstOrNull;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'peerId': peerId,
     'username': username,
     'displayName': displayName,
     'unread': unread,
+    'pinned': pinned,
+    'favorite': favorite,
+    'theme': theme,
+    'timer': timer,
+    'timerAt': timerAt,
     'messages': [for (final message in messages) message.toJson()],
   };
 
@@ -61,6 +109,11 @@ class Conversation {
     username: json['username']! as String,
     displayName: json['displayName']! as String,
     unread: json['unread'] as int? ?? 0,
+    pinned: json['pinned'] == true,
+    favorite: json['favorite'] == true,
+    theme: json['theme'] as int? ?? 0,
+    timer: json['timer'] as int? ?? 0,
+    timerAt: json['timerAt'] as int? ?? 0,
     messages: [
       for (final message in json['messages']! as List)
         ChatMessage.fromJson(message as Map<String, Object?>),

@@ -6,7 +6,21 @@ import '../../../app/theme/app_theme.dart';
 import '../../../demo/demo_data.dart';
 
 class Bubble extends StatelessWidget {
-  const Bubble(this.message, {super.key, this.received = true});
+  const Bubble(
+    this.message, {
+    super.key,
+    this.received = true,
+    this.quote,
+    this.starred = false,
+    this.color,
+  });
+
+  /// Text of the message being answered.
+  final String? quote;
+  final bool starred;
+
+  /// Colour of my messages in this conversation.
+  final Color? color;
 
   /// Two ticks if the other side has it, one if it has only left.
   final bool received;
@@ -24,6 +38,10 @@ class Bubble extends StatelessWidget {
     Widget meta(Color color) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (starred) ...[
+          Icon(Icons.star, size: 12, color: color),
+          const SizedBox(width: 3),
+        ],
         Text(message.time, style: TextStyle(color: color, fontSize: 11)),
         if (mine) ...[
           const SizedBox(width: 3),
@@ -94,6 +112,7 @@ class Bubble extends StatelessWidget {
       ),
     };
 
+    final quote = this.quote;
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -106,11 +125,34 @@ class Bubble extends StatelessWidget {
           color: voice
               ? scheme.surfaceContainerLowest
               : mine
-              ? (text ? scheme.primary : null)
+              ? (text ? color ?? scheme.primary : null)
               : scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(18),
         ),
-        child: content,
+        child: quote == null
+            ? content
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.only(left: 8),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        left: BorderSide(color: foreground, width: 3),
+                      ),
+                    ),
+                    child: Text(
+                      quote,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: foreground, fontSize: 13),
+                    ),
+                  ),
+                  content,
+                ],
+              ),
       ),
     );
   }

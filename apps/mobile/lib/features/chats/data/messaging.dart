@@ -8,6 +8,9 @@ import '../../auth/data/remote_auth_repository.dart';
 import '../../auth/data/session_store.dart';
 import 'chat_models.dart';
 
+/// One year: longer values from the other side are ignored.
+const _longestTimer = 31536000;
+
 enum ChatProblem {
   /// The other person has no device ready to receive encrypted messages.
   peerNotReady,
@@ -61,15 +64,29 @@ class Messaging {
     return next;
   }
 
+  /// Expired messages are never handed out; [_purge] erases them.
   Future<Map<String, Conversation>> _load() async {
     final raw = await store.read(_historyKey);
     if (raw == null) return {};
-    return {
+    final chats = {
       for (final item in jsonDecode(raw) as List)
         (item as Map<String, Object?>)['id']! as String: Conversation.fromJson(
           item,
         ),
     };
+    for (final chat in chats.values) {
+      chat.messages.removeWhere((m) => m.expired);
+      if (chat.unread > chat.messages.length) {
+        chat.unread = chat.messages.length;
+      }
+    }
+    return chats;
+  }
+
+  Future<void> _purge() async {
+    final raw = await store.read(_historyKey);
+    if (raw == null || !raw.contains('"expiresAt"')) return;
+    await _save(await _load());
   }
 
   Future<void> _save(Map<String, Conversation> chats) => store.write(
@@ -77,13 +94,40 @@ class Messaging {
     jsonEncode([for (final chat in chats.values) chat.toJson()]),
   );
 
-  /// Most recent conversation first.
+  /// Pinned conversations first, then the most recent.
   Future<List<Conversation>> conversations() async {
     DateTime last(Conversation c) =>
         c.messages.isEmpty ? DateTime(0) : c.messages.last.sentAt;
-    return (await _load()).values.toList()
-      ..sort((a, b) => last(b).compareTo(last(a)));
+    return (await _load()).values.toList()..sort(
+      (a, b) => a.pinned != b.pinned
+          ? (a.pinned ? -1 : 1)
+          : last(b).compareTo(last(a)),
+    );
   }
+
+  /// A change that stays on this device (pin, favourite, theme, removal).
+  Future<void> edit(String chatId, void Function(Conversation chat) change) =>
+      _locked(() async {
+        final chats = await _load();
+        final chat = chats[chatId];
+        if (chat == null) return;
+        change(chat);
+        await _save(chats);
+      });
+
+  /// Disappearing messages: applies to what is sent from now on, and the other
+  /// person follows from the next message received.
+  Future<void> setTimer(String chatId, int seconds) => edit(chatId, (chat) {
+    chat
+      ..timer = seconds
+      ..timerAt = DateTime.now().millisecondsSinceEpoch;
+  });
+
+  /// Size of the history of each conversation, in bytes.
+  Future<Map<String, int>> sizes() async => {
+    for (final chat in (await _load()).values)
+      chat.id: utf8.encode(jsonEncode(chat.toJson())).length,
+  };
 
   Future<Map<String, Object?>> _get(String path) =>
       session.authorised((token) => session.client.getJson(path, token: token));
@@ -144,17 +188,27 @@ class Messaging {
     }
   }
 
-  Future<void> send(String chatId, String text) => _locked(() async {
-    final message = ChatMessage(
-      id: newId(),
-      text: text,
-      sentAt: DateTime.now(),
-      mine: true,
-    );
+  Future<void> send(String chatId, String text, {String? replyTo}) =>
+      _locked(() async => _send(chatId, text, replyTo));
+
+  Future<void> _send(String chatId, String text, String? replyTo) async {
+    final id = newId();
+    final sentAt = DateTime.now();
+    late ChatMessage message;
     // Someone else may change the group while we write: start over.
     for (var attempt = 0; ; attempt++) {
       try {
         await _receive();
+        final chat = (await _load())[chatId];
+        final timer = chat?.timer ?? 0;
+        message = ChatMessage(
+          id: id,
+          text: text,
+          sentAt: sentAt,
+          mine: true,
+          replyTo: replyTo,
+          expiresAt: timer > 0 ? sentAt.add(Duration(seconds: timer)) : null,
+        );
         final epoch = await _alignDevices(chatId);
         final encrypted = await mls.run({
           'op': 'encrypt',
@@ -165,7 +219,10 @@ class Messaging {
                 'v': 1,
                 'id': message.id,
                 'text': text,
-                'sentAt': message.sentAt.toUtc().toIso8601String(),
+                'sentAt': sentAt.toUtc().toIso8601String(),
+                'replyTo': ?replyTo,
+                if ((chat?.timerAt ?? 0) > 0)
+                  'timer': {'seconds': timer, 'at': chat!.timerAt},
               }),
             ),
           ),
@@ -183,10 +240,13 @@ class Messaging {
     final chats = await _load();
     chats[chatId]?.messages.add(message);
     await _save(chats);
-  });
+  }
 
   /// Fetches and decrypts what is waiting. True if anything arrived.
-  Future<bool> sync() => _locked(_receive);
+  Future<bool> sync() => _locked(() async {
+    await _purge();
+    return _receive();
+  });
 
   /// Makes the group hold exactly the devices of the chat; returns its epoch.
   Future<int> _alignDevices(String chatId) async {
@@ -389,16 +449,33 @@ class Messaging {
     final text = content['text'];
     if (id is! String || text is! String) return;
     if (conversation.messages.any((m) => m.id == id)) return;
-    conversation.messages.add(
-      ChatMessage(
-        id: id,
-        text: text,
-        sentAt:
-            DateTime.tryParse('${content['sentAt']}')?.toLocal() ??
-            DateTime.now(),
-        mine: sender == _userId,
-      ),
+    var seconds = 0;
+    final timer = content['timer'];
+    if (timer is Map<String, Object?>) {
+      final value = timer['seconds'];
+      final at = timer['at'];
+      if (value is int && at is int && value >= 0 && value <= _longestTimer) {
+        seconds = value;
+        if (at > conversation.timerAt) {
+          conversation
+            ..timer = value
+            ..timerAt = at;
+        }
+      }
+    }
+    final sentAt =
+        DateTime.tryParse('${content['sentAt']}')?.toLocal() ?? DateTime.now();
+    final replyTo = content['replyTo'];
+    final message = ChatMessage(
+      id: id,
+      text: text,
+      sentAt: sentAt,
+      mine: sender == _userId,
+      replyTo: replyTo is String ? replyTo : null,
+      expiresAt: seconds > 0 ? sentAt.add(Duration(seconds: seconds)) : null,
     );
+    if (message.expired) return;
+    conversation.messages.add(message);
     if (sender != _userId) conversation.unread++;
   }
 }

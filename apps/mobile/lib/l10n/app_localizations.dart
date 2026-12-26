@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
 import 'app_localizations_fr.dart';
+import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
 
@@ -92,7 +94,9 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('es'),
     Locale('fr'),
+    Locale('pt'),
   ];
 
   /// No description provided for @tabChats.
@@ -1006,6 +1010,180 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{name} peut copier ou partager vos messages. Toute personne qui ouvre votre téléphone peut les lire. La version web protège moins bien que l’application.'**
   String encryptionLimits(String name);
+
+  /// No description provided for @timerOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivés'**
+  String get timerOff;
+
+  /// No description provided for @timerDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'24 heures'**
+  String get timerDay;
+
+  /// No description provided for @timerWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'7 jours'**
+  String get timerWeek;
+
+  /// No description provided for @timerQuarter.
+  ///
+  /// In fr, this message translates to:
+  /// **'90 jours'**
+  String get timerQuarter;
+
+  /// No description provided for @me.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moi'**
+  String get me;
+
+  /// No description provided for @copy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copié'**
+  String get copied;
+
+  /// No description provided for @exportChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter la discussion'**
+  String get exportChat;
+
+  /// No description provided for @exportWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'La discussion sera copiée en texte non chiffré. Toute application qui lit le presse-papiers pourra la voir.'**
+  String get exportWarning;
+
+  /// No description provided for @reply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get reply;
+
+  /// No description provided for @addFavorite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter aux favoris'**
+  String get addFavorite;
+
+  /// No description provided for @removeFavorite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer des favoris'**
+  String get removeFavorite;
+
+  /// No description provided for @pin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épingler'**
+  String get pin;
+
+  /// No description provided for @unpin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désépingler'**
+  String get unpin;
+
+  /// No description provided for @deleteForMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer pour moi'**
+  String get deleteForMe;
+
+  /// No description provided for @blockQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquer @{username} ? Plus aucun message ne passera entre vous.'**
+  String blockQuestion(String username);
+
+  /// No description provided for @disappearing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages éphémères'**
+  String get disappearing;
+
+  /// No description provided for @chatTheme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thème de la discussion'**
+  String get chatTheme;
+
+  /// No description provided for @color.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur'**
+  String get color;
+
+  /// No description provided for @pinChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épingler la discussion'**
+  String get pinChat;
+
+  /// No description provided for @unpinChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désépingler la discussion'**
+  String get unpinChat;
+
+  /// No description provided for @clearChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la discussion'**
+  String get clearChat;
+
+  /// No description provided for @clearChatQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer tous les messages sur cet appareil ? Votre correspondant garde les siens.'**
+  String get clearChatQuestion;
+
+  /// No description provided for @messageUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message indisponible'**
+  String get messageUnavailable;
+
+  /// No description provided for @favorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Favoris'**
+  String get favorites;
+
+  /// No description provided for @noFavorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun favori'**
+  String get noFavorites;
+
+  /// No description provided for @noFavoritesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appuyez longuement sur une discussion ou un message pour l’ajouter.'**
+  String get noFavoritesBody;
+
+  /// No description provided for @storageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages conservés sur cet appareil.'**
+  String get storageHint;
+
+  /// No description provided for @systemLanguage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue du système'**
+  String get systemLanguage;
 }
 
 class _AppLocalizationsDelegate
@@ -1019,7 +1197,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'fr'].contains(locale.languageCode);
+      <String>['en', 'es', 'fr', 'pt'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1030,8 +1208,12 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
     case 'fr':
       return AppLocalizationsFr();
+    case 'pt':
+      return AppLocalizationsPt();
   }
 
   throw FlutterError(

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../demo/demo_mode.dart';
+import '../features/settings/language.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
@@ -19,7 +20,7 @@ class GudVibApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      locale: locale,
+      locale: locale ?? ref.watch(languageProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       // The Material delegates must come from material_ui, not from the
       // generated list (which targets the legacy flutter/material types).

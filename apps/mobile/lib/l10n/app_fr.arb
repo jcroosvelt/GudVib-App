@@ -193,5 +193,41 @@
         "type": "String"
       }
     }
+  },
+  "timerOff": "Désactivés",
+  "timerDay": "24 heures",
+  "timerWeek": "7 jours",
+  "timerQuarter": "90 jours",
+  "me": "Moi",
+  "copy": "Copier",
+  "copied": "Copié",
+  "exportChat": "Exporter la discussion",
+  "exportWarning": "La discussion sera copiée en texte non chiffré. Toute application qui lit le presse-papiers pourra la voir.",
+  "reply": "Répondre",
+  "addFavorite": "Ajouter aux favoris",
+  "removeFavorite": "Retirer des favoris",
+  "pin": "Épingler",
+  "unpin": "Désépingler",
+  "deleteForMe": "Supprimer pour moi",
+  "blockQuestion": "Bloquer @{username} ? Plus aucun message ne passera entre vous.",
+  "disappearing": "Messages éphémères",
+  "chatTheme": "Thème de la discussion",
+  "color": "Couleur",
+  "pinChat": "Épingler la discussion",
+  "unpinChat": "Désépingler la discussion",
+  "clearChat": "Effacer la discussion",
+  "clearChatQuestion": "Effacer tous les messages sur cet appareil ? Votre correspondant garde les siens.",
+  "messageUnavailable": "Message indisponible",
+  "favorites": "Favoris",
+  "noFavorites": "Aucun favori",
+  "noFavoritesBody": "Appuyez longuement sur une discussion ou un message pour l’ajouter.",
+  "storageHint": "Messages conservés sur cet appareil.",
+  "systemLanguage": "Langue du système",
+  "@blockQuestion": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
   }
 }

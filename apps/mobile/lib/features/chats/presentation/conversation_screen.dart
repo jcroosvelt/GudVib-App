@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,10 +6,13 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../demo/demo_data.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../account/account_repository.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
 import '../chats_controller.dart';
+import '../data/chat_models.dart';
 import '../data/messaging.dart';
+import 'chat_options.dart';
 import 'conversation_parts.dart';
 import 'encryption_notice.dart';
 
@@ -25,6 +29,13 @@ class ConversationScreen extends ConsumerStatefulWidget {
 class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   final _input = TextEditingController();
   var _sending = false;
+  var _emoji = false;
+
+  /// Id of the message being answered.
+  String? _replyTo;
+
+  /// Null when not searching.
+  String? _search;
 
   @override
   void dispose() {
@@ -41,9 +52,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         messenger.showSnackBar(SnackBar(content: Text(message)));
     setState(() => _sending = true);
     try {
-      await ref.read(chatsProvider.notifier).send(widget.chatId, text);
+      await ref
+          .read(chatsProvider.notifier)
+          .send(widget.chatId, text, replyTo: _replyTo);
       // Kept in the field until it has left, so that nothing is lost.
-      if (mounted) _input.clear();
+      if (mounted) {
+        _input.clear();
+        setState(() => _replyTo = null);
+      }
     } on ChatFailure catch (error) {
       explain(switch (error.problem) {
         ChatProblem.peerNotReady => l10n.peerNotReady,
@@ -98,6 +114,193 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     );
   }
 
+  Future<void> _edit(void Function(Conversation chat) change) =>
+      ref.read(chatsProvider.notifier).edit(widget.chatId, change);
+
+  Future<void> _messageActions(ChatMessage message) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    Widget item(IconData icon, String label, String value) => ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      onTap: () => Navigator.pop(context, value),
+    );
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            item(Icons.reply, l10n.reply, 'reply'),
+            item(Icons.copy, l10n.copy, 'copy'),
+            item(
+              message.starred ? Icons.star : Icons.star_outline,
+              message.starred ? l10n.removeFavorite : l10n.addFavorite,
+              'star',
+            ),
+            item(
+              Icons.push_pin_outlined,
+              message.pinned ? l10n.unpin : l10n.pin,
+              'pin',
+            ),
+            item(Icons.delete_outline, l10n.deleteForMe, 'delete'),
+          ],
+        ),
+      ),
+    );
+    if (action == null || !mounted) return;
+    void onMessage(void Function(ChatMessage m) change) => _edit((chat) {
+      final found = chat.message(message.id);
+      if (found != null) change(found);
+    });
+    switch (action) {
+      case 'reply':
+        setState(() => _replyTo = message.id);
+      case 'copy':
+        await Clipboard.setData(ClipboardData(text: message.text));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.copied)));
+      case 'star':
+        onMessage((m) => m.starred = !message.starred);
+      case 'pin':
+        onMessage((m) => m.pinned = !message.pinned);
+      case 'delete':
+        await _edit(
+          (chat) => chat.messages.removeWhere((m) => m.id == message.id),
+        );
+    }
+  }
+
+  Future<T?> _choose<T>(String title, List<(T, String, Widget?)> options) =>
+      showDialog<T>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text(title),
+          children: [
+            for (final (value, label, leading) in options)
+              ListTile(
+                leading: leading,
+                title: Text(label),
+                onTap: () => Navigator.pop(context, value),
+              ),
+          ],
+        ),
+      );
+
+  Future<void> _block(Conversation chat) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await confirm(
+      context,
+      l10n.block,
+      l10n.blockQuestion(chat.username),
+      l10n.block,
+    )) {
+      return;
+    }
+    try {
+      await ref.read(accountRepositoryProvider).block(chat.username);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.blockedDone(chat.username))),
+      );
+    } on AuthFailure catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(l10n, error.reason))),
+      );
+    }
+  }
+
+  Future<void> _option(String option, Conversation chat) async {
+    final l10n = AppLocalizations.of(context);
+    switch (option) {
+      case 'timer':
+        final seconds = await _choose<int>(l10n.disappearing, [
+          for (final value in chatTimers)
+            (
+              value,
+              timerLabel(l10n, value),
+              Icon(
+                value == chat.timer
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_off,
+              ),
+            ),
+        ]);
+        if (seconds != null) {
+          await ref.read(chatsProvider.notifier).setTimer(chat.id, seconds);
+        }
+      case 'theme':
+        final theme = await _choose<int>(l10n.chatTheme, [
+          for (var i = 0; i < chatThemes.length; i++)
+            (
+              i,
+              '${l10n.color} ${i + 1}',
+              CircleAvatar(
+                backgroundColor:
+                    chatThemes[i] ?? Theme.of(context).colorScheme.primary,
+                child: i == chat.theme
+                    ? const Icon(Icons.check, color: Colors.white)
+                    : null,
+              ),
+            ),
+        ]);
+        if (theme != null) await _edit((c) => c.theme = theme);
+      case 'pin':
+        await _edit((c) => c.pinned = !chat.pinned);
+      case 'favorite':
+        await _edit((c) => c.favorite = !chat.favorite);
+      case 'export':
+        await exportChat(context, chat);
+      case 'clear':
+        if (await confirm(
+          context,
+          l10n.clearChat,
+          l10n.clearChatQuestion,
+          l10n.clearChat,
+        )) {
+          await _edit((c) {
+            c.messages.clear();
+            c.unread = 0;
+          });
+        }
+      case 'block':
+        await _block(chat);
+    }
+  }
+
+  Future<void> _showProfile(Conversation chat) async {
+    final l10n = AppLocalizations.of(context);
+    final block = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Avatar(chat.displayName, radius: 48, photo: false),
+            const SizedBox(height: Spacing.m),
+            Text(
+              chat.displayName,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            Text('@${chat.username}'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.block),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.close),
+          ),
+        ],
+      ),
+    );
+    if (block == true && mounted) await _block(chat);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -115,80 +318,194 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       );
     }
     final dates = MaterialLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 66,
-        titleSpacing: 0,
-        backgroundColor: scheme.surface,
-        surfaceTintColor: Colors.transparent,
-        title: Row(
-          children: [
-            Avatar(chat.displayName, radius: 22, photo: false),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    chat.displayName,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    '@${chat.username}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: l10n.safetyNumber,
-            color: scheme.primary,
-            icon: const Icon(Icons.lock_outline),
-            onPressed: _showSafetyNumber,
+    final search = _search;
+    final shown = search == null || search.isEmpty
+        ? chat.messages
+        : chat.messages
+              .where((m) => m.text.toLowerCase().contains(search.toLowerCase()))
+              .toList();
+    final pinned = chat.messages.where((m) => m.pinned).lastOrNull;
+    final answered = chat.message(_replyTo);
+    final bubbleColor = chatThemes.elementAtOrNull(chat.theme);
+    PopupMenuItem<String> option(String value, IconData icon, String label) =>
+        PopupMenuItem(
+          value: value,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(icon),
+            title: Text(label),
           ),
-          const SizedBox(width: Spacing.s),
-        ],
-      ),
+        );
+    return Scaffold(
+      appBar: search != null
+          ? AppBar(
+              leading: IconButton(
+                tooltip: l10n.close,
+                icon: const Icon(Icons.close),
+                onPressed: () => setState(() => _search = null),
+              ),
+              title: TextField(
+                autofocus: true,
+                onChanged: (value) => setState(() => _search = value),
+                decoration: InputDecoration(
+                  hintText: l10n.search,
+                  border: InputBorder.none,
+                ),
+              ),
+            )
+          : AppBar(
+              toolbarHeight: 66,
+              titleSpacing: 0,
+              backgroundColor: scheme.surface,
+              surfaceTintColor: Colors.transparent,
+              title: InkWell(
+                onTap: () => _showProfile(chat),
+                child: Row(
+                  children: [
+                    Avatar(chat.displayName, radius: 22, photo: false),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            chat.displayName,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            chat.timer > 0
+                                ? '@${chat.username} · ⏱ '
+                                      '${timerLabel(l10n, chat.timer)}'
+                                : '@${chat.username}',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: l10n.search,
+                  icon: const Icon(Icons.search),
+                  onPressed: () => setState(() => _search = ''),
+                ),
+                IconButton(
+                  tooltip: l10n.safetyNumber,
+                  color: scheme.primary,
+                  icon: const Icon(Icons.lock_outline),
+                  onPressed: _showSafetyNumber,
+                ),
+                PopupMenuButton<String>(
+                  tooltip: l10n.more,
+                  onSelected: (value) => _option(value, chat),
+                  itemBuilder: (context) => [
+                    option('timer', Icons.timer_outlined, l10n.disappearing),
+                    option('theme', Icons.palette_outlined, l10n.chatTheme),
+                    option(
+                      'pin',
+                      Icons.push_pin_outlined,
+                      chat.pinned ? l10n.unpinChat : l10n.pinChat,
+                    ),
+                    option(
+                      'favorite',
+                      chat.favorite ? Icons.star : Icons.star_outline,
+                      chat.favorite ? l10n.removeFavorite : l10n.addFavorite,
+                    ),
+                    option('export', Icons.ios_share, l10n.exportChat),
+                    option(
+                      'clear',
+                      Icons.delete_sweep_outlined,
+                      l10n.clearChat,
+                    ),
+                    option('block', Icons.block, l10n.block),
+                  ],
+                ),
+              ],
+            ),
       body: CustomPaint(
         painter: Doodles(scheme.onSurface.withValues(alpha: 0.05)),
         child: SafeArea(
           child: Column(
             children: [
+              if (pinned != null)
+                Material(
+                  color: scheme.surfaceContainerHigh,
+                  child: ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.push_pin, size: 20),
+                    title: Text(
+                      pinned.text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: IconButton(
+                      tooltip: l10n.unpin,
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: () =>
+                          _edit((c) => c.message(pinned.id)?.pinned = false),
+                    ),
+                  ),
+                ),
               Expanded(
                 child: ListView.builder(
                   reverse: true,
                   padding: const EdgeInsets.all(14),
                   // The notice sits above the oldest message.
-                  itemCount: chat.messages.length + 1,
+                  itemCount: shown.length + 1,
                   itemBuilder: (context, index) {
-                    if (index == chat.messages.length) {
+                    if (index == shown.length) {
                       return EncryptionNotice(chat.displayName);
                     }
-                    final message =
-                        chat.messages[chat.messages.length - 1 - index];
-                    return Bubble(
-                      DemoMessage(
-                        message.text,
-                        dates.formatTimeOfDay(
-                          TimeOfDay.fromDateTime(message.sentAt),
+                    final message = shown[shown.length - 1 - index];
+                    return GestureDetector(
+                      key: ValueKey(message.id),
+                      onLongPress: () => _messageActions(message),
+                      onSecondaryTap: () => _messageActions(message),
+                      child: Bubble(
+                        DemoMessage(
+                          message.text,
+                          dates.formatTimeOfDay(
+                            TimeOfDay.fromDateTime(message.sentAt),
+                          ),
+                          mine: message.mine,
                         ),
-                        mine: message.mine,
+                        received: false,
+                        starred: message.starred,
+                        color: bubbleColor,
+                        quote: message.replyTo == null
+                            ? null
+                            : chat.message(message.replyTo)?.text ??
+                                  l10n.messageUnavailable,
                       ),
-                      received: false,
                     );
                   },
                 ),
               ),
+              if (answered != null)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.reply),
+                  title: Text(
+                    answered.text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: IconButton(
+                    tooltip: l10n.cancel,
+                    icon: const Icon(Icons.close, size: 18),
+                    onPressed: () => setState(() => _replyTo = null),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
                 child: Row(
@@ -199,19 +516,31 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         elevation: 1,
                         borderRadius: BorderRadius.circular(28),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 18),
-                          child: TextField(
-                            controller: _input,
-                            textInputAction: TextInputAction.send,
-                            onSubmitted: (_) => _send(),
-                            minLines: 1,
-                            maxLines: 4,
-                            maxLength: 4000,
-                            decoration: InputDecoration(
-                              hintText: l10n.writeMessage,
-                              border: InputBorder.none,
-                              counterText: '',
-                            ),
+                          padding: const EdgeInsets.only(left: 4, right: 18),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                tooltip: l10n.emoji,
+                                icon: const Icon(Icons.emoji_emotions_outlined),
+                                onPressed: () =>
+                                    setState(() => _emoji = !_emoji),
+                              ),
+                              Expanded(
+                                child: TextField(
+                                  controller: _input,
+                                  textInputAction: TextInputAction.send,
+                                  onSubmitted: (_) => _send(),
+                                  minLines: 1,
+                                  maxLines: 4,
+                                  maxLength: 4000,
+                                  decoration: InputDecoration(
+                                    hintText: l10n.writeMessage,
+                                    border: InputBorder.none,
+                                    counterText: '',
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -228,6 +557,25 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   ],
                 ),
               ),
+              if (_emoji)
+                SizedBox(
+                  height: 220,
+                  child: GridView.extent(
+                    maxCrossAxisExtent: 46,
+                    children: [
+                      for (final emoji in emojis.split(' '))
+                        InkWell(
+                          onTap: () => _input.text += emoji,
+                          child: Center(
+                            child: Text(
+                              emoji,
+                              style: const TextStyle(fontSize: 24),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),

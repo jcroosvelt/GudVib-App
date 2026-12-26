@@ -16,6 +16,8 @@ import '../features/calls/presentation/calls_screen.dart';
 import '../features/contacts/presentation/contacts_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
 import '../features/chats/presentation/conversation_screen.dart';
+import '../features/chats/presentation/favorites_screen.dart';
+import '../features/settings/presentation/storage_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/chats/presentation/chats_screen.dart';
@@ -42,6 +44,8 @@ abstract final class Routes {
   static const people = '/people';
   static const devices = '/devices';
   static const security = '/security';
+  static const storage = '/storage';
+  static const favorites = '/favorites';
   static String chat(String id) => '/chat/$id';
 }
 
@@ -125,6 +129,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                     isNew: true,
                   );
           },
+        ),
+      ],
+      if (!demo) ...[
+        GoRoute(
+          path: Routes.storage,
+          builder: (context, state) => const StorageScreen(),
+        ),
+        GoRoute(
+          path: Routes.favorites,
+          builder: (context, state) => const FavoritesScreen(),
         ),
       ],
       if (!demo)

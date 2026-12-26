@@ -491,4 +491,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String encryptionLimits(String name) {
     return '$name can copy or share your messages. Anyone who unlocks your phone can read them. The web version protects less than the app.';
   }
+
+  @override
+  String get timerOff => 'Off';
+
+  @override
+  String get timerDay => '24 hours';
+
+  @override
+  String get timerWeek => '7 days';
+
+  @override
+  String get timerQuarter => '90 days';
+
+  @override
+  String get me => 'Me';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get exportChat => 'Export chat';
+
+  @override
+  String get exportWarning =>
+      'The chat will be copied as unencrypted text. Any app that reads the clipboard can see it.';
+
+  @override
+  String get reply => 'Reply';
+
+  @override
+  String get addFavorite => 'Add to favourites';
+
+  @override
+  String get removeFavorite => 'Remove from favourites';
+
+  @override
+  String get pin => 'Pin';
+
+  @override
+  String get unpin => 'Unpin';
+
+  @override
+  String get deleteForMe => 'Delete for me';
+
+  @override
+  String blockQuestion(String username) {
+    return 'Block @$username? No more messages will pass between you.';
+  }
+
+  @override
+  String get disappearing => 'Disappearing messages';
+
+  @override
+  String get chatTheme => 'Chat theme';
+
+  @override
+  String get color => 'Colour';
+
+  @override
+  String get pinChat => 'Pin chat';
+
+  @override
+  String get unpinChat => 'Unpin chat';
+
+  @override
+  String get clearChat => 'Clear chat';
+
+  @override
+  String get clearChatQuestion =>
+      'Delete every message on this device? The other person keeps theirs.';
+
+  @override
+  String get messageUnavailable => 'Message unavailable';
+
+  @override
+  String get favorites => 'Favourites';
+
+  @override
+  String get noFavorites => 'No favourites';
+
+  @override
+  String get noFavoritesBody => 'Long-press a chat or a message to add it.';
+
+  @override
+  String get storageHint => 'Messages kept on this device.';
+
+  @override
+  String get systemLanguage => 'System language';
 }

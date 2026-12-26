@@ -498,4 +498,96 @@ class AppLocalizationsFr extends AppLocalizations {
   String encryptionLimits(String name) {
     return '$name peut copier ou partager vos messages. Toute personne qui ouvre votre téléphone peut les lire. La version web protège moins bien que l’application.';
   }
+
+  @override
+  String get timerOff => 'Désactivés';
+
+  @override
+  String get timerDay => '24 heures';
+
+  @override
+  String get timerWeek => '7 jours';
+
+  @override
+  String get timerQuarter => '90 jours';
+
+  @override
+  String get me => 'Moi';
+
+  @override
+  String get copy => 'Copier';
+
+  @override
+  String get copied => 'Copié';
+
+  @override
+  String get exportChat => 'Exporter la discussion';
+
+  @override
+  String get exportWarning =>
+      'La discussion sera copiée en texte non chiffré. Toute application qui lit le presse-papiers pourra la voir.';
+
+  @override
+  String get reply => 'Répondre';
+
+  @override
+  String get addFavorite => 'Ajouter aux favoris';
+
+  @override
+  String get removeFavorite => 'Retirer des favoris';
+
+  @override
+  String get pin => 'Épingler';
+
+  @override
+  String get unpin => 'Désépingler';
+
+  @override
+  String get deleteForMe => 'Supprimer pour moi';
+
+  @override
+  String blockQuestion(String username) {
+    return 'Bloquer @$username ? Plus aucun message ne passera entre vous.';
+  }
+
+  @override
+  String get disappearing => 'Messages éphémères';
+
+  @override
+  String get chatTheme => 'Thème de la discussion';
+
+  @override
+  String get color => 'Couleur';
+
+  @override
+  String get pinChat => 'Épingler la discussion';
+
+  @override
+  String get unpinChat => 'Désépingler la discussion';
+
+  @override
+  String get clearChat => 'Effacer la discussion';
+
+  @override
+  String get clearChatQuestion =>
+      'Effacer tous les messages sur cet appareil ? Votre correspondant garde les siens.';
+
+  @override
+  String get messageUnavailable => 'Message indisponible';
+
+  @override
+  String get favorites => 'Favoris';
+
+  @override
+  String get noFavorites => 'Aucun favori';
+
+  @override
+  String get noFavoritesBody =>
+      'Appuyez longuement sur une discussion ou un message pour l’ajouter.';
+
+  @override
+  String get storageHint => 'Messages conservés sur cet appareil.';
+
+  @override
+  String get systemLanguage => 'Langue du système';
 }

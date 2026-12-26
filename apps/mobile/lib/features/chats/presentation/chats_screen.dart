@@ -12,6 +12,8 @@ import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
 import '../chats_controller.dart';
+import '../data/chat_models.dart';
+import 'chat_options.dart';
 
 class ChatsScreen extends ConsumerStatefulWidget {
   const ChatsScreen({super.key});
@@ -59,6 +61,67 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
         ),
       ],
     );
+  }
+}
+
+Future<void> _actions(
+  BuildContext context,
+  WidgetRef ref,
+  Conversation chat,
+) async {
+  final l10n = AppLocalizations.of(context);
+  Widget item(BuildContext sheet, IconData icon, String label, String value) =>
+      ListTile(
+        leading: Icon(icon),
+        title: Text(label),
+        onTap: () => Navigator.pop(sheet, value),
+      );
+  final action = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          item(
+            sheet,
+            Icons.push_pin_outlined,
+            chat.pinned ? l10n.unpinChat : l10n.pinChat,
+            'pin',
+          ),
+          item(
+            sheet,
+            chat.favorite ? Icons.star : Icons.star_outline,
+            chat.favorite ? l10n.removeFavorite : l10n.addFavorite,
+            'favorite',
+          ),
+          item(sheet, Icons.ios_share, l10n.exportChat, 'export'),
+          item(sheet, Icons.delete_sweep_outlined, l10n.clearChat, 'clear'),
+        ],
+      ),
+    ),
+  );
+  if (action == null || !context.mounted) return;
+  final chats = ref.read(chatsProvider.notifier);
+  switch (action) {
+    case 'pin':
+      await chats.edit(chat.id, (c) => c.pinned = !chat.pinned);
+    case 'favorite':
+      await chats.edit(chat.id, (c) => c.favorite = !chat.favorite);
+    case 'export':
+      await exportChat(context, chat);
+    case 'clear':
+      if (await confirm(
+        context,
+        l10n.clearChat,
+        l10n.clearChatQuestion,
+        l10n.clearChat,
+      )) {
+        await chats.edit(chat.id, (c) {
+          c.messages.clear();
+          c.unread = 0;
+        });
+      }
   }
 }
 
@@ -117,6 +180,7 @@ class _Conversations extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
+                  onLongPress: () => _actions(context, ref, chat),
                   trailing: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -130,6 +194,19 @@ class _Conversations extends ConsumerWidget {
                           ),
                         ),
                       const SizedBox(height: 6),
+                      if (chat.pinned || chat.favorite)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (chat.favorite) const Icon(Icons.star, size: 14),
+                            if (chat.pinned)
+                              Icon(
+                                Icons.push_pin,
+                                size: 14,
+                                semanticLabel: l10n.pinned,
+                              ),
+                          ],
+                        ),
                       if (chat.unread > 0)
                         Badge(
                           largeSize: 20,

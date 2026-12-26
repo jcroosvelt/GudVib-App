@@ -11,6 +11,7 @@ import '../../../core/widgets/coming_soon.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
+import '../language.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -21,12 +22,39 @@ class SettingsScreen extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final demo = ref.watch(demoModeProvider);
 
-    Widget row(IconData icon, String label, [String? route]) {
-      final VoidCallback? onTap = route != null
-          ? () => context.push(route)
-          : demo
-          ? () => comingSoon(context)
-          : null;
+    Future<void> chooseLanguage() async {
+      final choice = await showDialog<String>(
+        context: context,
+        builder: (context) => SimpleDialog(
+          title: Text(l10n.language),
+          children: [
+            for (final entry in {'': l10n.systemLanguage, ...languages}.entries)
+              ListTile(
+                title: Text(entry.value),
+                onTap: () => Navigator.pop(context, entry.key),
+              ),
+          ],
+        ),
+      );
+      if (choice == null) return;
+      await ref
+          .read(languageProvider.notifier)
+          .choose(choice.isEmpty ? null : choice);
+    }
+
+    Widget row(
+      IconData icon,
+      String label, [
+      String? route,
+      VoidCallback? action,
+    ]) {
+      final onTap =
+          action ??
+          (route != null
+              ? () => context.push(route)
+              : demo
+              ? () => comingSoon(context)
+              : null);
       return ListTile(
         dense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 26),
@@ -97,8 +125,9 @@ class SettingsScreen extends ConsumerWidget {
           row(Icons.lock, l10n.menuPrivacy, Routes.privacy),
           row(Icons.notifications, l10n.menuNotifications),
           row(Icons.contrast, l10n.appearance),
-          row(Icons.language, l10n.language),
-          row(Icons.sd_storage, l10n.menuStorage),
+          row(Icons.language, l10n.language, null, chooseLanguage),
+          row(Icons.sd_storage, l10n.menuStorage, demo ? null : Routes.storage),
+          if (!demo) row(Icons.star_outline, l10n.favorites, Routes.favorites),
           row(Icons.desktop_windows_outlined, l10n.menuDevices, Routes.devices),
           // Required by the specification, moved here from the menu.
           row(Icons.shield_outlined, l10n.menuSecurity, Routes.security),

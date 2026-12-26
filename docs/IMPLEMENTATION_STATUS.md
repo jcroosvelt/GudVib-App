@@ -73,13 +73,32 @@ chaque message jusqu'à réception (30 jours au plus) puis l'efface ; l'historiq
 reste sur l'appareil. L'application interroge le serveur toutes les 4 secondes
 lorsqu'elle est ouverte.
 
+Options ajoutées le 26/12/2026 : émoticônes, réponse à un message, recherche dans
+une discussion, messages éphémères (24 h, 7 jours, 90 jours), thème par discussion,
+épinglage d’un message ou d’une discussion, favoris, suppression pour soi, effacement,
+export en texte (presse-papiers), blocage, gestion du stockage, langues français,
+anglais, espagnol et portugais. Épingles, favoris et thèmes restent sur l’appareil.
+Les traductions espagnole et portugaise n’ont pas été relues par un locuteur natif.
+
 **Pas encore fait :** réception en temps réel et notifications ; accusés de
-réception et de lecture ; « en train d'écrire » ; réponses, réactions, modification,
-suppression ; messages éphémères ; photos, fichiers et vocaux (R2) ; recherche.
-Limites : historique gardé dans le coffre de l'appareil (à remplacer par une base
-locale chiffrée) ; un arrêt au milieu d'une réception peut perdre le message en
-cours ; un nouvel appareil ne reçoit les messages qu'après que le correspondant a
+réception et de lecture ; « en train d’écrire » ; réactions et modification ; médias
+partagés ; photos, fichiers et vocaux ; réponse depuis une notification.
+Limites : historique gardé dans le coffre de l’appareil (à remplacer par une base
+locale chiffrée) ; un arrêt au milieu d’une réception peut perdre le message en
+cours ; un nouvel appareil ne reçoit les messages qu’après que le correspondant a
 écrit.
+
+## Demandes du propriétaire non commencées (26/12/2026)
+
+- Partage de position dans les discussions.
+- Galerie intégrée pour photos et vidéos (compressées, très lisibles) ; « fichier »
+  pour le reste, et photo ou vidéo envoyée comme fichier sans perte de qualité.
+- Vue des médias partagés d’une discussion ; favoris de médias.
+- Verrouillage de l’application et de discussions.
+- Listes de diffusion, reçues même sans être contact, refusables dans la confidentialité.
+- Profil ou statut au toucher d’une photo ; confidentialité des statuts ; voix dans un statut.
+- Directs audio et vidéo avec notification aux contacts.
+- Plusieurs comptes sans se déconnecter.
 
 ## Lots 6 à 12 : NON COMMENCÉS
 
@@ -91,9 +110,10 @@ cours ; un nouvel appareil ne reçoit les messages qu'après que le correspondan
 
 ## Statuts : choix du propriétaire (26/12/2026)
 
-Les statuts apparaissent en haut des Discussions et des Groupes, les groupes en
-publient aussi, et ils durent 2 heures au plus (le schéma prévoit encore 24 heures :
-à changer au Lot 7). Seuls les écrans de démonstration existent.
+Les statuts apparaissent en haut des Discussions et des Groupes, et les groupes en
+publient aussi. Un statut disparaît après 24 heures ; une vidéo de statut dure 5
+minutes au plus. Plus tard : statuts jusqu'à 7 jours avec un compte Premium. Seuls
+les écrans de démonstration existent.
 
 ## Médias : exigences du propriétaire (26/12/2026), NON COMMENCÉ
 

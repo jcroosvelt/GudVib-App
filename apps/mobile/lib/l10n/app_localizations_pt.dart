@@ -1,0 +1,590 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get tabChats => 'Conversas';
+
+  @override
+  String get tabGroups => 'Grupos';
+
+  @override
+  String get tabStories => 'Estados';
+
+  @override
+  String get tabCalls => 'Chamadas';
+
+  @override
+  String get chatsEmptyTitle => 'Sem conversas';
+
+  @override
+  String get chatsEmptyBody =>
+      'As mensagens cifradas de ponta a ponta ainda não estão disponíveis nesta versão.';
+
+  @override
+  String get groupsEmptyTitle => 'Sem grupos';
+
+  @override
+  String get groupsEmptyBody =>
+      'Os grupos ainda não estão disponíveis nesta versão.';
+
+  @override
+  String get storiesEmptyTitle => 'Sem estados';
+
+  @override
+  String get storiesEmptyBody =>
+      'Os estados ainda não estão disponíveis nesta versão.';
+
+  @override
+  String get callsEmptyTitle => 'Sem chamadas';
+
+  @override
+  String get callsEmptyBody =>
+      'As chamadas de áudio e vídeo ainda não estão disponíveis nesta versão.';
+
+  @override
+  String get menuOpen => 'Abrir o menu';
+
+  @override
+  String get menuProfile => 'O meu perfil';
+
+  @override
+  String get menuSettings => 'Definições';
+
+  @override
+  String get menuPrivacy => 'Privacidade';
+
+  @override
+  String get menuSecurity => 'Segurança';
+
+  @override
+  String get menuDevices => 'Dispositivos ligados';
+
+  @override
+  String get menuNotifications => 'Notificações';
+
+  @override
+  String get menuStorage => 'Armazenamento';
+
+  @override
+  String get menuHelp => 'Ajuda e suporte';
+
+  @override
+  String get menuReport => 'Denunciar';
+
+  @override
+  String get menuAbout => 'Sobre o GudVib';
+
+  @override
+  String get menuSignOut => 'Terminar sessão';
+
+  @override
+  String get comingSoon => 'Em breve';
+
+  @override
+  String get tagline => 'Boas vibrações, boas conversas.';
+
+  @override
+  String get aboutVersion => 'Versão da aplicação';
+
+  @override
+  String get aboutServer => 'Servidor';
+
+  @override
+  String get serverChecking => 'A verificar…';
+
+  @override
+  String get serverOk => 'Ligado. A sua versão está atualizada.';
+
+  @override
+  String get serverUpdateAvailable => 'Ligado. Há uma atualização disponível.';
+
+  @override
+  String get serverUpdateRequired =>
+      'Atualização obrigatória: esta versão já não é suportada.';
+
+  @override
+  String get serverNotConfigured => 'Não há servidor configurado nesta versão.';
+
+  @override
+  String get serverOffline => 'Servidor inacessível. Verifique a ligação.';
+
+  @override
+  String get serverError => 'O servidor devolveu um erro.';
+
+  @override
+  String get retry => 'Tentar de novo';
+
+  @override
+  String get licenses => 'Licenças de código aberto';
+
+  @override
+  String get notFoundTitle => 'Página não encontrada';
+
+  @override
+  String get backHome => 'Voltar ao início';
+
+  @override
+  String get demoBanner => 'Modo demo: conteúdo fictício, nada é enviado';
+
+  @override
+  String get myStatus => 'O meu estado';
+
+  @override
+  String get searchChats => 'Procurar uma conversa…';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get videoCall => 'Videochamada';
+
+  @override
+  String get audioCall => 'Chamada de voz';
+
+  @override
+  String get writeMessage => 'Escreva uma mensagem…';
+
+  @override
+  String get attach => 'Anexar um ficheiro';
+
+  @override
+  String get send => 'Enviar';
+
+  @override
+  String get createGroup => 'Criar um grupo';
+
+  @override
+  String get createGroupHint => 'Junte os seus';
+
+  @override
+  String get yourGroups => 'Os seus grupos';
+
+  @override
+  String get stayConnected => 'Mantenha-se ligado';
+
+  @override
+  String get stayConnectedBody => 'Ligue grátis a amigos e família';
+
+  @override
+  String get newCall => 'Nova chamada';
+
+  @override
+  String get recentCalls => 'Chamadas recentes';
+
+  @override
+  String get followers => 'Seguidores';
+
+  @override
+  String get following => 'A seguir';
+
+  @override
+  String get friends => 'Amigos';
+
+  @override
+  String get editProfile => 'Editar perfil';
+
+  @override
+  String get memberSince => 'Membro desde 1 de janeiro de 2026';
+
+  @override
+  String get account => 'Conta';
+
+  @override
+  String get appearance => 'Aspeto';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get manageProfile => 'Gerir as suas informações';
+
+  @override
+  String get premium => 'GudVib Premium';
+
+  @override
+  String get premiumHint => 'Mais possibilidades';
+
+  @override
+  String memberCount(int count) {
+    return '$count membros';
+  }
+
+  @override
+  String get continueWithGoogle => 'Continuar com o Google';
+
+  @override
+  String get noPhoneNumber => 'Não pedimos número de telefone.';
+
+  @override
+  String get signInNotConfigured =>
+      'O início de sessão ainda não está configurado nesta versão.';
+
+  @override
+  String get signInFailed => 'O início de sessão falhou. Tente de novo.';
+
+  @override
+  String get usernameTitle => 'Escolha um nome de utilizador';
+
+  @override
+  String get usernameIntro =>
+      'Os outros vão encontrá-lo com este nome, sem número de telefone.';
+
+  @override
+  String get usernameLabel => 'Nome de utilizador';
+
+  @override
+  String get displayNameLabel => 'Nome apresentado';
+
+  @override
+  String get usernameRules =>
+      '3 a 30 caracteres: letras sem acentos, algarismos, «_» e «.». Começa por uma letra.';
+
+  @override
+  String get usernameAvailable => 'Este nome está disponível.';
+
+  @override
+  String get usernameTaken => 'Este nome já está a ser usado.';
+
+  @override
+  String get usernameReserved => 'Este nome está reservado.';
+
+  @override
+  String get usernameInvalid =>
+      'Nome inválido: 3 a 30 letras sem acentos, algarismos, «_» ou «.», começando por uma letra.';
+
+  @override
+  String get continueLabel => 'Continuar';
+
+  @override
+  String get newMessage => 'Nova mensagem';
+
+  @override
+  String get searchPeople => 'Nome ou @utilizador';
+
+  @override
+  String get newGroup => 'Novo grupo';
+
+  @override
+  String get addContact => 'Adicionar por nome de utilizador';
+
+  @override
+  String get yourContacts => 'Os seus contactos';
+
+  @override
+  String get nobodyFound => 'Ninguém encontrado.';
+
+  @override
+  String get search => 'Procurar';
+
+  @override
+  String get camera => 'Câmara';
+
+  @override
+  String get emoji => 'Emojis';
+
+  @override
+  String get seeAll => 'Ver tudo';
+
+  @override
+  String get media => 'Multimédia';
+
+  @override
+  String get about => 'Sobre';
+
+  @override
+  String get noMedia => 'Sem ficheiros';
+
+  @override
+  String get changePhoto => 'Mudar a foto';
+
+  @override
+  String get more => 'Mais opções';
+
+  @override
+  String get pinned => 'Fixado';
+
+  @override
+  String get errorTooSoon => 'Demasiado cedo: tente mais tarde.';
+
+  @override
+  String get usernameChangeRule =>
+      'Pode mudar de nome de utilizador uma vez a cada 30 dias.';
+
+  @override
+  String get bio => 'Biografia';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get saved => 'Guardado';
+
+  @override
+  String get privacyDiscoverable => 'Quem me pode encontrar';
+
+  @override
+  String get privacyInvitable => 'Quem me pode convidar';
+
+  @override
+  String get privacyAvatar => 'Quem vê a minha foto';
+
+  @override
+  String get privacyBio => 'Quem vê a minha biografia';
+
+  @override
+  String get privacyPresence => 'Quem vê a minha presença';
+
+  @override
+  String get privacyStories => 'Quem vê os meus estados';
+
+  @override
+  String get privacyReadReceipts => 'Confirmações de leitura';
+
+  @override
+  String get privacyTyping => 'Indicador de escrita';
+
+  @override
+  String get audienceEveryone => 'Toda a gente';
+
+  @override
+  String get audienceContacts => 'Contactos';
+
+  @override
+  String get audienceNobody => 'Ninguém';
+
+  @override
+  String get blockedAccounts => 'Contas bloqueadas';
+
+  @override
+  String get noBlocked => 'Nenhuma conta bloqueada';
+
+  @override
+  String get block => 'Bloquear';
+
+  @override
+  String get unblock => 'Desbloquear';
+
+  @override
+  String get searchMinimum => 'Pelo menos 3 caracteres';
+
+  @override
+  String blockedDone(String username) {
+    return '@$username está bloqueado';
+  }
+
+  @override
+  String get displayNameRequired => 'Indique um nome.';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get disconnect => 'Desligar';
+
+  @override
+  String get disconnectQuestion =>
+      'Desligar este dispositivo? Terá de iniciar sessão de novo.';
+
+  @override
+  String get disconnectOthers => 'Desligar os outros dispositivos';
+
+  @override
+  String get disconnectOthersQuestion =>
+      'Desligar todos os outros dispositivos?';
+
+  @override
+  String get thisDevice => 'Este dispositivo';
+
+  @override
+  String get recentActivity => 'Atividade recente';
+
+  @override
+  String get eventSignedIn => 'Início de sessão';
+
+  @override
+  String get eventReused => 'Sessão terminada: token reutilizado';
+
+  @override
+  String get eventDeviceAdded => 'Novo dispositivo adicionado';
+
+  @override
+  String get eventDeviceRevoked => 'Dispositivo desligado';
+
+  @override
+  String lastActive(String date) {
+    return 'Última atividade: $date';
+  }
+
+  @override
+  String get write => 'Escrever';
+
+  @override
+  String get close => 'Fechar';
+
+  @override
+  String get peerNotReady =>
+      'Esta pessoa ainda não tem um dispositivo pronto para receber mensagens cifradas.';
+
+  @override
+  String get waitingToBeAdded =>
+      'Este dispositivo ainda não está na conversa. Será adicionado com a próxima mensagem da outra pessoa.';
+
+  @override
+  String get messageNotSent => 'Mensagem não enviada. Tente de novo.';
+
+  @override
+  String get safetyNumber => 'Número de segurança';
+
+  @override
+  String get safetyNumberHelp =>
+      'Compare estes algarismos com os da outra pessoa, de viva voz. Se forem iguais, ninguém se interpôs entre vocês.';
+
+  @override
+  String get safetyNumberLater =>
+      'Ficará disponível depois da primeira mensagem.';
+
+  @override
+  String get encryptionUnavailable =>
+      'A cifra não está disponível neste dispositivo: o envio de mensagens está desativado.';
+
+  @override
+  String encryptionNotice(String name) {
+    return 'Só você e $name podem ler estas mensagens. Nem o GudVib consegue.';
+  }
+
+  @override
+  String get learnMore => 'Saber mais';
+
+  @override
+  String get encryptionTitle => 'Cifra de ponta a ponta';
+
+  @override
+  String get encryptionWhatTitle => 'O que significa?';
+
+  @override
+  String encryptionWhat(String name) {
+    return 'Cada mensagem é trancada no seu dispositivo antes de sair. Só o dispositivo de $name a pode abrir, como uma carta num cofre de que só vocês têm a chave.';
+  }
+
+  @override
+  String get encryptionServerTitle => 'E o GudVib?';
+
+  @override
+  String get encryptionServer =>
+      'Os nossos servidores transportam a mensagem sem a poder ler e apagam-na depois de recebida. Sabem, no entanto, quem escreve a quem e quando.';
+
+  @override
+  String get encryptionCheckTitle => 'Verificar';
+
+  @override
+  String get encryptionCheck =>
+      'Compare o número de segurança (o cadeado em cima) com a outra pessoa: se for igual, ninguém se meteu entre vocês.';
+
+  @override
+  String get encryptionLimitsTitle => 'O que não protege';
+
+  @override
+  String encryptionLimits(String name) {
+    return '$name pode copiar ou partilhar as suas mensagens. Quem abrir o seu telefone pode lê-las. A versão web protege menos do que a aplicação.';
+  }
+
+  @override
+  String get timerOff => 'Desativadas';
+
+  @override
+  String get timerDay => '24 horas';
+
+  @override
+  String get timerWeek => '7 dias';
+
+  @override
+  String get timerQuarter => '90 dias';
+
+  @override
+  String get me => 'Eu';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get copied => 'Copiado';
+
+  @override
+  String get exportChat => 'Exportar conversa';
+
+  @override
+  String get exportWarning =>
+      'A conversa será copiada como texto sem cifra. Qualquer aplicação que leia a área de transferência poderá vê-la.';
+
+  @override
+  String get reply => 'Responder';
+
+  @override
+  String get addFavorite => 'Adicionar aos favoritos';
+
+  @override
+  String get removeFavorite => 'Remover dos favoritos';
+
+  @override
+  String get pin => 'Fixar';
+
+  @override
+  String get unpin => 'Desafixar';
+
+  @override
+  String get deleteForMe => 'Apagar para mim';
+
+  @override
+  String blockQuestion(String username) {
+    return 'Bloquear @$username? Nenhuma mensagem passará mais entre vocês.';
+  }
+
+  @override
+  String get disappearing => 'Mensagens temporárias';
+
+  @override
+  String get chatTheme => 'Tema da conversa';
+
+  @override
+  String get color => 'Cor';
+
+  @override
+  String get pinChat => 'Fixar conversa';
+
+  @override
+  String get unpinChat => 'Desafixar conversa';
+
+  @override
+  String get clearChat => 'Limpar conversa';
+
+  @override
+  String get clearChatQuestion =>
+      'Apagar todas as mensagens neste dispositivo? A outra pessoa mantém as dela.';
+
+  @override
+  String get messageUnavailable => 'Mensagem indisponível';
+
+  @override
+  String get favorites => 'Favoritos';
+
+  @override
+  String get noFavorites => 'Sem favoritos';
+
+  @override
+  String get noFavoritesBody =>
+      'Prima longamente uma conversa ou mensagem para a adicionar.';
+
+  @override
+  String get storageHint => 'Mensagens guardadas neste dispositivo.';
+
+  @override
+  String get systemLanguage => 'Idioma do sistema';
+}

@@ -112,6 +112,32 @@ void main() {
     ]);
   });
 
+  test('replies, the timer and local choices', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    await ann.send(chat, 'question ?');
+    await ben.sync();
+    final question = (await ben.conversations()).single.messages.single;
+
+    await ben.setTimer(chat, 86400);
+    await ben.send(chat, 'réponse', replyTo: question.id);
+    await ann.sync();
+    var mine = (await ann.conversations()).single;
+    // The other side follows the timer, and the reply points at my message.
+    expect(mine.timer, 86400);
+    expect(mine.message(mine.messages.last.replyTo)?.text, 'question ?');
+    expect(mine.messages.last.expiresAt, isNotNull);
+    expect(mine.messages.first.expiresAt, isNull);
+
+    await ann.edit(chat, (c) => c.messages.first.starred = true);
+    mine = (await ann.conversations()).single;
+    expect(mine.messages.first.starred, isTrue);
+    expect((await ann.sizes())[chat], greaterThan(0));
+    expect((await ben.conversations()).single.messages.first.starred, isFalse);
+  });
+
   test('nobody to receive: the message is not kept as sent', () async {
     final relay = FakeRelay();
     final ann = await person(relay, 'ann');

@@ -112,12 +112,26 @@ class ChatsController extends Notifier<ChatsState> {
   }
 
   /// Throws [AuthFailure] or [ChatFailure]; nothing is added then.
-  Future<void> send(String chatId, String text) async {
+  Future<void> send(String chatId, String text, {String? replyTo}) async {
     try {
-      await state.messaging!.send(chatId, text);
+      await state.messaging!.send(chatId, text, replyTo: replyTo);
     } finally {
       await _reload();
     }
+  }
+
+  /// A change that stays on this device.
+  Future<void> edit(
+    String chatId,
+    void Function(Conversation chat) change,
+  ) async {
+    await state.messaging?.edit(chatId, change);
+    await _reload();
+  }
+
+  Future<void> setTimer(String chatId, int seconds) async {
+    await state.messaging?.setTimer(chatId, seconds);
+    await _reload();
   }
 
   Future<void> markRead(String chatId) async {
