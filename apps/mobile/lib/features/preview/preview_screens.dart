@@ -8,90 +8,153 @@ import '../../core/widgets/avatar.dart';
 import '../../core/widgets/coming_soon.dart';
 import '../../demo/demo_data.dart';
 
-/// Attachment choices of a conversation: a floating panel of round coloured
-/// buttons above the composer, as in the messengers people know.
+/// Attachment tray of a conversation: the recent photos first, then the other
+/// kinds of content, in GudVib's colours.
 Future<void> showAttachSheet(BuildContext context) async {
-  final screen = await showModalBottomSheet<Object>(
+  final choice = await showModalBottomSheet<Object>(
     context: context,
     backgroundColor: Colors.transparent,
-    builder: (context) {
-      Widget choice(IconData icon, String label, Color color, Object value) =>
-          InkWell(
-            borderRadius: BorderRadius.circular(Spacing.m),
-            onTap: () => Navigator.pop(context, value),
-            child: SizedBox(
-              width: 88,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: color,
-                    foregroundColor: Colors.white,
-                    child: Icon(icon, size: 28),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(label, style: const TextStyle(fontSize: 13)),
-                ],
+    builder: (context) => const _AttachTray(),
+  );
+  if (!context.mounted) return;
+  if (choice is Widget) {
+    openPreview(context, choice);
+  } else if (choice != null) {
+    comingSoon(context);
+  }
+}
+
+class _AttachTray extends StatelessWidget {
+  const _AttachTray();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    void pick(Object value) => Navigator.pop(context, value);
+    Widget tile(
+      IconData icon,
+      String label,
+      List<Color> colors,
+      Object value,
+    ) => Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        child: Material(
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: colors,
               ),
             ),
-          );
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 0, 10, 76),
-          child: Material(
-            color: Theme.of(context).colorScheme.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(24),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 14,
-                runSpacing: 18,
-                children: [
-                  choice(
-                    Icons.insert_drive_file,
-                    'Document',
-                    const Color(0xFF7F66FF),
-                    const DocumentPreview(),
-                  ),
-                  choice(
-                    Icons.photo_camera,
-                    'Caméra',
-                    const Color(0xFFE5386D),
-                    false,
-                  ),
-                  choice(
-                    Icons.photo_library,
-                    'Galerie',
-                    const Color(0xFFB455E0),
-                    const GalleryPreview(),
-                  ),
-                  choice(
-                    Icons.headphones,
-                    'Audio',
-                    const Color(0xFFF96533),
-                    false,
-                  ),
-                  choice(
-                    Icons.location_on,
-                    'Position',
-                    const Color(0xFF1FA855),
-                    const LocationPreview(),
-                  ),
-                ],
+            child: InkWell(
+              onTap: () => pick(value),
+              child: SizedBox(
+                height: 84,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, color: Colors.white, size: 28),
+                    const SizedBox(height: 6),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      );
-    },
-  );
-  if (!context.mounted) return;
-  if (screen is Widget) {
-    openPreview(context, screen);
-  } else if (screen != null) {
-    comingSoon(context);
+      ),
+    );
+    return Material(
+      color: scheme.surfaceContainerLowest,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(11, 16, 11, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Partager',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => pick(const GalleryPreview()),
+                      child: const Text('Toute la galerie'),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: 92,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  itemCount: 6,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (context, i) => ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: InkWell(
+                      onTap: () => pick(false),
+                      child: Image.asset(
+                        i.isEven
+                            ? 'assets/demo/beach.jpg'
+                            : 'assets/demo/sunset.jpg',
+                        width: 92,
+                        fit: BoxFit.cover,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  tile(Icons.photo_camera, 'Caméra', const [
+                    Color(0xFF0B3FE0),
+                    Color(0xFF2F6BFF),
+                  ], false),
+                  tile(Icons.description, 'Document', const [
+                    Color(0xFF5B2FD6),
+                    Color(0xFF8B5CF6),
+                  ], const DocumentPreview()),
+                  tile(Icons.graphic_eq, 'Audio', const [
+                    Color(0xFFE8740C),
+                    Color(0xFFFFA62B),
+                  ], false),
+                  tile(Icons.near_me, 'Position', const [
+                    Color(0xFF0593A8),
+                    Color(0xFF12C2D6),
+                  ], const LocationPreview()),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -141,7 +204,7 @@ class GalleryPreview extends StatelessWidget {
         child: FilledButton.icon(
           onPressed: () => comingSoon(context),
           icon: const Icon(Icons.send),
-          label: const Text('Envoyer (compressé, haute qualité)'),
+          label: const Text('Envoyer (100 Mo au plus, 250 Mo en Premium)'),
         ),
       ),
     ),
@@ -266,8 +329,10 @@ class _BroadcastPreviewState extends State<BroadcastPreview> {
       children: [
         const ListTile(
           subtitle: Text(
-            'Chacun reçoit le message en privé, même sans vous avoir en '
-            'contact, sauf s’il a refusé les diffusions.',
+            'Chacun reçoit le message en privé. Jusqu’à 200 contacts qui vous '
+            'ont aussi dans les leurs. Avec GudVib Premium : sans limite, '
+            'même les personnes qui ne vous ont pas en contact (sauf si elles '
+            'refusent les diffusions).',
           ),
         ),
         for (final contact in Demo.contacts)
@@ -310,7 +375,11 @@ class _StoryComposerPreviewState extends State<StoryComposerPreview> {
       children: [
         for (final (icon, label, hint) in const [
           (Icons.text_fields, 'Texte', ''),
-          (Icons.photo_library, 'Photo ou vidéo', 'Vidéo de 5 minutes au plus'),
+          (
+            Icons.photo_library,
+            'Photo ou vidéo',
+            '5 minutes au plus ; 100 Mo (250 Mo en Premium)',
+          ),
           (Icons.mic, 'Voix', ''),
         ])
           ListTile(

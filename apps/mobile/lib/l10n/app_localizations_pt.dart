@@ -534,7 +534,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get removeFavorite => 'Remover dos favoritos';
 
   @override
-  String get pin => 'PIN (6 a 8 algarismos)';
+  String get pin => 'Código de 4 algarismos';
 
   @override
   String get unpin => 'Desafixar';
@@ -614,7 +614,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get choosePin => 'Escolha um PIN';
 
   @override
-  String get pinTooShort => 'Pelo menos 6 algarismos.';
+  String get pinTooShort => 'São precisos 4 algarismos.';
 
   @override
   String get pinDifferent => 'Os dois PIN são diferentes.';
@@ -652,4 +652,31 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lockedChat => 'Conversa bloqueada';
+
+  @override
+  String get biometric => 'Impressão digital ou Face ID';
+
+  @override
+  String get twoFactor => 'Verificação em duas etapas';
+
+  @override
+  String get twoFactorWhy =>
+      'Este código será pedido se mudar de telefone ou reinstalar a aplicação.';
+
+  @override
+  String get twoFactorEnter =>
+      'Introduza o código de verificação da sua conta.';
+
+  @override
+  String get pinLockedServer => 'Demasiadas tentativas. Tente mais tarde.';
+
+  @override
+  String get pinResetPending =>
+      'Código esquecido: será removido 7 dias após o pedido, se nenhum dos seus dispositivos se ligar entretanto. Volte nessa altura.';
+
+  @override
+  String get currentPin => 'Código atual';
+
+  @override
+  String get newPin => 'Código novo';
 }

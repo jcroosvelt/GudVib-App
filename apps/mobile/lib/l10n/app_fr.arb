@@ -206,7 +206,7 @@
   "reply": "Répondre",
   "addFavorite": "Ajouter aux favoris",
   "removeFavorite": "Retirer des favoris",
-  "pin": "Code (6 à 8 chiffres)",
+  "pin": "Code à 4 chiffres",
   "unpin": "Désépingler",
   "deleteForMe": "Supprimer pour moi",
   "blockQuestion": "Bloquer @{username} ? Plus aucun message ne passera entre vous.",
@@ -238,7 +238,7 @@
   "appLock": "Verrouillage de l’application",
   "pinAgain": "Encore une fois",
   "choosePin": "Choisir un code",
-  "pinTooShort": "Au moins 6 chiffres.",
+  "pinTooShort": "Il faut 4 chiffres.",
   "pinDifferent": "Les deux codes diffèrent.",
   "pinWrong": "Code incorrect.",
   "pinWait": "Trop d’essais : attendez 30 secondes.",
@@ -250,5 +250,13 @@
   "eraseAll": "Tout effacer",
   "lockChat": "Verrouiller la discussion",
   "unlockChat": "Retirer le verrou",
-  "lockedChat": "Discussion verrouillée"
+  "lockedChat": "Discussion verrouillée",
+  "biometric": "Empreinte ou Face ID",
+  "twoFactor": "Vérification en deux étapes",
+  "twoFactorWhy": "Ce code vous sera demandé si vous changez de téléphone ou réinstallez l’application.",
+  "twoFactorEnter": "Saisissez le code de vérification de votre compte.",
+  "pinLockedServer": "Trop d’essais. Réessayez plus tard.",
+  "pinResetPending": "Code oublié : il sera retiré 7 jours après votre demande, si aucun de vos appareils ne se connecte d’ici là. Revenez alors.",
+  "currentPin": "Code actuel",
+  "newPin": "Nouveau code"
 }

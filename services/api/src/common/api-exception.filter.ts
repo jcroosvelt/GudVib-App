@@ -29,11 +29,19 @@ export class ApiExceptionFilter implements ExceptionFilter {
       const name = exception instanceof Error ? exception.name : typeof exception;
       this.logger.error(`Unhandled ${name} (${status})`);
     }
-    const body: ApiError = { error: { status, code: CODES[status] ?? 'internal_error' } };
+    const code = reasonOf(exception) ?? CODES[status] ?? 'internal_error';
+    const body: ApiError = { error: { status, code } };
     const details = validationDetails(exception);
     if (details) body.error.details = details;
     response.status(status).json(body);
   }
+}
+
+/** A finer code that our own exceptions may carry. */
+function reasonOf(exception: unknown): string | undefined {
+  if (!(exception instanceof HttpException)) return undefined;
+  const reason = (exception.getResponse() as { reason?: unknown }).reason;
+  return typeof reason === 'string' ? reason : undefined;
 }
 
 function statusOf(exception: unknown): number {

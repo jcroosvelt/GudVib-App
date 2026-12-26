@@ -1086,7 +1086,7 @@ abstract class AppLocalizations {
   /// No description provided for @pin.
   ///
   /// In fr, this message translates to:
-  /// **'Code (6 à 8 chiffres)'**
+  /// **'Code à 4 chiffres'**
   String get pin;
 
   /// No description provided for @unpin.
@@ -1236,7 +1236,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinTooShort.
   ///
   /// In fr, this message translates to:
-  /// **'Au moins 6 chiffres.'**
+  /// **'Il faut 4 chiffres.'**
   String get pinTooShort;
 
   /// No description provided for @pinDifferent.
@@ -1310,6 +1310,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Discussion verrouillée'**
   String get lockedChat;
+
+  /// No description provided for @biometric.
+  ///
+  /// In fr, this message translates to:
+  /// **'Empreinte ou Face ID'**
+  String get biometric;
+
+  /// No description provided for @twoFactor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification en deux étapes'**
+  String get twoFactor;
+
+  /// No description provided for @twoFactorWhy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code vous sera demandé si vous changez de téléphone ou réinstallez l’application.'**
+  String get twoFactorWhy;
+
+  /// No description provided for @twoFactorEnter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le code de vérification de votre compte.'**
+  String get twoFactorEnter;
+
+  /// No description provided for @pinLockedServer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d’essais. Réessayez plus tard.'**
+  String get pinLockedServer;
+
+  /// No description provided for @pinResetPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code oublié : il sera retiré 7 jours après votre demande, si aucun de vos appareils ne se connecte d’ici là. Revenez alors.'**
+  String get pinResetPending;
+
+  /// No description provided for @currentPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code actuel'**
+  String get currentPin;
+
+  /// No description provided for @newPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau code'**
+  String get newPin;
 }
 
 class _AppLocalizationsDelegate

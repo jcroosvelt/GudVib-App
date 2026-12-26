@@ -2,6 +2,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Voice messages: asked when the microphone is first used. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="GudVib"
         android:allowBackup="false"

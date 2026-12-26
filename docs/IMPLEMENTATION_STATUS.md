@@ -99,7 +99,8 @@ cours ; un nouvel appareil ne reçoit les messages qu’après que le correspond
 
 Architecture : [UPCOMING_FEATURES](architecture/UPCOMING_FEATURES.md). Écrans en mode
 démo seulement : galerie, document, position, médias partagés, diffusion, création
-de statut, direct (liste sous les statuts), comptes multiples ; menu de pièces jointes et barre de saisie proches de WhatsApp. Fait pour de vrai : verrouillage par code de
+de statut, direct (liste sous les statuts), comptes multiples ; menu de pièces jointes et barre de saisie proches de WhatsApp. Fait pour de vrai (sans essai sur téléphone ni revue indépendante) : vérification en deux
+étapes (lot 3, migration 0008), vocaux sans limite, verrouillage par code ou biométrie de
 l’application et de discussions, profil au toucher d’une photo dans la liste.
 
 ## Lots 6 à 12 : NON COMMENCÉS

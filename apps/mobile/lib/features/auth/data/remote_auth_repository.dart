@@ -5,6 +5,7 @@ import 'session_store.dart';
 
 const _refreshKey = 'gudvib.refresh';
 const _deviceKey = 'gudvib.device';
+const _secretKey = 'gudvib.device_secret';
 
 /// Sign-in against the GudVib API.
 class RemoteAuthRepository implements AuthRepository {
@@ -27,6 +28,9 @@ class RemoteAuthRepository implements AuthRepository {
   String? _accessToken;
   Future<AuthSession?>? _refreshing;
 
+  /// Kept in memory while the code is asked, so Google is not asked again.
+  String? _idToken;
+
   @override
   bool get isConfigured => api != null && google.isSupported;
 
@@ -37,16 +41,43 @@ class RemoteAuthRepository implements AuthRepository {
   Future<AuthSession?> restore() => _refresh();
 
   @override
-  Future<AuthSession> signInWithGoogle() async {
-    final idToken = await google.idToken();
+  Future<AuthSession> signInWithGoogle({
+    String? pin,
+    bool forgotPin = false,
+  }) async {
+    final retry = pin != null || forgotPin;
+    final idToken = retry && _idToken != null
+        ? _idToken!
+        : await google.idToken();
+    _idToken = idToken;
     final deviceId = await store.read(_deviceKey);
+    final secret = await store.read(_secretKey);
     final body = await _guard(
       () => client.postJson(
         'auth/google',
-        body: {'idToken': idToken, 'platform': platform, 'deviceId': ?deviceId},
+        body: {
+          'idToken': idToken,
+          'platform': platform,
+          'deviceId': ?deviceId,
+          'deviceSecret': ?secret,
+          'pin': ?pin,
+          if (forgotPin) 'forgotPin': true,
+        },
       ),
     );
+    _idToken = null;
     return _keep(body);
+  }
+
+  @override
+  Future<void> setPin(String pin, {String? currentPin}) async {
+    await authorised(
+      (token) => client.putJson(
+        'me/pin',
+        token: token,
+        body: {'pin': pin, 'currentPin': ?currentPin},
+      ),
+    );
   }
 
   @override
@@ -120,6 +151,8 @@ class RemoteAuthRepository implements AuthRepository {
     _accessToken = access;
     await store.write(_refreshKey, refresh);
     await store.write(_deviceKey, device);
+    final secret = body['deviceSecret'];
+    if (secret is String) await store.write(_secretKey, secret);
     final profile = body['profile'];
     final suggested = body['suggestedName'];
     return AuthSession(
@@ -127,6 +160,7 @@ class RemoteAuthRepository implements AuthRepository {
           ? Account.fromJson(profile)
           : null,
       suggestedName: suggested is String ? suggested : null,
+      needsPin: body['hasPin'] == false,
     );
   }
 
@@ -154,6 +188,11 @@ class RemoteAuthRepository implements AuthRepository {
       throw AuthFailure(AuthFailureReason.offline);
     } on ApiFailure catch (error) {
       throw AuthFailure(switch (error.statusCode) {
+        _ when error.code == 'pin_required' => AuthFailureReason.pinRequired,
+        _ when error.code == 'pin_wrong' => AuthFailureReason.pinWrong,
+        _ when error.code == 'pin_locked' => AuthFailureReason.pinLocked,
+        _ when error.code == 'pin_reset_pending' =>
+          AuthFailureReason.pinResetPending,
         409 => AuthFailureReason.usernameTaken,
         429 => AuthFailureReason.tooManyRequests,
         503 => AuthFailureReason.notConfigured,

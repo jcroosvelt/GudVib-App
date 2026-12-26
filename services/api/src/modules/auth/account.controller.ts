@@ -1,8 +1,25 @@
-import { Body, Controller, Get, Inject, Param, Post, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Auth, AuthGuard } from './auth.guard.js';
-import { AvailabilityResponse, CreateProfileBody, MeResponse, Profile } from './dto.js';
+import { AvailabilityResponse, CreateProfileBody, MeResponse, PinBody, Profile } from './dto.js';
+import { PinService } from './pin.service.js';
 import { ProfileService } from './profile.service.js';
 import type { AccessClaims } from './token.service.js';
 
@@ -11,7 +28,19 @@ import type { AccessClaims } from './token.service.js';
 @UseGuards(AuthGuard)
 @Controller()
 export class AccountController {
-  constructor(@Inject(ProfileService) private readonly profiles: ProfileService) {}
+  constructor(
+    @Inject(ProfileService) private readonly profiles: ProfileService,
+    @Inject(PinService) private readonly pins: PinService,
+  ) {}
+
+  /** Chooses or changes the two-factor code. */
+  @Put('me/pin')
+  @HttpCode(204)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiNoContentResponse()
+  setPin(@Auth() auth: AccessClaims, @Body() body: PinBody): Promise<void> {
+    return this.pins.set(auth.userId, body.pin, body.currentPin);
+  }
 
   @Get('me')
   @ApiOkResponse({ type: MeResponse })

@@ -164,7 +164,7 @@
   "reply": "Responder",
   "addFavorite": "Añadir a favoritos",
   "removeFavorite": "Quitar de favoritos",
-  "pin": "PIN (6 a 8 cifras)",
+  "pin": "Código de 4 cifras",
   "unpin": "Desfijar",
   "deleteForMe": "Eliminar para mí",
   "blockQuestion": "¿Bloquear a @{username}? No pasará ningún mensaje más entre ustedes.",
@@ -189,7 +189,7 @@
   "appLock": "Bloqueo de la aplicación",
   "pinAgain": "Otra vez",
   "choosePin": "Elige un PIN",
-  "pinTooShort": "Al menos 6 cifras.",
+  "pinTooShort": "Se necesitan 4 cifras.",
   "pinDifferent": "Los dos PIN no coinciden.",
   "pinWrong": "PIN incorrecto.",
   "pinWait": "Demasiados intentos: espera 30 segundos.",
@@ -201,5 +201,13 @@
   "eraseAll": "Borrar todo",
   "lockChat": "Bloquear chat",
   "unlockChat": "Quitar bloqueo del chat",
-  "lockedChat": "Chat bloqueado"
+  "lockedChat": "Chat bloqueado",
+  "biometric": "Huella o Face ID",
+  "twoFactor": "Verificación en dos pasos",
+  "twoFactorWhy": "Se pedirá este código si cambias de teléfono o reinstalas la aplicación.",
+  "twoFactorEnter": "Introduce el código de verificación de tu cuenta.",
+  "pinLockedServer": "Demasiados intentos. Vuelve a intentarlo más tarde.",
+  "pinResetPending": "Código olvidado: se quitará 7 días después de tu solicitud si ninguno de tus dispositivos se conecta entretanto. Vuelve entonces.",
+  "currentPin": "Código actual",
+  "newPin": "Código nuevo"
 }

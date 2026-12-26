@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:gudvib/core/storage/blob_store.dart';
 import 'package:gudvib/features/auth/data/auth_repository.dart';
 import 'package:gudvib/features/auth/data/google_token_source.dart';
 import 'package:gudvib/features/auth/data/session_store.dart';
@@ -13,7 +16,12 @@ class SignedInRepository implements AuthRepository {
   );
 
   @override
-  Future<AuthSession> signInWithGoogle() => throw UnimplementedError();
+  Future<AuthSession> signInWithGoogle({String? pin, bool forgotPin = false}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> setPin(String pin, {String? currentPin}) =>
+      throw UnimplementedError();
 
   @override
   Future<UsernameStatus> checkUsername(String username) =>
@@ -46,6 +54,19 @@ class MemoryStore implements SessionStore {
 
   @override
   Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
+class MemoryBlobs implements BlobStore {
+  final values = <String, Uint8List>{};
+
+  @override
+  Future<void> put(String key, Uint8List bytes) async => values[key] = bytes;
+
+  @override
+  Future<Uint8List?> get(String key) async => values[key];
 
   @override
   Future<void> delete(String key) async => values.remove(key);

@@ -71,9 +71,11 @@ class Voice {
       '🎤 ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 }
 
-/// Longest voice note, and its largest size.
-const maxVoiceSeconds = 120;
-const maxVoiceBytes = 370000;
+/// A voice note has no length limit: it travels in as many encrypted parts as
+/// it needs. These bounds only protect the receiving device (600 parts are
+/// more than a day of speech).
+const voicePartBytes = 360000;
+const maxVoiceParts = 600;
 const voiceTypes = ['audio/webm', 'audio/mp4'];
 
 class Conversation {

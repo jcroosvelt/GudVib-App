@@ -11,9 +11,12 @@ class ApiUnreachable implements Exception {}
 
 /// The server answered with an error or an unreadable body.
 class ApiFailure implements Exception {
-  ApiFailure(this.statusCode);
+  ApiFailure(this.statusCode, [this.code]);
 
   final int statusCode;
+
+  /// The server's short reason, such as `pin_wrong`.
+  final String? code;
 }
 
 class ApiClient {
@@ -37,7 +40,8 @@ class ApiClient {
     String path, {
     Map<String, Object?>? body,
     String? token,
-  }) => _send('POST', path, body: body, token: token);
+    Duration? timeout,
+  }) => _send('POST', path, body: body, token: token, timeout: timeout);
 
   Future<Map<String, Object?>> patchJson(
     String path, {
@@ -54,13 +58,25 @@ class ApiClient {
   Future<Map<String, Object?>> deleteJson(String path, {String? token}) =>
       _send('DELETE', path, token: token);
 
+  static String? _code(String body) {
+    try {
+      final Object? decoded = jsonDecode(body);
+      if (decoded case {'error': {'code': final String code}}) return code;
+    } on FormatException {
+      // No readable reason.
+    }
+    return null;
+  }
+
   Future<Map<String, Object?>> _send(
     String method,
     String path, {
     Map<String, String>? query,
     Map<String, Object?>? body,
     String? token,
+    Duration? timeout,
   }) async {
+    final limit = timeout ?? this.timeout;
     final prefix = baseUrl.path.replaceFirst(RegExp(r'/$'), '');
     final request = http.Request(
       method,
@@ -75,8 +91,8 @@ class ApiClient {
     final http.Response response;
     try {
       response = await http.Response.fromStream(
-        await _http.send(request).timeout(timeout),
-      ).timeout(timeout);
+        await _http.send(request).timeout(limit),
+      ).timeout(limit);
     } on TimeoutException {
       throw ApiUnreachable();
     } on http.ClientException {
@@ -84,7 +100,7 @@ class ApiClient {
     }
     if (response.statusCode == 204) return const {};
     if (response.statusCode != 200 && response.statusCode != 201) {
-      throw ApiFailure(response.statusCode);
+      throw ApiFailure(response.statusCode, _code(response.body));
     }
     try {
       final Object? decoded = jsonDecode(response.body);

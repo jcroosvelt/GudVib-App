@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
+import '../../../core/widgets/premium_badge.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../core/widgets/coming_soon.dart';
 import '../../../demo/demo_data.dart';
@@ -94,7 +95,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
           for (final contact in contacts)
             ListTile(
               leading: Avatar(contact.name),
-              title: Text(
+              title: PremiumName(
                 contact.name,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),

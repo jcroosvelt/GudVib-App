@@ -8,7 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../auth/auth_controller.dart';
 import 'app_lock.dart';
 
-/// Six to eight digits, typed hidden.
+/// Four digits, typed hidden. The fourth one submits.
 class PinField extends StatelessWidget {
   const PinField({
     super.key,
@@ -31,9 +31,14 @@ class PinField extends StatelessWidget {
     keyboardType: TextInputType.number,
     inputFormatters: [
       FilteringTextInputFormatter.digitsOnly,
-      LengthLimitingTextInputFormatter(8),
+      LengthLimitingTextInputFormatter(pinLength),
     ],
+    textAlign: TextAlign.center,
+    style: const TextStyle(fontSize: 28, letterSpacing: 12),
     decoration: InputDecoration(labelText: label, errorText: error),
+    onChanged: (value) {
+      if (value.length == pinLength) onSubmitted?.call(value);
+    },
     onSubmitted: onSubmitted,
   );
 }
@@ -41,6 +46,10 @@ class PinField extends StatelessWidget {
 /// Asks for the PIN, to open a locked conversation or change the lock.
 Future<bool> askPin(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
+  if (await ref.read(lockProvider.notifier).confirmBiometric(l10n.unlock)) {
+    return true;
+  }
+  if (!context.mounted) return false;
   final input = TextEditingController();
   String? error;
   final ok = await showDialog<bool>(
@@ -91,9 +100,10 @@ Future<bool> choosePin(BuildContext context, WidgetRef ref) async {
     builder: (context) => StatefulBuilder(
       builder: (context, setState) {
         Future<void> submit() async {
-          if (first.text.length < 6) {
+          if (first.text.length != pinLength) {
             return setState(() => error = l10n.pinTooShort);
           }
+          if (second.text.length < pinLength) return;
           if (first.text != second.text) {
             return setState(() => error = l10n.pinDifferent);
           }
@@ -143,6 +153,20 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   var _forgot = false;
 
   @override
+  void initState() {
+    super.initState();
+    // Offered at once when the phone has it.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _biometric());
+  }
+
+  Future<void> _biometric() async {
+    if (!mounted) return;
+    await ref
+        .read(lockProvider.notifier)
+        .unlockWithBiometrics(AppLocalizations.of(context).unlock);
+  }
+
+  @override
   void dispose() {
     _input.dispose();
     super.dispose();
@@ -187,6 +211,13 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                 ),
                 const SizedBox(height: Spacing.m),
                 FilledButton(onPressed: _submit, child: Text(l10n.unlock)),
+                if (ref.watch(lockProvider).biometric)
+                  IconButton(
+                    iconSize: 56,
+                    tooltip: l10n.biometric,
+                    icon: const Icon(Icons.fingerprint),
+                    onPressed: _biometric,
+                  ),
                 if (_forgot) ...[
                   const SizedBox(height: Spacing.m),
                   Text(l10n.forgotPinWarning, textAlign: TextAlign.center),

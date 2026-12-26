@@ -10,6 +10,7 @@ import '../features/account/people_screen.dart';
 import '../features/account/privacy_screen.dart';
 import '../features/account/security_screen.dart';
 import '../features/auth/auth_controller.dart';
+import '../features/auth/presentation/pin_screen.dart';
 import '../features/auth/presentation/username_screen.dart';
 import '../features/auth/presentation/welcome_screen.dart';
 import '../features/calls/presentation/calls_screen.dart';
@@ -39,6 +40,7 @@ abstract final class Routes {
   static const splash = '/splash';
   static const welcome = '/welcome';
   static const username = '/username';
+  static const pin = '/pin';
   static const editProfile = '/profile/edit';
   static const privacy = '/privacy';
   static const people = '/people';
@@ -68,14 +70,23 @@ final routerProvider = Provider<GoRouter>((ref) {
         AuthLoading() => Routes.splash,
         SignedOut() => Routes.welcome,
         NeedsUsername() => Routes.username,
+        NeedsPin() || NeedsNewPin() => Routes.pin,
         SignedIn() => null,
       };
       if (gate == null) {
-        const gates = [Routes.splash, Routes.welcome, Routes.username];
+        const gates = [
+          Routes.splash,
+          Routes.welcome,
+          Routes.username,
+          Routes.pin,
+        ];
         return gates.contains(here) ? Routes.chats : null;
       }
-      // Signing in keeps the welcome screen, with its spinner.
-      if (gate == Routes.splash && here == Routes.welcome) return null;
+      // Signing in keeps the screen it started from, with its spinner.
+      if (gate == Routes.splash &&
+          (here == Routes.welcome || here == Routes.pin)) {
+        return null;
+      }
       return here == gate ? null : gate;
     },
     errorBuilder: (context, state) => const _NotFoundScreen(),
@@ -94,6 +105,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.username,
         builder: (context, state) => const UsernameScreen(),
       ),
+      GoRoute(path: Routes.pin, builder: (context, state) => const PinScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             HomeShell(navigationShell: navigationShell),

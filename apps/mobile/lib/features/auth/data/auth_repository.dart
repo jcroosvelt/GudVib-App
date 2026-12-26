@@ -5,6 +5,10 @@ enum AuthFailureReason {
   notConfigured,
   usernameTaken,
   tooManyRequests,
+  pinRequired,
+  pinWrong,
+  pinLocked,
+  pinResetPending,
   server,
 }
 
@@ -40,7 +44,10 @@ class Account {
 
 /// A signed-in session; [account] is null until a username has been chosen.
 class AuthSession {
-  const AuthSession({this.account, this.suggestedName});
+  const AuthSession({this.account, this.suggestedName, this.needsPin = false});
+
+  /// The account has not chosen its two-factor code yet.
+  final bool needsPin;
 
   final Account? account;
   final String? suggestedName;
@@ -55,7 +62,12 @@ abstract interface class AuthRepository {
   /// Session kept from an earlier launch, or null.
   Future<AuthSession?> restore();
 
-  Future<AuthSession> signInWithGoogle();
+  /// On a new installation the account's code is asked: [pin] answers, and
+  /// [forgotPin] asks for its delayed removal.
+  Future<AuthSession> signInWithGoogle({String? pin, bool forgotPin = false});
+
+  /// Chooses the two-factor code; changing it needs [currentPin].
+  Future<void> setPin(String pin, {String? currentPin});
 
   Future<UsernameStatus> checkUsername(String username);
 

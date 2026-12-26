@@ -7,6 +7,7 @@ import '../auth/data/auth_repository.dart';
 import '../auth/data/session_store.dart';
 import 'data/chat_models.dart';
 import 'data/messaging.dart';
+import '../../core/storage/blob_store.dart';
 
 /// How often new messages are asked for while the app is open.
 const _every = Duration(seconds: 4);
@@ -59,6 +60,7 @@ class ChatsController extends Notifier<ChatsState> {
         session: keys.session,
         mls: mls,
         store: const SecureSessionStore(),
+        blobs: deviceBlobs(const SecureSessionStore()),
       );
       state = ChatsState(
         messaging: messaging,

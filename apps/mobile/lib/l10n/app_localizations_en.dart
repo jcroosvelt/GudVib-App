@@ -530,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeFavorite => 'Remove from favourites';
 
   @override
-  String get pin => 'PIN (6 to 8 digits)';
+  String get pin => '4-digit code';
 
   @override
   String get unpin => 'Unpin';
@@ -608,7 +608,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get choosePin => 'Choose a PIN';
 
   @override
-  String get pinTooShort => 'At least 6 digits.';
+  String get pinTooShort => '4 digits are needed.';
 
   @override
   String get pinDifferent => 'The two PINs differ.';
@@ -646,4 +646,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockedChat => 'Locked chat';
+
+  @override
+  String get biometric => 'Fingerprint or Face ID';
+
+  @override
+  String get twoFactor => 'Two-step verification';
+
+  @override
+  String get twoFactorWhy =>
+      'This code will be asked if you change phone or reinstall the app.';
+
+  @override
+  String get twoFactorEnter => 'Enter your account’s verification code.';
+
+  @override
+  String get pinLockedServer => 'Too many tries. Try again later.';
+
+  @override
+  String get pinResetPending =>
+      'Forgotten code: it will be removed 7 days after your request, if none of your devices connects meanwhile. Come back then.';
+
+  @override
+  String get currentPin => 'Current code';
+
+  @override
+  String get newPin => 'New code';
 }

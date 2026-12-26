@@ -10,6 +10,7 @@ import { AuthController } from './modules/auth/auth.controller.js';
 import { AuthGuard } from './modules/auth/auth.guard.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from './modules/auth/google-verifier.js';
+import { PinService } from './modules/auth/pin.service.js';
 import { ProfileService } from './modules/auth/profile.service.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { DevicesController } from './modules/devices/devices.controller.js';
@@ -53,6 +54,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     TokenService,
     AuthService,
     ProfileService,
+    PinService,
     PrivacyService,
     DirectoryService,
     DevicesService,

@@ -178,6 +178,7 @@ erDiagram
 | revoked_at | timestamp with time zone | oui |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | updated_at | timestamp with time zone | non | `now()` |  |
+| secret_hash | bytea | oui |  |  |
 
 ### device_sessions
 
@@ -231,6 +232,11 @@ erDiagram
 | encrypted_payload | bytea | oui |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | updated_at | timestamp with time zone | non | `now()` |  |
+| salt | bytea | oui |  |  |
+| failures | integer | non | `0` |  |
+| lockouts | integer | non | `0` |  |
+| locked_until | timestamp with time zone | oui |  |  |
+| reset_after | timestamp with time zone | oui |  |  |
 
 ### chats
 

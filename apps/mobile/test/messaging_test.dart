@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/core/storage/blob_store.dart';
 import 'package:gudvib/core/crypto/crypto_engine.dart';
 import 'package:gudvib/core/network/api_client.dart';
 import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
@@ -37,7 +38,12 @@ void main() {
     await session.signInWithGoogle();
     final keys = DeviceKeys(session: session, engine: engine, store: store);
     final mls = await keys.ensurePublished();
-    return Messaging(session: session, mls: mls!, store: store);
+    return Messaging(
+      session: session,
+      mls: mls!,
+      store: store,
+      blobs: SealedBlobs(MemoryBlobs(), store),
+    );
   }
 
   test('two people exchange messages the server cannot read', () async {
@@ -153,6 +159,21 @@ void main() {
 
     await ben.edit(chat, (c) => c.messages.clear());
     expect(await ben.voice(message), isNull);
+  });
+
+  test('a long voice note travels in parts and is one message', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    // Half an hour of speech.
+    final sound = List.generate(voicePartBytes * 3 + 1234, (i) => i % 253);
+    await ann.sendVoice(chat, Voice(sound, 'audio/mp4', 1800));
+    await ben.sync();
+    final message = (await ben.conversations()).single.messages.single;
+    expect(message.text, '🎤 30:00');
+    expect((await ben.voice(message))!.bytes, sound);
+    expect((await ann.voice(message))!.bytes, sound);
   });
 
   test('nobody to receive: the message is not kept as sent', () async {

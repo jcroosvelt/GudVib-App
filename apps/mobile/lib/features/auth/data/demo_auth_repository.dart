@@ -12,8 +12,13 @@ class DemoAuthRepository implements AuthRepository {
   Future<AuthSession?> restore() async => null;
 
   @override
-  Future<AuthSession> signInWithGoogle() async =>
-      AuthSession(suggestedName: _name);
+  Future<AuthSession> signInWithGoogle({
+    String? pin,
+    bool forgotPin = false,
+  }) async => AuthSession(suggestedName: _name);
+
+  @override
+  Future<void> setPin(String pin, {String? currentPin}) async {}
 
   @override
   Future<UsernameStatus> checkUsername(String username) async {

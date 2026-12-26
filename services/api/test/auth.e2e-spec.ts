@@ -29,6 +29,10 @@ describe('Sign-in and username (real PostgreSQL, locally signed Google tokens)',
       RATE_LIMIT_PER_MINUTE: '1000',
       AUTH_TOKEN_SECRET: randomBytes(32).toString('hex'),
       GOOGLE_CLIENT_IDS: CLIENT_ID,
+      // Lets each test of the codes come from its own address, so that the
+      // per address limit of sign-ins does not mix them up.
+      TRUST_PROXY_HOPS: '1',
+      PIN_PEPPER: randomBytes(32).toString('hex'),
     });
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(GOOGLE_VERIFIER)
@@ -166,5 +170,107 @@ describe('Sign-in and username (real PostgreSQL, locally signed Google tokens)',
       .get('/v1/me')
       .set(...bearer(session.accessToken))
       .expect(401);
+  });
+
+  describe('two-factor code', () => {
+    let address = 0;
+    beforeEach(() => {
+      address++;
+    });
+    const from = () => `10.0.0.${address}`;
+
+    const account = async () => {
+      const subject = randomUUID();
+      const response = await http()
+        .post('/v1/auth/google')
+        .set('X-Forwarded-For', from())
+        .send({ idToken: await idToken(subject), platform: 'android' })
+        .expect(200);
+      const session = response.body as {
+        accessToken: string;
+        refreshToken: string;
+        deviceId: string;
+        deviceSecret: string;
+        hasPin: boolean;
+      };
+      expect(session.hasPin).toBe(false);
+      await http()
+        .put('/v1/me/pin')
+        .set(...bearer(session.accessToken))
+        .send({ pin: '4821' })
+        .expect(204);
+      return { subject, session };
+    };
+    const attempt = async (subject: string, extra: object = {}) =>
+      http()
+        .post('/v1/auth/google')
+        .set('X-Forwarded-For', from())
+        .send({ idToken: await idToken(subject), platform: 'android', ...extra });
+    const code = (response: { body: unknown }) =>
+      (response.body as { error: { code: string } }).error.code;
+
+    it('is asked from a new installation only, never on the device id alone', async () => {
+      const { subject, session } = await account();
+      const { deviceId, deviceSecret } = session;
+      expect((await attempt(subject, { deviceId, deviceSecret })).status).toBe(200);
+      expect(code(await attempt(subject))).toBe('pin_required');
+      // Correspondents know device ids.
+      expect(code(await attempt(subject, { deviceId }))).toBe('pin_required');
+      expect(code(await attempt(subject, { pin: '0000' }))).toBe('pin_wrong');
+      const ok = await attempt(subject, { pin: '4821' });
+      expect(ok.status).toBe(200);
+      expect((ok.body as { hasPin: boolean }).hasPin).toBe(true);
+    });
+
+    it('pauses after five wrong codes, also in parallel', async () => {
+      const { subject } = await account();
+      const answers = await Promise.all(
+        Array.from({ length: 8 }, () => attempt(subject, { pin: '0000' })),
+      );
+      const codes = answers.map(code).sort();
+      expect(codes.filter((c) => c === 'pin_wrong')).toHaveLength(5);
+      expect(codes.filter((c) => c === 'pin_locked')).toHaveLength(3);
+      expect(code(await attempt(subject, { pin: '4821' }))).toBe('pin_locked');
+    });
+
+    it('changes only with the current code', async () => {
+      const { session } = await account();
+      const put = (body: object) =>
+        http()
+          .put('/v1/me/pin')
+          .set(...bearer(session.accessToken))
+          .send(body);
+      expect(code(await put({ pin: '1111' }))).toBe('pin_required');
+      expect(code(await put({ pin: '1111', currentPin: '0000' }))).toBe('pin_wrong');
+      expect((await put({ pin: '1111', currentPin: '4821' })).status).toBe(204);
+      expect((await put({ pin: '12345' })).status).toBe(400);
+    });
+
+    it('removes a forgotten code after seven days, unless a device is still in use', async () => {
+      const { subject, session } = await account();
+      expect(code(await attempt(subject, { forgotPin: true }))).toBe('pin_reset_pending');
+      await http()
+        .post('/v1/auth/refresh')
+        .send({ refreshToken: session.refreshToken })
+        .expect(200);
+      const pending = async () =>
+        (
+          await db.query<{ reset_after: Date | null }>(
+            `SELECT p.reset_after FROM account_recovery_options p
+               JOIN auth_identities a USING (user_id) WHERE a.provider_subject = $1`,
+            [subject],
+          )
+        ).rows[0]?.reset_after;
+      expect(await pending()).toBeNull();
+      await attempt(subject, { forgotPin: true });
+      await db.query(
+        `UPDATE account_recovery_options SET reset_after = now() - interval '1 minute'
+          WHERE user_id = (SELECT user_id FROM auth_identities WHERE provider_subject = $1)`,
+        [subject],
+      );
+      const response = await attempt(subject);
+      expect(response.status).toBe(200);
+      expect((response.body as { hasPin: boolean }).hasPin).toBe(false);
+    });
   });
 });

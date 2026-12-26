@@ -11,7 +11,9 @@ import '../../../core/widgets/coming_soon.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/presentation/pin_screen.dart';
 import '../../lock/app_lock.dart';
+import '../../lock/biometrics.dart';
 import '../../lock/lock_screen.dart';
 import '../../preview/preview_screens.dart';
 import '../language.dart';
@@ -31,11 +33,22 @@ class SettingsScreen extends ConsumerWidget {
         return;
       }
       if (!await askPin(context, ref) || !context.mounted) return;
+      final canScan = await ref.read(biometricsProvider).available();
+      if (!context.mounted) return;
       final change = await showDialog<bool>(
         context: context,
         builder: (context) => SimpleDialog(
           title: Text(l10n.appLock),
           children: [
+            if (canScan)
+              SwitchListTile(
+                title: Text(l10n.biometric),
+                value: ref.read(lockProvider).biometric,
+                onChanged: (on) async {
+                  await ref.read(lockProvider.notifier).setBiometric(on);
+                  if (context.mounted) Navigator.pop(context);
+                },
+              ),
             ListTile(
               title: Text(l10n.changePin),
               onTap: () => Navigator.pop(context, true),
@@ -158,6 +171,13 @@ class SettingsScreen extends ConsumerWidget {
           row(Icons.contrast, l10n.appearance),
           row(Icons.language, l10n.language, null, chooseLanguage),
           if (!demo) row(Icons.password, l10n.appLock, null, manageLock),
+          if (!demo)
+            row(
+              Icons.verified_user,
+              l10n.twoFactor,
+              null,
+              () => changeAccountPin(context, ref),
+            ),
           if (demo)
             for (final (icon, label, screen) in const [
               (Icons.perm_media, 'Médias partagés', SharedMediaPreview()),

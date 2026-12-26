@@ -50,6 +50,38 @@ void main() {
     expect(store.values.values, ['refresh-1', 'device-1']);
   });
 
+  test(
+    'a new installation gives the account code, Google asked once',
+    () async {
+      final store = MemoryStore();
+      final bodies = <Map<String, Object?>>[];
+      final repository = _repository(store, (request) async {
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        bodies.add(body);
+        return body['pin'] == '1234'
+            ? _json({..._session(1), 'deviceSecret': 's1', 'hasPin': true})
+            : _json({
+                'error': {'status': 403, 'code': 'pin_required'},
+              }, 403);
+      });
+      await expectLater(
+        repository.signInWithGoogle(),
+        throwsA(
+          isA<AuthFailure>().having(
+            (e) => e.reason,
+            'reason',
+            AuthFailureReason.pinRequired,
+          ),
+        ),
+      );
+      final session = await repository.signInWithGoogle(pin: '1234');
+      expect(session.needsPin, isFalse);
+      expect(store.values['gudvib.device_secret'], 's1');
+      await repository.signInWithGoogle(pin: '1234');
+      expect(bodies.last['deviceSecret'], 's1');
+    },
+  );
+
   test('renews an expired access token once, then retries', () async {
     final store = MemoryStore()..values['gudvib.refresh'] = 'refresh-1';
     var rotations = 0;

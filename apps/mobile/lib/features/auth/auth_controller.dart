@@ -32,6 +32,20 @@ class NeedsUsername extends AuthState {
   final String? suggestedName;
 }
 
+/// A new installation of an account protected by its code.
+class NeedsPin extends AuthState {
+  const NeedsPin([this.failure]);
+
+  final AuthFailureReason? failure;
+}
+
+/// The profile exists but has no two-factor code yet.
+class NeedsNewPin extends AuthState {
+  const NeedsNewPin(this.account);
+
+  final Account account;
+}
+
 class SignedIn extends AuthState {
   const SignedIn(this.account);
 
@@ -73,6 +87,9 @@ final deviceKeysProvider = FutureProvider<DeviceKeys?>((ref) async {
 });
 
 class AuthController extends Notifier<AuthState> {
+  /// The account was just created and has no code yet.
+  var _newAccount = false;
+
   AuthRepository get _repository => ref.read(authRepositoryProvider);
 
   @override
@@ -91,6 +108,7 @@ class AuthController extends Notifier<AuthState> {
   Future<void> _restore(AuthRepository repository) async {
     try {
       final session = await repository.restore();
+      _newAccount = session?.account == null && (session?.needsPin ?? false);
       state = session == null ? const SignedOut() : _from(session);
     } on AuthFailure catch (error) {
       state = SignedOut(error.reason);
@@ -103,7 +121,7 @@ class AuthController extends Notifier<AuthState> {
     final account = session.account;
     if (account == null) return NeedsUsername(session.suggestedName);
     _publishKeys();
-    return SignedIn(account);
+    return session.needsPin ? NeedsNewPin(account) : SignedIn(account);
   }
 
   /// Not waited for: a failure is retried at the next start.
@@ -116,17 +134,38 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  Future<void> signIn() async {
+  Future<void> signIn({String? pin, bool forgotPin = false}) async {
     state = const AuthLoading();
     try {
-      state = _from(await _repository.signInWithGoogle());
-    } on AuthFailure catch (error) {
-      state = SignedOut(
-        error.reason == AuthFailureReason.cancelled ? null : error.reason,
+      final session = await _repository.signInWithGoogle(
+        pin: pin,
+        forgotPin: forgotPin,
       );
+      _newAccount = session.account == null && session.needsPin;
+      state = _from(session);
+    } on AuthFailure catch (error) {
+      state = switch (error.reason) {
+        AuthFailureReason.pinRequired => const NeedsPin(),
+        AuthFailureReason.pinWrong ||
+        AuthFailureReason.pinLocked ||
+        AuthFailureReason.pinResetPending => NeedsPin(error.reason),
+        AuthFailureReason.cancelled => const SignedOut(),
+        _ => SignedOut(error.reason),
+      };
     } on Exception {
       state = const SignedOut(AuthFailureReason.server);
     }
+  }
+
+  /// Gives up entering the code.
+  void cancelPin() => state = const SignedOut();
+
+  /// Throws [AuthFailure] so the form can stay open and explain.
+  Future<void> choosePin(String pin) async {
+    final current = state;
+    if (current is! NeedsNewPin) return;
+    await _repository.setPin(pin);
+    state = SignedIn(current.account);
   }
 
   Future<UsernameStatus> checkUsername(String username) =>
@@ -134,7 +173,8 @@ class AuthController extends Notifier<AuthState> {
 
   /// Throws [AuthFailure] so the form can stay open and explain.
   Future<void> createProfile(String username, String displayName) async {
-    state = SignedIn(await _repository.createProfile(username, displayName));
+    final account = await _repository.createProfile(username, displayName);
+    state = _newAccount ? NeedsNewPin(account) : SignedIn(account);
     _publishKeys();
   }
 

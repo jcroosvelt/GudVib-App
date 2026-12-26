@@ -1,10 +1,13 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:record/record.dart';
 
 import 'chat_models.dart';
 import 'recording_io.dart' if (dart.library.js_interop) 'recording_web.dart';
 
-/// Records one voice note at a time, at speech quality.
+/// Records one voice note at a time: mono speech at 16 kbit/s, about 7 MB an
+/// hour.
 class VoiceRecorder {
   final _recorder = AudioRecorder();
   final _watch = Stopwatch();
@@ -21,8 +24,8 @@ class VoiceRecorder {
     await _recorder.start(
       RecordConfig(
         encoder: opus ? AudioEncoder.opus : AudioEncoder.aacLc,
-        bitRate: 24000,
-        sampleRate: opus ? 48000 : 22050,
+        bitRate: 16000,
+        sampleRate: opus ? 48000 : 16000,
         numChannels: 1,
       ),
       path: path,
@@ -41,8 +44,8 @@ class VoiceRecorder {
     final path = await _recorder.stop();
     if (path == null) return null;
     final bytes = await takeRecording(path);
-    if (bytes.isEmpty || bytes.length > maxVoiceBytes) return null;
-    final length = _watch.elapsed.inSeconds.clamp(1, maxVoiceSeconds);
+    if (bytes.isEmpty) return null;
+    final length = max(1, _watch.elapsed.inSeconds);
     return Voice(bytes, _mime, length);
   }
 

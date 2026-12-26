@@ -42,6 +42,12 @@ const schema = z
       .min(32)
       .optional()
       .or(z.literal('').transform(() => undefined)),
+    /** Secret part of the two-factor code hashes. Absent: codes are off. */
+    PIN_PEPPER: z
+      .string()
+      .min(32)
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
   })
   .refine(
     (env) =>

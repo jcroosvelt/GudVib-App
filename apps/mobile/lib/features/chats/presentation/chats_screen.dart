@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
+import '../../../core/widgets/premium_badge.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/search_field.dart';
 import '../../../core/widgets/story_strip.dart';
@@ -202,11 +203,19 @@ class _Conversations extends ConsumerWidget {
                   ),
                   minVerticalPadding: 10,
                   horizontalTitleGap: 12,
-                  // The photo alone shows who it is.
-                  leading: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => _profile(context, chat),
-                    child: Avatar(chat.displayName, photo: false),
+                  // The photo alone shows who it is. Its own semantics node: a
+                  // screen reader must still open the conversation on the row.
+                  leading: Semantics(
+                    container: true,
+                    button: true,
+                    label: '@${chat.username}',
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => _profile(context, chat),
+                      child: ExcludeSemantics(
+                        child: Avatar(chat.displayName, photo: false),
+                      ),
+                    ),
                   ),
                   title: Text(
                     chat.displayName,
@@ -312,10 +321,8 @@ class ChatTile extends StatelessWidget {
         // The mock-up shows the family group with the group icon.
         photo: chat.id != 'famille',
       ),
-      title: Text(
+      title: PremiumName(
         chat.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
       ),
       subtitle: Text(

@@ -5,17 +5,32 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/data/session_store.dart';
+import 'biometrics.dart';
 
 const _key = 'gudvib.lock';
 const _attemptsBeforePause = 5;
-const _pause = Duration(seconds: 30);
+
+/// Four digits are few: each new series of wrong tries waits longer.
+const _pauses = [
+  Duration(seconds: 30),
+  Duration(minutes: 5),
+  Duration(hours: 1),
+];
+const pinLength = 4;
 
 final lockStoreProvider = Provider<SessionStore>(
   (ref) => const SecureSessionStore(),
 );
 
 class LockState {
-  const LockState({this.hasPin = false, this.locked = false});
+  const LockState({
+    this.hasPin = false,
+    this.locked = false,
+    this.biometric = false,
+  });
+
+  /// Fingerprint or face opens as well as the code.
+  final bool biometric;
 
   final bool hasPin;
 
@@ -25,7 +40,7 @@ class LockState {
 
 enum PinResult { ok, wrong, wait }
 
-/// A PIN that closes the app and chosen conversations. Only a salted, slow
+/// A PIN, or fingerprint or face, that closes the app and chosen conversations. Only a salted, slow
 /// hash of it is kept. It guards the screen, not the stored data.
 class LockController extends Notifier<LockState> {
   SessionStore get _store => ref.read(lockStoreProvider);
@@ -46,8 +61,13 @@ class LockController extends Notifier<LockState> {
   }
 
   Future<void> _restore() async {
-    if (await _read() != null && ref.mounted) {
-      state = const LockState(hasPin: true, locked: true);
+    final saved = await _read();
+    if (saved != null && ref.mounted) {
+      state = LockState(
+        hasPin: true,
+        locked: true,
+        biometric: saved['biometric'] == true,
+      );
     }
   }
 
@@ -62,14 +82,28 @@ class LockController extends Notifier<LockState> {
   Future<void> setPin(String pin) async {
     final random = Random.secure();
     final salt = List.generate(16, (_) => random.nextInt(256));
+    final biometric = state.hasPin
+        ? state.biometric
+        : await ref.read(biometricsProvider).available();
     await _store.write(
       _key,
-      jsonEncode({'salt': base64.encode(salt), 'hash': await _hash(pin, salt)}),
+      jsonEncode({
+        'salt': base64.encode(salt),
+        'hash': await _hash(pin, salt),
+        'biometric': biometric,
+      }),
     );
-    state = const LockState(hasPin: true);
+    state = LockState(hasPin: true, biometric: biometric);
   }
 
-  /// Five wrong tries in a row impose a pause, kept across restarts.
+  Future<void> setBiometric(bool on) async {
+    final saved = await _read();
+    if (saved == null) return;
+    await _store.write(_key, jsonEncode({...saved, 'biometric': on}));
+    state = LockState(hasPin: true, locked: state.locked, biometric: on);
+  }
+
+  /// Wrong tries in a row impose a pause, kept across restarts.
   Future<PinResult> check(String pin) async {
     final saved = await _read();
     if (saved == null) return PinResult.wrong;
@@ -78,14 +112,20 @@ class LockController extends Notifier<LockState> {
     final salt = base64.decode(saved['salt']! as String);
     final right = await _hash(pin, salt) == saved['hash'];
     final failures = right ? 0 : (saved['failures'] as int? ?? 0) + 1;
+    final pauses = right ? 0 : saved['pauses'] as int? ?? 0;
+    final pause = failures >= _attemptsBeforePause;
     await _store.write(
       _key,
       jsonEncode({
         'salt': saved['salt'],
         'hash': saved['hash'],
-        'failures': failures % _attemptsBeforePause,
-        if (failures >= _attemptsBeforePause)
-          'until': DateTime.now().add(_pause).toIso8601String(),
+        'biometric': saved['biometric'],
+        'failures': pause ? 0 : failures,
+        'pauses': pause ? pauses + 1 : pauses,
+        if (pause)
+          'until': DateTime.now()
+              .add(_pauses[min(pauses, _pauses.length - 1)])
+              .toIso8601String(),
       }),
     );
     return right ? PinResult.ok : PinResult.wrong;
@@ -93,12 +133,24 @@ class LockController extends Notifier<LockState> {
 
   Future<PinResult> unlock(String pin) async {
     final result = await check(pin);
-    if (result == PinResult.ok) state = const LockState(hasPin: true);
+    if (result == PinResult.ok) _open();
     return result;
   }
 
+  /// Asks the phone for the fingerprint or face.
+  Future<bool> confirmBiometric(String reason) async =>
+      state.biometric && await ref.read(biometricsProvider).confirm(reason);
+
+  Future<void> unlockWithBiometrics(String reason) async {
+    if (await confirmBiometric(reason)) _open();
+  }
+
+  void _open() => state = LockState(hasPin: true, biometric: state.biometric);
+
   void lock() {
-    if (state.hasPin) state = const LockState(hasPin: true, locked: true);
+    if (state.hasPin) {
+      state = LockState(hasPin: true, locked: true, biometric: state.biometric);
+    }
   }
 
   Future<void> remove() async {

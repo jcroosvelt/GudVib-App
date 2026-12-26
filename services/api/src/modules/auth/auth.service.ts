@@ -4,6 +4,7 @@ import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import type { GoogleSignInBody, SessionResponse } from './dto.js';
 import { GOOGLE_VERIFIER, type GoogleVerifier } from './google-verifier.js';
+import { PinService } from './pin.service.js';
 import { ProfileService } from './profile.service.js';
 import { ACCESS_TOKEN_SECONDS, TokenService } from './token.service.js';
 
@@ -22,22 +23,30 @@ export class AuthService {
     @Inject(GOOGLE_VERIFIER) private readonly google: GoogleVerifier,
     @Inject(TokenService) private readonly tokens: TokenService,
     @Inject(ProfileService) private readonly profiles: ProfileService,
+    @Inject(PinService) private readonly pins: PinService,
   ) {}
 
   async signInWithGoogle(body: GoogleSignInBody): Promise<SessionResponse> {
     this.tokens.assertConfigured();
     const identity = await this.google.verify(body.idToken);
+    // Outside the transaction below: a wrong code must stay counted.
+    await this.secondFactor(identity.subject, body);
     const signIn = () =>
       this.transaction(async (db) => {
         const account = await this.findOrCreate(db, identity.subject);
         if (account.status !== 'active') throw new ForbiddenException();
         const deviceId = await this.device(db, account.id, body);
+        const secret = this.tokens.newRefresh();
+        await db.query('UPDATE user_devices SET secret_hash = $2 WHERE id = $1', [
+          deviceId,
+          secret.hash,
+        ]);
         const session = await this.openSession(db, account, deviceId, randomUUID());
         await db.query(
           `INSERT INTO security_events (user_id, event_code) VALUES ($1, 'auth.signed_in')`,
           [account.id],
         );
-        return { ...session, suggestedName: identity.name };
+        return { ...session, deviceSecret: secret.token, suggestedName: identity.name };
       });
     try {
       return await signIn();
@@ -86,6 +95,7 @@ export class AuthService {
       await db.query('UPDATE device_sessions SET rotated_at = now() WHERE id = $1', [
         row.session_id,
       ]);
+      await this.pins.cancelReset(row.id, db);
       return this.openSession(db, row, row.device_id, row.family_id);
     });
     if (!result) throw new UnauthorizedException();
@@ -94,6 +104,27 @@ export class AuthService {
 
   async signOut(sessionId: string): Promise<void> {
     await this.revoke(this.pool, sessionId);
+  }
+
+  /** A new installation of an account that has a code must give it. */
+  private async secondFactor(subject: string, body: GoogleSignInBody): Promise<void> {
+    const { rows } = await this.pool.query<{ user_id: string; known: boolean }>(
+      `SELECT a.user_id,
+              EXISTS (SELECT 1 FROM user_devices d
+                       WHERE d.user_id = a.user_id AND d.id = $2 AND d.secret_hash = $3
+                         AND d.status <> 'revoked') AS known
+         FROM auth_identities a
+        WHERE a.provider = 'google' AND a.provider_subject = $1`,
+      [
+        subject,
+        body.deviceId ?? null,
+        body.deviceSecret ? this.tokens.hashRefresh(body.deviceSecret) : null,
+      ],
+    );
+    const account = rows[0];
+    if (account && !account.known) {
+      await this.pins.admit(account.user_id, body.pin, body.forgotPin);
+    }
   }
 
   private async revoke(db: pg.Pool | pg.PoolClient, familyId: string): Promise<void> {
@@ -170,6 +201,7 @@ export class AuthService {
       refreshToken: refresh.token,
       deviceId,
       profile: await this.profiles.find(account.id, db),
+      hasPin: await this.pins.has(account.id, db),
     };
   }
 

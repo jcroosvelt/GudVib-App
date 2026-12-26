@@ -1,5 +1,6 @@
 package com.gudvib.app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// The fingerprint and face prompt needs a fragment activity.
+class MainActivity : FlutterFragmentActivity()

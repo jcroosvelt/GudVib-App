@@ -20,8 +20,11 @@ reçu, 30 jours au plus.
   durée), `GET /v1/media/:id` (URL signée, destinataires seulement),
   `POST /v1/media/:id/received`. Table `media_objects` (propriétaire, taille,
   expiration) et `media_recipients` ; purge planifiée.
-- Vocaux : plus de limite de durée (les 2 minutes actuelles viennent du transport
-  dans le message) ; plafond technique de taille par fichier, à fixer (2 Gio).
+- Vocaux : **déjà sans limite de durée** (Opus ou AAC mono 16 kbit/s, découpés en
+  parties chiffrées de 360 ko dans le transport des messages). R2 n’est pas
+  nécessaire pour eux.
+- Vidéo : **100 Mo au plus, 250 Mo pour un compte Premium**, en discussion comme en
+  statut ; vérifié par le serveur avant de signer l’envoi.
 - Galerie : sélecteur de photos du système (pas l’application Fichiers), photos
   recompressées (2560 px, qualité 85), vidéos en H.264/AAC 720p. « Document »
   envoie les octets d’origine.
@@ -38,11 +41,13 @@ Carte : fournisseur à choisir (afficher une carte lui révèle la zone regardé
 ## 3. Listes de diffusion
 
 Liste gardée sur l’appareil ; l’envoi est un message privé chiffré à chaque membre,
-marqué « diffusion ». Aucun besoin d’être dans les contacts. Refus : réglage
-« recevoir les diffusions » appliqué par l’appareil du destinataire (un client
-modifié pourrait omettre la marque). Contre le spam, côté serveur : 50
-destinataires par liste, quota quotidien de nouvelles conversations, signalement et
-blocage.
+marqué « diffusion ».
+
+- Compte normal : 200 destinataires au plus, seulement des **contacts mutuels**.
+- Premium : sans limite, y compris des personnes qui ne vous ont pas en contact.
+- Tous : réglage « recevoir les diffusions » du destinataire, blocage, signalement.
+  Côté serveur : quota quotidien de nouvelles conversations, même en Premium, sinon
+  l’envoi illimité à des inconnus devient un outil de spam.
 
 ## 4. Statuts
 
@@ -51,6 +56,13 @@ publiés par des personnes et des groupes. Fichier chiffré sur R2 (section 1), 
 distribuée par MLS aux seuls destinataires choisis : « mes contacts », « sauf… »,
 « seulement… ». Tables `stories` (existe, expiration 24 h) et `story_views`. La
 notion de contact reste à créer (carnet mutuel), aussi nécessaire aux directs.
+
+## 4 bis. Premium et badge
+
+Un badge de vérification suit le nom des comptes Premium (démo seulement). Il
+atteste un abonnement, **pas une identité** : le texte affiché au toucher doit le
+dire, et les noms imitant une personne ou une marque restent signalables. Demande
+les abonnements (achats intégrés) et un champ fourni par le serveur.
 
 ## 5. Directs audio et vidéo
 
@@ -68,6 +80,10 @@ compte Google à chaque ajout. Aucun changement serveur.
 
 ## Déjà en service sans ce qui précède
 
-Verrouillage de l’application et de discussions par code (seule une empreinte
-PBKDF2 est gardée ; il protège l’écran, pas un téléphone compromis ; « code
-oublié » efface tout). Verrouillage à la mise en arrière-plan ; pas de biométrie.
+- Verrouillage de l’application et de discussions : code à 4 chiffres, empreinte ou
+  visage (Android ; pas sur le web). Seule une empreinte PBKDF2 du code est gardée ;
+  il protège l’écran, pas un téléphone compromis ; « code oublié » efface tout.
+- Vérification en deux étapes : code à 4 chiffres demandé sur une nouvelle
+  installation. Serveur : hachage lent avec secret `PIN_PEPPER`, 5 essais puis
+  pause (15 min, 1 h, 24 h). Code oublié : retiré 7 jours après la demande si aucun
+  appareil connecté ne s’est manifesté (**choix proposé, à confirmer**).

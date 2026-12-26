@@ -5,6 +5,7 @@ import '../../demo/demo_data.dart';
 import '../../l10n/app_localizations.dart';
 import 'avatar.dart';
 import 'coming_soon.dart';
+import 'status_viewer.dart';
 
 /// Horizontal row: "My status", then the people and groups with an unseen
 /// status. It heads both the conversations and the groups.
@@ -17,9 +18,9 @@ class StoryStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final mine = AppLocalizations.of(context).myStatus;
-    Widget item(String label, Widget avatar) => InkWell(
+    Widget item(String label, Widget avatar, VoidCallback open) => InkWell(
       borderRadius: BorderRadius.circular(Spacing.s),
-      onTap: () => comingSoon(context),
+      onTap: open,
       child: SizedBox(
         width: 74,
         child: Column(
@@ -71,12 +72,18 @@ class StoryStrip extends StatelessWidget {
                 ),
               ],
             ),
+            () => comingSoon(context),
           ),
-          item(Demo.statusNames.first, _person(Demo.statusNames.first)),
+          for (final name in Demo.statusNames.take(1))
+            item(name, _person(name), () => openStatus(context, name)),
           for (final group in Demo.groups.take(2))
-            item(group.name, Avatar(group.name, ring: true, group: true)),
+            item(
+              group.name,
+              Avatar(group.name, ring: true, group: true),
+              () => openStatus(context, group.name, group: true),
+            ),
           for (final name in Demo.statusNames.skip(1))
-            item(name, _person(name)),
+            item(name, _person(name), () => openStatus(context, name)),
         ],
       ),
     );

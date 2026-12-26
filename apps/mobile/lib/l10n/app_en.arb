@@ -171,7 +171,7 @@
   "reply": "Reply",
   "addFavorite": "Add to favourites",
   "removeFavorite": "Remove from favourites",
-  "pin": "PIN (6 to 8 digits)",
+  "pin": "4-digit code",
   "unpin": "Unpin",
   "deleteForMe": "Delete for me",
   "blockQuestion": "Block @{username}? No more messages will pass between you.",
@@ -196,7 +196,7 @@
   "appLock": "App lock",
   "pinAgain": "Once more",
   "choosePin": "Choose a PIN",
-  "pinTooShort": "At least 6 digits.",
+  "pinTooShort": "4 digits are needed.",
   "pinDifferent": "The two PINs differ.",
   "pinWrong": "Wrong PIN.",
   "pinWait": "Too many tries: wait 30 seconds.",
@@ -208,5 +208,13 @@
   "eraseAll": "Erase everything",
   "lockChat": "Lock chat",
   "unlockChat": "Remove chat lock",
-  "lockedChat": "Locked chat"
+  "lockedChat": "Locked chat",
+  "biometric": "Fingerprint or Face ID",
+  "twoFactor": "Two-step verification",
+  "twoFactorWhy": "This code will be asked if you change phone or reinstall the app.",
+  "twoFactorEnter": "Enter your account’s verification code.",
+  "pinLockedServer": "Too many tries. Try again later.",
+  "pinResetPending": "Forgotten code: it will be removed 7 days after your request, if none of your devices connects meanwhile. Come back then.",
+  "currentPin": "Current code",
+  "newPin": "New code"
 }

@@ -86,13 +86,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       return;
     }
     setState(() => _recording = 0);
-    _tick = Timer.periodic(const Duration(milliseconds: 500), (timer) async {
-      if (!mounted) return;
-      setState(() => _recording = recorder.seconds);
-      if (recorder.seconds >= maxVoiceSeconds) {
-        timer.cancel();
-        _ready = await recorder.stop();
-      }
+    _tick = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      if (mounted) setState(() => _recording = recorder.seconds);
     });
   }
 

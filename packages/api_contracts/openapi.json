@@ -157,6 +157,35 @@
         ]
       }
     },
+    "/v1/me/pin": {
+      "put": {
+        "operationId": "AccountController_setPin_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/v1/me": {
       "get": {
         "operationId": "AccountController_me_v1",
@@ -987,6 +1016,16 @@
           },
           "deviceId": {
             "type": "string"
+          },
+          "deviceSecret": {
+            "type": "string"
+          },
+          "pin": {
+            "type": "string",
+            "example": "0000"
+          },
+          "forgotPin": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1041,6 +1080,12 @@
           "suggestedName": {
             "type": "string",
             "nullable": true
+          },
+          "hasPin": {
+            "type": "boolean"
+          },
+          "deviceSecret": {
+            "type": "string"
           }
         },
         "required": [
@@ -1049,7 +1094,8 @@
           "refreshToken",
           "deviceId",
           "profile",
-          "suggestedName"
+          "suggestedName",
+          "hasPin"
         ]
       },
       "RefreshBody": {
@@ -1061,6 +1107,21 @@
         },
         "required": [
           "refreshToken"
+        ]
+      },
+      "PinBody": {
+        "type": "object",
+        "properties": {
+          "pin": {
+            "type": "string",
+            "example": "0000"
+          },
+          "currentPin": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pin"
         ]
       },
       "MeResponse": {

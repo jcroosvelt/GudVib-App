@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import '../../../core/crypto/crypto_engine.dart';
 import '../../../core/crypto/mls_client.dart';
+import '../../../core/storage/blob_store.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/data/remote_auth_repository.dart';
 import '../../auth/data/session_store.dart';
@@ -40,11 +42,19 @@ String newId() {
 /// End-to-end encrypted direct conversations. The server relays ciphertext;
 /// the history is only here, in protected storage.
 class Messaging {
-  Messaging({required this.session, required this.mls, required this.store});
+  Messaging({
+    required this.session,
+    required this.mls,
+    required this.store,
+    required this.blobs,
+  });
 
   final RemoteAuthRepository session;
   final MlsClient mls;
   final SessionStore store;
+
+  /// Where the sound of voice notes is kept.
+  final BlobStore blobs;
 
   Future<Object?> _queue = Future.value();
 
@@ -52,6 +62,8 @@ class Messaging {
   String get _historyKey => 'gudvib.chats.${mls.identity}';
   String _voiceKey(String messageId) =>
       'gudvib.voice.${mls.identity}.$messageId';
+  String _partKey(String sender, String id, int part) =>
+      'gudvib.part.${mls.identity}.$sender.$id.$part';
   String _pendingKey(String chatId) => 'gudvib.commit.${mls.identity}.$chatId';
 
   /// MLS group identifier of a chat.
@@ -107,25 +119,28 @@ class Messaging {
           in (chat as Map<String, Object?>)['messages']! as List) {
         final map = message as Map<String, Object?>;
         if (map['voice'] != null && !ids.contains(map['id'])) {
-          await store.delete(_voiceKey(map['id']! as String));
+          await blobs.delete(_voiceKey(map['id']! as String));
         }
       }
     }
   }
 
   Future<Voice?> voice(ChatMessage message) async {
-    final raw = await store.read(_voiceKey(message.id));
-    if (raw == null) return null;
-    final json = jsonDecode(raw) as Map<String, Object?>;
+    final blob = await blobs.get(_voiceKey(message.id));
+    if (blob == null) return null;
+    // The type, a zero byte, then the sound.
+    final end = blob.indexOf(0);
     return Voice(
-      base64.decode(json['data']! as String),
-      json['mime']! as String,
+      blob.sublist(end + 1),
+      utf8.decode(blob.sublist(0, end)),
       message.voiceSeconds ?? 0,
     );
   }
 
-  Future<void> _keepVoice(String id, String data, String mime) =>
-      store.write(_voiceKey(id), jsonEncode({'data': data, 'mime': mime}));
+  Future<void> _keepVoice(String id, List<int> sound, String mime) => blobs.put(
+    _voiceKey(id),
+    Uint8List.fromList([...utf8.encode(mime), 0, ...sound]),
+  );
 
   Future<void> _save(Map<String, Conversation> chats) => store.write(
     _historyKey,
@@ -174,7 +189,13 @@ class Messaging {
 
   Future<Map<String, Object?>> _post(String path, Map<String, Object?> body) =>
       session.authorised(
-        (token) => session.client.postJson(path, token: token, body: body),
+        (token) => session.client.postJson(
+          path,
+          token: token,
+          body: body,
+          // A part of a voice note takes a while on a slow network.
+          timeout: const Duration(seconds: 60),
+        ),
       );
 
   Conversation _conversation(
@@ -240,63 +261,115 @@ class Messaging {
     String? replyTo,
     Voice? voice,
   ) async {
-    final sound = voice == null ? null : base64.encode(voice.bytes);
     final id = newId();
     final sentAt = DateTime.now();
-    late ChatMessage message;
-    // Someone else may change the group while we write: start over.
-    for (var attempt = 0; ; attempt++) {
-      try {
-        await _receive();
-        final chat = (await _load())[chatId];
-        final timer = chat?.timer ?? 0;
-        message = ChatMessage(
-          id: id,
-          text: text,
-          sentAt: sentAt,
-          mine: true,
-          replyTo: replyTo,
-          voiceSeconds: voice?.seconds,
-          expiresAt: timer > 0 ? sentAt.add(Duration(seconds: timer)) : null,
-        );
-        final epoch = await _alignDevices(chatId);
-        final encrypted = await mls.run({
-          'op': 'encrypt',
-          'groupId': _group(chatId),
-          'plaintext': base64.encode(
-            utf8.encode(
-              jsonEncode({
-                'v': 1,
-                'id': message.id,
-                'text': text,
-                'sentAt': sentAt.toUtc().toIso8601String(),
-                'replyTo': ?replyTo,
-                if (voice != null)
-                  'voice': {
-                    'seconds': voice.seconds,
-                    'mime': voice.mime,
-                    'data': sound,
-                  },
-                if ((chat?.timerAt ?? 0) > 0)
-                  'timer': {'seconds': timer, 'at': chat!.timerAt},
-              }),
+    final parts = voice == null
+        ? 1
+        : (voice.bytes.length / voicePartBytes).ceil();
+    if (parts > maxVoiceParts) throw AuthFailure(AuthFailureReason.server, 413);
+    var timer = 0;
+    var timerAt = 0;
+    int? epoch;
+    for (var part = 0; part < parts; part++) {
+      // Someone else may change the group while we write: start over.
+      for (var attempt = 0; ; attempt++) {
+        try {
+          if (epoch == null) {
+            await _receive();
+            final chat = (await _load())[chatId];
+            timer = chat?.timer ?? 0;
+            timerAt = chat?.timerAt ?? 0;
+            epoch = await _alignDevices(chatId);
+          }
+          final encrypted = await mls.run({
+            'op': 'encrypt',
+            'groupId': _group(chatId),
+            'plaintext': base64.encode(
+              utf8.encode(
+                jsonEncode({
+                  'v': 1,
+                  'id': id,
+                  'text': text,
+                  'sentAt': sentAt.toUtc().toIso8601String(),
+                  'replyTo': ?replyTo,
+                  if (voice != null)
+                    'voice': {
+                      'seconds': voice.seconds,
+                      'mime': voice.mime,
+                      'data': base64.encode(
+                        voice.bytes.sublist(
+                          part * voicePartBytes,
+                          min((part + 1) * voicePartBytes, voice.bytes.length),
+                        ),
+                      ),
+                      if (parts > 1) ...{'part': part, 'parts': parts},
+                    },
+                  if (timerAt > 0) 'timer': {'seconds': timer, 'at': timerAt},
+                }),
+              ),
             ),
-          ),
-        });
-        await _post('chats/$chatId/messages', {
-          'clientMessageId': message.id,
-          'epoch': epoch,
-          'ciphertext': encrypted['message'],
-        });
-        break;
-      } on AuthFailure catch (error) {
-        if (error.status != 409 || attempt >= 2) rethrow;
+          });
+          await _post('chats/$chatId/messages', {
+            'clientMessageId': parts == 1 ? id : newId(),
+            'epoch': epoch,
+            'ciphertext': encrypted['message'],
+          });
+          break;
+        } on AuthFailure catch (error) {
+          if (error.status != 409 || attempt >= 2) rethrow;
+          epoch = null;
+        }
       }
     }
     final chats = await _load();
-    chats[chatId]?.messages.add(message);
-    if (voice != null) await _keepVoice(id, sound!, voice.mime);
+    chats[chatId]?.messages.add(
+      ChatMessage(
+        id: id,
+        text: text,
+        sentAt: sentAt,
+        mine: true,
+        replyTo: replyTo,
+        voiceSeconds: voice?.seconds,
+        expiresAt: timer > 0 ? sentAt.add(Duration(seconds: timer)) : null,
+      ),
+    );
+    if (voice != null) await _keepVoice(id, voice.bytes, voice.mime);
     await _save(chats);
+  }
+
+  /// The whole sound once every part is here, null while parts are missing.
+  /// Parts arrive in order, the last one completes the note.
+  Future<List<int>?> _assemble(
+    String sender,
+    String id,
+    Map<String, Object?> voice,
+    Uint8List data,
+  ) async {
+    final part = voice['part'];
+    final parts = voice['parts'];
+    if (part == null && parts == null) return data;
+    if (part is! int ||
+        parts is! int ||
+        parts < 2 ||
+        parts > maxVoiceParts ||
+        part < 0 ||
+        part >= parts) {
+      return null;
+    }
+    if (part < parts - 1) {
+      await blobs.put(_partKey(sender, id, part), data);
+      return null;
+    }
+    final sound = <int>[];
+    for (var i = 0; i < parts - 1; i++) {
+      final piece = await blobs.get(_partKey(sender, id, i));
+      if (piece == null) return null;
+      sound.addAll(piece);
+    }
+    for (var i = 0; i < parts - 1; i++) {
+      await blobs.delete(_partKey(sender, id, i));
+    }
+    return sound..addAll(data);
   }
 
   /// Fetches and decrypts what is waiting. True if anything arrived.
@@ -524,22 +597,29 @@ class Messaging {
         DateTime.tryParse('${content['sentAt']}')?.toLocal() ?? DateTime.now();
     final replyTo = content['replyTo'];
     int? voiceSeconds;
-    String? sound;
+    List<int>? sound;
     String? mime;
     final voice = content['voice'];
     if (voice is Map<String, Object?>) {
-      final seconds = voice['seconds'];
+      final length = voice['seconds'];
       final data = voice['data'];
       final type = voice['mime'];
-      if (seconds is int &&
-          seconds > 0 &&
-          seconds <= maxVoiceSeconds &&
+      if (length is int &&
+          length > 0 &&
           data is String &&
-          data.length <= maxVoiceBytes * 4 ~/ 3 + 4 &&
+          data.length <= voicePartBytes * 4 ~/ 3 + 4 &&
           type is String &&
           voiceTypes.contains(type)) {
-        voiceSeconds = seconds;
-        sound = data;
+        final Uint8List piece;
+        try {
+          piece = base64.decode(data);
+        } on FormatException {
+          return;
+        }
+        sound = await _assemble(sender, id, voice, piece);
+        // Not a message until its last part.
+        if (sound == null) return;
+        voiceSeconds = length;
         mime = type;
       }
     }
