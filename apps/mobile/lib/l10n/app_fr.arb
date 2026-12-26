@@ -152,5 +152,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "write": "Écrire",
+  "close": "Fermer",
+  "peerNotReady": "Cette personne n’a pas encore d’appareil prêt à recevoir des messages chiffrés.",
+  "waitingToBeAdded": "Cet appareil n’est pas encore dans la conversation. Il y sera ajouté au prochain message de votre correspondant.",
+  "messageNotSent": "Message non envoyé. Réessayez.",
+  "safetyNumber": "Numéro de sécurité",
+  "safetyNumberHelp": "Comparez ces chiffres avec ceux de votre correspondant, de vive voix. S’ils sont identiques, personne ne s’est interposé entre vous.",
+  "safetyNumberLater": "Il sera disponible après le premier message.",
+  "encryptionUnavailable": "Le chiffrement n’est pas disponible sur cet appareil : l’envoi de messages est désactivé."
 }

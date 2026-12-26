@@ -425,4 +425,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String lastActive(String date) {
     return 'Dernière activité : $date';
   }
+
+  @override
+  String get write => 'Écrire';
+
+  @override
+  String get close => 'Fermer';
+
+  @override
+  String get peerNotReady =>
+      'Cette personne n’a pas encore d’appareil prêt à recevoir des messages chiffrés.';
+
+  @override
+  String get waitingToBeAdded =>
+      'Cet appareil n’est pas encore dans la conversation. Il y sera ajouté au prochain message de votre correspondant.';
+
+  @override
+  String get messageNotSent => 'Message non envoyé. Réessayez.';
+
+  @override
+  String get safetyNumber => 'Numéro de sécurité';
+
+  @override
+  String get safetyNumberHelp =>
+      'Comparez ces chiffres avec ceux de votre correspondant, de vive voix. S’ils sont identiques, personne ne s’est interposé entre vous.';
+
+  @override
+  String get safetyNumberLater =>
+      'Il sera disponible après le premier message.';
+
+  @override
+  String get encryptionUnavailable =>
+      'Le chiffrement n’est pas disponible sur cet appareil : l’envoi de messages est désactivé.';
 }

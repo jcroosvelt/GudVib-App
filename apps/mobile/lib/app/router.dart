@@ -15,6 +15,7 @@ import '../features/auth/presentation/welcome_screen.dart';
 import '../features/calls/presentation/calls_screen.dart';
 import '../features/contacts/presentation/contacts_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
+import '../features/chats/presentation/conversation_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/chats/presentation/chats_screen.dart';
@@ -126,6 +127,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           },
         ),
       ],
+      if (!demo)
+        GoRoute(
+          path: '/chat/:id',
+          builder: (context, state) =>
+              ConversationScreen(chatId: state.pathParameters['id']!),
+        ),
       GoRoute(
         path: Routes.editProfile,
         builder: (context, state) => const EditProfileScreen(),

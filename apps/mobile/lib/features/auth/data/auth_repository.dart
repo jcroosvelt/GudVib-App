@@ -9,9 +9,12 @@ enum AuthFailureReason {
 }
 
 class AuthFailure implements Exception {
-  AuthFailure(this.reason);
+  AuthFailure(this.reason, [this.status]);
 
   final AuthFailureReason reason;
+
+  /// HTTP status of the refusal, when the server answered.
+  final int? status;
 }
 
 class Account {

@@ -1,0 +1,258 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { createHash, randomUUID } from 'node:crypto';
+import type pg from 'pg';
+import { PG_POOL } from '../../database/pg-pool.token.js';
+import { KeysService } from '../keys/keys.service.js';
+import type { Chat, ChatDevice, CommitBody, Envelope, Peer, SendBody } from './dto.js';
+
+const PAGE = 100;
+
+/** Devices signed in with published keys, of the members of chat `$1`. */
+const DEVICES = `
+  SELECT d.id AS "deviceId", d.user_id || ':' || d.id AS identity,
+         encode(d.identity_public_key, 'base64') AS "signatureKey"
+    FROM chat_members m
+    JOIN users u ON u.id = m.user_id AND u.status = 'active'
+    JOIN user_devices d ON d.user_id = m.user_id
+   WHERE m.chat_id = $1 AND m.left_at IS NULL AND d.status <> 'revoked'
+     AND d.identity_public_key IS NOT NULL
+     AND EXISTS (SELECT 1 FROM device_sessions s
+                  WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())
+   ORDER BY d.created_at, d.id`;
+
+/**
+ * Relays ciphertext between devices. The server orders changes to the group
+ * and keeps each envelope only until the device has it, at most 30 days.
+ */
+@Injectable()
+export class ChatsService {
+  constructor(
+    @Inject(PG_POOL) private readonly pool: pg.Pool,
+    @Inject(KeysService) private readonly keys: KeysService,
+  ) {}
+
+  async openDirect(userId: string, username: string): Promise<Chat> {
+    const peerId = await this.keys.contactable(userId, username);
+    if (peerId === userId) throw new BadRequestException();
+    const pair = createHash('sha256').update([userId, peerId].sort().join(':')).digest();
+    const id = await this.transaction(async (db) => {
+      // The update is a no-op that returns the existing chat.
+      const { rows } = await db.query<{ id: string }>(
+        `INSERT INTO chats (kind, direct_key) VALUES ('direct', $1)
+         ON CONFLICT (direct_key) DO UPDATE SET direct_key = EXCLUDED.direct_key
+         RETURNING id`,
+        [pair],
+      );
+      await db.query(
+        `INSERT INTO chat_members (chat_id, user_id) VALUES ($1, $2), ($1, $3)
+         ON CONFLICT (chat_id, user_id) DO NOTHING`,
+        [rows[0]!.id, userId, peerId],
+      );
+      return rows[0]!.id;
+    });
+    return this.read(userId, id);
+  }
+
+  async read(userId: string, chatId: string): Promise<Chat> {
+    await this.member(this.pool, userId, chatId);
+    const { rows } = await this.pool.query<Peer>(
+      `SELECT p.user_id AS "userId", p.username_normalized AS username,
+              p.display_name AS "displayName"
+         FROM chat_members m JOIN user_profiles p ON p.user_id = m.user_id
+        WHERE m.chat_id = $1 AND m.user_id <> $2`,
+      [chatId, userId],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    const devices = await this.pool.query<ChatDevice>(DEVICES, [chatId]);
+    return {
+      id: chatId,
+      epoch: await this.epoch(this.pool, chatId),
+      peer: rows[0],
+      devices: devices.rows,
+    };
+  }
+
+  /** Key packages of chosen devices of the chat, to add them to it. */
+  async claim(userId: string, chatId: string, deviceIds: string[]) {
+    await this.member(this.pool, userId, chatId);
+    await this.notBlocked(this.pool, userId, chatId);
+    const { rows } = await this.pool.query<ChatDevice>(DEVICES, [chatId]);
+    const items = [];
+    for (const device of rows.filter((d) => deviceIds.includes(d.deviceId))) {
+      const data = await this.keys.take(device.deviceId);
+      if (data) {
+        items.push({
+          identity: device.identity,
+          signatureKey: device.signatureKey.replace(/\n/g, ''),
+          data: data.toString('base64'),
+        });
+      }
+    }
+    return items;
+  }
+
+  /** Accepts one change per epoch: the first to arrive wins. */
+  async commit(userId: string, deviceId: string, chatId: string, body: CommitBody) {
+    const commit = Buffer.from(body.commit, 'base64');
+    return this.transaction(async (db) => {
+      await this.lock(db, userId, chatId);
+      const current = await this.epoch(db, chatId);
+      if (current === body.epoch + 1) {
+        // The same request again, after a lost answer.
+        const same = await db.query(
+          `SELECT 1 FROM group_key_epochs
+            WHERE chat_id = $1 AND epoch = $2 AND commit_message = $3`,
+          [chatId, current, commit],
+        );
+        if (same.rowCount) return { epoch: current };
+      }
+      if (current !== body.epoch) throw new ConflictException();
+      await db.query(
+        `UPDATE group_key_epochs SET state = 'superseded', commit_message = NULL
+          WHERE chat_id = $1 AND state = 'active'`,
+        [chatId],
+      );
+      await db.query(
+        `INSERT INTO group_key_epochs (chat_id, epoch, commit_message) VALUES ($1, $2, $3)`,
+        [chatId, current + 1, commit],
+      );
+      const devices = (await db.query<ChatDevice>(DEVICES, [chatId])).rows.map((d) => d.deviceId);
+      const welcomed = body.welcome ? (body.welcomeDeviceIds ?? []) : [];
+      if (welcomed.some((id) => !devices.includes(id))) throw new BadRequestException();
+      const messageId = randomUUID();
+      const others = devices.filter((id) => id !== deviceId && !welcomed.includes(id));
+      await this.deliver(db, chatId, deviceId, others, 'commit', messageId, commit);
+      if (body.welcome) {
+        const welcome = Buffer.from(body.welcome, 'base64');
+        await this.deliver(db, chatId, deviceId, welcomed, 'welcome', randomUUID(), welcome);
+      }
+      return { epoch: current + 1 };
+    });
+  }
+
+  async send(userId: string, deviceId: string, chatId: string, body: SendBody): Promise<void> {
+    await this.transaction(async (db) => {
+      await this.lock(db, userId, chatId);
+      // Encrypted before the last change: the sender must encrypt it again.
+      if ((await this.epoch(db, chatId)) !== body.epoch) throw new ConflictException();
+      const devices = (await db.query<ChatDevice>(DEVICES, [chatId])).rows
+        .map((d) => d.deviceId)
+        .filter((id) => id !== deviceId);
+      await this.deliver(
+        db,
+        chatId,
+        deviceId,
+        devices,
+        'message',
+        body.clientMessageId,
+        Buffer.from(body.ciphertext, 'base64'),
+      );
+    });
+  }
+
+  async pending(deviceId: string): Promise<Envelope[]> {
+    const { rows } = await this.pool.query<{
+      id: string;
+      chatId: string;
+      kind: string;
+      ciphertext: Buffer;
+      sentAt: Date;
+    }>(
+      `SELECT id, chat_id AS "chatId", kind, ciphertext, created_at AS "sentAt"
+         FROM message_envelopes
+        WHERE recipient_device_id = $1 AND expires_at > now()
+        ORDER BY seq LIMIT ${PAGE}`,
+      [deviceId],
+    );
+    return rows.map((row) => ({
+      ...row,
+      ciphertext: row.ciphertext.toString('base64'),
+      sentAt: row.sentAt.toISOString(),
+    }));
+  }
+
+  /** Delivered envelopes are deleted: the history lives on the devices. */
+  async acknowledge(deviceId: string, ids: string[]): Promise<void> {
+    await this.pool.query(
+      'DELETE FROM message_envelopes WHERE recipient_device_id = $1 AND id = ANY($2)',
+      [deviceId, ids],
+    );
+  }
+
+  private async deliver(
+    db: pg.PoolClient,
+    chatId: string,
+    sender: string,
+    recipients: string[],
+    kind: string,
+    messageId: string,
+    ciphertext: Buffer,
+  ) {
+    await db.query(
+      `INSERT INTO message_envelopes
+         (chat_id, sender_device_id, recipient_device_id, client_message_id,
+          protocol_version, kind, ciphertext)
+       SELECT $1, $2, recipient, $3, 1, $4, $5 FROM unnest($6::uuid[]) AS recipient
+       ON CONFLICT (sender_device_id, client_message_id, recipient_device_id) DO NOTHING`,
+      [chatId, sender, messageId, kind, ciphertext, recipients],
+    );
+  }
+
+  /** Orders the writes of one chat, so envelopes are queued in epoch order. */
+  private async lock(db: pg.PoolClient, userId: string, chatId: string) {
+    await this.member(db, userId, chatId);
+    await db.query('SELECT 1 FROM chats WHERE id = $1 FOR UPDATE', [chatId]);
+    await this.notBlocked(db, userId, chatId);
+  }
+
+  private async member(db: pg.Pool | pg.PoolClient, userId: string, chatId: string) {
+    const { rowCount } = await db.query(
+      'SELECT 1 FROM chat_members WHERE chat_id = $1 AND user_id = $2 AND left_at IS NULL',
+      [chatId, userId],
+    );
+    // Other people's chats do not exist for this account.
+    if (!rowCount) throw new NotFoundException();
+  }
+
+  private async notBlocked(db: pg.Pool | pg.PoolClient, userId: string, chatId: string) {
+    const { rowCount } = await db.query(
+      `SELECT 1 FROM chats c
+         JOIN chat_members m ON m.chat_id = c.id AND m.user_id <> $2
+         JOIN user_blocks b ON (b.blocker_id = $2 AND b.blocked_id = m.user_id)
+                            OR (b.blocker_id = m.user_id AND b.blocked_id = $2)
+        WHERE c.id = $1 AND c.kind = 'direct'`,
+      [chatId, userId],
+    );
+    if (rowCount) throw new ForbiddenException();
+  }
+
+  private async epoch(db: pg.Pool | pg.PoolClient, chatId: string): Promise<number> {
+    const { rows } = await db.query<{ epoch: string }>(
+      `SELECT epoch FROM group_key_epochs WHERE chat_id = $1 AND state = 'active'`,
+      [chatId],
+    );
+    return Number(rows[0]?.epoch ?? 0);
+  }
+
+  private async transaction<T>(work: (db: pg.PoolClient) => Promise<T>): Promise<T> {
+    const db = await this.pool.connect();
+    try {
+      await db.query('BEGIN');
+      const result = await work(db);
+      await db.query('COMMIT');
+      return result;
+    } catch (error) {
+      await db.query('ROLLBACK');
+      throw error;
+    } finally {
+      db.release();
+    }
+  }
+}

@@ -20,30 +20,34 @@ class DeviceKeys {
   final CryptoEngine engine;
   final SessionStore store;
 
-  Future<void>? _publishing;
+  Future<MlsClient?>? _publishing;
+  MlsClient? _client;
 
-  Future<void> ensurePublished() =>
+  /// The encryption state of this device, once its public keys are online.
+  /// Null if it has none, and cannot make one.
+  Future<MlsClient?> ensurePublished() =>
       _publishing ??= _publish().whenComplete(() => _publishing = null);
 
-  Future<void> _publish() async {
+  Future<MlsClient?> _publish() async {
     final api = session.client;
     final status = await session.authorised(
       (token) => api.getJson('me/device/keys', token: token),
     );
     final identity = status['identity'];
-    if (identity is! String) return;
+    if (identity is! String) return null;
     final published = status['published'] == true;
     final available = status['available'] as int? ?? 0;
     final hasLastResort = status['hasLastResort'] == true;
-    if (published && hasLastResort && available >= _refillBelow) return;
-
-    final mls = MlsClient(engine: engine, store: store, identity: identity);
+    final mls = _client?.identity == identity
+        ? _client!
+        : _client = MlsClient(engine: engine, store: store, identity: identity);
     if (!await mls.exists) {
       // The server never lets a device change its key: without the private
       // one, this device needs a new registration.
-      if (published) return;
+      if (published) return null;
       await mls.create();
     }
+    if (published && hasLastResort && available >= _refillBelow) return mls;
     final made = await mls.run({
       'op': 'keyPackages',
       'count': available < _stock ? _stock - available : 0,
@@ -60,5 +64,6 @@ class DeviceKeys {
         },
       ),
     );
+    return mls;
   }
 }

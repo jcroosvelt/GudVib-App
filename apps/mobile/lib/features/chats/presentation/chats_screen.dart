@@ -11,6 +11,7 @@ import '../../../core/widgets/story_strip.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
+import '../chats_controller.dart';
 
 class ChatsScreen extends ConsumerStatefulWidget {
   const ChatsScreen({super.key});
@@ -25,13 +26,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (!ref.watch(demoModeProvider)) {
-      return EmptyState(
-        icon: Icons.chat_bubble_outline,
-        title: l10n.chatsEmptyTitle,
-        body: l10n.chatsEmptyBody,
-      );
-    }
+    if (!ref.watch(demoModeProvider)) return const _Conversations();
     final chats = Demo.chats
         .where((c) => c.name.toLowerCase().contains(_query.toLowerCase()))
         .toList();
@@ -62,6 +57,108 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
             child: const Icon(Icons.edit),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// The conversations kept on this device.
+class _Conversations extends ConsumerWidget {
+  const _Conversations();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final dates = MaterialLocalizations.of(context);
+    final state = ref.watch(chatsProvider);
+    final ready = state.messaging != null;
+    String when(DateTime at) => DateUtils.isSameDay(at, DateTime.now())
+        ? dates.formatTimeOfDay(TimeOfDay.fromDateTime(at))
+        : dates.formatShortMonthDay(at);
+    return Stack(
+      children: [
+        if (state.loading)
+          const Center(child: CircularProgressIndicator())
+        else if (state.conversations.isEmpty)
+          EmptyState(
+            icon: Icons.chat_bubble_outline,
+            title: l10n.chatsEmptyTitle,
+            body: ready || state.failure != null
+                ? l10n.chatsEmptyBody
+                : l10n.encryptionUnavailable,
+          )
+        else
+          ListView(
+            padding: const EdgeInsets.only(bottom: 88),
+            children: [
+              for (final chat in state.conversations)
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: Spacing.m,
+                  ),
+                  minVerticalPadding: 10,
+                  horizontalTitleGap: 12,
+                  leading: Avatar(chat.displayName, photo: false),
+                  title: Text(
+                    chat.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                  subtitle: Text(
+                    chat.messages.isEmpty
+                        ? '@${chat.username}'
+                        : chat.messages.last.text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                  trailing: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (chat.messages.isNotEmpty)
+                        Text(
+                          when(chat.messages.last.sentAt),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      const SizedBox(height: 6),
+                      if (chat.unread > 0)
+                        Badge(
+                          largeSize: 20,
+                          padding: const EdgeInsets.symmetric(horizontal: 7),
+                          label: Text('${chat.unread}'),
+                          backgroundColor: scheme.primary,
+                          textColor: scheme.onPrimary,
+                        )
+                      else
+                        const SizedBox(height: 18),
+                    ],
+                  ),
+                  onTap: () => context.push(Routes.chat(chat.id)),
+                ),
+            ],
+          ),
+        if (ready)
+          Positioned(
+            right: Spacing.m,
+            bottom: Spacing.m,
+            child: FloatingActionButton(
+              tooltip: l10n.newMessage,
+              backgroundColor: scheme.primary,
+              foregroundColor: scheme.onPrimary,
+              shape: const CircleBorder(),
+              onPressed: () => context.push(Routes.people),
+              child: const Icon(Icons.edit),
+            ),
+          ),
       ],
     );
   }

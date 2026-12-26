@@ -158,7 +158,7 @@ class RemoteAuthRepository implements AuthRepository {
         429 => AuthFailureReason.tooManyRequests,
         503 => AuthFailureReason.notConfigured,
         _ => AuthFailureReason.server,
-      });
+      }, error.statusCode);
     }
   }
 }

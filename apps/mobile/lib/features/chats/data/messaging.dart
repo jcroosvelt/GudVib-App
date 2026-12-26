@@ -1,0 +1,404 @@
+import 'dart:convert';
+import 'dart:math';
+
+import '../../../core/crypto/crypto_engine.dart';
+import '../../../core/crypto/mls_client.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../auth/data/remote_auth_repository.dart';
+import '../../auth/data/session_store.dart';
+import 'chat_models.dart';
+
+enum ChatProblem {
+  /// The other person has no device ready to receive encrypted messages.
+  peerNotReady,
+
+  /// This device is not yet in the conversation: the other person adds it by
+  /// writing.
+  waitingToBeAdded,
+}
+
+class ChatFailure implements Exception {
+  ChatFailure(this.problem);
+
+  final ChatProblem problem;
+}
+
+/// Version 4 UUID, as the server expects for message ids.
+String newId() {
+  final random = Random.secure();
+  final bytes = List.generate(16, (_) => random.nextInt(256));
+  bytes[6] = bytes[6] & 0x0f | 0x40;
+  bytes[8] = bytes[8] & 0x3f | 0x80;
+  final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+}
+
+/// End-to-end encrypted direct conversations. The server relays ciphertext;
+/// the history is only here, in protected storage.
+class Messaging {
+  Messaging({required this.session, required this.mls, required this.store});
+
+  final RemoteAuthRepository session;
+  final MlsClient mls;
+  final SessionStore store;
+
+  Future<Object?> _queue = Future.value();
+
+  String get _userId => mls.identity.split(':').first;
+  String get _historyKey => 'gudvib.chats.${mls.identity}';
+  String _pendingKey(String chatId) => 'gudvib.commit.${mls.identity}.$chatId';
+
+  /// MLS group identifier of a chat.
+  String _group(String chatId) => base64.encode(utf8.encode(chatId));
+
+  /// One operation at a time, across tabs too.
+  Future<T> _locked<T>(Future<T> Function() action) {
+    final next = _queue.then(
+      (_) => exclusive('gudvib.messaging.${mls.identity}', action),
+    );
+    _queue = next.then<Object?>((_) => null, onError: (_) => null);
+    return next;
+  }
+
+  Future<Map<String, Conversation>> _load() async {
+    final raw = await store.read(_historyKey);
+    if (raw == null) return {};
+    return {
+      for (final item in jsonDecode(raw) as List)
+        (item as Map<String, Object?>)['id']! as String: Conversation.fromJson(
+          item,
+        ),
+    };
+  }
+
+  Future<void> _save(Map<String, Conversation> chats) => store.write(
+    _historyKey,
+    jsonEncode([for (final chat in chats.values) chat.toJson()]),
+  );
+
+  /// Most recent conversation first.
+  Future<List<Conversation>> conversations() async {
+    DateTime last(Conversation c) =>
+        c.messages.isEmpty ? DateTime(0) : c.messages.last.sentAt;
+    return (await _load()).values.toList()
+      ..sort((a, b) => last(b).compareTo(last(a)));
+  }
+
+  Future<Map<String, Object?>> _get(String path) =>
+      session.authorised((token) => session.client.getJson(path, token: token));
+
+  Future<Map<String, Object?>> _post(String path, Map<String, Object?> body) =>
+      session.authorised(
+        (token) => session.client.postJson(path, token: token, body: body),
+      );
+
+  Conversation _conversation(
+    Map<String, Conversation> chats,
+    Map<String, Object?> chat,
+  ) {
+    final id = chat['id']! as String;
+    final peer = chat['peer']! as Map<String, Object?>;
+    final conversation = chats[id] ??= Conversation(
+      id: id,
+      peerId: peer['userId']! as String,
+      username: peer['username']! as String,
+      displayName: peer['displayName']! as String,
+    );
+    conversation
+      ..username = peer['username']! as String
+      ..displayName = peer['displayName']! as String;
+    return conversation;
+  }
+
+  /// Starts, or finds again, the conversation with a username.
+  Future<String> open(String username) => _locked(() async {
+    final chat = await _post('chats/direct', {'username': username});
+    final chats = await _load();
+    final id = _conversation(chats, chat).id;
+    await _save(chats);
+    return id;
+  });
+
+  Future<void> markRead(String chatId) => _locked(() async {
+    final chats = await _load();
+    final chat = chats[chatId];
+    if (chat == null || chat.unread == 0) return;
+    chat.unread = 0;
+    await _save(chats);
+  });
+
+  /// Sixty digits to compare with the other person, or null before the first
+  /// message.
+  Future<String?> safetyNumber(String chatId) => _locked(() async {
+    final group = await _members(chatId);
+    return group?['safetyNumber'] as String?;
+  });
+
+  Future<Map<String, Object?>?> _members(String chatId) async {
+    try {
+      return await mls.run({'op': 'members', 'groupId': _group(chatId)});
+    } on MlsFailure catch (error) {
+      if (error.code == 'unknown_group') return null;
+      rethrow;
+    }
+  }
+
+  Future<void> send(String chatId, String text) => _locked(() async {
+    final message = ChatMessage(
+      id: newId(),
+      text: text,
+      sentAt: DateTime.now(),
+      mine: true,
+    );
+    // Someone else may change the group while we write: start over.
+    for (var attempt = 0; ; attempt++) {
+      try {
+        await _receive();
+        final epoch = await _alignDevices(chatId);
+        final encrypted = await mls.run({
+          'op': 'encrypt',
+          'groupId': _group(chatId),
+          'plaintext': base64.encode(
+            utf8.encode(
+              jsonEncode({
+                'v': 1,
+                'id': message.id,
+                'text': text,
+                'sentAt': message.sentAt.toUtc().toIso8601String(),
+              }),
+            ),
+          ),
+        });
+        await _post('chats/$chatId/messages', {
+          'clientMessageId': message.id,
+          'epoch': epoch,
+          'ciphertext': encrypted['message'],
+        });
+        break;
+      } on AuthFailure catch (error) {
+        if (error.status != 409 || attempt >= 2) rethrow;
+      }
+    }
+    final chats = await _load();
+    chats[chatId]?.messages.add(message);
+    await _save(chats);
+  });
+
+  /// Fetches and decrypts what is waiting. True if anything arrived.
+  Future<bool> sync() => _locked(_receive);
+
+  /// Makes the group hold exactly the devices of the chat; returns its epoch.
+  Future<int> _alignDevices(String chatId) async {
+    await _finishCommit(chatId);
+    final chat = await _get('chats/$chatId');
+    final serverEpoch = chat['epoch']! as int;
+    final devices = {
+      for (final device in chat['devices']! as List)
+        (device as Map<String, Object?>)['identity']! as String:
+            device['deviceId']! as String,
+    };
+    final peerId = (chat['peer']! as Map<String, Object?>)['userId']! as String;
+    if (!devices.keys.any((identity) => identity.startsWith('$peerId:'))) {
+      throw ChatFailure(ChatProblem.peerNotReady);
+    }
+
+    var group = await _members(chatId);
+    if (group != null && serverEpoch == 0) {
+      // Created here but never accepted: start again.
+      await mls.run({'op': 'forgetGroup', 'groupId': _group(chatId)});
+      group = null;
+    }
+    if (group == null) {
+      if (serverEpoch > 0) throw ChatFailure(ChatProblem.waitingToBeAdded);
+      group = await mls.run({'op': 'createGroup', 'groupId': _group(chatId)});
+    } else if (group['epoch'] != serverEpoch) {
+      // A change is still on its way.
+      throw AuthFailure(AuthFailureReason.server, 409);
+    }
+
+    final members = {
+      for (final member in group['members']! as List)
+        (member as Map<String, Object?>)['identity']! as String,
+    };
+    var epoch = serverEpoch;
+    final gone = members.difference(devices.keys.toSet());
+    if (gone.isNotEmpty) {
+      final removal = await mls.run({
+        'op': 'remove',
+        'groupId': _group(chatId),
+        'identities': gone.toList(),
+      });
+      epoch = await _publish(chatId, {
+        'epoch': epoch,
+        'commit': removal['commit'],
+      });
+    }
+
+    final missing = devices.keys.toSet().difference(members);
+    if (missing.isEmpty) return epoch;
+    final claimed = await _post('chats/$chatId/key-packages', {
+      'deviceIds': [for (final identity in missing) devices[identity]],
+    });
+    final contacts = [
+      for (final item in claimed['items']! as List)
+        item as Map<String, Object?>,
+    ];
+    // The server must not slip anyone else in.
+    final added = [
+      for (final contact in contacts)
+        if (missing.contains(contact['identity'])) contact,
+    ];
+    if (added.isEmpty) {
+      if (epoch == 0) throw ChatFailure(ChatProblem.peerNotReady);
+      return epoch;
+    }
+    final change = await mls.run({
+      'op': 'add',
+      'groupId': _group(chatId),
+      'contacts': added,
+    });
+    return _publish(chatId, {
+      'epoch': epoch,
+      'commit': change['commit'],
+      'welcome': change['welcome'],
+      'welcomeDeviceIds': [
+        for (final contact in added) devices[contact['identity']],
+      ],
+    });
+  }
+
+  /// Sends a change and applies it once the server has accepted it.
+  Future<int> _publish(String chatId, Map<String, Object?> change) async {
+    // Kept until answered: a lost reply must not split the group.
+    await store.write(_pendingKey(chatId), jsonEncode(change));
+    final epoch = await _finishCommit(chatId);
+    if (epoch == null) throw AuthFailure(AuthFailureReason.server, 409);
+    return epoch;
+  }
+
+  Future<int?> _finishCommit(String chatId) async {
+    final pending = await store.read(_pendingKey(chatId));
+    if (pending == null) return null;
+    int? epoch;
+    try {
+      final answer = await _post(
+        'chats/$chatId/commits',
+        jsonDecode(pending) as Map<String, Object?>,
+      );
+      epoch = answer['epoch']! as int;
+    } on AuthFailure catch (error) {
+      // Offline or a server fault: try again later.
+      if (error.status != 409 && error.status != 400 && error.status != 403) {
+        rethrow;
+      }
+    }
+    try {
+      await mls.run({
+        'op': 'commit',
+        'groupId': _group(chatId),
+        'accepted': epoch != null,
+      });
+    } on MlsFailure {
+      // Already applied, or the group was replaced meanwhile.
+    }
+    await store.delete(_pendingKey(chatId));
+    return epoch;
+  }
+
+  Future<bool> _receive() async {
+    final response = await _get('me/envelopes');
+    final items = response['items']! as List;
+    if (items.isEmpty) return false;
+    final chats = await _load();
+    final done = <String>[];
+    for (final item in items) {
+      final envelope = item as Map<String, Object?>;
+      final chatId = envelope['chatId']! as String;
+      try {
+        // A change of ours that the server accepted comes before theirs.
+        await _finishCommit(chatId);
+        if (envelope['kind'] == 'welcome') {
+          await _join(chats, chatId, envelope['ciphertext']! as String);
+        } else {
+          await _process(chats, chatId, envelope);
+        }
+      } on MlsFailure {
+        // Unreadable for this device (sent before it joined, or replayed):
+        // it never will be, so it is dropped.
+      }
+      // Saved before the server is told it may forget.
+      await _save(chats);
+      done.add(envelope['id']! as String);
+    }
+    await _post('me/envelopes/ack', {'ids': done});
+    return true;
+  }
+
+  Future<void> _join(
+    Map<String, Conversation> chats,
+    String chatId,
+    String welcome,
+  ) async {
+    final chat = await _get('chats/$chatId');
+    final conversation = _conversation(chats, chat);
+    if (await _members(chatId) != null) {
+      await mls.run({'op': 'forgetGroup', 'groupId': _group(chatId)});
+    }
+    final joined = await mls.run({'op': 'join', 'welcome': welcome});
+    final allowed = [_userId, conversation.peerId];
+    final strangers = (joined['members']! as List).any((member) {
+      final identity = (member as Map<String, Object?>)['identity']! as String;
+      return !allowed.contains(identity.split(':').first);
+    });
+    if (joined['groupId'] != _group(chatId) || strangers) {
+      await mls.run({'op': 'forgetGroup', 'groupId': joined['groupId']});
+    }
+  }
+
+  Future<void> _process(
+    Map<String, Conversation> chats,
+    String chatId,
+    Map<String, Object?> envelope,
+  ) async {
+    final result = await mls.run({
+      'op': 'process',
+      'groupId': _group(chatId),
+      'message': envelope['ciphertext'],
+    });
+    if (result['kind'] != 'message') {
+      if (result['active'] == false) {
+        await mls.run({'op': 'forgetGroup', 'groupId': _group(chatId)});
+      }
+      return;
+    }
+    // Who wrote it comes from the encrypted group, not from the server.
+    final sender = (result['sender']! as String).split(':').first;
+    final conversation =
+        chats[chatId] ?? _conversation(chats, await _get('chats/$chatId'));
+    final Object? content;
+    try {
+      content = jsonDecode(
+        utf8.decode(base64.decode(result['plaintext']! as String)),
+      );
+    } on FormatException {
+      return;
+    }
+    if (content is! Map<String, Object?>) return;
+    final id = content['id'];
+    final text = content['text'];
+    if (id is! String || text is! String) return;
+    if (conversation.messages.any((m) => m.id == id)) return;
+    conversation.messages.add(
+      ChatMessage(
+        id: id,
+        text: text,
+        sentAt:
+            DateTime.tryParse('${content['sentAt']}')?.toLocal() ??
+            DateTime.now(),
+        mine: sender == _userId,
+      ),
+    );
+    if (sender != _userId) conversation.unread++;
+  }
+}

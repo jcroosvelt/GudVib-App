@@ -419,4 +419,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String lastActive(String date) {
     return 'Last active: $date';
   }
+
+  @override
+  String get write => 'Write';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get peerNotReady =>
+      'This person has no device ready for encrypted messages yet.';
+
+  @override
+  String get waitingToBeAdded =>
+      'This device is not in the conversation yet. The other person’s next message will add it.';
+
+  @override
+  String get messageNotSent => 'Message not sent. Try again.';
+
+  @override
+  String get safetyNumber => 'Safety number';
+
+  @override
+  String get safetyNumberHelp =>
+      'Compare these digits with the other person’s, in person. If they match, nobody stands between you.';
+
+  @override
+  String get safetyNumberLater => 'Available after the first message.';
+
+  @override
+  String get encryptionUnavailable =>
+      'Encryption is not available on this device: messaging is off.';
 }

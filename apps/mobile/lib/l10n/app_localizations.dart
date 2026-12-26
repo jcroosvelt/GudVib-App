@@ -886,6 +886,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Dernière activité : {date}'**
   String lastActive(String date);
+
+  /// No description provided for @write.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire'**
+  String get write;
+
+  /// No description provided for @close.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get close;
+
+  /// No description provided for @peerNotReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette personne n’a pas encore d’appareil prêt à recevoir des messages chiffrés.'**
+  String get peerNotReady;
+
+  /// No description provided for @waitingToBeAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet appareil n’est pas encore dans la conversation. Il y sera ajouté au prochain message de votre correspondant.'**
+  String get waitingToBeAdded;
+
+  /// No description provided for @messageNotSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message non envoyé. Réessayez.'**
+  String get messageNotSent;
+
+  /// No description provided for @safetyNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de sécurité'**
+  String get safetyNumber;
+
+  /// No description provided for @safetyNumberHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comparez ces chiffres avec ceux de votre correspondant, de vive voix. S’ils sont identiques, personne ne s’est interposé entre vous.'**
+  String get safetyNumberHelp;
+
+  /// No description provided for @safetyNumberLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il sera disponible après le premier message.'**
+  String get safetyNumberLater;
+
+  /// No description provided for @encryptionUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le chiffrement n’est pas disponible sur cet appareil : l’envoi de messages est désactivé.'**
+  String get encryptionUnavailable;
 }
 
 class _AppLocalizationsDelegate

@@ -138,5 +138,14 @@
   "eventReused": "Session ended: token reused",
   "eventDeviceAdded": "New device added",
   "eventDeviceRevoked": "Device signed out",
-  "lastActive": "Last active: {date}"
+  "lastActive": "Last active: {date}",
+  "write": "Write",
+  "close": "Close",
+  "peerNotReady": "This person has no device ready for encrypted messages yet.",
+  "waitingToBeAdded": "This device is not in the conversation yet. The other person’s next message will add it.",
+  "messageNotSent": "Message not sent. Try again.",
+  "safetyNumber": "Safety number",
+  "safetyNumberHelp": "Compare these digits with the other person’s, in person. If they match, nobody stands between you.",
+  "safetyNumberLater": "Available after the first message.",
+  "encryptionUnavailable": "Encryption is not available on this device: messaging is off."
 }

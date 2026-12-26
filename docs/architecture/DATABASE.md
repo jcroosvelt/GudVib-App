@@ -280,6 +280,8 @@ erDiagram
 | ciphertext | bytea | non |  |  |
 | expires_at | timestamp with time zone | non | `(now() + '30 days'::interval)` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| kind | text | non | `'message'::text` |  |
+| seq | bigint | non |  |  |
 
 ### message_delivery_receipts
 

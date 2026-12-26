@@ -1,0 +1,96 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import { Auth, AuthGuard } from '../auth/auth.guard.js';
+import type { AccessClaims } from '../auth/token.service.js';
+import { ClaimedKeyPackageList } from '../keys/dto.js';
+import { ChatsService } from './chats.service.js';
+import {
+  AckBody,
+  Chat,
+  ClaimBody,
+  CommitBody,
+  EnvelopeList,
+  Epoch,
+  OpenDirectChatBody,
+  SendBody,
+} from './dto.js';
+
+@ApiTags('chats')
+@ApiBearerAuth()
+@UseGuards(AuthGuard)
+@Controller()
+export class ChatsController {
+  constructor(@Inject(ChatsService) private readonly chats: ChatsService) {}
+
+  @Post('chats/direct')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ApiOkResponse({ type: Chat })
+  open(@Auth() auth: AccessClaims, @Body() body: OpenDirectChatBody): Promise<Chat> {
+    return this.chats.openDirect(auth.userId, body.username);
+  }
+
+  @Get('chats/:id')
+  @ApiOkResponse({ type: Chat })
+  read(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<Chat> {
+    return this.chats.read(auth.userId, id);
+  }
+
+  @Post('chats/:id/key-packages')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ApiOkResponse({ type: ClaimedKeyPackageList })
+  async claim(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: ClaimBody,
+  ): Promise<ClaimedKeyPackageList> {
+    return { items: await this.chats.claim(auth.userId, id, body.deviceIds) };
+  }
+
+  @Post('chats/:id/commits')
+  @HttpCode(200)
+  @ApiOkResponse({ type: Epoch })
+  commit(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: CommitBody,
+  ): Promise<Epoch> {
+    return this.chats.commit(auth.userId, auth.deviceId, id, body);
+  }
+
+  @Post('chats/:id/messages')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  send(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: SendBody,
+  ): Promise<void> {
+    return this.chats.send(auth.userId, auth.deviceId, id, body);
+  }
+
+  @Get('me/envelopes')
+  @ApiOkResponse({ type: EnvelopeList })
+  async pending(@Auth() auth: AccessClaims): Promise<EnvelopeList> {
+    return { items: await this.chats.pending(auth.deviceId) };
+  }
+
+  @Post('me/envelopes/ack')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  acknowledge(@Auth() auth: AccessClaims, @Body() body: AckBody): Promise<void> {
+    return this.chats.acknowledge(auth.deviceId, body.ids);
+  }
+}

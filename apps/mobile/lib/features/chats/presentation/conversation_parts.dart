@@ -1,0 +1,155 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/theme/app_theme.dart';
+import '../../../demo/demo_data.dart';
+
+class Bubble extends StatelessWidget {
+  const Bubble(this.message, {super.key, this.received = true});
+
+  /// Two ticks if the other side has it, one if it has only left.
+  final bool received;
+
+  final DemoMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final mine = message.mine;
+    final text = message.kind == MessageKind.text;
+    final voice = message.kind == MessageKind.voice;
+    final foreground = mine && text ? scheme.onPrimary : scheme.onSurface;
+
+    Widget meta(Color color) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(message.time, style: TextStyle(color: color, fontSize: 11)),
+        if (mine) ...[
+          const SizedBox(width: 3),
+          Icon(received ? Icons.done_all : Icons.done, size: 15, color: color),
+        ],
+      ],
+    );
+
+    final Widget content = switch (message.kind) {
+      MessageKind.text => Wrap(
+        alignment: WrapAlignment.end,
+        crossAxisAlignment: WrapCrossAlignment.end,
+        spacing: 8,
+        children: [
+          Text(
+            message.text,
+            style: TextStyle(
+              color: foreground,
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          meta(mine ? foreground : scheme.onSurfaceVariant),
+        ],
+      ),
+      MessageKind.photo => ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          children: [
+            Image.asset(
+              'assets/demo/beach.jpg',
+              width: 250,
+              height: 140,
+              fit: BoxFit.cover,
+              semanticLabel: message.text,
+            ),
+            Positioned(right: 10, bottom: 6, child: meta(Colors.white)),
+          ],
+        ),
+      ),
+      MessageKind.voice => Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: scheme.primary,
+                foregroundColor: scheme.onPrimary,
+                child: const Icon(Icons.play_arrow),
+              ),
+              const SizedBox(width: Spacing.s),
+              for (var i = 0; i < 28; i++)
+                Container(
+                  width: 2.5,
+                  height: 6 + 18 * math.sin(i * 1.7).abs(),
+                  margin: const EdgeInsets.symmetric(horizontal: 1),
+                  color: scheme.primary,
+                ),
+              const SizedBox(width: Spacing.s),
+              Text(message.text, style: const TextStyle(fontSize: 12)),
+            ],
+          ),
+          meta(scheme.primary),
+        ],
+      ),
+    };
+
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 300),
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        padding: message.kind == MessageKind.photo
+            ? EdgeInsets.zero
+            : const EdgeInsets.fromLTRB(14, 9, 12, 7),
+        decoration: BoxDecoration(
+          color: voice
+              ? scheme.surfaceContainerLowest
+              : mine
+              ? (text ? scheme.primary : null)
+              : scheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: content,
+      ),
+    );
+  }
+}
+
+/// Faint pattern behind the conversation.
+class Doodles extends CustomPainter {
+  const Doodles(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final random = math.Random(7);
+    for (var y = 0.0; y < size.height; y += 34) {
+      for (var x = 0.0; x < size.width; x += 34) {
+        final at = Offset(x + random.nextDouble() * 14, y + random.nextInt(14));
+        switch (random.nextInt(3)) {
+          case 0:
+            canvas.drawCircle(at, 5, paint);
+          case 1:
+            canvas.drawArc(
+              Rect.fromCircle(center: at, radius: 8),
+              random.nextDouble() * 6,
+              3.4,
+              false,
+              paint,
+            );
+          default:
+            canvas.drawLine(at, at + const Offset(8, -6), paint);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(Doodles oldDelegate) => oldDelegate.color != color;
+}

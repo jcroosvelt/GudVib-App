@@ -86,6 +86,11 @@ enum Request {
         group_id: String,
         message: String,
     },
+    /// Drops a group that the server did not accept.
+    ForgetGroup {
+        state: String,
+        group_id: String,
+    },
     Members {
         state: String,
         group_id: String,
@@ -252,6 +257,7 @@ fn safety_number(members: &[(String, Vec<u8>)]) -> String {
 fn describe(group: &MlsGroup) -> Value {
     let list = members(group);
     json!({
+        "epoch": group.epoch().as_u64(),
         "safetyNumber": safety_number(&list),
         "members": list.iter()
             .map(|(identity, key)| json!({"identity": identity, "signatureKey": encode(key)}))
@@ -430,6 +436,14 @@ fn run(request: Request) -> Result<(Device, Value), MlsError> {
                 _ => return Err(MlsError("unsupported_message")),
             };
             (device, result)
+        }
+        Request::ForgetGroup { state, group_id } => {
+            let device = Device::open(&state)?;
+            device
+                .group(&group_id)?
+                .delete(device.provider.storage())
+                .code("storage")?;
+            (device, json!({}))
         }
         Request::Members { state, group_id } => {
             let device = Device::open(&state)?;

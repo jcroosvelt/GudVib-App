@@ -92,7 +92,7 @@ export class KeysService {
    * conversation. One's own username gives the other devices.
    */
   async claim(userId: string, deviceId: string, username: string): Promise<ClaimedKeyPackage[]> {
-    const owner = await this.owner(userId, username);
+    const owner = await this.contactable(userId, username);
     const { rows: devices } = await this.pool.query<{ id: string; key: Buffer }>(
       `SELECT d.id, d.identity_public_key AS key FROM user_devices d
         WHERE d.user_id = $1 AND d.id <> $2 AND d.status <> 'revoked'
@@ -117,7 +117,8 @@ export class KeysService {
     return claimed;
   }
 
-  private async owner(userId: string, username: string): Promise<string> {
+  /** The account behind a username, if this account may write to it. */
+  async contactable(userId: string, username: string): Promise<string> {
     const name = normalizeUsername(username);
     const own = await this.pool.query(
       'SELECT 1 FROM user_profiles WHERE user_id = $1 AND username_normalized = $2',
@@ -137,7 +138,7 @@ export class KeysService {
     return rows[0].user_id;
   }
 
-  private async take(deviceId: string): Promise<Buffer | undefined> {
+  async take(deviceId: string): Promise<Buffer | undefined> {
     const single = await this.pool.query<{ data: Buffer }>(
       `UPDATE device_key_bundles SET consumed_at = now()
         WHERE id = (SELECT id FROM device_key_bundles

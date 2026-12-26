@@ -20,7 +20,7 @@ Mis à jour le 26/12/2026. DONE = relié à ce qui doit l'être **et** vérifié
 | CI | `.github/workflows/ci.yml` — voir l'onglet Actions pour le résultat |
 
 Réserves :
-- **Neon** : projet `gudvib` (PostgreSQL 17, us-east-1) créé le 26/12/2026, migrations 0001–0005 appliquées (48 tables, mêmes colonnes, index, contraintes et déclencheurs qu'en local). Aucune API déployée ne l'utilise encore ; rôle applicatif à privilèges limités à créer.
+- **Neon** : projet `gudvib` (PostgreSQL 17, us-east-1) créé le 26/12/2026, migrations 0001–0006 appliquées (48 tables, mêmes colonnes, index, contraintes et déclencheurs qu'en local). Aucune API déployée ne l'utilise encore ; rôle applicatif à privilèges limités à créer.
 - **Signature APK** : `sign-apk.yml` écrit, **jamais exécuté** (clé à créer, [runbook](runbooks/apk.md)).
 - **iOS** : non généré.
 - Splash : écran natif Android seulement ; la reprise de session viendra au Lot 2.
@@ -60,11 +60,32 @@ compile pour Android arm64 et pour le Web (vérifié dans Chromium).
 (Lot 5) ; écran du numéro de sécurité ; journal de transparence des clés ; revue de
 sécurité indépendante.
 
-## Lots 5 à 12 : NON COMMENCÉS
+## Lot 5 — Discussions : IN PROGRESS
+
+Messages texte à deux, chiffrés de bout en bout. Testé : le relais sur PostgreSQL
+(`test/chats.e2e-spec.ts`), deux et trois appareils avec la vraie bibliothèque
+(`test/messaging_test.dart` : réponse, ajout d'un appareil, retrait d'un appareil
+déconnecté, premiers messages croisés), et le 26/12/2026 un essai à la main dans
+Chromium : deux comptes, serveur local, connexion Google **simulée**.
+
+Fonctionnement : le serveur ordonne les changements de groupe (un par époque), garde
+chaque message jusqu'à réception (30 jours au plus) puis l'efface ; l'historique
+reste sur l'appareil. L'application interroge le serveur toutes les 4 secondes
+lorsqu'elle est ouverte.
+
+**Pas encore fait :** réception en temps réel et notifications ; accusés de
+réception et de lecture ; « en train d'écrire » ; réponses, réactions, modification,
+suppression ; messages éphémères ; photos, fichiers et vocaux (R2) ; recherche.
+Limites : historique gardé dans le coffre de l'appareil (à remplacer par une base
+locale chiffrée) ; un arrêt au milieu d'une réception peut perdre le message en
+cours ; un nouvel appareil ne reçoit les messages qu'après que le correspondant a
+écrit.
+
+## Lots 6 à 12 : NON COMMENCÉS
 
 | Lot | Contenu | Bloqué par |
 |---|---|---|
-| 5 à 7 | Discussions, groupes, statuts | Cloudflare R2 pour les fichiers |
+| 6, 7 | Groupes, statuts | Cloudflare R2 pour les fichiers |
 | 8 Appels | [ADR 0007](decisions/0007-calls-and-media-providers.md) | Compte fournisseur |
 | 9 à 12 | Multi-appareils, vie privée, bêta, release | Lots précédents |
 
