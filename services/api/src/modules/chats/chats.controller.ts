@@ -7,6 +7,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
@@ -22,8 +23,10 @@ import {
   CommitBody,
   EnvelopeList,
   Epoch,
+  News,
   OpenDirectChatBody,
   SendBody,
+  WaitQuery,
 } from './dto.js';
 
 @ApiTags('chats')
@@ -85,6 +88,12 @@ export class ChatsController {
   @ApiOkResponse({ type: EnvelopeList })
   async pending(@Auth() auth: AccessClaims): Promise<EnvelopeList> {
     return { items: await this.chats.pending(auth.deviceId) };
+  }
+
+  @Get('me/envelopes/wait')
+  @ApiOkResponse({ type: News })
+  async wait(@Auth() auth: AccessClaims, @Query() query: WaitQuery): Promise<News> {
+    return { waiting: await this.chats.waitForNews(auth.deviceId, query.seconds ?? 25) };
   }
 
   @Post('me/envelopes/ack')

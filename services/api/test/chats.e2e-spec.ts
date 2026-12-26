@@ -127,6 +127,35 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
     await open(ann.accessToken, ann.username).expect(400);
   });
 
+  it('wakes a device that waits as soon as something arrives', async () => {
+    const [ann, ben] = [await ready('wa'), await ready('wb')];
+    const chat = (await open(ann.accessToken, ben.username).expect(200)).body.id as string;
+    const wait = (token: string, seconds: number) =>
+      call(token).get(`/v1/me/envelopes/wait?seconds=${seconds}`);
+
+    await wait(ben.accessToken, 1).expect(200, { waiting: false });
+
+    const started = Date.now();
+    const news = wait(ben.accessToken, 25).then((response) => response);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await call(ann.accessToken)
+      .post(`/v1/chats/${chat}/commits`)
+      .send({
+        epoch: 0,
+        commit: bytes('commit-1'),
+        welcome: bytes('welcome-1'),
+        welcomeDeviceIds: [ben.deviceId],
+      })
+      .expect(200);
+    expect((await news).body).toEqual({ waiting: true });
+    expect(Date.now() - started).toBeLessThan(10_000);
+    // Already queued: no wait at all.
+    await wait(ben.accessToken, 25).expect(200, { waiting: true });
+
+    await wait(ben.accessToken, 26).expect(400);
+    await http().get('/v1/me/envelopes/wait').expect(401);
+  });
+
   it('orders one change per epoch, queues in order and deletes on receipt', async () => {
     const [ann, ben] = [await ready('i'), await ready('j')];
     const chat = (await open(ann.accessToken, ben.username).expect(200)).body.id as string;

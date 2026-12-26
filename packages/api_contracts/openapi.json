@@ -937,6 +937,43 @@
         ]
       }
     },
+    "/v1/me/envelopes/wait": {
+      "get": {
+        "operationId": "ChatsController_wait_v1",
+        "parameters": [
+          {
+            "name": "seconds",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/News"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "chats"
+        ]
+      }
+    },
     "/v1/me/envelopes/ack": {
       "post": {
         "operationId": "ChatsController_acknowledge_v1",
@@ -1822,6 +1859,17 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "News": {
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "waiting"
         ]
       },
       "AckBody": {

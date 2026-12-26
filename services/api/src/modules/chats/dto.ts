@@ -7,9 +7,11 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   MaxLength,
   Min,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 /** Base64 of the 64 KiB an envelope may hold. */
 const MAX_CIPHERTEXT = 87_380;
@@ -146,4 +148,19 @@ export class AckBody {
   @ArrayMaxSize(200)
   @IsUUID('all', { each: true })
   ids: string[];
+}
+
+export class WaitQuery {
+  @ApiPropertyOptional({ minimum: 1, maximum: 25 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(25)
+  seconds?: number;
+}
+
+export class News {
+  @ApiProperty()
+  waiting: boolean;
 }

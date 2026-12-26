@@ -72,8 +72,12 @@ Chromium : deux comptes, serveur local, connexion Google **simulée**.
 
 Fonctionnement : le serveur ordonne les changements de groupe (un par époque), garde
 chaque message jusqu'à réception (30 jours au plus) puis l'efface ; l'historique
-reste sur l'appareil. L'application interroge le serveur toutes les 4 secondes
-lorsqu'elle est ouverte.
+reste sur l'appareil. Tant que l'application est ouverte, elle garde une
+requête en attente sur le serveur (25 secondes au plus), qui répond dès qu'un message
+arrive : de 0,4 à 0,8 seconde entre deux Chromium et un serveur local le 26/12/2026.
+Le réveil est tenu en mémoire : avec plusieurs serveurs, un appareil relié à un autre
+serveur n'est prévenu qu'à la fin de son attente. L'hébergeur devra accepter des
+requêtes de 25 secondes. Application fermée : rien n'arrive sans les notifications.
 
 Options ajoutées le 26/12/2026 : émoticônes, réponse à un message, recherche dans
 une discussion, messages éphémères (24 h, 7 jours, 90 jours), thème par discussion,
@@ -101,7 +105,7 @@ Chromium avec un serveur local et une connexion Google simulée (réaction,
 modification, suppression, deux coches). Les coches bleues ne sont vérifiées que par
 les tests. Jamais sur un téléphone.
 
-**Pas encore fait :** réception en temps réel et notifications ; « en train
+**Pas encore fait :** notifications ; « en train
 d’écrire » ; médias partagés ; photos et fichiers ; réponse depuis une notification.
 
 Messages vocaux (26/12/2026) : sans limite de durée, envoyés en parties chiffrées

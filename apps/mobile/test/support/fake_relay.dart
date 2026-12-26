@@ -75,6 +75,9 @@ class FakeRelay {
         });
       }
       if (path.join('/') == 'me/envelopes') return ok({'items': me.queue});
+      if (path.join('/') == 'me/envelopes/wait') {
+        return ok({'waiting': me.queue.isNotEmpty});
+      }
       if (path.join('/') == 'me/envelopes/ack') {
         final ids = (body['ids']! as List).toSet();
         me.queue.removeWhere((e) => ids.contains(e['id']));

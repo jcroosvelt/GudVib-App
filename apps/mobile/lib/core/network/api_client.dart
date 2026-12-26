@@ -34,7 +34,8 @@ class ApiClient {
     String path, {
     Map<String, String>? query,
     String? token,
-  }) => _send('GET', path, query: query, token: token);
+    Duration? timeout,
+  }) => _send('GET', path, query: query, token: token, timeout: timeout);
 
   Future<Map<String, Object?>> postJson(
     String path, {

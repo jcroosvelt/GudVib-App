@@ -10,6 +10,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { KeysService } from '../keys/keys.service.js';
+import { Arrivals } from './arrivals.js';
 import type { Chat, ChatDevice, CommitBody, Envelope, Peer, SendBody } from './dto.js';
 
 const PAGE = 20;
@@ -36,6 +37,7 @@ export class ChatsService {
   constructor(
     @Inject(PG_POOL) private readonly pool: pg.Pool,
     @Inject(KeysService) private readonly keys: KeysService,
+    @Inject(Arrivals) private readonly arrivals: Arrivals,
   ) {}
 
   async openDirect(userId: string, username: string): Promise<Chat> {
@@ -101,7 +103,8 @@ export class ChatsService {
   /** Accepts one change per epoch: the first to arrive wins. */
   async commit(userId: string, deviceId: string, chatId: string, body: CommitBody) {
     const commit = Buffer.from(body.commit, 'base64');
-    return this.transaction(async (db) => {
+    let recipients: string[] = [];
+    const result = await this.transaction(async (db) => {
       await this.lock(db, userId, chatId);
       const current = await this.epoch(db, chatId);
       if (current === body.epoch + 1) {
@@ -128,6 +131,7 @@ export class ChatsService {
       if (welcomed.some((id) => !devices.includes(id))) throw new BadRequestException();
       const messageId = randomUUID();
       const others = devices.filter((id) => id !== deviceId && !welcomed.includes(id));
+      recipients = [...others, ...welcomed];
       await this.deliver(db, chatId, deviceId, others, 'commit', messageId, commit);
       if (body.welcome) {
         const welcome = Buffer.from(body.welcome, 'base64');
@@ -135,10 +139,12 @@ export class ChatsService {
       }
       return { epoch: current + 1 };
     });
+    recipients.forEach((id) => this.arrivals.wake(id));
+    return result;
   }
 
   async send(userId: string, deviceId: string, chatId: string, body: SendBody): Promise<void> {
-    await this.transaction(async (db) => {
+    const recipients = await this.transaction(async (db) => {
       await this.lock(db, userId, chatId);
       // Encrypted before the last change: the sender must encrypt it again.
       if ((await this.epoch(db, chatId)) !== body.epoch) throw new ConflictException();
@@ -154,7 +160,31 @@ export class ChatsService {
         body.clientMessageId,
         Buffer.from(body.ciphertext, 'base64'),
       );
+      return devices;
     });
+    recipients.forEach((id) => this.arrivals.wake(id));
+  }
+
+  /** Answers as soon as something is queued for the device, or after `seconds`. */
+  async waitForNews(deviceId: string, seconds: number): Promise<boolean> {
+    // Listening first: nothing can slip between the look and the wait.
+    const { woken, cancel } = this.arrivals.listen(deviceId, seconds * 1000);
+    try {
+      if (await this.queued(deviceId)) return true;
+      await woken;
+      return await this.queued(deviceId);
+    } finally {
+      cancel();
+    }
+  }
+
+  private async queued(deviceId: string) {
+    const { rowCount } = await this.pool.query(
+      `SELECT 1 FROM message_envelopes
+        WHERE recipient_device_id = $1 AND expires_at > now() LIMIT 1`,
+      [deviceId],
+    );
+    return !!rowCount;
   }
 
   async pending(deviceId: string): Promise<Envelope[]> {

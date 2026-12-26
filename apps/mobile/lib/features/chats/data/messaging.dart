@@ -508,6 +508,19 @@ class Messaging {
     return sound..addAll(data);
   }
 
+  /// Returns once the server has something for this device, or after a while.
+  /// Holds nothing back: sending goes on meanwhile.
+  Future<bool> waitForNews() async {
+    final answer = await session.authorised(
+      (token) => session.client.getJson(
+        'me/envelopes/wait',
+        token: token,
+        timeout: const Duration(seconds: 40),
+      ),
+    );
+    return answer['waiting'] == true;
+  }
+
   /// Fetches and decrypts what is waiting. True if anything arrived.
   Future<bool> sync() => _locked(() async {
     await _purge();

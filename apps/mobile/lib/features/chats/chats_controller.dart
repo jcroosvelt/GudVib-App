@@ -10,8 +10,11 @@ import 'data/chat_models.dart';
 import 'data/messaging.dart';
 import '../../core/storage/blob_store.dart';
 
-/// How often new messages are asked for while the app is open.
-const _every = Duration(seconds: 4);
+/// Pause after a failure.
+const _retry = Duration(seconds: 4);
+
+/// Looked at anyway, to erase what has disappeared.
+const _sweep = Duration(seconds: 30);
 
 class ChatsState {
   const ChatsState({
@@ -33,7 +36,7 @@ class ChatsState {
 
 class ChatsController extends Notifier<ChatsState> {
   Timer? _timer;
-  var _busy = false;
+  Future<bool>? _refreshing;
 
   @override
   ChatsState build() {
@@ -69,12 +72,13 @@ class ChatsController extends Notifier<ChatsState> {
         conversations: await messaging.conversations(),
         loading: false,
       );
-      _timer = Timer.periodic(_every, (_) => refresh());
+      _timer = Timer.periodic(_sweep, (_) => refresh());
       await refresh();
+      unawaited(_listen(messaging));
     } on AuthFailure catch (error) {
       if (!ref.mounted) return;
       state = ChatsState(loading: false, failure: error.reason);
-      _timer = Timer(_every, _start);
+      _timer = Timer(_retry, _start);
     }
   }
 
@@ -87,11 +91,37 @@ class ChatsController extends Notifier<ChatsState> {
     }
   }
 
-  /// Receives what is waiting and redraws.
-  Future<void> refresh() async {
+  /// New messages arrive as soon as they are sent: a request stays open on
+  /// the server until there is something.
+  Future<void> _listen(Messaging messaging) async {
+    bool current() => ref.mounted && identical(state.messaging, messaging);
+    while (current()) {
+      var ok = false;
+      try {
+        if (await messaging.waitForNews()) {
+          if (!current()) return;
+          ok = await refresh();
+        } else {
+          ok = true;
+        }
+      } on Exception {
+        // Offline, or a server that cannot wait: ask the plain way.
+        if (!current()) return;
+        await refresh();
+      }
+      await Future<void>.delayed(
+        ok ? const Duration(milliseconds: 200) : _retry,
+      );
+    }
+  }
+
+  /// Receives what is waiting and redraws. False if it failed.
+  Future<bool> refresh() =>
+      _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
+
+  Future<bool> _refresh() async {
     final messaging = state.messaging;
-    if (messaging == null || _busy) return;
-    _busy = true;
+    if (messaging == null) return false;
     AuthFailureReason? failure;
     try {
       await messaging.sync();
@@ -99,10 +129,9 @@ class ChatsController extends Notifier<ChatsState> {
       failure = error.reason;
     } on Exception {
       failure = AuthFailureReason.server;
-    } finally {
-      _busy = false;
     }
     await _reload(failure);
+    return failure == null;
   }
 
   Future<void> _reload([AuthFailureReason? failure]) async {
