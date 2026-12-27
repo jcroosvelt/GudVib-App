@@ -232,9 +232,23 @@ class _NotFoundScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.notFoundTitle)),
       body: Center(
-        child: FilledButton(
-          onPressed: () => context.go(Routes.chats),
-          child: Text(l10n.backHome),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 16,
+            children: [
+              const Icon(Icons.search_off, size: 64),
+              Text(
+                '404 · ${l10n.notFoundMessage}',
+                textAlign: TextAlign.center,
+              ),
+              FilledButton(
+                onPressed: () => context.go(Routes.chats),
+                child: Text(l10n.backHome),
+              ),
+            ],
+          ),
         ),
       ),
     );

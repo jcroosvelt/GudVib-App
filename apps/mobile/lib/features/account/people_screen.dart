@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -154,6 +156,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
           Padding(
             padding: const EdgeInsets.all(Spacing.m),
             child: TextField(
+              inputFormatters: [LengthLimitingTextInputFormatter(100)],
               autofocus: true,
               autocorrect: false,
               onChanged: _changed,

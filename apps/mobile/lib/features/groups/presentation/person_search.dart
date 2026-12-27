@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,6 +84,7 @@ class _PersonSearchState extends ConsumerState<PersonSearch> {
         Padding(
           padding: const EdgeInsets.all(Spacing.m),
           child: TextField(
+            inputFormatters: [LengthLimitingTextInputFormatter(100)],
             controller: _text,
             autocorrect: false,
             onChanged: _changed,

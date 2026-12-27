@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,6 +56,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
           Padding(
             padding: const EdgeInsets.all(Spacing.m),
             child: TextField(
+              inputFormatters: [LengthLimitingTextInputFormatter(100)],
               autocorrect: false,
               onChanged: (value) => setState(() => _query = value),
               decoration: InputDecoration(

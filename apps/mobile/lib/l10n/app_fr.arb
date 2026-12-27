@@ -563,5 +563,6 @@
   "sendFile": "Envoyer le fichier ?",
   "originalWarning": "Envoyé tel quel, avec ce que l’appareil y a inscrit (lieu, date).",
   "fileSaved": "Fichier enregistré",
-  "preparingVideo": "Préparation de la vidéo…"
+  "preparingVideo": "Préparation de la vidéo…",
+  "notFoundMessage": "Cette page n’existe pas ou a été déplacée."
 }

@@ -124,6 +124,7 @@ class _LiveMeetingHomeState extends ConsumerState<LiveMeetingHome> {
           ),
           const SizedBox(height: Spacing.m),
           TextField(
+            inputFormatters: [LengthLimitingTextInputFormatter(300)],
             controller: _invitation,
             autocorrect: false,
             enableSuggestions: false,

@@ -1321,4 +1321,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preparingVideo => 'Preparing the video…';
+
+  @override
+  String get notFoundMessage => 'This page does not exist or has moved.';
 }

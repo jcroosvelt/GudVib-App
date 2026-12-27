@@ -402,5 +402,6 @@
   "sendFile": "¿Enviar el archivo?",
   "originalWarning": "Se envía tal cual, con lo que la cámara registró (lugar, fecha).",
   "fileSaved": "Archivo guardado",
-  "preparingVideo": "Preparando el vídeo…"
+  "preparingVideo": "Preparando el vídeo…",
+  "notFoundMessage": "Esta página no existe o se ha movido."
 }

@@ -303,3 +303,13 @@ Aide.
   suppression après inactivité, fond d’écran, autocollants.
 - iCloud suppose une application iOS, qui n’existe pas encore.
 
+## Contrôle du site (27/12/2026)
+
+- Aucun secret trouvé dans les 41 validations (gitleaks) ; `pnpm audit` sans vulnérabilité.
+- Cloisonnement relu route par route ; formulaires vides ou trop longs refusés (test).
+- Ajoutés : longueurs maximales des champs, page 404, `confidentialite.html`,
+  `robots.txt`, `sitemap.xml`, description et aperçu de partage.
+- Test : toutes les pages tiennent sur un petit écran avec texte agrandi (4 langues).
+- Reste : vérifier le site publié (HTTPS, en-têtes, poids), adresse de contact de la
+  politique, limite de stockage par compte, boutons « bientôt » des fonctions non faites.
+

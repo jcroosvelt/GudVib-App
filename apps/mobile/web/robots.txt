@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gudvib-app.vercel.app/sitemap.xml

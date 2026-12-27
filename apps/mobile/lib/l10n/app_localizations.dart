@@ -2516,6 +2516,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Préparation de la vidéo…'**
   String get preparingVideo;
+
+  /// No description provided for @notFoundMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette page n’existe pas ou a été déplacée.'**
+  String get notFoundMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -1336,4 +1336,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get preparingVideo => 'Preparando el vídeo…';
+
+  @override
+  String get notFoundMessage => 'Esta página no existe o se ha movido.';
 }

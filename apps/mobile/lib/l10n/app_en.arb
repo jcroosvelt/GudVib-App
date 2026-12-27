@@ -514,5 +514,6 @@
   "sendFile": "Send the file?",
   "originalWarning": "Sent as it is, with what the camera recorded in it (place, date).",
   "fileSaved": "File saved",
-  "preparingVideo": "Preparing the video…"
+  "preparingVideo": "Preparing the video…",
+  "notFoundMessage": "This page does not exist or has moved."
 }

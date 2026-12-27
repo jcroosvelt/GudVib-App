@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
@@ -15,6 +16,7 @@ class SearchField extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Spacing.m, 14, Spacing.m, 0),
       child: TextField(
+        inputFormatters: [LengthLimitingTextInputFormatter(100)],
         autocorrect: false,
         onChanged: onChanged,
         decoration: InputDecoration(

@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -245,6 +247,7 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
             0,
           ),
           child: TextField(
+            inputFormatters: [LengthLimitingTextInputFormatter(100)],
             controller: _search,
             autocorrect: false,
             onChanged: _changed,

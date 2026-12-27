@@ -178,4 +178,29 @@ describe('Profile, privacy and directory (real PostgreSQL)', () => {
       .send({ username: `${run}alice` })
       .expect(200);
   });
+
+  it('refuses empty forms and values that are too long', async () => {
+    const long = 'a'.repeat(5_000);
+    const refused = [
+      call(alice).post('/v1/me/profile').send({}),
+      call(alice).post('/v1/me/profile').send({ username: long, displayName: 'A' }),
+      call(alice).patch('/v1/me/profile').send({ displayName: '' }),
+      call(alice).patch('/v1/me/profile').send({ displayName: long }),
+      call(alice).patch('/v1/me/profile').send({ bio: long }),
+      call(alice).post('/v1/chats/direct').send({}),
+      call(alice).post('/v1/chats/direct').send({ username: long }),
+      call(alice).post('/v1/chats/group').send({ usernames: [] }),
+      call(alice).put('/v1/me/pin').send({ pin: '' }),
+      call(alice).get(`/v1/users?q=${'a'.repeat(200)}`),
+      http().post('/v1/auth/google').send({}),
+      http().post('/v1/auth/refresh').send({ refreshToken: long }),
+    ];
+    for (const attempt of refused) {
+      const response = await attempt;
+      expect({ path: response.req.path, status: response.status }).toEqual({
+        path: response.req.path,
+        status: 400,
+      });
+    }
+  });
 });

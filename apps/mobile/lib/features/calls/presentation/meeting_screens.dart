@@ -97,6 +97,7 @@ class MeetingHome extends StatelessWidget {
         ),
         const SizedBox(height: Spacing.m),
         TextField(
+          inputFormatters: [LengthLimitingTextInputFormatter(40)],
           textInputAction: TextInputAction.go,
           onSubmitted: (code) {
             if (code.trim().isNotEmpty) _push(context, GreenRoom(code.trim()));
@@ -318,6 +319,7 @@ class _MeetingRoomState extends State<MeetingRoom> {
         Padding(
           padding: const EdgeInsets.all(Spacing.m),
           child: TextField(
+            inputFormatters: [LengthLimitingTextInputFormatter(1000)],
             textInputAction: TextInputAction.send,
             onSubmitted: (text) {
               if (text.trim().isEmpty) return;

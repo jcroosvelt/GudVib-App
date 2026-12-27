@@ -1330,4 +1330,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get preparingVideo => 'A preparar o vídeo…';
+
+  @override
+  String get notFoundMessage => 'Esta página não existe ou foi movida.';
 }

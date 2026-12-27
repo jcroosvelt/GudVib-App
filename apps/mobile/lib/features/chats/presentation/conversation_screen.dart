@@ -554,6 +554,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 onPressed: () => setState(() => _search = null),
               ),
               title: TextField(
+                inputFormatters: [LengthLimitingTextInputFormatter(100)],
                 autofocus: true,
                 onChanged: (value) => setState(() => _search = value),
                 decoration: InputDecoration(
