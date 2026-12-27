@@ -1,15 +1,19 @@
 // Choosing a photo or a video, and looking at it before it leaves.
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../data/gallery.dart';
 import '../data/media_models.dart';
 import '../data/media_prepare.dart';
+import 'gallery_screen.dart';
 import 'media_views.dart';
 
-enum _Source { photo, video, camera, camcorder }
+enum _Source { gallery, photo, video, camera, camcorder, file }
 
 typedef ComposedMedia = ({MediaDraft draft, String caption, bool download});
 
@@ -22,6 +26,7 @@ Future<ComposedMedia?> composeMedia(
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
+  final gallery = ProviderScope.containerOf(context).read(galleryProvider);
   final source = await showModalBottomSheet<_Source>(
     context: context,
     useRootNavigator: true,
@@ -77,14 +82,25 @@ Future<ComposedMedia?> composeMedia(
           padding: const EdgeInsets.fromLTRB(11, 0, 11, Spacing.m),
           child: Row(
             children: [
-              tile(_Source.photo, Icons.photo_library, l10n.mediaPhoto, const [
-                Color(0xFF0B45E6),
-                Color(0xFF29B6F6),
-              ]),
-              tile(_Source.video, Icons.video_library, l10n.mediaVideo, const [
-                Color(0xFF6A1B9A),
-                Color(0xFFD81B60),
-              ]),
+              if (gallery != null)
+                tile(_Source.gallery, Icons.photo_library, l10n.gallery, const [
+                  Color(0xFF0B45E6),
+                  Color(0xFF29B6F6),
+                ])
+              else ...[
+                tile(
+                  _Source.photo,
+                  Icons.photo_library,
+                  l10n.mediaPhoto,
+                  const [Color(0xFF0B45E6), Color(0xFF29B6F6)],
+                ),
+                tile(
+                  _Source.video,
+                  Icons.video_library,
+                  l10n.mediaVideo,
+                  const [Color(0xFF6A1B9A), Color(0xFFD81B60)],
+                ),
+              ],
               // A browser opens the same file window for these.
               if (!kIsWeb) ...[
                 tile(
@@ -100,6 +116,14 @@ Future<ComposedMedia?> composeMedia(
                   const [Color(0xFF00897B), Color(0xFF2E7D32)],
                 ),
               ],
+              // A status shows pictures, not documents.
+              if (!status)
+                tile(
+                  _Source.file,
+                  Icons.insert_drive_file,
+                  l10n.mediaDocument,
+                  const [Color(0xFF455A64), Color(0xFF1E88E5)],
+                ),
             ],
           ),
         ),
@@ -107,24 +131,41 @@ Future<ComposedMedia?> composeMedia(
     },
   );
   if (source == null) return null;
+  if (source == _Source.file) return _composeFile(navigator, messenger, l10n);
   final picker = ImagePicker();
   final MediaDraft draft;
   try {
-    final video = source == _Source.video || source == _Source.camcorder;
-    final from = source == _Source.photo || source == _Source.video
-        ? ImageSource.gallery
-        : ImageSource.camera;
-    final file = video
-        ? await picker.pickVideo(source: from)
-        // The system reduces first: less to redo here, and HEIC becomes JPEG.
-        : await picker.pickImage(
-            source: from,
-            maxWidth: photoSide.toDouble(),
-            maxHeight: photoSide.toDouble(),
-            imageQuality: 92,
-          );
+    var video = source == _Source.video || source == _Source.camcorder;
+    XFile? file;
+    if (source == _Source.gallery) {
+      final item = await navigator.push(
+        MaterialPageRoute<GalleryItem>(builder: (_) => GalleryScreen(gallery!)),
+      );
+      if (item == null) return null;
+      video = item.seconds != null;
+      file = await item.file();
+    } else {
+      final from = source == _Source.photo || source == _Source.video
+          ? ImageSource.gallery
+          : ImageSource.camera;
+      file = video
+          ? await picker.pickVideo(source: from)
+          // The system reduces first: less to redo, and HEIC becomes JPEG.
+          : await picker.pickImage(
+              source: from,
+              maxWidth: photoSide.toDouble(),
+              maxHeight: photoSide.toDouble(),
+              imageQuality: 92,
+            );
+    }
     if (file == null) return null;
-    draft = video ? await prepareVideo(file) : await preparePhoto(file);
+    draft = video
+        ? await _whilePreparing(
+            navigator,
+            l10n,
+            (progress) => prepareVideo(file!, onProgress: progress),
+          )
+        : await preparePhoto(file);
   } on MediaError catch (error) {
     messenger.showSnackBar(
       SnackBar(
@@ -149,6 +190,94 @@ Future<ComposedMedia?> composeMedia(
       builder: (_) => _Preview(draft, status: status),
     ),
   );
+}
+
+/// A compression takes a while: says so, over a screen that cannot be left.
+Future<T> _whilePreparing<T>(
+  NavigatorState navigator,
+  AppLocalizations l10n,
+  Future<T> Function(void Function(double)) work,
+) async {
+  final progress = ValueNotifier<double?>(null);
+  final route = DialogRoute<void>(
+    context: navigator.context,
+    barrierDismissible: false,
+    builder: (context) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        title: Text(l10n.preparingVideo),
+        content: ValueListenableBuilder(
+          valueListenable: progress,
+          builder: (context, value, _) => LinearProgressIndicator(value: value),
+        ),
+      ),
+    ),
+  );
+  navigator.push(route);
+  var done = false;
+  try {
+    return await work((value) {
+      if (!done) progress.value = value.clamp(0, 1).toDouble();
+    });
+  } finally {
+    done = true;
+    navigator.removeRoute(route);
+  }
+}
+
+/// Any file, sent without a change: a photo or a video keeps its quality.
+Future<ComposedMedia?> _composeFile(
+  NavigatorState navigator,
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n,
+) async {
+  final MediaDraft draft;
+  try {
+    final picked = await FilePicker.pickFile();
+    if (picked == null) return null;
+    final length = await picked.length();
+    if (length == null || length > maxMediaBytes || length == 0) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.mediaTooLarge)));
+      return null;
+    }
+    draft = MediaDraft.file(await picked.readAsBytes(), picked.name);
+  } on Exception {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.mediaUnsupported)));
+    return null;
+  }
+  if (!navigator.mounted) return null;
+  final send = await showDialog<bool>(
+    context: navigator.context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.sendFile),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 10,
+        children: [
+          Text(
+            '${draft.name}\n${fileSize(draft.bytes.length)}',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          // The original of a picture still says where it was taken.
+          if (draft.mime.startsWith('image/') ||
+              draft.mime.startsWith('video/'))
+            Text(l10n.originalWarning),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.close),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.send),
+        ),
+      ],
+    ),
+  );
+  return send == true ? (draft: draft, caption: '', download: false) : null;
 }
 
 class _Preview extends StatefulWidget {

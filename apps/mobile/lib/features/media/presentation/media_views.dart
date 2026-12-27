@@ -9,6 +9,7 @@ import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
 import '../data/media_models.dart';
 import '../data/media_platform.dart';
+import '../data/media_source.dart';
 
 typedef MediaLoader = Future<Uint8List?> Function();
 
@@ -81,9 +82,18 @@ class VideoView extends StatefulWidget {
     super.key,
     this.controls = true,
     this.onEnded,
-  });
+  }) : open = null;
 
-  final Uint8List bytes;
+  /// Plays from what [open] gives, such as a file still downloading.
+  const VideoView.playing(this.open, {super.key})
+    : bytes = null,
+      mime = '',
+      controls = true,
+      onEnded = null;
+
+  final Future<Playback> Function()? open;
+
+  final Uint8List? bytes;
   final String mime;
   final bool controls;
   final VoidCallback? onEnded;
@@ -104,7 +114,9 @@ class _VideoViewState extends State<VideoView> {
   }
 
   Future<void> _open() async {
-    final playback = await videoFromBytes(widget.bytes, widget.mime);
+    final playback = widget.open == null
+        ? await videoFromBytes(widget.bytes!, widget.mime)
+        : await widget.open!();
     if (!mounted) return playback.dispose();
     try {
       await playback.controller.initialize();
@@ -181,7 +193,16 @@ class _VideoViewState extends State<VideoView> {
 
 /// A photo or a video alone on the screen, with the means to keep it.
 class MediaViewer extends StatelessWidget {
-  const MediaViewer(this.media, this.load, {super.key, this.caption = ''});
+  const MediaViewer(
+    this.media,
+    this.load, {
+    super.key,
+    this.caption = '',
+    this.source,
+  });
+
+  /// For a video: reads it while it downloads, when possible.
+  final Future<MediaSource?> Function()? source;
 
   final MediaRef media;
   final MediaLoader load;
@@ -220,15 +241,17 @@ class MediaViewer extends StatelessWidget {
       child: Column(
         children: [
           Expanded(
-            child: LoadedMedia(
-              load: load,
-              builder: (bytes) => media.video
-                  ? VideoView(bytes, media.mime)
-                  : InteractiveViewer(
-                      maxScale: 5,
-                      child: Center(child: Image.memory(bytes)),
-                    ),
-            ),
+            child: media.video && source != null
+                ? _Streamed(source!, load, media.mime)
+                : LoadedMedia(
+                    load: load,
+                    builder: (bytes) => media.video
+                        ? VideoView(bytes, media.mime)
+                        : InteractiveViewer(
+                            maxScale: 5,
+                            child: Center(child: Image.memory(bytes)),
+                          ),
+                  ),
           ),
           if (caption.isNotEmpty)
             Padding(
@@ -253,7 +276,10 @@ class MediaContent extends StatelessWidget {
     super.key,
     this.caption = '',
     this.captionColor,
+    this.source,
   });
+
+  final Future<MediaSource?> Function()? source;
 
   final Color? captionColor;
 
@@ -263,6 +289,7 @@ class MediaContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (media.file) return _FileContent(media, load, color: captionColor);
     final ratio = media.width == 0 || media.height == 0
         ? 16 / 9
         : (media.width / media.height).clamp(0.6, 1.8);
@@ -284,7 +311,12 @@ class MediaContent extends StatelessWidget {
             child: GestureDetector(
               onTap: () => Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => MediaViewer(media, load, caption: caption),
+                  builder: (_) => MediaViewer(
+                    media,
+                    load,
+                    caption: caption,
+                    source: source,
+                  ),
                 ),
               ),
               child: ClipRRect(
@@ -341,6 +373,137 @@ class MediaContent extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// While it downloads if this device can, whole otherwise.
+class _Streamed extends StatefulWidget {
+  const _Streamed(this.source, this.load, this.mime);
+
+  final Future<MediaSource?> Function() source;
+  final MediaLoader load;
+  final String mime;
+
+  @override
+  State<_Streamed> createState() => _StreamedState();
+}
+
+class _StreamedState extends State<_Streamed> {
+  late final Future<Playback?> _streamed = _open();
+
+  Future<Playback?> _open() async {
+    try {
+      final source = await widget.source();
+      return source == null ? null : await videoFromSource(source);
+    } on Exception {
+      // Read whole instead, which says what is wrong.
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _streamed,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const Center(
+          child: CircularProgressIndicator(color: Colors.white),
+        );
+      }
+      final playback = snapshot.data;
+      return playback != null
+          ? VideoView.playing(() async => playback)
+          : LoadedMedia(
+              load: widget.load,
+              builder: (bytes) => VideoView(bytes, widget.mime),
+            );
+    },
+  );
+}
+
+/// A document in a bubble: touched, it is downloaded and saved.
+class _FileContent extends StatefulWidget {
+  const _FileContent(this.media, this.load, {this.color});
+
+  final MediaRef media;
+  final MediaLoader load;
+  final Color? color;
+
+  @override
+  State<_FileContent> createState() => _FileContentState();
+}
+
+class _FileContentState extends State<_FileContent> {
+  var _busy = false;
+
+  Future<void> _save() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    String? said;
+    try {
+      final bytes = await widget.load();
+      if (bytes == null) {
+        said = l10n.mediaGone;
+      } else if (await saveFileToDevice(
+        bytes,
+        widget.media.name!,
+        widget.media.mime,
+      )) {
+        said = l10n.fileSaved;
+      }
+    } on AuthFailure catch (error) {
+      said = failureMessage(l10n, error.reason);
+    }
+    if (said != null) messenger.showSnackBar(SnackBar(content: Text(said)));
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = widget.color ?? Theme.of(context).colorScheme.onSurface;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: _save,
+        child: SizedBox(
+          width: 230,
+          child: Row(
+            spacing: 10,
+            children: [
+              _busy
+                  ? SizedBox.square(
+                      dimension: 30,
+                      child: CircularProgressIndicator(color: color),
+                    )
+                  : Icon(Icons.insert_drive_file, size: 34, color: color),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.media.name!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: color,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      fileSize(widget.media.size),
+                      style: TextStyle(color: color, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.download, color: color),
+            ],
+          ),
+        ),
       ),
     );
   }

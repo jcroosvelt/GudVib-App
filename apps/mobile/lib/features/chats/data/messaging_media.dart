@@ -39,6 +39,40 @@ extension MessagingMedia on Messaging {
       height: draft.height,
       seconds: draft.seconds,
       thumb: draft.thumb == null ? null : base64.encode(draft.thumb!),
+      name: draft.name,
+    );
+  }
+
+  /// To read a video while it downloads. Null when this device already holds
+  /// the file: it is then read whole.
+  Future<MediaSource?> mediaSource(MediaRef ref) async {
+    if (await blobs.get(_mediaKey(ref.id)) != null) return null;
+    Future<String> ask() async =>
+        (await _get('media/${ref.id}'))['url']! as String;
+    var link = await ask();
+    Future<Uint8List> fetch(int start, int end) async {
+      late Uint8List bytes;
+      await session.authorised((_) async {
+        bytes = await session.client.getRange(link, start, end);
+        return const {};
+      });
+      return bytes;
+    }
+
+    return (
+      key: base64.decode(ref.key),
+      size: ref.size,
+      mime: ref.mime,
+      fetch: (start, end) async {
+        try {
+          return await fetch(start, end);
+        } on AuthFailure {
+          // The link only lasts a few minutes.
+          link = await ask();
+          return fetch(start, end);
+        }
+      },
+      keep: (sealed) => blobs.put(_mediaKey(ref.id), sealed),
     );
   }
 

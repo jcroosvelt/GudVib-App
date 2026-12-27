@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 import 'package:web/web.dart' as web;
 
 import 'media_platform.dart';
+import 'media_source.dart';
 
 /// A picked file is already a `blob:` address.
 VideoPlayerController videoFromPath(String path) =>
@@ -21,6 +22,30 @@ Future<Playback> videoFromBytes(Uint8List bytes, String mime) async {
     await controller.dispose();
     web.URL.revokeObjectURL(url);
   });
+}
+
+/// A browser downloads the whole file first.
+Future<Playback?> videoFromSource(MediaSource source) async => null;
+
+/// A browser cannot recompress a video.
+Future<String?> compressVideoFile(
+  String path,
+  void Function(double) onProgress,
+) async => null;
+
+Future<void> deleteCompressed(String path, String original) async {}
+
+Future<bool> saveFileToDevice(Uint8List bytes, String name, String mime) async {
+  final url = _address(bytes, mime);
+  web.HTMLAnchorElement()
+    ..href = url
+    ..download = name
+    ..click();
+  Future.delayed(
+    const Duration(minutes: 1),
+    () => web.URL.revokeObjectURL(url),
+  );
+  return true;
 }
 
 /// A download of the browser.

@@ -554,5 +554,14 @@
   "incomingCall": "Entrant",
   "noCallsYet": "Vos appels apparaîtront ici. Pour appeler quelqu’un, ouvrez sa discussion ou touchez « Nouvel appel ».",
   "noOneToCall": "Écrivez d’abord à quelqu’un : vous pourrez ensuite l’appeler.",
-  "meetingMode": "Mode réunion"
+  "meetingMode": "Mode réunion",
+  "gallery": "Galerie",
+  "galleryRefused": "GudVib n’a pas accès à vos photos et vidéos.",
+  "galleryEmpty": "Aucune photo ni vidéo",
+  "openSettings": "Ouvrir les réglages",
+  "mediaDocument": "Fichier",
+  "sendFile": "Envoyer le fichier ?",
+  "originalWarning": "Envoyé tel quel, avec ce que l’appareil y a inscrit (lieu, date).",
+  "fileSaved": "Fichier enregistré",
+  "preparingVideo": "Préparation de la vidéo…"
 }

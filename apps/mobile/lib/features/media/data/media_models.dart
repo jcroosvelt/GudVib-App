@@ -8,6 +8,55 @@ const maxStatusVideoSeconds = 5 * 60;
 const photoTypes = ['image/jpeg'];
 const videoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
 
+final _mime = RegExp(r'^[a-z]+/[A-Za-z0-9.+-]{1,100}$');
+
+/// A name from someone else never chooses where the file goes.
+String safeFileName(String name) {
+  final clean = name
+      .split(RegExp(r'[/\\]'))
+      .last
+      .replaceAll(RegExp(r'[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]'), '')
+      .replaceAll(RegExp(r'^\.+'), '')
+      .trim();
+  if (clean.isEmpty) return 'fichier';
+  return clean.length <= 200 ? clean : clean.substring(clean.length - 200);
+}
+
+const _byExtension = {
+  'jpg': 'image/jpeg',
+  'jpeg': 'image/jpeg',
+  'png': 'image/png',
+  'gif': 'image/gif',
+  'webp': 'image/webp',
+  'heic': 'image/heic',
+  'mp4': 'video/mp4',
+  'mov': 'video/quicktime',
+  'webm': 'video/webm',
+  'mp3': 'audio/mpeg',
+  'm4a': 'audio/mp4',
+  'ogg': 'audio/ogg',
+  'pdf': 'application/pdf',
+  'txt': 'text/plain',
+  'csv': 'text/csv',
+  'zip': 'application/zip',
+  'doc': 'application/msword',
+  'docx':
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'xls': 'application/vnd.ms-excel',
+  'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'ppt': 'application/vnd.ms-powerpoint',
+  'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'apk': 'application/vnd.android.package-archive',
+};
+
+String mimeOfName(String name) =>
+    _byExtension[name.split('.').last.toLowerCase()] ??
+    'application/octet-stream';
+
+String fileSize(int bytes) => bytes < 1024 * 1024
+    ? '${(bytes / 1024).ceil()} Ko'
+    : '${(bytes / 1024 / 1024).toStringAsFixed(1)} Mo';
+
 /// A photo or a video ready to send.
 class MediaDraft {
   const MediaDraft({
@@ -17,7 +66,20 @@ class MediaDraft {
     required this.height,
     this.seconds,
     this.thumb,
+    this.name,
   });
+
+  /// A file sent as it is, whatever it holds: nothing is changed in it.
+  factory MediaDraft.file(Uint8List bytes, String name) => MediaDraft(
+    bytes: bytes,
+    mime: mimeOfName(name),
+    width: 0,
+    height: 0,
+    name: safeFileName(name),
+  );
+
+  /// Set for a file sent as a file.
+  final String? name;
 
   final Uint8List bytes;
   final String mime;
@@ -45,7 +107,11 @@ class MediaRef {
     required this.height,
     this.seconds,
     this.thumb,
+    this.name,
   });
+
+  final String? name;
+  bool get file => name != null;
 
   final String id;
   final String key;
@@ -60,6 +126,7 @@ class MediaRef {
 
   /// What lists, quotes and exports show.
   String get label {
+    if (name != null) return '📄 $name';
     final time = seconds;
     return time == null
         ? '📷 Photo'
@@ -77,6 +144,7 @@ class MediaRef {
     'height': height,
     'seconds': ?seconds,
     'thumb': ?thumb,
+    'name': ?name,
   };
 
   /// Null for anything that does not hold together: it came from someone else.
@@ -90,6 +158,7 @@ class MediaRef {
     final height = json['height'];
     final seconds = json['seconds'];
     var thumb = json['thumb'];
+    final name = json['name'];
     if (id is! String ||
         !RegExp(r'^[0-9a-f-]{36}$').hasMatch(id) ||
         key is! String ||
@@ -104,7 +173,11 @@ class MediaRef {
         width > 20000 ||
         height > 20000 ||
         (seconds != null && (seconds is! int || seconds < 0)) ||
-        !(seconds == null ? photoTypes : videoTypes).contains(mime)) {
+        (name != null && (name is! String || name.length > 200)) ||
+        mime is! String ||
+        !(name != null
+            ? _mime.hasMatch(mime)
+            : (seconds == null ? photoTypes : videoTypes).contains(mime))) {
       return null;
     }
     try {
@@ -117,12 +190,13 @@ class MediaRef {
     return MediaRef(
       id: id,
       key: key,
-      mime: mime! as String,
+      mime: mime,
       size: size,
       width: width,
       height: height,
       seconds: seconds as int?,
       thumb: thumb as String?,
+      name: name == null ? null : safeFileName(name as String),
     );
   }
 }

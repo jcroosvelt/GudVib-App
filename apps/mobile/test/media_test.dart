@@ -12,6 +12,7 @@ import 'package:gudvib/features/chats/data/messaging.dart';
 import 'package:gudvib/features/keys/device_keys.dart';
 import 'package:gudvib/features/media/data/media_cipher.dart';
 import 'package:gudvib/features/media/data/media_models.dart';
+import 'package:gudvib/features/media/data/media_stream.dart';
 
 import 'support/fake_relay.dart';
 import 'support/fakes.dart';
@@ -144,6 +145,102 @@ void main() {
       expect(ben.takeRinging(), isEmpty);
       final trace = (await ben.conversations()).single.messages.single;
       expect((trace.call, trace.canEdit), ('video', false));
+    });
+
+    test('a file keeps every byte and its name, and only its name', () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final chat = await ann.open('ben');
+      final draft = MediaDraft.file(_file, '../../etc/Rapport\u202e.pdf');
+      expect((draft.name, draft.mime), ('Rapport.pdf', 'application/pdf'));
+      await ann.sendMedia(chat, draft);
+      expect(relay.everything, isNot(contains('Rapport')));
+
+      await ben.sync();
+      final message = (await ben.conversations()).single.messages.single;
+      expect(message.text, '📄 Rapport.pdf');
+      expect(message.media!.file, isTrue);
+      expect(await ben.mediaBytes(message.media!), _file);
+    });
+
+    test('a video is read in pieces while it downloads', () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final chat = await ann.open('ben');
+      await ann.sendMedia(chat, photo);
+      await ben.sync();
+      final ref = (await ben.conversations()).single.messages.single.media!;
+
+      final source = (await ben.mediaSource(ref))!;
+      final asked = <int>[];
+      final server = await MediaStreamServer.start((
+        key: source.key,
+        size: source.size,
+        mime: source.mime,
+        fetch: (start, end) {
+          asked.add(start ~/ (mediaBlockBytes + mediaTagBytes));
+          return source.fetch(start, end);
+        },
+        keep: source.keep,
+      ));
+      addTearDown(server.close);
+
+      Future<(int, Uint8List)> read(Uri url, [String? range]) async {
+        final client = HttpClient();
+        final request = await client.getUrl(url);
+        if (range != null) request.headers.set('range', range);
+        final response = await request.close();
+        final bytes = <int>[];
+        await response.forEach(bytes.addAll);
+        client.close();
+        return (response.statusCode, Uint8List.fromList(bytes));
+      }
+
+      // The end first, as a player looking for the index of the video does.
+      final tail = await read(server.url, 'bytes=-500');
+      expect(tail.$1, 206);
+      expect(tail.$2, _file.sublist(_file.length - 500));
+      expect(asked, [2]);
+
+      // Across two blocks, then everything.
+      final from = mediaBlockBytes - 10;
+      final middle = await read(server.url, 'bytes=$from-${from + 19}');
+      expect(middle.$2, _file.sublist(from, from + 20));
+      expect((await read(server.url)).$2, _file);
+      // Each block came once.
+      expect(asked..sort(), [0, 1, 2]);
+
+      // Another address of this port gets nothing.
+      expect((await read(server.url.replace(path: '/x'))).$1, 404);
+      // Kept once whole: no longer read from the server.
+      await pumpEventQueue();
+      relay.files.clear();
+      expect(await ben.mediaBytes(ref), _file);
+      expect(await ben.mediaSource(ref), isNull);
+    });
+
+    test('an altered block is not played', () async {
+      final (:sealed, :key) = await sealMedia(_file);
+      sealed[mediaBlockBytes + 100] ^= 1;
+      final server = await MediaStreamServer.start((
+        key: key,
+        size: _file.length,
+        mime: 'video/mp4',
+        fetch: (start, end) async => sealed.sublist(start, end),
+        keep: (_) async => fail('nothing to keep'),
+      ));
+      addTearDown(server.close);
+      final client = HttpClient();
+      final response = await (await client.getUrl(server.url)).close();
+      var got = 0;
+      await expectLater(
+        response.forEach((part) => got += part.length),
+        throwsA(anything),
+      );
+      expect(got, lessThanOrEqualTo(mediaBlockBytes));
+      client.close(force: true);
     });
 
     test('a video over five minutes is refused as a status', () async {

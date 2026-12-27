@@ -505,5 +505,14 @@
   "incomingCall": "Incoming",
   "noCallsYet": "Your calls will appear here. To call someone, open their chat or tap “New call”.",
   "noOneToCall": "Write to someone first, then you can call them.",
-  "meetingMode": "Meeting mode"
+  "meetingMode": "Meeting mode",
+  "gallery": "Gallery",
+  "galleryRefused": "GudVib has no access to your photos and videos.",
+  "galleryEmpty": "No photos or videos",
+  "openSettings": "Open settings",
+  "mediaDocument": "File",
+  "sendFile": "Send the file?",
+  "originalWarning": "Sent as it is, with what the camera recorded in it (place, date).",
+  "fileSaved": "File saved",
+  "preparingVideo": "Preparing the video…"
 }

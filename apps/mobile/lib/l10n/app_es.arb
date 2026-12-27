@@ -393,5 +393,14 @@
   "incomingCall": "Entrante",
   "noCallsYet": "Tus llamadas aparecerán aquí. Para llamar a alguien, abre su chat o toca «Nueva llamada».",
   "noOneToCall": "Escribe primero a alguien y después podrás llamarle.",
-  "meetingMode": "Modo reunión"
+  "meetingMode": "Modo reunión",
+  "gallery": "Galería",
+  "galleryRefused": "GudVib no tiene acceso a tus fotos y vídeos.",
+  "galleryEmpty": "No hay fotos ni vídeos",
+  "openSettings": "Abrir ajustes",
+  "mediaDocument": "Archivo",
+  "sendFile": "¿Enviar el archivo?",
+  "originalWarning": "Se envía tal cual, con lo que la cámara registró (lugar, fecha).",
+  "fileSaved": "Archivo guardado",
+  "preparingVideo": "Preparando el vídeo…"
 }

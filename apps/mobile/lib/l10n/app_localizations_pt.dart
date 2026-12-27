@@ -1301,4 +1301,33 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get meetingMode => 'Modo reunião';
+
+  @override
+  String get gallery => 'Galeria';
+
+  @override
+  String get galleryRefused =>
+      'O GudVib não tem acesso às suas fotos e vídeos.';
+
+  @override
+  String get galleryEmpty => 'Sem fotos nem vídeos';
+
+  @override
+  String get openSettings => 'Abrir definições';
+
+  @override
+  String get mediaDocument => 'Ficheiro';
+
+  @override
+  String get sendFile => 'Enviar o ficheiro?';
+
+  @override
+  String get originalWarning =>
+      'Enviado tal como está, com o que a câmara registou (local, data).';
+
+  @override
+  String get fileSaved => 'Ficheiro guardado';
+
+  @override
+  String get preparingVideo => 'A preparar o vídeo…';
 }

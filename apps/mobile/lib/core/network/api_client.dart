@@ -77,6 +77,18 @@ class ApiClient {
   Future<Uint8List> getBytes(String link) async =>
       (await _file(http.Request('GET', _link(link)))).bodyBytes;
 
+  /// The bytes [start] to [end] - 1 of a stored file.
+  Future<Uint8List> getRange(String link, int start, int end) async {
+    final response = await _file(
+      http.Request('GET', _link(link))
+        ..headers['range'] = 'bytes=$start-${end - 1}',
+    );
+    // A store that ignores the range answers with the whole file.
+    return response.statusCode == 206
+        ? response.bodyBytes
+        : Uint8List.sublistView(response.bodyBytes, start, end);
+  }
+
   Future<http.Response> _file(http.Request request) async {
     // A large video on a slow network takes minutes.
     const limit = Duration(minutes: 15);

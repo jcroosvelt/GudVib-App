@@ -184,7 +184,8 @@ destinataires, « Vu par », choix des destinataires. Photos et vidéos aussi da
 conversations. Essayé entre Chromium.
 
 Limites connues :
-- R2 jamais essayé avec un vrai bucket ; vidéos non compressées, 100 Mo au plus.
+- R2 jamais essayé avec un vrai bucket ; 100 Mo au plus. Galerie intégrée, compression
+  des vidéos et lecture pendant le téléchargement codées pour Android, jamais essayées.
 - L'interdiction de télécharger est appliquée par l'application : une capture d'écran ou
   une application modifiée la contourne.
 - Un contact est une personne à qui l'on a écrit depuis cet appareil. Le choix des

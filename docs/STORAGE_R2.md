@@ -45,9 +45,22 @@ fichier. L'appareil garde sa copie chiffrée. Limite : 100 Mo (`MEDIA_MAX_BYTES`
 La signature des liens R2 est testée, mais jamais contre un vrai bucket : à vérifier au
 branchement (envoi, lecture, effacement).
 
+## Fichiers, galerie, compression et lecture progressive
+
+- **Fichiers** : tout type, envoyés octet pour octet (100 Mo au plus), nom nettoyé à la
+  réception. Une photo envoyée ainsi garde ses informations (lieu, date) : l'application
+  le dit avant l'envoi.
+- **Galerie intégrée** (Android) : photos et vidéos choisies sans quitter l'application.
+  Google Play demande de justifier l'accès à toute la galerie au moment de publier.
+- **Vidéos** (Android) : réencodées en 1080p sans les informations de l'appareil ; si
+  c'est impossible, l'original part.
+- **Lecture pendant le téléchargement** (Android) : les blocs sont chiffrés un par un.
+  L'application les sert au lecteur par une adresse locale secrète (127.0.0.1), et va
+  chercher n'importe quelle partie (`Range`). Un bloc modifié n'est jamais lu.
+
 ## Pas encore fait
 
-- Compression des vidéos, lecture pendant le téléchargement.
-- Galerie intégrée (le sélecteur de photos du système est utilisé).
-- Envoi de documents et « envoyer en qualité d'origine ».
+- Galerie, compression et lecture progressive : **jamais essayées sur un téléphone**.
+- Un navigateur télécharge la vidéo entière avant de la lire et ne la compresse pas.
+- Choix d'une seule photo à la fois dans la galerie.
 - Un fichier est chargé en entier en mémoire : à surveiller sur les vieux téléphones.

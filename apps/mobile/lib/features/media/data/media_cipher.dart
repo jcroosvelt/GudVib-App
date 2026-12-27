@@ -8,10 +8,11 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 
 const mediaBlockBytes = 1 << 20;
-const _tagBytes = 16;
+const mediaTagBytes = 16;
 
 /// Size once encrypted, for a file of [size] bytes.
-int sealedSize(int size) => size + (size / mediaBlockBytes).ceil() * _tagBytes;
+int sealedSize(int size) =>
+    size + (size / mediaBlockBytes).ceil() * mediaTagBytes;
 
 final _cipher = AesGcm.with256bits();
 
@@ -40,7 +41,7 @@ Future<({Uint8List sealed, Uint8List key})> sealMedia(Uint8List clear) async {
     sealed.setAll(out, box.cipherText);
     out += box.cipherText.length;
     sealed.setAll(out, box.mac.bytes);
-    out += _tagBytes;
+    out += mediaTagBytes;
     at = end;
   }
   return (sealed: sealed, key: key);
@@ -60,17 +61,45 @@ Future<Uint8List?> openMedia(Uint8List sealed, Uint8List key, int size) async {
           Uint8List.sublistView(sealed, at, at + length),
           nonce: _nonce(block, out + length == size),
           mac: Mac(
-            Uint8List.sublistView(sealed, at + length, at + length + _tagBytes),
+            Uint8List.sublistView(
+              sealed,
+              at + length,
+              at + length + mediaTagBytes,
+            ),
           ),
         ),
         secretKey: secret,
       );
       clear.setAll(out, part);
       out += length;
-      at += length + _tagBytes;
+      at += length + mediaTagBytes;
     }
   } on SecretBoxAuthenticationError {
     return null;
   }
   return clear;
+}
+
+/// One block of a sealed file on its own. Null when altered, or moved.
+Future<Uint8List?> openBlock(
+  Uint8List sealed,
+  Uint8List key,
+  int index, {
+  required bool last,
+}) async {
+  final length = sealed.length - mediaTagBytes;
+  if (length <= 0) return null;
+  try {
+    final clear = await _cipher.decrypt(
+      SecretBox(
+        Uint8List.sublistView(sealed, 0, length),
+        nonce: _nonce(index, last),
+        mac: Mac(Uint8List.sublistView(sealed, length)),
+      ),
+      secretKey: SecretKey(key),
+    );
+    return Uint8List.fromList(clear);
+  } on SecretBoxAuthenticationError {
+    return null;
+  }
 }

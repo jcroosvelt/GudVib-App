@@ -752,6 +752,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                 caption: message.text == message.media!.label
                                     ? ''
                                     : message.text,
+                                source: message.media!.video
+                                    ? () => ref
+                                          .read(chatsProvider)
+                                          .messaging!
+                                          .mediaSource(message.media!)
+                                    : null,
                                 captionColor: message.mine
                                     ? scheme.onPrimary
                                     : scheme.onSurface,

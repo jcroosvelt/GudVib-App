@@ -393,5 +393,14 @@
   "incomingCall": "Recebida",
   "noCallsYet": "As suas chamadas aparecerão aqui. Para ligar a alguém, abra a conversa ou toque em «Nova chamada».",
   "noOneToCall": "Escreva primeiro a alguém e depois poderá ligar.",
-  "meetingMode": "Modo reunião"
+  "meetingMode": "Modo reunião",
+  "gallery": "Galeria",
+  "galleryRefused": "O GudVib não tem acesso às suas fotos e vídeos.",
+  "galleryEmpty": "Sem fotos nem vídeos",
+  "openSettings": "Abrir definições",
+  "mediaDocument": "Ficheiro",
+  "sendFile": "Enviar o ficheiro?",
+  "originalWarning": "Enviado tal como está, com o que a câmara registou (local, data).",
+  "fileSaved": "Ficheiro guardado",
+  "preparingVideo": "A preparar o vídeo…"
 }

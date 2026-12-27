@@ -2462,6 +2462,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mode réunion'**
   String get meetingMode;
+
+  /// No description provided for @gallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Galerie'**
+  String get gallery;
+
+  /// No description provided for @galleryRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'GudVib n’a pas accès à vos photos et vidéos.'**
+  String get galleryRefused;
+
+  /// No description provided for @galleryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune photo ni vidéo'**
+  String get galleryEmpty;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les réglages'**
+  String get openSettings;
+
+  /// No description provided for @mediaDocument.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier'**
+  String get mediaDocument;
+
+  /// No description provided for @sendFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le fichier ?'**
+  String get sendFile;
+
+  /// No description provided for @originalWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé tel quel, avec ce que l’appareil y a inscrit (lieu, date).'**
+  String get originalWarning;
+
+  /// No description provided for @fileSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier enregistré'**
+  String get fileSaved;
+
+  /// No description provided for @preparingVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation de la vidéo…'**
+  String get preparingVideo;
 }
 
 class _AppLocalizationsDelegate

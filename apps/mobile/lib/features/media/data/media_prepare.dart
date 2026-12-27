@@ -67,34 +67,51 @@ Future<MediaDraft> preparePhoto(XFile file) async {
   return draft;
 }
 
-/// A video is sent as it is: it is not recompressed yet.
-Future<MediaDraft> prepareVideo(XFile file) async {
-  if (await file.length() > maxMediaBytes) {
+/// Largest video taken in before compression.
+const maxVideoInput = 1024 * 1024 * 1024;
+
+/// A phone sends a 1080p copy; a browser sends the video as it is.
+Future<MediaDraft> prepareVideo(
+  XFile file, {
+  void Function(double)? onProgress,
+}) async {
+  if (await file.length() > maxVideoInput) {
     throw const MediaError(MediaProblem.tooLarge);
   }
-  final name = file.name.toLowerCase();
-  final mime = videoTypes.contains(file.mimeType)
-      ? file.mimeType!
-      : name.endsWith('.webm')
-      ? 'video/webm'
-      : name.endsWith('.mov')
-      ? 'video/quicktime'
-      : 'video/mp4';
-  final controller = videoFromPath(file.path);
+  final compressed = await compressVideoFile(file.path, onProgress ?? (_) {});
+  final sent = compressed == null ? file : XFile(compressed);
   try {
-    await controller.initialize();
-    final value = controller.value;
-    return MediaDraft(
-      bytes: await file.readAsBytes(),
-      mime: mime,
-      width: value.size.width.round(),
-      height: value.size.height.round(),
-      // Rounded up: a video a little over the limit is over it.
-      seconds: (value.duration.inMilliseconds / 1000).ceil(),
-    );
-  } on Exception {
-    throw const MediaError(MediaProblem.unsupported);
+    if (await sent.length() > maxMediaBytes) {
+      throw const MediaError(MediaProblem.tooLarge);
+    }
+    final name = file.name.toLowerCase();
+    final mime = compressed != null
+        ? 'video/mp4'
+        : videoTypes.contains(file.mimeType)
+        ? file.mimeType!
+        : name.endsWith('.webm')
+        ? 'video/webm'
+        : name.endsWith('.mov')
+        ? 'video/quicktime'
+        : 'video/mp4';
+    final controller = videoFromPath(sent.path);
+    try {
+      await controller.initialize();
+      final value = controller.value;
+      return MediaDraft(
+        bytes: await sent.readAsBytes(),
+        mime: mime,
+        width: value.size.width.round(),
+        height: value.size.height.round(),
+        // Rounded up: a video a little over the limit is over it.
+        seconds: (value.duration.inMilliseconds / 1000).ceil(),
+      );
+    } on Exception {
+      throw const MediaError(MediaProblem.unsupported);
+    } finally {
+      await controller.dispose();
+    }
   } finally {
-    await controller.dispose();
+    if (compressed != null) await deleteCompressed(compressed, file.path);
   }
 }

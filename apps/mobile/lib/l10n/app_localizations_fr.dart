@@ -1306,4 +1306,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get meetingMode => 'Mode réunion';
+
+  @override
+  String get gallery => 'Galerie';
+
+  @override
+  String get galleryRefused => 'GudVib n’a pas accès à vos photos et vidéos.';
+
+  @override
+  String get galleryEmpty => 'Aucune photo ni vidéo';
+
+  @override
+  String get openSettings => 'Ouvrir les réglages';
+
+  @override
+  String get mediaDocument => 'Fichier';
+
+  @override
+  String get sendFile => 'Envoyer le fichier ?';
+
+  @override
+  String get originalWarning =>
+      'Envoyé tel quel, avec ce que l’appareil y a inscrit (lieu, date).';
+
+  @override
+  String get fileSaved => 'Fichier enregistré';
+
+  @override
+  String get preparingVideo => 'Préparation de la vidéo…';
 }
