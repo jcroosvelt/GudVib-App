@@ -1,6 +1,14 @@
 import '../../l10n/app_localizations.dart';
 import '../auth/data/auth_repository.dart';
 
+/// A failure around a photo or a video.
+String mediaFailureMessage(AppLocalizations l10n, AuthFailure failure) =>
+    switch (failure.status) {
+      413 => l10n.mediaTooLarge,
+      503 => l10n.mediaOff,
+      _ => failureMessage(l10n, failure.reason),
+    };
+
 String failureMessage(AppLocalizations l10n, AuthFailureReason reason) =>
     switch (reason) {
       AuthFailureReason.offline => l10n.serverOffline,

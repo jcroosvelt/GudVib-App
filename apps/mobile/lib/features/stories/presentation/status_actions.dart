@@ -1,5 +1,6 @@
 // What links the status screens to the encrypted conversations.
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,9 @@ import '../../auth/data/auth_repository.dart';
 import '../../chats/chats_controller.dart';
 import '../../chats/data/chat_models.dart';
 import '../../chats/data/messaging.dart';
+import '../../media/data/media_models.dart';
+import '../../media/data/media_platform.dart';
+import '../../media/presentation/pick_media.dart';
 import '../../settings/preferences.dart';
 import '../data/status_models.dart';
 import 'text_status_editor.dart';
@@ -106,7 +110,7 @@ class _Actions extends ReelActions {
     try {
       return await action();
     } on AuthFailure catch (error) {
-      return failureMessage(l10n, error.reason);
+      return mediaFailureMessage(l10n, error);
     } on ChatFailure catch (error) {
       return error.problem == ChatProblem.adminsOnly
           ? l10n.adminsOnly
@@ -139,8 +143,26 @@ class _Actions extends ReelActions {
     final voice = post.voiceSeconds == null
         ? null
         : await ref.read(chatsProvider).messaging!.statusVoice(post);
+    final file = post.media;
+    Uint8List? bytes;
+    if (file != null) {
+      // Encrypted again: the new readers are not those of the original.
+      bytes = await ref.read(chatsProvider).messaging!.mediaBytes(file);
+      if (bytes == null) return l10n.mediaGone;
+    }
     final reached = await _chats.publishStatus(
       text: post.text,
+      media: file == null
+          ? null
+          : MediaDraft(
+              bytes: bytes!,
+              mime: file.mime,
+              width: file.width,
+              height: file.height,
+              seconds: file.seconds,
+            ),
+      // What its author did not allow stays that way.
+      downloadable: post.downloadable,
       background: post.background,
       font: post.font,
       effect: post.effect,
@@ -149,6 +171,16 @@ class _Actions extends ReelActions {
       repostedFrom: post.repostedFrom ?? reel.name,
     );
     return l10n.statusSent(reached);
+  });
+
+  @override
+  Future<String?> download(Reel reel, ReelPart part) => _try(() async {
+    final file = _post(part).media!;
+    final bytes = await ref.read(chatsProvider).messaging!.mediaBytes(file);
+    if (bytes == null) return l10n.mediaGone;
+    return await saveToDevice(bytes, file.mime)
+        ? l10n.mediaSaved
+        : l10n.mediaNotSaved;
   });
 
   @override
@@ -183,6 +215,11 @@ void viewStories(
           ? '$author · ${ago(l10n, post.at)}'
           : ago(l10n, post.at),
       text: post.text,
+      media: post.media,
+      loadMedia: post.media == null
+          ? null
+          : () => state.messaging!.mediaBytes(post.media!),
+      downloadable: post.downloadable,
       colors: _colors(post.background),
       font: font,
       effect: TextEffect.values.asNameMap()[post.effect] ?? TextEffect.none,
@@ -264,7 +301,7 @@ Future<void> addStatus(
   final chats = ref.read(chatsProvider.notifier);
   final prefs = ref.read(preferencesProvider);
   final reachable = group != null ? 1 : chats.statusTargets().length;
-  final voice = await showModalBottomSheet<bool>(
+  final kind = await showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,
     useRootNavigator: true,
@@ -288,25 +325,23 @@ Future<void> addStatus(
           ListTile(
             leading: const Icon(Icons.text_fields),
             title: Text(l10n.textStatus),
-            onTap: () => Navigator.pop(sheet, false),
+            onTap: () => Navigator.pop(sheet, 'text'),
           ),
           ListTile(
             leading: const Icon(Icons.mic_none),
             title: Text(l10n.voiceStatus),
-            onTap: () => Navigator.pop(sheet, true),
+            onTap: () => Navigator.pop(sheet, 'voice'),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Text(
-              l10n.statusMediaLater,
-              style: Theme.of(sheet).textTheme.bodySmall,
-            ),
+          ListTile(
+            leading: const Icon(Icons.photo_outlined),
+            title: Text(l10n.photoOrVideoStatus),
+            onTap: () => Navigator.pop(sheet, 'media'),
           ),
         ],
       ),
     ),
   );
-  if (voice == null || !context.mounted) return;
+  if (kind == null || !context.mounted) return;
 
   Future<bool> publish(Future<int> Function() send) async {
     try {
@@ -321,7 +356,7 @@ Future<void> addStatus(
       return true;
     } on AuthFailure catch (error) {
       messenger.showSnackBar(
-        SnackBar(content: Text(failureMessage(l10n, error.reason))),
+        SnackBar(content: Text(mediaFailureMessage(l10n, error))),
       );
     } on ChatFailure catch (error) {
       messenger.showSnackBar(
@@ -337,7 +372,18 @@ Future<void> addStatus(
     return false;
   }
 
-  if (voice) {
+  if (kind == 'media') {
+    final picked = await composeMedia(context, status: true);
+    if (picked == null) return;
+    await publish(
+      () => chats.publishStatus(
+        media: picked.draft,
+        text: picked.caption,
+        downloadable: picked.download,
+        group: group?.id,
+      ),
+    );
+  } else if (kind == 'voice') {
     final recorded = await showModalBottomSheet<(Voice, int)>(
       context: context,
       useRootNavigator: true,

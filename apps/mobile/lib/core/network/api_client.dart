@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -58,6 +59,42 @@ class ApiClient {
 
   Future<Map<String, Object?>> deleteJson(String path, {String? token}) =>
       _send('DELETE', path, token: token);
+
+  /// A link to a stored file, as the server gave it: whole, or relative to it.
+  Uri _link(String link) {
+    final prefix = baseUrl.path.replaceFirst(RegExp(r'/$'), '');
+    return baseUrl.replace(path: '$prefix/v1/').resolve(link);
+  }
+
+  /// Sends an encrypted file to its link. No session travels with it.
+  Future<void> putBytes(String link, Uint8List bytes) async {
+    final request = http.Request('PUT', _link(link))
+      ..headers['content-type'] = 'application/octet-stream'
+      ..bodyBytes = bytes;
+    await _file(request);
+  }
+
+  Future<Uint8List> getBytes(String link) async =>
+      (await _file(http.Request('GET', _link(link)))).bodyBytes;
+
+  Future<http.Response> _file(http.Request request) async {
+    // A large video on a slow network takes minutes.
+    const limit = Duration(minutes: 15);
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(
+        await _http.send(request).timeout(limit),
+      ).timeout(limit);
+    } on TimeoutException {
+      throw ApiUnreachable();
+    } on http.ClientException {
+      throw ApiUnreachable();
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiFailure(response.statusCode);
+    }
+    return response;
+  }
 
   static String? _code(String body) {
     try {

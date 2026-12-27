@@ -36,6 +36,11 @@ class FakeRelay {
   var _next = 0;
   var recipientsOfLast = <String>[];
 
+  /// Stored files as the server holds them, and who may fetch each.
+  final files = <String, List<int>>{};
+  final _sharedWith = <String, Set<String>>{};
+  final _owners = <String, String>{};
+
   /// Every request body received.
   String get everything => _seen.toString();
 
@@ -55,11 +60,22 @@ class FakeRelay {
     _Device? device;
     return MockClient((request) async {
       final path = request.url.path.replaceFirst('/v1/', '').split('/');
+      http.Response ok(Object? value) => http.Response(jsonEncode(value), 200);
+      // The links to the storage carry bytes, not JSON.
+      if (path.join('/').startsWith('media/content/')) {
+        if (request.method == 'PUT') {
+          files[path[2]] = request.bodyBytes;
+          return http.Response('', 200);
+        }
+        final file = files[path[2]];
+        return file == null
+            ? http.Response('', 404)
+            : http.Response.bytes(file, 200);
+      }
       final body = request.body.isEmpty
           ? <String, Object?>{}
           : jsonDecode(request.body) as Map<String, Object?>;
       _seen.write(request.body);
-      http.Response ok(Object? value) => http.Response(jsonEncode(value), 200);
 
       if (path.join('/') == 'auth/google') {
         device = _Device(user, 'd${_next++}');
@@ -71,6 +87,27 @@ class FakeRelay {
         });
       }
       final me = device!;
+      if (path.first == 'media') {
+        if (path.length == 1) {
+          final id = '00000000-0000-4000-8000-${'${_next++}'.padLeft(12, '0')}';
+          _owners[id] = user;
+          return ok({'id': id, 'url': 'media/content/$id'});
+        }
+        final id = path[1];
+        if (path.length == 3) {
+          _sharedWith[id] = {...(body['chatIds']! as List).cast<String>()};
+          return http.Response('', 204);
+        }
+        final allowed =
+            _owners[id] == user ||
+            (_sharedWith[id] ?? {}).any((c) => _chats[c]!.contains(user));
+        if (!allowed || files[id] == null) return http.Response('{}', 404);
+        if (request.method == 'DELETE') {
+          files.remove(id);
+          return http.Response('', 204);
+        }
+        return ok({'url': 'media/content/$id'});
+      }
       if (path.join('/') == 'me/device/keys') {
         if (request.method == 'PUT') {
           me.key = body['identityKey']! as String;

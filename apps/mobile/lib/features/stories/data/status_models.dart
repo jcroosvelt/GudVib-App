@@ -1,3 +1,5 @@
+import '../../media/data/media_models.dart';
+
 /// A status: it travels end to end encrypted like a message and leaves every
 /// device after [statusLife].
 class StatusPost {
@@ -12,6 +14,8 @@ class StatusPost {
     this.effect = 'none',
     this.motion = 'none',
     this.voiceSeconds,
+    this.media,
+    this.downloadable = false,
     this.repostedFrom,
     this.mine = false,
     this.seen = false,
@@ -41,6 +45,12 @@ class StatusPost {
   /// Set on a voice status.
   final int? voiceSeconds;
 
+  /// Photo or video; [text] is then its caption.
+  final MediaRef? media;
+
+  /// The author lets others save the file.
+  final bool downloadable;
+
   /// Name of whoever wrote what is shared again.
   final String? repostedFrom;
 
@@ -60,6 +70,8 @@ class StatusPost {
   String get excerpt {
     if (voiceSeconds != null) return '🎤';
     final line = text.replaceAll('\n', ' ');
+    final file = media;
+    if (file != null) return '${file.label} ${line.characters60}'.trim();
     return line.characters60;
   }
 
@@ -75,6 +87,8 @@ class StatusPost {
     'effect': effect,
     'motion': motion,
     'repostedFrom': ?repostedFrom,
+    'media': ?media?.toJson(),
+    if (downloadable) 'download': true,
   };
 
   Map<String, Object?> toJson() => {
@@ -101,6 +115,8 @@ class StatusPost {
     motion: json['motion'] as String? ?? 'none',
     voiceSeconds: json['voice'] as int?,
     repostedFrom: json['repostedFrom'] as String?,
+    media: MediaRef.fromJson(json['media']),
+    downloadable: json['download'] == true,
     mine: json['mine'] == true,
     seen: json['seen'] == true,
     liked: json['liked'] == true,

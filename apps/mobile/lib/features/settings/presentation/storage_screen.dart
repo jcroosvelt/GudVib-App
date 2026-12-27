@@ -26,7 +26,7 @@ class StorageScreen extends ConsumerWidget {
     Conversation chat,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final voices = await showModalBottomSheet<bool>(
+    final choice = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (sheet) => SafeArea(
@@ -37,21 +37,29 @@ class StorageScreen extends ConsumerWidget {
               leading: const Icon(Icons.mic_off_outlined),
               title: Text(l10n.removeVoices),
               subtitle: Text(l10n.removeVoicesHint),
-              onTap: () => Navigator.pop(sheet, true),
+              onTap: () => Navigator.pop(sheet, 'voices'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.hide_image_outlined),
+              title: Text(l10n.removeMedia),
+              subtitle: Text(l10n.removeMediaHint),
+              onTap: () => Navigator.pop(sheet, 'media'),
             ),
             ListTile(
               leading: const Icon(Icons.delete_sweep_outlined),
               title: Text(l10n.clearChat),
-              onTap: () => Navigator.pop(sheet, false),
+              onTap: () => Navigator.pop(sheet, 'clear'),
             ),
           ],
         ),
       ),
     );
-    if (voices == null || !context.mounted) return;
+    if (choice == null || !context.mounted) return;
     final chats = ref.read(chatsProvider.notifier);
-    if (voices) {
+    if (choice == 'voices') {
       await chats.removeVoices(chat.id);
+    } else if (choice == 'media') {
+      await chats.removeMedia(chat.id);
     } else if (await confirm(
       context,
       l10n.clearChat,
@@ -85,12 +93,15 @@ class StorageScreen extends ConsumerWidget {
           }
           final sizes = snapshot.data ?? const {};
           int of(Conversation c) =>
-              (sizes[c.id]?.messages ?? 0) + (sizes[c.id]?.voices ?? 0);
+              (sizes[c.id]?.messages ?? 0) +
+              (sizes[c.id]?.voices ?? 0) +
+              (sizes[c.id]?.media ?? 0);
           final chats = [...state.conversations]
             ..sort((a, b) => of(b).compareTo(of(a)));
           final messages = sizes.values.fold(0, (a, s) => a + s.messages);
           final voices = sizes.values.fold(0, (a, s) => a + s.voices);
-          final total = messages + voices;
+          final files = sizes.values.fold(0, (a, s) => a + s.media);
+          final total = messages + voices + files;
           Widget legend(Color color, String text) => Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -115,11 +126,23 @@ class StorageScreen extends ConsumerWidget {
                     const SizedBox(height: Spacing.m),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        minHeight: 10,
-                        value: total == 0 ? 0 : voices / total,
-                        color: const Color(0xFFFF9A2E),
-                        backgroundColor: scheme.primary,
+                      child: SizedBox(
+                        height: 10,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (bytes, color) in [
+                              (voices, const Color(0xFFFF9A2E)),
+                              (files, const Color(0xFFD81B60)),
+                              (messages, scheme.primary),
+                            ])
+                              if (bytes > 0)
+                                Expanded(
+                                  flex: 1 + bytes * 1000 ~/ total,
+                                  child: ColoredBox(color: color),
+                                ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: Spacing.s),
@@ -129,6 +152,10 @@ class StorageScreen extends ConsumerWidget {
                         legend(
                           const Color(0xFFFF9A2E),
                           '${l10n.voiceNotes} : ${_size(voices)}',
+                        ),
+                        legend(
+                          const Color(0xFFD81B60),
+                          '${l10n.mediaFiles} : ${_size(files)}',
                         ),
                         legend(
                           scheme.primary,

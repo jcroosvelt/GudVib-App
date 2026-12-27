@@ -442,7 +442,6 @@
   "textStatus": "Statut texte",
   "voiceStatus": "Statut vocal",
   "voiceStatusLimit": "Une minute au plus",
-  "statusMediaLater": "Les statuts photo et vidéo arriveront avec le stockage des fichiers.",
   "stopRecording": "Arrêter l’enregistrement",
   "publish": "Publier",
   "muteStatuses": "Masquer ses statuts",
@@ -509,5 +508,22 @@
         "type": "int"
       }
     }
-  }
+  },
+  "mediaPhoto": "Photo",
+  "mediaVideo": "Vidéo",
+  "mediaCamera": "Appareil photo",
+  "mediaCamcorder": "Filmer",
+  "addCaption": "Ajouter une légende…",
+  "allowDownload": "Autoriser le téléchargement",
+  "photoOrVideoStatus": "Photo ou vidéo",
+  "mediaTooLarge": "Fichier trop volumineux (100 Mo au plus).",
+  "videoTooLong": "Une vidéo de statut dure 5 minutes au plus.",
+  "mediaUnsupported": "Ce fichier ne peut pas être lu.",
+  "mediaGone": "Ce fichier n’est plus disponible.",
+  "mediaOff": "Les photos et vidéos ne sont pas encore activées.",
+  "mediaSaved": "Enregistré",
+  "mediaNotSaved": "Enregistrement impossible.",
+  "mediaFiles": "Photos et vidéos",
+  "removeMedia": "Supprimer les photos et vidéos",
+  "removeMediaHint": "Les favoris restent. Au-delà de 30 jours, un fichier supprimé ne peut plus être retéléchargé."
 }

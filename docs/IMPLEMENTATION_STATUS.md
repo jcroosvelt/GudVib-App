@@ -171,38 +171,35 @@ Limites :
 Relèvent d’autres lots : fichiers et médias (5), statuts de groupe (7), appels de
 groupe (8), notifications (5, Firebase).
 
-## Lot 7 — Statuts : TEXTE ET VOCAL CODÉS ET TESTÉS EN LOCAL, photo et vidéo en attente
+## Lot 7 — Statuts : CODÉ ET TESTÉ EN LOCAL (stockage R2 à brancher)
 
 Un statut voyage comme un message, chiffré de bout en bout : une copie par contact, ou
-une dans le groupe. Le serveur n'a pas changé et ne voit que des messages chiffrés ;
-les statuts ne sont conservés que sur les appareils, 24 heures. Les tables `stories`
-serviront aux fichiers, avec R2.
+une dans le groupe. Les photos et vidéos sont chiffrées sur l'appareil puis stockées
+(voir [STORAGE_R2.md](STORAGE_R2.md)) ; en ligne, il manque seulement R2.
 
-Fait : statut texte (couleurs, polices, effets, animations ; les choix Premium restent
-verrouillés), statut vocal d'une minute au plus, statuts de groupe (les mêmes droits
-que pour écrire), bande en haut des Discussions et des Groupes, onglet Statuts
-(récents, vus, masqués), défilement d'un contact à l'autre, « J'aime », réponse en
-message privé, repartage, suppression chez les destinataires, « Vu par », choix des
-destinataires (mes contacts, sauf, seulement, personne). Essayé entre trois Chromium.
+Fait : statuts texte, vocaux (une minute), photo et vidéo (cinq minutes) avec légende,
+téléchargement si l'auteur l'autorise, statuts de groupe, bande en haut des Discussions
+et des Groupes, « J'aime », réponse privée, repartage, suppression chez les
+destinataires, « Vu par », choix des destinataires. Photos et vidéos aussi dans les
+conversations. Essayé entre Chromium.
 
 Limites connues :
-- Photos et vidéos (dont les vidéos de 5 minutes) et leur téléchargement avec accord
-  de l'auteur : non faits, ils demandent R2.
+- R2 jamais essayé avec un vrai bucket ; vidéos non compressées, 100 Mo au plus.
+- L'interdiction de télécharger est appliquée par l'application : une capture d'écran ou
+  une application modifiée la contourne.
 - Un contact est une personne à qui l'on a écrit depuis cet appareil. Le choix des
   destinataires reste sur l'appareil.
-- Une vue n'est signalée que si les accusés de lecture sont activés ; un « J'aime »
-  l'est toujours. Dans un groupe, les deux passent par le groupe : les appareils des
-  autres membres les reçoivent, même si l'application ne les montre qu'à l'auteur.
-- Qui rejoint un groupe ou devient contact après la publication ne reçoit pas le
-  statut. La publication vers beaucoup de contacts se fait un envoi après l'autre.
+- Une vue n'est signalée que si les accusés de lecture sont activés ; un « J'aime » l'est
+  toujours. Dans un groupe, les appareils de tous les membres les reçoivent.
+- Qui devient contact après la publication ne reçoit pas le statut.
 - Statuts Premium de 7 jours : plus tard. Jamais essayé sur un téléphone.
 
 ## Réglages de confidentialité, stockage et médias (26/12/2026)
 
 Confidentialité des groupes (qui peut m'ajouter ; accusés de lecture et indicateur de
 saisie propres aux groupes), durée de conservation des messages vocaux, page Stockage
-(vocaux et messages par discussion, libération de place). Les réglages des photos,
-vidéos et fichiers viendront avec leur envoi.
+(vocaux et messages par discussion, libération de place). Les photos et vidéos
+sont comptées et peuvent être effacées depuis la page Stockage.
 
 ## Lots 8 à 12
 

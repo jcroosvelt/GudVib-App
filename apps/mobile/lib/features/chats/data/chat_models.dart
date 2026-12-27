@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../media/data/media_models.dart';
+
 /// A message as kept on this device.
 class ChatMessage {
   ChatMessage({
@@ -11,6 +13,7 @@ class ChatMessage {
     this.replyTo,
     this.statusQuote,
     this.voiceSeconds,
+    this.media,
     this.expiresAt,
     this.starred = false,
     this.pinned = false,
@@ -48,6 +51,9 @@ class ChatMessage {
   /// Length of a voice note. The sound itself is stored apart.
   int? voiceSeconds;
 
+  /// Photo or video, gone once deleted for everyone.
+  MediaRef? media;
+
   /// For my messages: [sent], [delivered] or [read].
   int status;
   static const sent = 0;
@@ -81,6 +87,7 @@ class ChatMessage {
       mine &&
       !deleted &&
       voiceSeconds == null &&
+      media == null &&
       DateTime.now().difference(sentAt) < const Duration(minutes: 15);
   bool get canDeleteForAll =>
       mine &&
@@ -104,6 +111,7 @@ class ChatMessage {
     'replyTo': ?replyTo,
     'statusQuote': ?statusQuote,
     'voice': ?voiceSeconds,
+    'media': ?media?.toJson(),
     'expiresAt': ?expiresAt?.toUtc().toIso8601String(),
     if (starred) 'starred': true,
     if (pinned) 'pinned': true,
@@ -125,6 +133,7 @@ class ChatMessage {
     replyTo: json['replyTo'] as String?,
     statusQuote: json['statusQuote'] as String?,
     voiceSeconds: json['voice'] as int?,
+    media: MediaRef.fromJson(json['media']),
     expiresAt: DateTime.tryParse('${json['expiresAt']}'),
     starred: json['starred'] == true,
     pinned: json['pinned'] == true,

@@ -22,6 +22,8 @@ import '../data/voice_recorder.dart';
 import 'chat_options.dart';
 import 'conversation_parts.dart';
 import 'encryption_notice.dart';
+import '../../media/presentation/media_views.dart';
+import '../../media/presentation/pick_media.dart';
 import 'voice_player.dart';
 
 /// A real, end-to-end encrypted conversation.
@@ -157,6 +159,21 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     });
   }
 
+  Future<void> _attach() async {
+    final picked = await composeMedia(context);
+    if (picked == null || !mounted) return;
+    await _deliver(
+      () => ref
+          .read(chatsProvider.notifier)
+          .sendMedia(
+            widget.chatId,
+            picked.draft,
+            caption: picked.caption,
+            replyTo: _replyTo,
+          ),
+    );
+  }
+
   Future<void> _deliver(Future<void> Function() send) async {
     if (_sending) return;
     final l10n = AppLocalizations.of(context);
@@ -175,7 +192,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         ChatProblem.adminsOnly => l10n.adminsOnly,
       });
     } on AuthFailure catch (error) {
-      explain(failureMessage(l10n, error.reason));
+      explain(mediaFailureMessage(l10n, error));
     } on Exception {
       explain(l10n.messageNotSent);
     } finally {
@@ -698,7 +715,21 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                 final quoted? => shownText(quoted),
                                 null => l10n.messageUnavailable,
                               },
-                        child: message.voiceSeconds == null
+                        child: message.media != null
+                            ? MediaContent(
+                                message.media!,
+                                () => ref
+                                    .read(chatsProvider)
+                                    .messaging!
+                                    .mediaBytes(message.media!),
+                                caption: message.text == message.media!.label
+                                    ? ''
+                                    : message.text,
+                                captionColor: message.mine
+                                    ? scheme.onPrimary
+                                    : scheme.onSurface,
+                              )
+                            : message.voiceSeconds == null
                             ? null
                             : VoicePlayer(
                                 load: () async => ref
@@ -795,7 +826,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                 child: Padding(
                                   padding: const EdgeInsets.only(
                                     left: 4,
-                                    right: 18,
+                                    right: 4,
                                   ),
                                   child: Row(
                                     children: [
@@ -835,6 +866,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                             counterText: '',
                                           ),
                                         ),
+                                      ),
+                                      IconButton(
+                                        tooltip: l10n.attach,
+                                        icon: const Icon(
+                                          Icons.add_photo_alternate_outlined,
+                                        ),
+                                        onPressed: _sending ? null : _attach,
                                       ),
                                     ],
                                   ),

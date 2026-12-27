@@ -8,6 +8,7 @@ import '../auth/data/auth_repository.dart';
 import '../auth/data/session_store.dart';
 import '../settings/preferences.dart';
 import 'data/chat_models.dart';
+import '../media/data/media_models.dart';
 import 'data/messaging.dart';
 import '../stories/data/status_models.dart';
 import '../../core/storage/blob_store.dart';
@@ -273,6 +274,27 @@ class ChatsController extends Notifier<ChatsState> {
     }
   }
 
+  Future<void> sendMedia(
+    String chatId,
+    MediaDraft draft, {
+    String caption = '',
+    String? replyTo,
+  }) async {
+    try {
+      await state.messaging!.sendMedia(
+        chatId,
+        draft,
+        caption: caption,
+        replyTo: replyTo,
+      );
+    } finally {
+      await _reload();
+    }
+  }
+
+  Future<void> removeMedia(String chatId) =>
+      _then(() => state.messaging!.removeMedia(chatId));
+
   Future<void> react(String chatId, String messageId, String emoji) =>
       _then(() => state.messaging!.react(chatId, messageId, emoji));
 
@@ -354,6 +376,8 @@ class ChatsController extends Notifier<ChatsState> {
     String motion = 'none',
     String? repostedFrom,
     Voice? voice,
+    MediaDraft? media,
+    bool downloadable = false,
     String? group,
   }) async {
     try {
@@ -365,6 +389,8 @@ class ChatsController extends Notifier<ChatsState> {
         motion: motion,
         repostedFrom: repostedFrom,
         voice: voice,
+        media: media,
+        downloadable: downloadable,
         group: group,
         chatIds: group == null ? statusTargets() : const [],
       );

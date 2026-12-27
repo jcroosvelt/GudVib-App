@@ -1,0 +1,106 @@
+part of 'messaging.dart';
+
+/// Photos and videos: encrypted here, stored as ciphertext for a while, their
+/// key inside the encrypted message only.
+extension MessagingMedia on Messaging {
+  String _mediaKey(String id) => 'gudvib.media.${mls.identity}.$id';
+
+  /// Stores the file for [chatIds]. [status] files only live a day.
+  Future<MediaRef> _upload(
+    MediaDraft draft,
+    List<String> chatIds, {
+    bool status = false,
+  }) async {
+    if (draft.bytes.length > maxMediaBytes) {
+      throw AuthFailure(AuthFailureReason.server, 413);
+    }
+    final (:sealed, :key) = await sealMedia(draft.bytes);
+    final digest = await Sha256().hash(sealed);
+    final answer = await _post('media', {
+      'byteSize': sealed.length,
+      'purpose': status ? 'status' : 'message',
+    });
+    final id = answer['id']! as String;
+    await session.authorised((_) async {
+      await session.client.putBytes(answer['url']! as String, sealed);
+      return const {};
+    });
+    await _post('media/$id/complete', {
+      'chatIds': chatIds,
+      'digest': base64.encode(digest.bytes),
+    });
+    await blobs.put(_mediaKey(id), sealed);
+    return MediaRef(
+      id: id,
+      key: base64.encode(key),
+      mime: draft.mime,
+      size: draft.bytes.length,
+      width: draft.width,
+      height: draft.height,
+      seconds: draft.seconds,
+      thumb: draft.thumb == null ? null : base64.encode(draft.thumb!),
+    );
+  }
+
+  /// The file in clear, from this device or from the server while it has it.
+  /// Null when it is no longer available or does not match its key.
+  Future<Uint8List?> mediaBytes(MediaRef ref) async {
+    final kept = await blobs.get(_mediaKey(ref.id));
+    final key = base64.decode(ref.key);
+    if (kept != null) return openMedia(kept, key, ref.size);
+    final Uint8List sealed;
+    try {
+      final link = await _get('media/${ref.id}');
+      late Uint8List fetched;
+      await session.authorised((_) async {
+        fetched = await session.client.getBytes(link['url']! as String);
+        return const {};
+      });
+      sealed = fetched;
+    } on AuthFailure catch (error) {
+      if (error.status == 404) return null;
+      rethrow;
+    }
+    final clear = await openMedia(sealed, key, ref.size);
+    if (clear != null) await blobs.put(_mediaKey(ref.id), sealed);
+    return clear;
+  }
+
+  /// Sends a photo or a video, with an optional caption.
+  Future<void> sendMedia(
+    String chatId,
+    MediaDraft draft, {
+    String caption = '',
+    String? replyTo,
+  }) async {
+    final chat = (await _load())[chatId];
+    if (chat != null && !chat.maySend(_userId)) {
+      throw ChatFailure(ChatProblem.adminsOnly);
+    }
+    // Uploaded before taking the turn: messages keep arriving meanwhile.
+    final ref = await _upload(draft, [chatId]);
+    await _locked(
+      () async => _send(
+        chatId,
+        caption.isEmpty ? ref.label : caption,
+        replyTo,
+        null,
+        media: ref,
+      ),
+    );
+  }
+
+  Future<void> _forgetMedia(String id) => blobs.delete(_mediaKey(id));
+
+  /// Frees the space photos and videos of a conversation take on this device.
+  /// Favourites stay.
+  Future<void> removeMedia(String chatId) => _locked(() async {
+    final chats = await _load();
+    final chat = chats[chatId];
+    if (chat == null) return;
+    for (final message in chat.messages) {
+      if (message.media == null || message.starred) continue;
+      await _forgetMedia(message.media!.id);
+    }
+  });
+}

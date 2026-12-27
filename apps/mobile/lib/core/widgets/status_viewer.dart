@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_theme.dart';
 import '../../features/chats/data/chat_models.dart';
 import '../../features/chats/presentation/voice_player.dart';
+import '../../features/media/data/media_models.dart';
+import '../../features/media/presentation/media_views.dart';
 import '../../l10n/app_localizations.dart';
 import 'status_animation.dart';
 import 'status_style.dart';
@@ -75,6 +77,8 @@ class ReelPart {
     this.effect = TextEffect.none,
     this.motion = TextMotion.none,
     this.photo,
+    this.media,
+    this.loadMedia,
     this.voice,
     this.voiceLabel = '',
     this.note,
@@ -96,6 +100,10 @@ class ReelPart {
   /// Asset of a picture (demo only for now).
   final String? photo;
   final Future<Voice?> Function()? voice;
+
+  /// Photo or video of a real status, with how to fetch it.
+  final MediaRef? media;
+  final MediaLoader? loadMedia;
   final String voiceLabel;
 
   /// Said under the text, for a status shared again.
@@ -272,7 +280,11 @@ class _StatusViewerState extends State<_StatusViewer>
 
   /// A voice status waits for its listener.
   void _play() {
-    if (mounted && _auto && !_typing.hasFocus && _current.voice == null) {
+    if (mounted &&
+        _auto &&
+        !_typing.hasFocus &&
+        _current.voice == null &&
+        !(_current.media?.video ?? false)) {
       _progress.forward();
     }
   }
@@ -396,7 +408,10 @@ class _StatusViewerState extends State<_StatusViewer>
 
   Widget _content(ReelPart part) {
     final colors = part.colors ?? statusGradients.first;
-    if (part.photo != null) {
+    if (part.media != null && part.text.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    if (part.photo != null || part.media != null) {
       return Container(
         margin: const EdgeInsets.symmetric(horizontal: 32),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -466,6 +481,31 @@ class _StatusViewerState extends State<_StatusViewer>
     );
   }
 
+  /// A real photo or video: whole, on black. Only the page in view plays.
+  Widget _media(ReelPart part, bool current) {
+    final media = part.media!;
+    final thumb = media.thumbBytes;
+    return ColoredBox(
+      color: Colors.black,
+      child: !current
+          ? (thumb == null ? null : Image.memory(thumb, fit: BoxFit.contain))
+          : LoadedMedia(
+              key: ValueKey(part.id),
+              load: part.loadMedia!,
+              builder: (bytes) => media.video
+                  ? VideoView(
+                      bytes,
+                      media.mime,
+                      controls: false,
+                      onEnded: () {
+                        if (_auto && !_typing.hasFocus) _next();
+                      },
+                    )
+                  : Image.memory(bytes, fit: BoxFit.contain),
+            ),
+    );
+  }
+
   Widget _page(int index) {
     final reel = widget.reels[index];
     final part = reel.parts[index == _contact ? _part : reel.first];
@@ -481,7 +521,9 @@ class _StatusViewerState extends State<_StatusViewer>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (photo != null)
+          if (part.media != null)
+            _media(part, index == _contact)
+          else if (photo != null)
             Image.asset(photo, fit: BoxFit.cover, excludeFromSemantics: true)
           else
             DecoratedBox(
@@ -490,7 +532,7 @@ class _StatusViewerState extends State<_StatusViewer>
               ),
             ),
           Align(
-            alignment: photo != null
+            alignment: photo != null || part.media != null
                 ? const Alignment(0, 0.62)
                 : Alignment.center,
             child: _content(part),

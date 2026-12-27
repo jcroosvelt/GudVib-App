@@ -393,7 +393,6 @@
   "textStatus": "Text status",
   "voiceStatus": "Voice status",
   "voiceStatusLimit": "One minute at most",
-  "statusMediaLater": "Photo and video statuses will come with file storage.",
   "stopRecording": "Stop recording",
   "publish": "Publish",
   "muteStatuses": "Mute statuses",
@@ -460,5 +459,22 @@
         "type": "int"
       }
     }
-  }
+  },
+  "mediaPhoto": "Photo",
+  "mediaVideo": "Video",
+  "mediaCamera": "Camera",
+  "mediaCamcorder": "Record",
+  "addCaption": "Add a caption…",
+  "allowDownload": "Allow download",
+  "photoOrVideoStatus": "Photo or video",
+  "mediaTooLarge": "File too large (100 MB at most).",
+  "videoTooLong": "A status video lasts 5 minutes at most.",
+  "mediaUnsupported": "This file cannot be read.",
+  "mediaGone": "This file is no longer available.",
+  "mediaOff": "Photos and videos are not switched on yet.",
+  "mediaSaved": "Saved",
+  "mediaNotSaved": "Could not save.",
+  "mediaFiles": "Photos and videos",
+  "removeMedia": "Remove photos and videos",
+  "removeMediaHint": "Favourites stay. After 30 days, a removed file cannot be downloaded again."
 }

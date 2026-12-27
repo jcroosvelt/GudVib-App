@@ -1055,10 +1055,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get voiceStatusLimit => 'Un minuto como máximo';
 
   @override
-  String get statusMediaLater =>
-      'Los estados de foto y vídeo llegarán con el almacenamiento de archivos.';
-
-  @override
   String get stopRecording => 'Detener la grabación';
 
   @override
@@ -1170,4 +1166,56 @@ class AppLocalizationsEs extends AppLocalizations {
   String gradientNumber(int count) {
     return 'Degradado $count';
   }
+
+  @override
+  String get mediaPhoto => 'Foto';
+
+  @override
+  String get mediaVideo => 'Vídeo';
+
+  @override
+  String get mediaCamera => 'Cámara';
+
+  @override
+  String get mediaCamcorder => 'Grabar';
+
+  @override
+  String get addCaption => 'Añadir un comentario…';
+
+  @override
+  String get allowDownload => 'Permitir la descarga';
+
+  @override
+  String get photoOrVideoStatus => 'Foto o vídeo';
+
+  @override
+  String get mediaTooLarge => 'Archivo demasiado grande (100 MB como máximo).';
+
+  @override
+  String get videoTooLong => 'Un vídeo de estado dura 5 minutos como máximo.';
+
+  @override
+  String get mediaUnsupported => 'No se puede leer este archivo.';
+
+  @override
+  String get mediaGone => 'Este archivo ya no está disponible.';
+
+  @override
+  String get mediaOff => 'Las fotos y los vídeos aún no están activados.';
+
+  @override
+  String get mediaSaved => 'Guardado';
+
+  @override
+  String get mediaNotSaved => 'No se pudo guardar.';
+
+  @override
+  String get mediaFiles => 'Fotos y vídeos';
+
+  @override
+  String get removeMedia => 'Eliminar fotos y vídeos';
+
+  @override
+  String get removeMediaHint =>
+      'Los favoritos se conservan. Pasados 30 días, un archivo eliminado no puede volver a descargarse.';
 }

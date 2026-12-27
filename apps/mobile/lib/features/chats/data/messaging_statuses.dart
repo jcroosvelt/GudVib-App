@@ -35,12 +35,33 @@ extension MessagingStatuses on Messaging {
     final old = posts.where((post) => post.expired).toList();
     if (old.isEmpty) return;
     for (final post in old) {
-      await blobs.delete(_statusVoiceKey(post));
+      await _forgetStatusFiles(post);
     }
     await _saveStatuses([
       for (final post in posts)
         if (!post.expired) post,
     ]);
+  }
+
+  Future<void> _forgetStatusFiles(StatusPost post) async {
+    await blobs.delete(_statusVoiceKey(post));
+    if (post.media != null) await _forgetMedia(post.media!.id);
+  }
+
+  /// A file that goes to nobody: kept here, never sent to the server.
+  Future<MediaRef> _keepLocally(MediaDraft draft) async {
+    final (:sealed, :key) = await sealMedia(draft.bytes);
+    final id = newId();
+    await blobs.put(_mediaKey(id), sealed);
+    return MediaRef(
+      id: id,
+      key: base64.encode(key),
+      mime: draft.mime,
+      size: draft.bytes.length,
+      width: draft.width,
+      height: draft.height,
+      seconds: draft.seconds,
+    );
   }
 
   Future<Voice?> statusVoice(StatusPost post) async {
@@ -98,6 +119,8 @@ extension MessagingStatuses on Messaging {
     String motion = 'none',
     String? repostedFrom,
     Voice? voice,
+    MediaDraft? media,
+    bool downloadable = false,
     List<String> chatIds = const [],
     String? group,
   }) async {
@@ -106,6 +129,15 @@ extension MessagingStatuses on Messaging {
             voice.bytes.length > voicePartBytes)) {
       throw AuthFailure(AuthFailureReason.server, 413);
     }
+    if ((media?.seconds ?? 0) > maxStatusVideoSeconds) {
+      throw AuthFailure(AuthFailureReason.server, 413);
+    }
+    final recipients = group == null ? chatIds : [group];
+    final file = media == null
+        ? null
+        : recipients.isEmpty
+        ? await _keepLocally(media)
+        : await _upload(media, recipients, status: true);
     final post = StatusPost(
       id: newId(),
       author: _userId,
@@ -117,6 +149,8 @@ extension MessagingStatuses on Messaging {
       effect: effect,
       motion: motion,
       voiceSeconds: voice?.seconds,
+      media: file,
+      downloadable: file != null && downloadable,
       repostedFrom: repostedFrom,
       mine: true,
       seen: true,
@@ -159,6 +193,19 @@ extension MessagingStatuses on Messaging {
         .where((p) => p.mine && p.id == id)
         .firstOrNull;
     if (post == null) return;
+    if (post.media != null) {
+      try {
+        await session.authorised(
+          (token) => session.client.deleteJson(
+            'media/${post.media!.id}',
+            token: token,
+          ),
+        );
+      } on AuthFailure catch (error) {
+        // Already gone, or never sent.
+        if (error.status != 404) rethrow;
+      }
+    }
     for (final chatId in post.targets) {
       try {
         await _deliver(chatId, {'v': 1, 'type': 'status-delete', 'id': id});
@@ -168,7 +215,7 @@ extension MessagingStatuses on Messaging {
         if (error.status != 403 && error.status != 404) rethrow;
       }
     }
-    await blobs.delete(_statusVoiceKey(post));
+    await _forgetStatusFiles(post);
     await _locked(
       () async => _saveStatuses([
         for (final p in await _allStatuses())
@@ -236,7 +283,7 @@ extension MessagingStatuses on Messaging {
     switch (content['type']) {
       case 'status-delete':
         if (at < 0) return;
-        await blobs.delete(_statusVoiceKey(posts[at]));
+        await _forgetStatusFiles(posts[at]);
         posts.removeAt(at);
       case 'status-seen':
         final mine = posts.where((p) => p.mine && p.id == id).firstOrNull;
@@ -291,6 +338,8 @@ extension MessagingStatuses on Messaging {
           seconds = length;
           mime = type;
         }
+        final media = MediaRef.fromJson(content['media']);
+        if ((media?.seconds ?? 0) > maxStatusVideoSeconds) return;
         final reposted = content['repostedFrom'];
         final post = StatusPost(
           id: id,
@@ -303,6 +352,8 @@ extension MessagingStatuses on Messaging {
           effect: name('effect'),
           motion: name('motion'),
           voiceSeconds: seconds,
+          media: media,
+          downloadable: content['download'] == true,
           repostedFrom: reposted is String && reposted.length <= 60
               ? reposted
               : null,

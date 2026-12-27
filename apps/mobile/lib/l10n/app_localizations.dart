@@ -1995,12 +1995,6 @@ abstract class AppLocalizations {
   /// **'Une minute au plus'**
   String get voiceStatusLimit;
 
-  /// No description provided for @statusMediaLater.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les statuts photo et vidéo arriveront avec le stockage des fichiers.'**
-  String get statusMediaLater;
-
   /// No description provided for @stopRecording.
   ///
   /// In fr, this message translates to:
@@ -2192,6 +2186,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Dégradé {count}'**
   String gradientNumber(int count);
+
+  /// No description provided for @mediaPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get mediaPhoto;
+
+  /// No description provided for @mediaVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get mediaVideo;
+
+  /// No description provided for @mediaCamera.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareil photo'**
+  String get mediaCamera;
+
+  /// No description provided for @mediaCamcorder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filmer'**
+  String get mediaCamcorder;
+
+  /// No description provided for @addCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une légende…'**
+  String get addCaption;
+
+  /// No description provided for @allowDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser le téléchargement'**
+  String get allowDownload;
+
+  /// No description provided for @photoOrVideoStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo ou vidéo'**
+  String get photoOrVideoStatus;
+
+  /// No description provided for @mediaTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier trop volumineux (100 Mo au plus).'**
+  String get mediaTooLarge;
+
+  /// No description provided for @videoTooLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une vidéo de statut dure 5 minutes au plus.'**
+  String get videoTooLong;
+
+  /// No description provided for @mediaUnsupported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier ne peut pas être lu.'**
+  String get mediaUnsupported;
+
+  /// No description provided for @mediaGone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier n’est plus disponible.'**
+  String get mediaGone;
+
+  /// No description provided for @mediaOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les photos et vidéos ne sont pas encore activées.'**
+  String get mediaOff;
+
+  /// No description provided for @mediaSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré'**
+  String get mediaSaved;
+
+  /// No description provided for @mediaNotSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement impossible.'**
+  String get mediaNotSaved;
+
+  /// No description provided for @mediaFiles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos et vidéos'**
+  String get mediaFiles;
+
+  /// No description provided for @removeMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer les photos et vidéos'**
+  String get removeMedia;
+
+  /// No description provided for @removeMediaHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les favoris restent. Au-delà de 30 jours, un fichier supprimé ne peut plus être retéléchargé.'**
+  String get removeMediaHint;
 }
 
 class _AppLocalizationsDelegate

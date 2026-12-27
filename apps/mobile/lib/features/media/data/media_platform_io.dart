@@ -1,0 +1,55 @@
+import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:gal/gal.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:video_player/video_player.dart';
+
+import 'media_platform.dart';
+
+String _extension(String mime) => switch (mime) {
+  'image/jpeg' => 'jpg',
+  'video/webm' => 'webm',
+  'video/quicktime' => 'mov',
+  _ => 'mp4',
+};
+
+Future<File> _temporary(Uint8List bytes, String mime) async {
+  final folder = await getTemporaryDirectory();
+  final name = 'gudvib_${Random.secure().nextInt(1 << 32)}.${_extension(mime)}';
+  return File('${folder.path}/$name').writeAsBytes(bytes, flush: true);
+}
+
+/// The picked file itself.
+VideoPlayerController videoFromPath(String path) =>
+    VideoPlayerController.file(File(path));
+
+/// The player needs a file: a clear copy that leaves with the player.
+Future<Playback> videoFromBytes(Uint8List bytes, String mime) async {
+  final file = await _temporary(bytes, mime);
+  final controller = VideoPlayerController.file(file);
+  return Playback(controller, () async {
+    await controller.dispose();
+    if (await file.exists()) await file.delete();
+  });
+}
+
+/// Into the gallery of the phone, in the GudVib album.
+Future<bool> saveToDevice(Uint8List bytes, String mime) async {
+  if (!await Gal.hasPermission(toAlbum: true) &&
+      !await Gal.requestPermission(toAlbum: true)) {
+    return false;
+  }
+  final file = await _temporary(bytes, mime);
+  try {
+    mime.startsWith('video')
+        ? await Gal.putVideo(file.path, album: 'GudVib')
+        : await Gal.putImage(file.path, album: 'GudVib');
+    return true;
+  } on GalException {
+    return false;
+  } finally {
+    await file.delete();
+  }
+}

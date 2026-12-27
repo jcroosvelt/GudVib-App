@@ -1,0 +1,347 @@
+// Photos and videos once sent: in a conversation, and full screen.
+import 'dart:typed_data';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:video_player/video_player.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../account/failure_message.dart';
+import '../../auth/data/auth_repository.dart';
+import '../data/media_models.dart';
+import '../data/media_platform.dart';
+
+typedef MediaLoader = Future<Uint8List?> Function();
+
+/// The file, or why it is not there, over [waiting] while it comes.
+class LoadedMedia extends StatefulWidget {
+  const LoadedMedia({
+    super.key,
+    required this.load,
+    required this.builder,
+    this.waiting,
+  });
+
+  final MediaLoader load;
+  final Widget Function(Uint8List bytes) builder;
+  final Widget? waiting;
+
+  @override
+  State<LoadedMedia> createState() => _LoadedMediaState();
+}
+
+class _LoadedMediaState extends State<LoadedMedia> {
+  late var _bytes = widget.load();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _bytes,
+    builder: (context, snapshot) {
+      final bytes = snapshot.data;
+      if (bytes != null) return widget.builder(bytes);
+      final l10n = AppLocalizations.of(context);
+      final done = snapshot.connectionState == ConnectionState.done;
+      final error = snapshot.error;
+      return Stack(
+        alignment: Alignment.center,
+        fit: StackFit.passthrough,
+        children: [
+          ?widget.waiting,
+          Center(
+            child: !done
+                ? const CircularProgressIndicator(color: Colors.white)
+                : Material(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      onTap: () => setState(() => _bytes = widget.load()),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(
+                          error is AuthFailure
+                              ? failureMessage(l10n, error.reason)
+                              : l10n.mediaGone,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Plays a video held in memory. [controls] adds pause and a progress line.
+class VideoView extends StatefulWidget {
+  const VideoView(
+    this.bytes,
+    this.mime, {
+    super.key,
+    this.controls = true,
+    this.onEnded,
+  });
+
+  final Uint8List bytes;
+  final String mime;
+  final bool controls;
+  final VoidCallback? onEnded;
+
+  @override
+  State<VideoView> createState() => _VideoViewState();
+}
+
+class _VideoViewState extends State<VideoView> {
+  Playback? _playback;
+  var _failed = false;
+  var _ended = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _open();
+  }
+
+  Future<void> _open() async {
+    final playback = await videoFromBytes(widget.bytes, widget.mime);
+    if (!mounted) return playback.dispose();
+    try {
+      await playback.controller.initialize();
+      playback.controller.addListener(_watch);
+      await playback.controller.play();
+    } on Exception {
+      _failed = true;
+    }
+    if (!mounted) return playback.dispose();
+    setState(() => _playback = playback);
+  }
+
+  void _watch() {
+    final value = _playback?.controller.value;
+    if (value == null || _ended || !value.isCompleted) return;
+    _ended = true;
+    widget.onEnded?.call();
+  }
+
+  void _toggle() {
+    final controller = _playback!.controller;
+    controller.value.isPlaying ? controller.pause() : controller.play();
+  }
+
+  @override
+  void dispose() {
+    _playback?.controller.removeListener(_watch);
+    _playback?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (_failed) {
+      return Center(
+        child: Text(
+          l10n.mediaUnsupported,
+          style: const TextStyle(color: Colors.white),
+        ),
+      );
+    }
+    final controller = _playback?.controller;
+    if (controller == null) {
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      );
+    }
+    final picture = Center(
+      child: AspectRatio(
+        aspectRatio: controller.value.aspectRatio,
+        child: VideoPlayer(controller),
+      ),
+    );
+    if (!widget.controls) return picture;
+    return Column(
+      children: [
+        Expanded(child: picture),
+        ValueListenableBuilder(
+          valueListenable: controller,
+          builder: (context, value, _) => IconButton(
+            tooltip: value.isPlaying ? l10n.pause : l10n.play,
+            color: Colors.white,
+            iconSize: 40,
+            icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),
+            onPressed: _toggle,
+          ),
+        ),
+        VideoProgressIndicator(controller, allowScrubbing: true),
+      ],
+    );
+  }
+}
+
+/// A photo or a video alone on the screen, with the means to keep it.
+class MediaViewer extends StatelessWidget {
+  const MediaViewer(this.media, this.load, {super.key, this.caption = ''});
+
+  final MediaRef media;
+  final MediaLoader load;
+  final String caption;
+
+  Future<void> _save(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    var saved = false;
+    try {
+      final bytes = await load();
+      if (bytes != null) saved = await saveToDevice(bytes, media.mime);
+    } on AuthFailure {
+      // Said below.
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(saved ? l10n.mediaSaved : l10n.mediaNotSaved)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.black,
+    appBar: AppBar(
+      backgroundColor: Colors.black,
+      foregroundColor: Colors.white,
+      actions: [
+        IconButton(
+          tooltip: AppLocalizations.of(context).save,
+          icon: const Icon(Icons.download),
+          onPressed: () => _save(context),
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: LoadedMedia(
+              load: load,
+              builder: (bytes) => media.video
+                  ? VideoView(bytes, media.mime)
+                  : InteractiveViewer(
+                      maxScale: 5,
+                      child: Center(child: Image.memory(bytes)),
+                    ),
+            ),
+          ),
+          if (caption.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                caption,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Inside a bubble. A photo loads when shown, a video when opened.
+class MediaContent extends StatelessWidget {
+  const MediaContent(
+    this.media,
+    this.load, {
+    super.key,
+    this.caption = '',
+    this.captionColor,
+  });
+
+  final Color? captionColor;
+
+  final MediaRef media;
+  final MediaLoader load;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = media.width == 0 || media.height == 0
+        ? 16 / 9
+        : (media.width / media.height).clamp(0.6, 1.8);
+    final thumb = media.thumbBytes;
+    final preview = thumb == null
+        ? const ColoredBox(color: Color(0xFF1B2340))
+        : Image.memory(thumb, fit: BoxFit.cover, gaplessPlayback: true);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            button: true,
+            label: media.video
+                ? AppLocalizations.of(context).mediaVideo
+                : AppLocalizations.of(context).mediaPhoto,
+            child: GestureDetector(
+              onTap: () => Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MediaViewer(media, load, caption: caption),
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: SizedBox(
+                  width: 230,
+                  child: AspectRatio(
+                    aspectRatio: ratio.toDouble(),
+                    child: media.video
+                        ? Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              preview,
+                              const Icon(
+                                Icons.play_circle_fill,
+                                color: Colors.white,
+                                size: 56,
+                              ),
+                              Positioned(
+                                left: 8,
+                                bottom: 6,
+                                child: Text(
+                                  media.label,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        : LoadedMedia(
+                            key: ValueKey(media.id),
+                            load: load,
+                            waiting: preview,
+                            builder: (bytes) => Image.memory(
+                              bytes,
+                              fit: BoxFit.cover,
+                              gaplessPlayback: true,
+                              cacheWidth: 690,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (caption.isNotEmpty)
+            SizedBox(
+              width: 230,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(caption, style: TextStyle(color: captionColor)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

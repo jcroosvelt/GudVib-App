@@ -2,15 +2,20 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:cryptography/cryptography.dart';
+
 import '../../../core/crypto/crypto_engine.dart';
 import '../../../core/crypto/mls_client.dart';
 import '../../../core/storage/blob_store.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/data/remote_auth_repository.dart';
 import '../../auth/data/session_store.dart';
+import '../../media/data/media_cipher.dart';
+import '../../media/data/media_models.dart';
 import '../../stories/data/status_models.dart';
 import 'chat_models.dart';
 
+part 'messaging_media.dart';
 part 'messaging_statuses.dart';
 
 /// One year: longer values from the other side are ignored.
@@ -179,8 +184,12 @@ class Messaging {
       for (final message
           in (chat as Map<String, Object?>)['messages']! as List) {
         final map = message as Map<String, Object?>;
-        if (map['voice'] != null && !ids.contains(map['id'])) {
+        if (ids.contains(map['id'])) continue;
+        if (map['voice'] != null) {
           await blobs.delete(_voiceKey(map['id']! as String));
+        }
+        if (map['media'] case {'id': final String file}) {
+          await _forgetMedia(file);
         }
       }
     }
@@ -240,17 +249,24 @@ class Messaging {
   });
 
   /// Bytes each conversation takes here: its messages, and its voice notes.
-  Future<Map<String, ({int messages, int voices})>> sizes() async {
-    final result = <String, ({int messages, int voices})>{};
+  Future<Map<String, ({int messages, int voices, int media})>> sizes() async {
+    final result = <String, ({int messages, int voices, int media})>{};
     for (final chat in (await _load()).values) {
       var voices = 0;
       for (final message in chat.messages) {
         if (message.voiceSeconds == null) continue;
         voices += (await blobs.get(_voiceKey(message.id)))?.length ?? 0;
       }
+      var files = 0;
+      for (final message in chat.messages) {
+        final ref = message.media;
+        if (ref == null) continue;
+        files += (await blobs.get(_mediaKey(ref.id)))?.length ?? 0;
+      }
       result[chat.id] = (
         messages: utf8.encode(jsonEncode(chat.toJson())).length,
         voices: voices,
+        media: files,
       );
     }
     return result;
@@ -682,8 +698,10 @@ class Messaging {
         if (message.voiceSeconds != null) {
           await blobs.delete(_voiceKey(message.id));
         }
+        if (message.media != null) await _forgetMedia(message.media!.id);
         message
           ..deleted = true
+          ..media = null
           ..text = ''
           ..voiceSeconds = null
           ..myReaction = null
@@ -725,6 +743,7 @@ class Messaging {
     String? replyTo,
     Voice? voice, {
     StatusPost? about,
+    MediaRef? media,
   }) async {
     final id = newId();
     final sentAt = DateTime.now();
@@ -756,6 +775,7 @@ class Messaging {
             'sentAt': sentAt.toUtc().toIso8601String(),
             'replyTo': ?replyTo,
             'status': ?about?.id,
+            'media': ?media?.toJson(),
             if (voice != null)
               'voice': {
                 'seconds': voice.seconds,
@@ -794,6 +814,7 @@ class Messaging {
         replyTo: replyTo,
         statusQuote: about?.excerpt,
         voiceSeconds: voice?.seconds,
+        media: media,
         expiresAt: timer > 0 ? sentAt.add(Duration(seconds: timer)) : null,
       ),
     );
@@ -1170,10 +1191,12 @@ class Messaging {
       }
     }
     final about = content['status'];
+    final media = MediaRef.fromJson(content['media']);
     final message = ChatMessage(
       id: id,
       text: text,
       voiceSeconds: voiceSeconds,
+      media: media,
       sentAt: sentAt,
       mine: sender == _userId,
       from: sender,

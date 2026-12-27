@@ -1041,10 +1041,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceStatusLimit => 'One minute at most';
 
   @override
-  String get statusMediaLater =>
-      'Photo and video statuses will come with file storage.';
-
-  @override
   String get stopRecording => 'Stop recording';
 
   @override
@@ -1156,4 +1152,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String gradientNumber(int count) {
     return 'Gradient $count';
   }
+
+  @override
+  String get mediaPhoto => 'Photo';
+
+  @override
+  String get mediaVideo => 'Video';
+
+  @override
+  String get mediaCamera => 'Camera';
+
+  @override
+  String get mediaCamcorder => 'Record';
+
+  @override
+  String get addCaption => 'Add a caption…';
+
+  @override
+  String get allowDownload => 'Allow download';
+
+  @override
+  String get photoOrVideoStatus => 'Photo or video';
+
+  @override
+  String get mediaTooLarge => 'File too large (100 MB at most).';
+
+  @override
+  String get videoTooLong => 'A status video lasts 5 minutes at most.';
+
+  @override
+  String get mediaUnsupported => 'This file cannot be read.';
+
+  @override
+  String get mediaGone => 'This file is no longer available.';
+
+  @override
+  String get mediaOff => 'Photos and videos are not switched on yet.';
+
+  @override
+  String get mediaSaved => 'Saved';
+
+  @override
+  String get mediaNotSaved => 'Could not save.';
+
+  @override
+  String get mediaFiles => 'Photos and videos';
+
+  @override
+  String get removeMedia => 'Remove photos and videos';
+
+  @override
+  String get removeMediaHint =>
+      'Favourites stay. After 30 days, a removed file cannot be downloaded again.';
 }

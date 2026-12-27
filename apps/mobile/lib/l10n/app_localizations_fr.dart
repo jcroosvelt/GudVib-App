@@ -1054,10 +1054,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get voiceStatusLimit => 'Une minute au plus';
 
   @override
-  String get statusMediaLater =>
-      'Les statuts photo et vidéo arriveront avec le stockage des fichiers.';
-
-  @override
   String get stopRecording => 'Arrêter l’enregistrement';
 
   @override
@@ -1169,4 +1165,56 @@ class AppLocalizationsFr extends AppLocalizations {
   String gradientNumber(int count) {
     return 'Dégradé $count';
   }
+
+  @override
+  String get mediaPhoto => 'Photo';
+
+  @override
+  String get mediaVideo => 'Vidéo';
+
+  @override
+  String get mediaCamera => 'Appareil photo';
+
+  @override
+  String get mediaCamcorder => 'Filmer';
+
+  @override
+  String get addCaption => 'Ajouter une légende…';
+
+  @override
+  String get allowDownload => 'Autoriser le téléchargement';
+
+  @override
+  String get photoOrVideoStatus => 'Photo ou vidéo';
+
+  @override
+  String get mediaTooLarge => 'Fichier trop volumineux (100 Mo au plus).';
+
+  @override
+  String get videoTooLong => 'Une vidéo de statut dure 5 minutes au plus.';
+
+  @override
+  String get mediaUnsupported => 'Ce fichier ne peut pas être lu.';
+
+  @override
+  String get mediaGone => 'Ce fichier n’est plus disponible.';
+
+  @override
+  String get mediaOff => 'Les photos et vidéos ne sont pas encore activées.';
+
+  @override
+  String get mediaSaved => 'Enregistré';
+
+  @override
+  String get mediaNotSaved => 'Enregistrement impossible.';
+
+  @override
+  String get mediaFiles => 'Photos et vidéos';
+
+  @override
+  String get removeMedia => 'Supprimer les photos et vidéos';
+
+  @override
+  String get removeMediaHint =>
+      'Les favoris restent. Au-delà de 30 jours, un fichier supprimé ne peut plus être retéléchargé.';
 }
