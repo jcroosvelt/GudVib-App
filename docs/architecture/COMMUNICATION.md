@@ -8,7 +8,7 @@ Cadrage d'après le guide « Architecture LiveKit modulaire » remis par le prop
 | Module | Besoin de GudVib | État |
 |---|---|---|
 | `meetings` (réunions de groupe audio/vidéo) | Oui | Codé, essayé sur le Web |
-| Appels audio et vidéo à deux (sonnerie) | Oui | Pas commencé : attend les notifications push |
+| `calls` (appels audio et vidéo à deux) | Oui | Codé, essayé sur le Web ; ne sonne que si l’application est ouverte |
 | Direct interactif (présentateurs, public) | Demandé | Pas commencé |
 | Enregistrement (Egress) | Non | Non déployé, aucun jeton ne le permet |
 | OBS / RTMP (Ingress), diffusion à grande audience | Non | Non déployé |
@@ -46,9 +46,25 @@ défaut). Masquer un bouton dans l'application ne suffit pas.
 - Pas encore : salle d'attente, discussion, main levée, sous-titres dans les vraies
   réunions (présents en démo) ; partage d'écran sur Android (service au premier plan).
 
+## Appels à deux
+
+1. `POST /v1/calls` (discussion directe, sans blocage) crée l'appel et ouvre la salle.
+2. L'application tire une clé de 256 bits et l'envoie dans un message chiffré de la
+   discussion (MLS). Le serveur ne la voit jamais.
+3. L'autre appareil vérifie que l'appel sonne encore, puis répond (`answer`, un seul
+   appareil) ou refuse (`decline`). `end` raccroche et ferme la salle.
+4. Sans réponse après 45 secondes, l'appelant abandonne ; après 60, l'appel est manqué.
+5. L'historique (`GET /v1/calls`) garde qui, quand, type, issue et durée pendant 30 jours.
+   Le serveur connaît donc ces informations.
+
+Limites : sans notifications push, un appareil dont l'application est fermée ne sonne
+pas ; aucune sonnerie sonore (vibration seulement) ; toute personne pouvant vous écrire
+peut vous appeler ; pas d'appel de groupe (voir les réunions). Jamais essayé sur un
+téléphone ni sur un vrai réseau.
+
 ## Mise en route
 
-Dans les réglages **secrets** du serveur : `COMMUNICATION_MODULES=meetings`,
+Dans les réglages **secrets** du serveur : `COMMUNICATION_MODULES=meetings,calls`,
 `LIVEKIT_URL` (wss), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`.
 
 Essai local : `livekit-server --dev` et `LIVEKIT_URL=ws://127.0.0.1:7880`.

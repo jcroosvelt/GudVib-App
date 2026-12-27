@@ -8,6 +8,7 @@ import '../auth/data/auth_repository.dart';
 import '../auth/data/session_store.dart';
 import '../settings/preferences.dart';
 import 'data/chat_models.dart';
+import '../calls/data/calls_repository.dart';
 import '../media/data/media_models.dart';
 import 'data/messaging.dart';
 import '../stories/data/status_models.dart';
@@ -231,6 +232,9 @@ class ChatsController extends Notifier<ChatsState> {
   Future<void> _reload([AuthFailureReason? failure]) async {
     final messaging = state.messaging;
     if (messaging == null) return;
+    for (final call in messaging.takeRinging()) {
+      ref.read(incomingCallProvider.notifier).ring(call);
+    }
     final conversations = await messaging.conversations();
     final statuses = await messaging.statuses();
     if (!ref.mounted) return;
@@ -269,6 +273,19 @@ class ChatsController extends Notifier<ChatsState> {
   Future<void> sendVoice(String chatId, Voice voice, {String? replyTo}) async {
     try {
       await state.messaging!.sendVoice(chatId, voice, replyTo: replyTo);
+    } finally {
+      await _reload();
+    }
+  }
+
+  Future<void> sendCall(
+    String chatId,
+    String callId,
+    String key, {
+    required bool video,
+  }) async {
+    try {
+      await state.messaging!.sendCall(chatId, callId, key, video: video);
     } finally {
       await _reload();
     }

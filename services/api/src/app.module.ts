@@ -3,6 +3,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
+import { CallsController } from './modules/calls/calls.controller.js';
+import { CallsService } from './modules/calls/calls.service.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './modules/health/health.controller.js';
 import { AccountController } from './modules/auth/account.controller.js';
@@ -55,6 +57,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     GroupsController,
     InvitationsController,
     MeetingsController,
+    CallsController,
     MediaContentController,
     MediaController,
   ],
@@ -78,6 +81,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     GroupsService,
     { provide: MEDIA_ROOMS, inject: [ENV], useFactory: liveKitRooms },
     MeetingsService,
+    CallsService,
     { provide: MEDIA_STORE, inject: [ENV], useFactory: mediaStore },
     MediaService,
     AuthGuard,

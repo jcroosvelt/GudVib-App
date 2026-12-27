@@ -22,6 +22,8 @@ import '../data/voice_recorder.dart';
 import 'chat_options.dart';
 import 'conversation_parts.dart';
 import 'encryption_notice.dart';
+import '../../calls/data/calls_repository.dart';
+import '../../calls/presentation/call_screen.dart';
 import '../../media/presentation/media_views.dart';
 import '../../media/presentation/pick_media.dart';
 import 'voice_player.dart';
@@ -400,6 +402,10 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   Future<void> _option(String option, Conversation chat) async {
     final l10n = AppLocalizations.of(context);
     switch (option) {
+      case 'search':
+        setState(() => _search = '');
+      case 'safety':
+        await _showSafetyNumber();
       case 'timer':
         final seconds = await _choose<int>(l10n.disappearing, [
           for (final value in chatTimers)
@@ -520,6 +526,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final answered = chat.message(_replyTo);
     final writing = ref.watch(chatsProvider).typing.contains(chat.id);
     final group = chat.isGroup;
+    final calls = !group && ref.watch(callsRepositoryProvider) != null;
     final handle = group
         ? chat.members.values.map((m) => m.displayName).join(', ')
         : '@${chat.username}';
@@ -607,21 +614,39 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 ),
               ),
               actions: [
-                IconButton(
-                  tooltip: l10n.search,
-                  icon: const Icon(Icons.search),
-                  onPressed: () => setState(() => _search = ''),
-                ),
-                IconButton(
-                  tooltip: l10n.safetyNumber,
-                  color: scheme.primary,
-                  icon: const Icon(Icons.lock_outline),
-                  onPressed: _showSafetyNumber,
-                ),
+                // With calls, search and the security code move to the menu.
+                if (calls)
+                  for (final video in [true, false])
+                    IconButton(
+                      tooltip: video ? l10n.videoCall : l10n.audioCall,
+                      color: scheme.primary,
+                      icon: Icon(
+                        video ? Icons.videocam_outlined : Icons.call_outlined,
+                      ),
+                      onPressed: () =>
+                          startCall(context, chat.id, video: video),
+                    )
+                else ...[
+                  IconButton(
+                    tooltip: l10n.search,
+                    icon: const Icon(Icons.search),
+                    onPressed: () => setState(() => _search = ''),
+                  ),
+                  IconButton(
+                    tooltip: l10n.safetyNumber,
+                    color: scheme.primary,
+                    icon: const Icon(Icons.lock_outline),
+                    onPressed: _showSafetyNumber,
+                  ),
+                ],
                 PopupMenuButton<String>(
                   tooltip: l10n.more,
                   onSelected: (value) => _option(value, chat),
                   itemBuilder: (context) => [
+                    if (calls) ...[
+                      option('search', Icons.search, l10n.search),
+                      option('safety', Icons.lock_outline, l10n.safetyNumber),
+                    ],
                     option('timer', Icons.timer_outlined, l10n.disappearing),
                     option('theme', Icons.palette_outlined, l10n.chatTheme),
                     option(
@@ -715,7 +740,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                 final quoted? => shownText(quoted),
                                 null => l10n.messageUnavailable,
                               },
-                        child: message.media != null
+                        child: message.call != null
+                            ? _CallTrace(message)
+                            : message.media != null
                             ? MediaContent(
                                 message.media!,
                                 () => ref
@@ -927,6 +954,34 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// What a conversation keeps of a call.
+class _CallTrace extends StatelessWidget {
+  const _CallTrace(this.message);
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final color = message.mine ? scheme.onPrimary : scheme.onSurface;
+    final video = message.call == 'video';
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 10,
+      children: [
+        Icon(video ? Icons.videocam : Icons.call, color: color),
+        Flexible(
+          child: Text(
+            video ? l10n.videoCall : l10n.audioCall,
+            style: TextStyle(color: color, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -14,6 +14,7 @@ class ChatMessage {
     this.statusQuote,
     this.voiceSeconds,
     this.media,
+    this.call,
     this.expiresAt,
     this.starred = false,
     this.pinned = false,
@@ -54,6 +55,9 @@ class ChatMessage {
   /// Photo or video, gone once deleted for everyone.
   MediaRef? media;
 
+  /// 'audio' or 'video' for the trace of a call.
+  final String? call;
+
   /// For my messages: [sent], [delivered] or [read].
   int status;
   static const sent = 0;
@@ -88,6 +92,7 @@ class ChatMessage {
       !deleted &&
       voiceSeconds == null &&
       media == null &&
+      call == null &&
       DateTime.now().difference(sentAt) < const Duration(minutes: 15);
   bool get canDeleteForAll =>
       mine &&
@@ -112,6 +117,7 @@ class ChatMessage {
     'statusQuote': ?statusQuote,
     'voice': ?voiceSeconds,
     'media': ?media?.toJson(),
+    'call': ?call,
     'expiresAt': ?expiresAt?.toUtc().toIso8601String(),
     if (starred) 'starred': true,
     if (pinned) 'pinned': true,
@@ -134,6 +140,7 @@ class ChatMessage {
     statusQuote: json['statusQuote'] as String?,
     voiceSeconds: json['voice'] as int?,
     media: MediaRef.fromJson(json['media']),
+    call: json['call'] as String?,
     expiresAt: DateTime.tryParse('${json['expiresAt']}'),
     starred: json['starred'] == true,
     pinned: json['pinned'] == true,

@@ -1217,4 +1217,93 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get removeMediaHint =>
       'Les favoris restent. Au-delà de 30 jours, un fichier supprimé ne peut plus être retéléchargé.';
+
+  @override
+  String get incomingAudio => 'Appel vocal entrant…';
+
+  @override
+  String get incomingVideo => 'Appel vidéo entrant…';
+
+  @override
+  String get answerCall => 'Répondre';
+
+  @override
+  String get declineCall => 'Refuser';
+
+  @override
+  String get hangUp => 'Raccrocher';
+
+  @override
+  String get muteMic => 'Couper le micro';
+
+  @override
+  String get unmuteMic => 'Activer le micro';
+
+  @override
+  String get cameraOn => 'Activer la caméra';
+
+  @override
+  String get cameraOff => 'Couper la caméra';
+
+  @override
+  String get speaker => 'Haut-parleur';
+
+  @override
+  String get switchCamera => 'Changer de caméra';
+
+  @override
+  String get callRinging => 'Sonnerie…';
+
+  @override
+  String get callConnecting => 'Connexion…';
+
+  @override
+  String get callEncrypted => 'Chiffré de bout en bout';
+
+  @override
+  String get callDeclined => 'Appel refusé';
+
+  @override
+  String get noAnswer => 'Pas de réponse';
+
+  @override
+  String get callEnded => 'Cet appel est terminé';
+
+  @override
+  String get callFailed => 'L’appel n’a pas pu démarrer';
+
+  @override
+  String get callsOff => 'Les appels ne sont pas encore activés sur le serveur';
+
+  @override
+  String get callNotEncryptable => 'Cet appareil ne sait pas chiffrer un appel';
+
+  @override
+  String get callNoMedia => 'Micro ou caméra non autorisé';
+
+  @override
+  String get callOtherKey => 'Appel illisible : raccrochez';
+
+  @override
+  String get missedCall => 'Manqué';
+
+  @override
+  String get declinedCall => 'Refusé';
+
+  @override
+  String get outgoingCall => 'Sortant';
+
+  @override
+  String get incomingCall => 'Entrant';
+
+  @override
+  String get noCallsYet =>
+      'Vos appels apparaîtront ici. Pour appeler quelqu’un, ouvrez sa discussion ou touchez « Nouvel appel ».';
+
+  @override
+  String get noOneToCall =>
+      'Écrivez d’abord à quelqu’un : vous pourrez ensuite l’appeler.';
+
+  @override
+  String get meetingMode => 'Mode réunion';
 }

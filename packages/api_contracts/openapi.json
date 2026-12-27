@@ -1497,6 +1497,192 @@
         ]
       }
     },
+    "/v1/calls": {
+      "post": {
+        "operationId": "CallsController_start_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartCallBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallAccess"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "calls"
+        ]
+      },
+      "get": {
+        "operationId": "CallsController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/v1/calls/{id}": {
+      "get": {
+        "operationId": "CallsController_get_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallSummary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/v1/calls/{id}/answer": {
+      "post": {
+        "operationId": "CallsController_answer_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallAccess"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/v1/calls/{id}/decline": {
+      "post": {
+        "operationId": "CallsController_decline_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "calls"
+        ]
+      }
+    },
+    "/v1/calls/{id}/end": {
+      "post": {
+        "operationId": "CallsController_end_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "calls"
+        ]
+      }
+    },
     "/v1/media": {
       "post": {
         "operationId": "MediaController_create_v1",
@@ -2572,6 +2758,48 @@
       "RemoveParticipantBody": {
         "type": "object",
         "properties": {}
+      },
+      "StartCallBody": {
+        "type": "object",
+        "properties": {}
+      },
+      "CallAccess": {
+        "type": "object",
+        "properties": {}
+      },
+      "CallSummary": {
+        "type": "object",
+        "properties": {
+          "media": {
+            "type": "string",
+            "enum": [
+              "audio",
+              "video"
+            ]
+          },
+          "seconds": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "media",
+          "seconds"
+        ]
+      },
+      "CallList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallSummary"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
       },
       "CreateUploadBody": {
         "type": "object",

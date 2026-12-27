@@ -74,7 +74,7 @@ const schema = z
           .map((name) => name.trim())
           .filter(Boolean),
       )
-      .pipe(z.array(z.enum(['meetings']))),
+      .pipe(z.array(z.enum(['meetings', 'calls']))),
   })
   .refine(
     (env) =>

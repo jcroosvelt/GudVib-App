@@ -10,6 +10,7 @@ import '../../../core/storage/blob_store.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/data/remote_auth_repository.dart';
 import '../../auth/data/session_store.dart';
+import '../../calls/data/calls_repository.dart';
 import '../../media/data/media_cipher.dart';
 import '../../media/data/media_models.dart';
 import '../../stories/data/status_models.dart';
@@ -46,6 +47,9 @@ class ChatFailure implements Exception {
 }
 
 /// Version 4 UUID, as the server expects for message ids.
+final _callId = RegExp(r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
+final _callKey = RegExp(r'^[A-Za-z0-9_-]{43}$');
+
 String newId() {
   final random = Random.secure();
   final bytes = List.generate(16, (_) => random.nextInt(256));
@@ -80,6 +84,14 @@ class Messaging {
 
   /// Messages received and not yet acknowledged to their author.
   final _toAcknowledge = <String, List<String>>{};
+  final _ringing = <IncomingCall>[];
+
+  /// Calls announced since the last time this was asked.
+  List<IncomingCall> takeRinging() {
+    final calls = [..._ringing];
+    _ringing.clear();
+    return calls;
+  }
 
   final RemoteAuthRepository session;
   final MlsClient mls;
@@ -737,6 +749,22 @@ class Messaging {
   Future<void> sendVoice(String chatId, Voice voice, {String? replyTo}) =>
       _locked(() async => _send(chatId, voice.label, replyTo, voice));
 
+  /// Rings the other person: the key of the call travels like a message.
+  Future<void> sendCall(
+    String chatId,
+    String callId,
+    String key, {
+    required bool video,
+  }) => _locked(
+    () async => _send(
+      chatId,
+      video ? '🎥 Video' : '📞 Audio',
+      null,
+      null,
+      call: {'id': callId, 'key': key, 'media': video ? 'video' : 'audio'},
+    ),
+  );
+
   Future<void> _send(
     String chatId,
     String text,
@@ -744,6 +772,7 @@ class Messaging {
     Voice? voice, {
     StatusPost? about,
     MediaRef? media,
+    Map<String, String>? call,
   }) async {
     final id = newId();
     final sentAt = DateTime.now();
@@ -770,6 +799,7 @@ class Messaging {
           }
           await _transmit(chatId, epoch, parts == 1 ? id : newId(), {
             'v': 1,
+            if (call != null) ...{'type': 'call', 'call': call},
             'id': id,
             'text': text,
             'sentAt': sentAt.toUtc().toIso8601String(),
@@ -815,6 +845,7 @@ class Messaging {
         statusQuote: about?.excerpt,
         voiceSeconds: voice?.seconds,
         media: media,
+        call: call?['media'],
         expiresAt: timer > 0 ? sentAt.add(Duration(seconds: timer)) : null,
       ),
     );
@@ -1132,7 +1163,7 @@ class Messaging {
     }
     if (content is! Map<String, Object?>) return;
     final type = content['type'];
-    if (type != null) {
+    if (type != null && type != 'call') {
       if (type is String && type.startsWith('status')) {
         await _applyStatus(conversation, sender, content);
         return;
@@ -1192,9 +1223,29 @@ class Messaging {
     }
     final about = content['status'];
     final media = MediaRef.fromJson(content['media']);
+    IncomingCall? call;
+    if (type == 'call') {
+      final invite = content['call'];
+      if (invite
+          case {
+            'id': final String callId,
+            'key': final String key,
+            'media': final String kind,
+          }
+          when _callId.hasMatch(callId) && _callKey.hasMatch(key)) {
+        call = (chatId: chatId, id: callId, key: key, video: kind == 'video');
+      } else {
+        return;
+      }
+    }
     final message = ChatMessage(
       id: id,
       text: text,
+      call: call == null
+          ? null
+          : call.video
+          ? 'video'
+          : 'audio',
       voiceSeconds: voiceSeconds,
       media: media,
       sentAt: sentAt,
@@ -1214,6 +1265,12 @@ class Messaging {
     if (sender != _userId) {
       conversation.unread++;
       (_toAcknowledge[chatId] ??= []).add(id);
+      // An old invitation, found after a while offline, no longer rings.
+      if (call != null &&
+          !conversation.isGroup &&
+          DateTime.now().difference(sentAt) < const Duration(days: 1)) {
+        _ringing.add(call);
+      }
     }
   }
 }

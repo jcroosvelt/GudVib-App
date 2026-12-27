@@ -1204,4 +1204,92 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get removeMediaHint =>
       'Favourites stay. After 30 days, a removed file cannot be downloaded again.';
+
+  @override
+  String get incomingAudio => 'Incoming voice call…';
+
+  @override
+  String get incomingVideo => 'Incoming video call…';
+
+  @override
+  String get answerCall => 'Answer';
+
+  @override
+  String get declineCall => 'Decline';
+
+  @override
+  String get hangUp => 'Hang up';
+
+  @override
+  String get muteMic => 'Mute';
+
+  @override
+  String get unmuteMic => 'Unmute';
+
+  @override
+  String get cameraOn => 'Turn camera on';
+
+  @override
+  String get cameraOff => 'Turn camera off';
+
+  @override
+  String get speaker => 'Speaker';
+
+  @override
+  String get switchCamera => 'Switch camera';
+
+  @override
+  String get callRinging => 'Ringing…';
+
+  @override
+  String get callConnecting => 'Connecting…';
+
+  @override
+  String get callEncrypted => 'End-to-end encrypted';
+
+  @override
+  String get callDeclined => 'Call declined';
+
+  @override
+  String get noAnswer => 'No answer';
+
+  @override
+  String get callEnded => 'This call is over';
+
+  @override
+  String get callFailed => 'The call could not start';
+
+  @override
+  String get callsOff => 'Calls are not enabled on the server yet';
+
+  @override
+  String get callNotEncryptable => 'This device cannot encrypt a call';
+
+  @override
+  String get callNoMedia => 'Microphone or camera not allowed';
+
+  @override
+  String get callOtherKey => 'Unreadable call: hang up';
+
+  @override
+  String get missedCall => 'Missed';
+
+  @override
+  String get declinedCall => 'Declined';
+
+  @override
+  String get outgoingCall => 'Outgoing';
+
+  @override
+  String get incomingCall => 'Incoming';
+
+  @override
+  String get noCallsYet =>
+      'Your calls will appear here. To call someone, open their chat or tap “New call”.';
+
+  @override
+  String get noOneToCall => 'Write to someone first, then you can call them.';
+
+  @override
+  String get meetingMode => 'Meeting mode';
 }

@@ -194,6 +194,19 @@ Limites connues :
 - Qui devient contact après la publication ne reçoit pas le statut.
 - Statuts Premium de 7 jours : plus tard. Jamais essayé sur un téléphone.
 
+## Lot 8 — Appels : CODÉ ET TESTÉ EN LOCAL, serveur et essai réel en attente
+
+Fait : appels audio et vidéo à deux depuis une discussion ou l'onglet Appels, écran
+d'appel entrant, répondre, refuser, raccrocher, micro, caméra, haut-parleur et
+changement de caméra (mobile), historique, trace dans la discussion, réunions de groupe.
+Son et image chiffrés de bout en bout (voir
+[COMMUNICATION](architecture/COMMUNICATION.md)). Essayé entre deux Chromium avec un
+serveur LiveKit local.
+
+Reste, et dépend du propriétaire : clés LiveKit et serveur de l'API en ligne ;
+notifications push (Firebase) pour sonner application fermée ; essai sur téléphone.
+Pas encore fait : sonnerie sonore.
+
 ## Réglages de confidentialité, stockage et médias (26/12/2026)
 
 Confidentialité des groupes (qui peut m'ajouter ; accusés de lecture et indicateur de

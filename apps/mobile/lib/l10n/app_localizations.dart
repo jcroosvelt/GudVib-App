@@ -2288,6 +2288,180 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les favoris restent. Au-delà de 30 jours, un fichier supprimé ne peut plus être retéléchargé.'**
   String get removeMediaHint;
+
+  /// No description provided for @incomingAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel vocal entrant…'**
+  String get incomingAudio;
+
+  /// No description provided for @incomingVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel vidéo entrant…'**
+  String get incomingVideo;
+
+  /// No description provided for @answerCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get answerCall;
+
+  /// No description provided for @declineCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get declineCall;
+
+  /// No description provided for @hangUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raccrocher'**
+  String get hangUp;
+
+  /// No description provided for @muteMic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couper le micro'**
+  String get muteMic;
+
+  /// No description provided for @unmuteMic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer le micro'**
+  String get unmuteMic;
+
+  /// No description provided for @cameraOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer la caméra'**
+  String get cameraOn;
+
+  /// No description provided for @cameraOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couper la caméra'**
+  String get cameraOff;
+
+  /// No description provided for @speaker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Haut-parleur'**
+  String get speaker;
+
+  /// No description provided for @switchCamera.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de caméra'**
+  String get switchCamera;
+
+  /// No description provided for @callRinging.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sonnerie…'**
+  String get callRinging;
+
+  /// No description provided for @callConnecting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion…'**
+  String get callConnecting;
+
+  /// No description provided for @callEncrypted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffré de bout en bout'**
+  String get callEncrypted;
+
+  /// No description provided for @callDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel refusé'**
+  String get callDeclined;
+
+  /// No description provided for @noAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réponse'**
+  String get noAnswer;
+
+  /// No description provided for @callEnded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet appel est terminé'**
+  String get callEnded;
+
+  /// No description provided for @callFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’appel n’a pas pu démarrer'**
+  String get callFailed;
+
+  /// No description provided for @callsOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les appels ne sont pas encore activés sur le serveur'**
+  String get callsOff;
+
+  /// No description provided for @callNotEncryptable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet appareil ne sait pas chiffrer un appel'**
+  String get callNotEncryptable;
+
+  /// No description provided for @callNoMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Micro ou caméra non autorisé'**
+  String get callNoMedia;
+
+  /// No description provided for @callOtherKey.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel illisible : raccrochez'**
+  String get callOtherKey;
+
+  /// No description provided for @missedCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manqué'**
+  String get missedCall;
+
+  /// No description provided for @declinedCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusé'**
+  String get declinedCall;
+
+  /// No description provided for @outgoingCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortant'**
+  String get outgoingCall;
+
+  /// No description provided for @incomingCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrant'**
+  String get incomingCall;
+
+  /// No description provided for @noCallsYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos appels apparaîtront ici. Pour appeler quelqu’un, ouvrez sa discussion ou touchez « Nouvel appel ».'**
+  String get noCallsYet;
+
+  /// No description provided for @noOneToCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez d’abord à quelqu’un : vous pourrez ensuite l’appeler.'**
+  String get noOneToCall;
+
+  /// No description provided for @meetingMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode réunion'**
+  String get meetingMode;
 }
 
 class _AppLocalizationsDelegate

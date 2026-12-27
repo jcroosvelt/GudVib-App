@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../demo/demo_mode.dart';
+import '../features/calls/data/calls_repository.dart';
+import '../features/calls/presentation/call_screen.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/settings/language.dart';
 import '../features/settings/preferences.dart';
@@ -19,6 +21,10 @@ class GudVibApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(preferencesProvider);
     final demo = ref.watch(demoModeProvider);
+    final router = ref.watch(routerProvider);
+    ref.listen(incomingCallProvider, (_, call) {
+      if (call != null) ringIncoming(ref, router, call);
+    });
     return MaterialApp.router(
       title: 'GudVib',
       debugShowCheckedModeBanner: false,
@@ -33,7 +39,7 @@ class GudVibApp extends ConsumerWidget {
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
-      routerConfig: ref.watch(routerProvider),
+      routerConfig: router,
       builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(

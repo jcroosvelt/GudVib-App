@@ -7,6 +7,7 @@ import 'package:gudvib/core/crypto/crypto_engine.dart';
 import 'package:gudvib/core/network/api_client.dart';
 import 'package:gudvib/core/storage/blob_store.dart';
 import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
+import 'package:gudvib/features/calls/data/calls_repository.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
 import 'package:gudvib/features/keys/device_keys.dart';
 import 'package:gudvib/features/media/data/media_cipher.dart';
@@ -122,6 +123,27 @@ void main() {
       expect(relay.files, isEmpty);
       await ben.sync();
       expect(await ben.statuses(), isEmpty);
+    });
+
+    test('a call rings once, with a key the server never sees', () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final chat = await ann.open('ben');
+      const id = '0b9d6a52-1111-4222-8333-944455556666';
+      final key = newCallKey();
+      await ann.sendCall(chat, id, key, video: true);
+      expect(relay.everything, isNot(contains(key)));
+      // The caller's own device does not ring.
+      expect(ann.takeRinging(), isEmpty);
+
+      await ben.sync();
+      expect(ben.takeRinging(), [
+        (chatId: chat, id: id, key: key, video: true),
+      ]);
+      expect(ben.takeRinging(), isEmpty);
+      final trace = (await ben.conversations()).single.messages.single;
+      expect((trace.call, trace.canEdit), ('video', false));
     });
 
     test('a video over five minutes is refused as a status', () async {
