@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "git": { "deploymentEnabled": { "claude/sweet-cori-nrtrmo": false } },
   "installCommand": "true",
   "buildCommand": "S=infra/vercel-build.sh; [ -f $S ] || S=../../$S; bash $S \"$PWD/public\"",
   "outputDirectory": "public",
