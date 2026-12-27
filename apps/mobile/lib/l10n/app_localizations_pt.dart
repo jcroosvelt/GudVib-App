@@ -1333,4 +1333,34 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notFoundMessage => 'Esta página não existe ou foi movida.';
+
+  @override
+  String get effectNone => 'Original';
+
+  @override
+  String get effectVivid => 'Vivo';
+
+  @override
+  String get effectWarm => 'Quente';
+
+  @override
+  String get effectCool => 'Frio';
+
+  @override
+  String get effectMono => 'Preto e branco';
+
+  @override
+  String get effectSepia => 'Sépia';
+
+  @override
+  String get effectFade => 'Suave';
+
+  @override
+  String get effectContrast => 'Contraste';
+
+  @override
+  String get rotate => 'Rodar';
+
+  @override
+  String get hdHint => 'HD: a foto é enviada sem redução nem compressão';
 }

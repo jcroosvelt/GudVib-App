@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/gallery.dart';
 import '../data/media_models.dart';
 import '../data/media_prepare.dart';
+import '../data/photo_effects.dart';
 import 'gallery_screen.dart';
 import 'media_views.dart';
 
@@ -150,13 +151,8 @@ Future<ComposedMedia?> composeMedia(
           : ImageSource.camera;
       file = video
           ? await picker.pickVideo(source: from)
-          // The system reduces first: less to redo, and HEIC becomes JPEG.
-          : await picker.pickImage(
-              source: from,
-              maxWidth: photoSide.toDouble(),
-              maxHeight: photoSide.toDouble(),
-              imageQuality: 92,
-            );
+          // At its full size: the preview screen offers to send it in HD.
+          : await picker.pickImage(source: from);
     }
     if (file == null) return null;
     draft = video
@@ -293,6 +289,10 @@ class _Preview extends StatefulWidget {
 class _PreviewState extends State<_Preview> {
   final _caption = TextEditingController();
   var _download = false;
+  var _effect = PhotoEffect.none;
+  var _turns = 0;
+  var _hd = false;
+  var _sending = false;
 
   @override
   void dispose() {
@@ -300,30 +300,172 @@ class _PreviewState extends State<_Preview> {
     super.dispose();
   }
 
-  void _send() => Navigator.pop<ComposedMedia>(context, (
-    draft: widget.draft,
-    caption: _caption.text.trim(),
-    download: _download,
-  ));
+  Future<void> _send() async {
+    if (_sending) return;
+    var draft = widget.draft;
+    final source = draft.source;
+    if (source != null && (_hd || _turns != 0 || _effect != PhotoEffect.none)) {
+      setState(() => _sending = true);
+      final l10n = AppLocalizations.of(context);
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        draft = await finishPhoto((
+          source: source,
+          effect: _effect,
+          quarterTurns: _turns,
+          hd: _hd,
+        ));
+      } on MediaError catch (error) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              error.problem == MediaProblem.tooLarge
+                  ? l10n.mediaTooLarge
+                  : l10n.mediaUnsupported,
+            ),
+          ),
+        );
+        if (mounted) setState(() => _sending = false);
+        return;
+      }
+    }
+    if (!mounted) return;
+    Navigator.pop<ComposedMedia>(context, (
+      draft: draft,
+      caption: _caption.text.trim(),
+      download: _download,
+    ));
+  }
+
+  Widget _coloured(PhotoEffect effect, Widget child) => effect.matrix == null
+      ? child
+      : ColorFiltered(
+          colorFilter: ColorFilter.matrix(effect.matrix!),
+          child: child,
+        );
+
+  String _name(AppLocalizations l10n, PhotoEffect effect) => switch (effect) {
+    PhotoEffect.none => l10n.effectNone,
+    PhotoEffect.vivid => l10n.effectVivid,
+    PhotoEffect.warm => l10n.effectWarm,
+    PhotoEffect.cool => l10n.effectCool,
+    PhotoEffect.mono => l10n.effectMono,
+    PhotoEffect.sepia => l10n.effectSepia,
+    PhotoEffect.fade => l10n.effectFade,
+    PhotoEffect.contrast => l10n.effectContrast,
+  };
+
+  Widget _effects(AppLocalizations l10n, ColorScheme brand) => SizedBox(
+    height: 92,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      children: [
+        for (final effect in PhotoEffect.values)
+          Semantics(
+            button: true,
+            selected: effect == _effect,
+            child: InkWell(
+              onTap: () => setState(() => _effect = effect),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 4,
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 60,
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          width: 2,
+                          color: effect == _effect
+                              ? brand.primary
+                              : Colors.transparent,
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: _coloured(
+                          effect,
+                          Image.memory(
+                            widget.draft.thumb!,
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      _name(l10n, effect),
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final draft = widget.draft;
     final brand = Theme.of(context).colorScheme;
+    final photo = draft.source != null;
     return Theme(
       data: ThemeData.dark(),
       child: Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(backgroundColor: Colors.black),
+        appBar: AppBar(
+          backgroundColor: Colors.black,
+          actions: [
+            if (photo) ...[
+              IconButton(
+                tooltip: l10n.rotate,
+                icon: const Icon(Icons.rotate_90_degrees_cw_outlined),
+                onPressed: () => setState(() => _turns = (_turns + 1) % 4),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: const Text('HD'),
+                  tooltip: l10n.hdHint,
+                  showCheckmark: false,
+                  selected: _hd,
+                  selectedColor: brand.primary,
+                  onSelected: (value) => setState(() => _hd = value),
+                ),
+              ),
+            ],
+          ],
+        ),
         body: SafeArea(
           child: Column(
             children: [
               Expanded(
                 child: draft.video
                     ? VideoView(draft.bytes, draft.mime)
-                    : Center(child: Image.memory(draft.bytes)),
+                    : Center(
+                        child: RotatedBox(
+                          quarterTurns: _turns,
+                          child: _coloured(_effect, Image.memory(draft.bytes)),
+                        ),
+                      ),
               ),
+              if (_hd)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    l10n.hdHint,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              if (photo && draft.thumb != null) _effects(l10n, brand),
               if (widget.status)
                 SwitchListTile(
                   title: Text(l10n.allowDownload),
@@ -362,7 +504,14 @@ class _PreviewState extends State<_Preview> {
                         backgroundColor: brand.primary,
                         foregroundColor: brand.onPrimary,
                       ),
-                      icon: const Icon(Icons.send),
+                      icon: _sending
+                          ? SizedBox.square(
+                              dimension: 22,
+                              child: CircularProgressIndicator(
+                                color: brand.onPrimary,
+                              ),
+                            )
+                          : const Icon(Icons.send),
                       onPressed: _send,
                     ),
                   ],

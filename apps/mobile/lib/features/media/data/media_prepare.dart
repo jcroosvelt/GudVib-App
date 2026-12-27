@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
 import 'media_models.dart';
 import 'media_platform.dart';
+import 'photo_effects.dart';
 
 /// Long side of a photo sent: sharp on a phone, text stays readable.
 const photoSide = 2560;
@@ -20,7 +23,15 @@ class MediaError implements Exception {
 
 /// Turned the right way, reduced, and stripped of what the camera recorded
 /// (place, date, device). Null when the picture cannot be read.
-MediaDraft? compressPhoto(Uint8List bytes) {
+///
+/// With [hd], nothing is reduced: a JPEG nobody retouched keeps its very
+/// pixels, only what the camera recorded is cut out of the file.
+MediaDraft? compressPhoto(
+  Uint8List bytes, {
+  PhotoEffect effect = PhotoEffect.none,
+  int quarterTurns = 0,
+  bool hd = false,
+}) {
   final img.Image? decoded;
   try {
     decoded = img.decodeImage(bytes);
@@ -29,7 +40,7 @@ MediaDraft? compressPhoto(Uint8List bytes) {
   }
   if (decoded == null) return null;
   var photo = img.bakeOrientation(decoded);
-  if (photo.width > photoSide || photo.height > photoSide) {
+  if (!hd && (photo.width > photoSide || photo.height > photoSide)) {
     photo = photo.width >= photo.height
         ? img.copyResize(
             photo,
@@ -42,6 +53,11 @@ MediaDraft? compressPhoto(Uint8List bytes) {
             interpolation: img.Interpolation.average,
           );
   }
+  if (quarterTurns % 4 != 0) {
+    photo = img.copyRotate(photo, angle: 90 * (quarterTurns % 4));
+  }
+  final matrix = effect.matrix;
+  if (matrix != null) photo = _colour(photo, matrix);
   photo
     ..exif = img.ExifData()
     ..iccProfile = null
@@ -49,8 +65,12 @@ MediaDraft? compressPhoto(Uint8List bytes) {
   final thumb = photo.width >= photo.height
       ? img.copyResize(photo, width: _thumbSide)
       : img.copyResize(photo, height: _thumbSide);
+  final untouched = hd && matrix == null && quarterTurns % 4 == 0
+      // Read from the file: decoding has already turned [decoded].
+      ? stripJpeg(bytes, img.decodeJpgExif(bytes)?.imageIfd.orientation)
+      : null;
   return MediaDraft(
-    bytes: img.encodeJpg(photo, quality: _quality),
+    bytes: untouched ?? img.encodeJpg(photo, quality: hd ? 97 : _quality),
     mime: 'image/jpeg',
     width: photo.width,
     height: photo.height,
@@ -58,13 +78,127 @@ MediaDraft? compressPhoto(Uint8List bytes) {
   );
 }
 
+img.Image _colour(img.Image source, List<double> m) {
+  final photo = source.convert(numChannels: 3);
+  for (final pixel in photo) {
+    final r = pixel.r, g = pixel.g, b = pixel.b;
+    double row(int i) =>
+        (m[i] * r + m[i + 1] * g + m[i + 2] * b + m[i + 4]).clamp(0, 255);
+    pixel
+      ..r = row(0)
+      ..g = row(5)
+      ..b = row(10);
+  }
+  return photo;
+}
+
+/// The same JPEG without the blocks that describe the shot (Exif with its
+/// place, XMP, comments). Only the way to turn it is written back. Null when
+/// this is not a JPEG that can be read block by block.
+Uint8List? stripJpeg(Uint8List bytes, int? orientation) {
+  if (bytes.length < 4 || bytes[0] != 0xFF || bytes[1] != 0xD8) return null;
+  final out = BytesBuilder()..add(const [0xFF, 0xD8]);
+  if (orientation != null && orientation > 1 && orientation <= 8) {
+    out.add([
+      0xFF, 0xE1, 0x00, 0x22, //
+      0x45, 0x78, 0x69, 0x66, 0x00, 0x00, // "Exif"
+      0x4D, 0x4D, 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08,
+      0x00, 0x01, // one entry: orientation
+      0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01,
+      0x00, orientation, 0x00, 0x00,
+      0x00, 0x00, 0x00, 0x00,
+    ]);
+  }
+  var at = 2;
+  while (at + 4 <= bytes.length) {
+    if (bytes[at] != 0xFF) return null;
+    final marker = bytes[at + 1];
+    if (marker == 0xFF) {
+      at++;
+      continue;
+    }
+    final length = (bytes[at + 2] << 8) | bytes[at + 3];
+    final end = at + 2 + length;
+    if (length < 2 || end > bytes.length) return null;
+    // The picture itself starts here. What follows its end (a second picture,
+    // a video of the moment) is not sent.
+    if (marker == 0xDA) {
+      var stop = end;
+      while (stop + 1 < bytes.length &&
+          !(bytes[stop] == 0xFF && bytes[stop + 1] == 0xD9)) {
+        // A later block of a progressive picture has its own length.
+        if (bytes[stop] == 0xFF &&
+            const [0xC4, 0xDA, 0xDB, 0xDD].contains(bytes[stop + 1]) &&
+            stop + 4 <= bytes.length) {
+          stop += 2 + ((bytes[stop + 2] << 8) | bytes[stop + 3]);
+        } else {
+          stop++;
+        }
+      }
+      if (stop + 2 > bytes.length) return null;
+      out.add(Uint8List.sublistView(bytes, at, stop + 2));
+      return out.takeBytes();
+    }
+    // Kept: the frame and its tables, JFIF, the colour profile, Adobe.
+    final drop =
+        marker == 0xFE ||
+        (marker >= 0xE1 &&
+            marker <= 0xEF &&
+            marker != 0xE2 &&
+            marker != 0xEE) ||
+        // The colour profile block also carries extra pictures.
+        (marker == 0xE2 && !_starts(bytes, at + 4, 'ICC_PROFILE'));
+    if (!drop) out.add(Uint8List.sublistView(bytes, at, end));
+    at = end;
+  }
+  return null;
+}
+
+bool _starts(Uint8List bytes, int at, String text) =>
+    at + text.length <= bytes.length &&
+    String.fromCharCodes(bytes, at, at + text.length) == text;
+
+typedef PhotoChoice = ({
+  Uint8List source,
+  PhotoEffect effect,
+  int quarterTurns,
+  bool hd,
+});
+
+MediaDraft? _finish(PhotoChoice choice) => compressPhoto(
+  choice.source,
+  effect: choice.effect,
+  quarterTurns: choice.quarterTurns,
+  hd: choice.hd,
+);
+
+/// The photo as chosen on the preview screen.
+Future<MediaDraft> finishPhoto(PhotoChoice choice) async {
+  final draft = await compute(_finish, choice);
+  if (draft == null) throw const MediaError(MediaProblem.unsupported);
+  if (draft.bytes.length > maxMediaBytes) {
+    throw const MediaError(MediaProblem.tooLarge);
+  }
+  return draft;
+}
+
+MediaDraft? _reduce(Uint8List bytes) => compressPhoto(bytes);
+
 Future<MediaDraft> preparePhoto(XFile file) async {
   if (await file.length() > maxMediaBytes) {
     throw const MediaError(MediaProblem.tooLarge);
   }
-  final draft = await compute(compressPhoto, await file.readAsBytes());
+  final source = await file.readAsBytes();
+  final draft = await compute(_reduce, source);
   if (draft == null) throw const MediaError(MediaProblem.unsupported);
-  return draft;
+  return MediaDraft(
+    bytes: draft.bytes,
+    mime: draft.mime,
+    width: draft.width,
+    height: draft.height,
+    thumb: draft.thumb,
+    source: source,
+  );
 }
 
 /// Largest video taken in before compression.

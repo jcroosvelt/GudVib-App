@@ -403,5 +403,15 @@
   "originalWarning": "Enviado tal como está, com o que a câmara registou (local, data).",
   "fileSaved": "Ficheiro guardado",
   "preparingVideo": "A preparar o vídeo…",
-  "notFoundMessage": "Esta página não existe ou foi movida."
+  "notFoundMessage": "Esta página não existe ou foi movida.",
+  "effectNone": "Original",
+  "effectVivid": "Vivo",
+  "effectWarm": "Quente",
+  "effectCool": "Frio",
+  "effectMono": "Preto e branco",
+  "effectSepia": "Sépia",
+  "effectFade": "Suave",
+  "effectContrast": "Contraste",
+  "rotate": "Rodar",
+  "hdHint": "HD: a foto é enviada sem redução nem compressão"
 }

@@ -2522,6 +2522,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette page n’existe pas ou a été déplacée.'**
   String get notFoundMessage;
+
+  /// No description provided for @effectNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Original'**
+  String get effectNone;
+
+  /// No description provided for @effectVivid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vif'**
+  String get effectVivid;
+
+  /// No description provided for @effectWarm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaud'**
+  String get effectWarm;
+
+  /// No description provided for @effectCool.
+  ///
+  /// In fr, this message translates to:
+  /// **'Froid'**
+  String get effectCool;
+
+  /// No description provided for @effectMono.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noir et blanc'**
+  String get effectMono;
+
+  /// No description provided for @effectSepia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sépia'**
+  String get effectSepia;
+
+  /// No description provided for @effectFade.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fondu'**
+  String get effectFade;
+
+  /// No description provided for @effectContrast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contraste'**
+  String get effectContrast;
+
+  /// No description provided for @rotate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pivoter'**
+  String get rotate;
+
+  /// No description provided for @hdHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'HD : la photo part sans être réduite ni compressée'**
+  String get hdHint;
 }
 
 class _AppLocalizationsDelegate

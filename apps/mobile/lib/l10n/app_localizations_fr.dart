@@ -1337,4 +1337,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notFoundMessage => 'Cette page n’existe pas ou a été déplacée.';
+
+  @override
+  String get effectNone => 'Original';
+
+  @override
+  String get effectVivid => 'Vif';
+
+  @override
+  String get effectWarm => 'Chaud';
+
+  @override
+  String get effectCool => 'Froid';
+
+  @override
+  String get effectMono => 'Noir et blanc';
+
+  @override
+  String get effectSepia => 'Sépia';
+
+  @override
+  String get effectFade => 'Fondu';
+
+  @override
+  String get effectContrast => 'Contraste';
+
+  @override
+  String get rotate => 'Pivoter';
+
+  @override
+  String get hdHint => 'HD : la photo part sans être réduite ni compressée';
 }

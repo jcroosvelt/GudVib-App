@@ -67,7 +67,12 @@ class MediaDraft {
     this.seconds,
     this.thumb,
     this.name,
+    this.source,
   });
+
+  /// The photo as it was picked, to apply effects or send it in HD. It never
+  /// leaves the device.
+  final Uint8List? source;
 
   /// A file sent as it is, whatever it holds: nothing is changed in it.
   factory MediaDraft.file(Uint8List bytes, String name) => MediaDraft(

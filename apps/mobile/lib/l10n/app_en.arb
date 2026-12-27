@@ -515,5 +515,15 @@
   "originalWarning": "Sent as it is, with what the camera recorded in it (place, date).",
   "fileSaved": "File saved",
   "preparingVideo": "Preparing the video…",
-  "notFoundMessage": "This page does not exist or has moved."
+  "notFoundMessage": "This page does not exist or has moved.",
+  "effectNone": "Original",
+  "effectVivid": "Vivid",
+  "effectWarm": "Warm",
+  "effectCool": "Cool",
+  "effectMono": "Black and white",
+  "effectSepia": "Sepia",
+  "effectFade": "Fade",
+  "effectContrast": "Contrast",
+  "rotate": "Rotate",
+  "hdHint": "HD: the photo is sent without being reduced or compressed"
 }

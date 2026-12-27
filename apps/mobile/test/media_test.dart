@@ -1,3 +1,4 @@
+import 'dart:convert';
 // Photos and videos: the encryption of files, then between devices.
 import 'dart:io';
 import 'dart:typed_data';
@@ -12,6 +13,9 @@ import 'package:gudvib/features/chats/data/messaging.dart';
 import 'package:gudvib/features/keys/device_keys.dart';
 import 'package:gudvib/features/media/data/media_cipher.dart';
 import 'package:gudvib/features/media/data/media_models.dart';
+import 'package:gudvib/features/media/data/photo_effects.dart';
+import 'package:gudvib/features/media/data/media_prepare.dart';
+import 'package:image/image.dart' as img;
 import 'package:gudvib/features/media/data/media_stream.dart';
 
 import 'support/fake_relay.dart';
@@ -241,6 +245,44 @@ void main() {
       );
       expect(got, lessThanOrEqualTo(mediaBlockBytes));
       client.close(force: true);
+    });
+
+    test('HD keeps the very pixels and drops what the camera wrote', () async {
+      final picture = img.Image(width: 3000, height: 2000);
+      img.fill(picture, color: img.ColorRgb8(200, 40, 40));
+      picture.exif.imageIfd.orientation = 6;
+      picture.exif.imageIfd.make = 'SecretCamera';
+      final jpg = img.encodeJpg(picture, quality: 100);
+      // A second picture appended, as some cameras do.
+      final source = Uint8List.fromList([...jpg, ...utf8.encode('TRAILER')]);
+
+      final reduced = compressPhoto(source)!;
+      expect((reduced.width, reduced.height), (1707, 2560));
+
+      final hd = compressPhoto(source, hd: true)!;
+      expect((hd.width, hd.height), (2000, 3000));
+      final text = String.fromCharCodes(hd.bytes);
+      expect(text, isNot(contains('SecretCamera')));
+      expect(text, isNot(contains('TRAILER')));
+      expect(img.decodeJpgExif(hd.bytes)!.imageIfd.orientation, 6);
+      // Not encoded again: the compressed picture is byte for byte the same.
+      int scan(Uint8List b) =>
+          Iterable<int>.generate(b.length - 1)
+              .firstWhere((i) => b[i] == 0xFF && b[i + 1] == 0xDA);
+      expect(hd.bytes.sublist(scan(hd.bytes)), jpg.sublist(scan(jpg)));
+    });
+
+    test('an effect and a turn change the picture that is sent', () {
+      final picture = img.Image(width: 40, height: 20);
+      img.fill(picture, color: img.ColorRgb8(200, 40, 40));
+      final sent = compressPhoto(
+        img.encodeJpg(picture),
+        effect: PhotoEffect.mono,
+        quarterTurns: 1,
+      )!;
+      expect((sent.width, sent.height), (20, 40));
+      final pixel = img.decodeJpg(sent.bytes)!.getPixel(5, 5);
+      expect((pixel.r - pixel.b).abs(), lessThan(4));
     });
 
     test('a video over five minutes is refused as a status', () async {

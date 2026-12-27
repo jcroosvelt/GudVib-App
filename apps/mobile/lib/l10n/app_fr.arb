@@ -564,5 +564,15 @@
   "originalWarning": "Envoyé tel quel, avec ce que l’appareil y a inscrit (lieu, date).",
   "fileSaved": "Fichier enregistré",
   "preparingVideo": "Préparation de la vidéo…",
-  "notFoundMessage": "Cette page n’existe pas ou a été déplacée."
+  "notFoundMessage": "Cette page n’existe pas ou a été déplacée.",
+  "effectNone": "Original",
+  "effectVivid": "Vif",
+  "effectWarm": "Chaud",
+  "effectCool": "Froid",
+  "effectMono": "Noir et blanc",
+  "effectSepia": "Sépia",
+  "effectFade": "Fondu",
+  "effectContrast": "Contraste",
+  "rotate": "Pivoter",
+  "hdHint": "HD : la photo part sans être réduite ni compressée"
 }

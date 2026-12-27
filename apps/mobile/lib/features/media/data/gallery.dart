@@ -44,8 +44,10 @@ class _Asset implements GalleryItem {
     if (seconds == null &&
         !const ['image/jpeg', 'image/png', 'image/webp'].contains(mime)) {
       // HEIC and the like: the system makes the JPEG.
+      // At its full size, so that HD still means something.
       final bytes = await _asset.thumbnailDataWithSize(
-        const ThumbnailSize(2560, 2560),
+        ThumbnailSize(_asset.width, _asset.height),
+        quality: 100,
       );
       return bytes == null
           ? null
