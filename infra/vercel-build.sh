@@ -2,6 +2,11 @@
 # Builds the web application on Vercel, which does not provide Flutter.
 set -euo pipefail
 
+# Where Vercel expects the site. Its build may start in a subfolder of the
+# repository, depending on the "Root Directory" of the project.
+OUT=$1
+cd "$(dirname "$0")/.."
+
 VERSION=3.50.4
 SDK="$HOME/flutter-$VERSION"
 
@@ -18,3 +23,6 @@ flutter pub get --enforce-lockfile
 # API_BASE_URL stays empty until the API is hosted; sign-in is then shown as off.
 flutter build web --release --no-web-resources-cdn \
   --dart-define=API_BASE_URL="${API_BASE_URL:-}"
+
+rm -rf "$OUT"
+cp -r build/web "$OUT"

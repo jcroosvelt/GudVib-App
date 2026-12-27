@@ -310,6 +310,5 @@ Aide.
 - Ajoutés : longueurs maximales des champs, page 404, `confidentialite.html`,
   `robots.txt`, `sitemap.xml`, description et aperçu de partage.
 - Test : toutes les pages tiennent sur un petit écran avec texte agrandi (4 langues).
-- Reste : vérifier le site publié (HTTPS, en-têtes, poids), adresse de contact de la
-  politique, limite de stockage par compte, boutons « bientôt » des fonctions non faites.
+- Reste : vérifier le site publié (HTTPS, en-têtes, poids), limite de stockage par compte, boutons « bientôt » des fonctions non faites.
 
