@@ -195,12 +195,10 @@ describe('Profile, privacy and directory (real PostgreSQL)', () => {
       http().post('/v1/auth/google').send({}),
       http().post('/v1/auth/refresh').send({ refreshToken: long }),
     ];
-    for (const attempt of refused) {
+    for (const [index, attempt] of refused.entries()) {
       const response = await attempt;
-      expect({ path: response.req.path, status: response.status }).toEqual({
-        path: response.req.path,
-        status: 400,
-      });
+      // The index says which request was not refused.
+      expect({ index, status: response.status }).toEqual({ index, status: 400 });
     }
   });
 });
