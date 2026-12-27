@@ -289,6 +289,33 @@ void viewMine(BuildContext context, WidgetRef ref, List<StatusPost> mine) {
   ]);
 }
 
+/// A round button showing only its icon; [label] is for screen readers and on
+/// a long press.
+Widget _kind(
+  BuildContext sheet,
+  String value,
+  IconData icon,
+  String label,
+  List<Color> colors,
+) => DecoratedBox(
+  decoration: BoxDecoration(
+    shape: BoxShape.circle,
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: colors,
+    ),
+  ),
+  child: IconButton(
+    tooltip: label,
+    iconSize: 30,
+    padding: const EdgeInsets.all(18),
+    color: Colors.white,
+    icon: Icon(icon),
+    onPressed: () => Navigator.pop(sheet, value),
+  ),
+);
+
 /// Asks what kind of status, then publishes it: to contacts, or in [group].
 Future<void> addStatus(
   BuildContext context,
@@ -322,20 +349,28 @@ Future<void> addStatus(
                   : l10n.audienceCount(reachable),
             ),
           ),
-          ListTile(
-            leading: const Icon(Icons.text_fields),
-            title: Text(l10n.textStatus),
-            onTap: () => Navigator.pop(sheet, 'text'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.mic_none),
-            title: Text(l10n.voiceStatus),
-            onTap: () => Navigator.pop(sheet, 'voice'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_outlined),
-            title: Text(l10n.photoOrVideoStatus),
-            onTap: () => Navigator.pop(sheet, 'media'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _kind(sheet, 'text', Icons.text_fields, l10n.textStatus, const [
+                  Color(0xFF0B45E6),
+                  Color(0xFF29B6F6),
+                ]),
+                _kind(sheet, 'voice', Icons.mic, l10n.voiceStatus, const [
+                  Color(0xFFFB8C00),
+                  Color(0xFFE53935),
+                ]),
+                _kind(
+                  sheet,
+                  'media',
+                  Icons.photo_camera,
+                  l10n.photoOrVideoStatus,
+                  const [Color(0xFF6A1B9A), Color(0xFFD81B60)],
+                ),
+              ],
+            ),
           ),
         ],
       ),
