@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the encryption library.
 # Usage: build-crypto.sh host      (tests on this machine)
-#        build-crypto.sh android   (arm64, into the app; needs ANDROID_HOME)
+#        build-crypto.sh android   (into the app; needs ANDROID_HOME)
 #        build-crypto.sh web       (WebAssembly, into the app's web folder)
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -12,15 +12,22 @@ case "${1:-host}" in
     cargo build --release --locked
     ;;
   android)
-    rustup target add aarch64-linux-android
     ndk=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)
-    clang="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
-    CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$clang" CC_aarch64_linux_android="$clang" \
-      RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384" \
-      cargo build --release --locked --target aarch64-linux-android
-    out="$root/apps/mobile/android/app/src/main/jniLibs/arm64-v8a"
-    mkdir -p "$out"
-    cp target/aarch64-linux-android/release/libgudvib_crypto.so "$out/"
+    bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
+    # Every processor of the universal APK: Rust target, Android ABI, compiler.
+    for abi in "aarch64-linux-android arm64-v8a aarch64-linux-android24-clang" \
+      "armv7-linux-androideabi armeabi-v7a armv7a-linux-androideabi24-clang" \
+      "x86_64-linux-android x86_64 x86_64-linux-android24-clang"; do
+      read -r target folder clang <<<"$abi"
+      rustup target add "$target"
+      upper=$(tr 'a-z-' 'A-Z_' <<<"$target")
+      env "CARGO_TARGET_${upper}_LINKER=$bin/$clang" "CC_${target//-/_}=$bin/$clang" \
+        RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384" \
+        cargo build --release --locked --target "$target"
+      out="$root/apps/mobile/android/app/src/main/jniLibs/$folder"
+      mkdir -p "$out"
+      cp "target/$target/release/libgudvib_crypto.so" "$out/"
+    done
     ;;
   web)
     version=0.2.131 # the wasm-bindgen version of Cargo.toml

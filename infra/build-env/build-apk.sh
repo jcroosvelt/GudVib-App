@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the unsigned arm64 release APK into apk/unsigned/.
+# Builds the unsigned universal release APK (arm64, arm, x86_64) into apk/unsigned/.
 # Needs Flutter 3.50.4 and an Android SDK (ANDROID_HOME).
 # Usage: infra/build-env/build-apk.sh (API_BASE_URL and GOOGLE_SERVER_CLIENT_ID
 # override the public values below).
@@ -11,7 +11,7 @@ cd "$root/apps/mobile"
 
 "$root/infra/build-env/build-crypto.sh" android
 flutter pub get --enforce-lockfile
-flutter build apk --release --target-platform android-arm64 \
+flutter build apk --release \
   --dart-define=API_BASE_URL="$API_BASE_URL" \
   --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 
