@@ -245,7 +245,7 @@ class _NotFoundScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.notFoundTitle)),
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,

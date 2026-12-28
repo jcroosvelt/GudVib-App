@@ -46,6 +46,10 @@ function reasonOf(exception: unknown): string | undefined {
 
 function statusOf(exception: unknown): number {
   if (exception instanceof HttpException) return exception.getStatus();
+  // PostgreSQL class 22, "data exception": the caller sent a value no column
+  // can hold, such as a NUL character in a name.
+  const code = (exception as { code?: unknown } | null)?.code;
+  if (typeof code === 'string' && /^22[0-9A-Z]{3}$/.test(code)) return 400;
   // Errors raised by the body parser carry their own 4xx status.
   const status = (exception as { status?: unknown } | null)?.status;
   return typeof status === 'number' && status >= 400 && status < 500 ? status : 500;

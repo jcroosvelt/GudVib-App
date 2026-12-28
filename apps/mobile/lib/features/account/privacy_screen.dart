@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/large_text.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/widgets/brand_scaffold.dart';
@@ -65,6 +66,14 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
     if (mounted) setState(() => _privacy = privacy);
   });
 
+  Widget _unblock(Person person) => TextButton(
+    onPressed: () => _change(() async {
+      await _repository.unblock(person.username);
+      await _load();
+    }),
+    child: Text(AppLocalizations.of(context).unblock),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -109,22 +118,11 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
               children: [
                 for (final key in Privacy.audienceKeys)
                   if (key != 'invitableBy' && key != 'storyVisibility')
-                    ListTile(
-                      title: Text(labels[key]!),
-                      trailing: DropdownButton<Audience>(
-                        value: privacy.audience(key),
-                        underline: const SizedBox.shrink(),
-                        onChanged: (value) {
-                          if (value != null) _set(key, value.name);
-                        },
-                        items: [
-                          for (final entry in audiences.entries)
-                            DropdownMenuItem(
-                              value: entry.key,
-                              child: Text(entry.value),
-                            ),
-                        ],
-                      ),
+                    _AudienceTile(
+                      label: labels[key]!,
+                      value: privacy.audience(key),
+                      audiences: audiences,
+                      onChanged: (value) => _set(key, value.name),
                     ),
                 // Statuses go from this device to chosen contacts.
                 ListTile(
@@ -202,20 +200,57 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                   ),
                   subtitle: _blocked.isEmpty ? Text(l10n.noBlocked) : null,
                 ),
-                for (final person in _blocked)
+                for (final person in _blocked) ...[
                   ListTile(
                     title: Text(person.displayName),
                     subtitle: Text('@${person.username}'),
-                    trailing: TextButton(
-                      onPressed: () => _change(() async {
-                        await _repository.unblock(person.username);
-                        await _load();
-                      }),
-                      child: Text(l10n.unblock),
-                    ),
+                    trailing: largeText(context) ? null : _unblock(person),
                   ),
+                  if (largeText(context))
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _unblock(person),
+                    ),
+                ],
               ],
             ),
+    );
+  }
+}
+
+class _AudienceTile extends StatelessWidget {
+  const _AudienceTile({
+    required this.label,
+    required this.value,
+    required this.audiences,
+    required this.onChanged,
+  });
+
+  final String label;
+  final Audience value;
+  final Map<Audience, String> audiences;
+  final ValueChanged<Audience> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final large = largeText(context);
+    final choice = DropdownButton<Audience>(
+      value: value,
+      isExpanded: large,
+      itemHeight: null,
+      underline: const SizedBox.shrink(),
+      onChanged: (next) {
+        if (next != null) onChanged(next);
+      },
+      items: [
+        for (final entry in audiences.entries)
+          DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+      ],
+    );
+    return ListTile(
+      title: Text(label),
+      subtitle: large ? choice : null,
+      trailing: large ? null : choice,
     );
   }
 }

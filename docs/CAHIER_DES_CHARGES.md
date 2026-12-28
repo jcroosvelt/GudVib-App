@@ -51,3 +51,14 @@ codé.** Fonctions demandées et propositions validées le 28/12/2026.
 
 ### Ordre
 Lot à part, après les lots en cours.
+
+## Vibes (idées retenues pour plus tard, 28/12/2026)
+
+Fonction propre à GudVib, **non codée**, à reprendre quand le propriétaire le demandera.
+
+1. **Vibe du moment** : ambiance (émoji, couleur, mots) en anneau autour de la photo,
+   quelques heures, audience choisie ; signal quand deux amis sont « partants ».
+2. **Vibe d’une discussion** : fond, couleurs et animation partagés.
+3. **Capsule** : message qui s’ouvre à une date choisie.
+4. **Vibe commune** : mosaïque d’un groupe sur un thème pendant 24 heures.
+5. **Bulle vocale** : salon audio d’un groupe, sans sonnerie.

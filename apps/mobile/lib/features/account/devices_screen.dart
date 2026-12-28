@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/large_text.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/widgets/brand_scaffold.dart';
@@ -62,6 +63,13 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       'ios' => 'iPhone / iPad',
       _ => 'Web',
     };
+    Widget disconnect(Device device) => TextButton(
+      onPressed: () => _revoke(
+        l10n.disconnectQuestion,
+        () => _repository.revokeDevice(device.id),
+      ),
+      child: Text(l10n.disconnect),
+    );
     return BrandScaffold(
       title: Text(l10n.menuDevices),
       body: LoadedBody<List<Device>>(
@@ -78,7 +86,7 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
               onTap: () => context.push(Routes.backup),
             ),
             const Divider(),
-            for (final device in devices)
+            for (final device in devices) ...[
               ListTile(
                 leading: Icon(
                   device.platform == 'web'
@@ -91,16 +99,16 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
                       ? l10n.thisDevice
                       : l10n.lastActive(device.lastActiveOn ?? '—'),
                 ),
-                trailing: device.current
+                trailing: device.current || largeText(context)
                     ? null
-                    : TextButton(
-                        onPressed: () => _revoke(
-                          l10n.disconnectQuestion,
-                          () => _repository.revokeDevice(device.id),
-                        ),
-                        child: Text(l10n.disconnect),
-                      ),
+                    : disconnect(device),
               ),
+              if (!device.current && largeText(context))
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: disconnect(device),
+                ),
+            ],
             if (devices.any((d) => !d.current))
               Padding(
                 padding: const EdgeInsets.all(Spacing.l),

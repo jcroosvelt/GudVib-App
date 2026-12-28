@@ -393,28 +393,32 @@ class ChatTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14),
       ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            chat.time,
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 6),
-          if (chat.unread > 0)
-            Badge(
-              largeSize: 20,
-              padding: const EdgeInsets.symmetric(horizontal: 7),
-              label: Text('${chat.unread}'),
-              backgroundColor: scheme.primary,
-              textColor: scheme.onPrimary,
-            )
-          else if (chat.read)
-            Icon(Icons.done_all, size: 18, color: scheme.primary)
-          else
-            const SizedBox(height: 18),
-        ],
+      trailing: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              chat.time,
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 6),
+            if (chat.unread > 0)
+              Badge(
+                largeSize: 20,
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                label: Text('${chat.unread}'),
+                backgroundColor: scheme.primary,
+                textColor: scheme.onPrimary,
+              )
+            else if (chat.read)
+              Icon(Icons.done_all, size: 18, color: scheme.primary)
+            else
+              const SizedBox(height: 18),
+          ],
+        ),
       ),
       onTap: () => context.push(Routes.chat(chat.id)),
     );

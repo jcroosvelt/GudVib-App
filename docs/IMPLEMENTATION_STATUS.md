@@ -346,3 +346,23 @@ contenu, adresse IP ni jeton.
 
 Limites : pas de suppression automatique des comptes inactifs ; les sauvegardes de la
 base Neon gardent un temps les données effacées ; jamais essayé sur un téléphone.
+
+## Lot 11 — Bêta (contrôle qualité) : contrôles automatiques faits, bêta réelle en attente
+
+Fait et rejoué à chaque envoi (CI) :
+
+- **Accessibilité** (`apps/mobile/test/accessibility_test.dart`, mode démo, clair et
+  sombre) : taille des boutons, libellés pour lecteur d’écran, contraste ; texte
+  agrandi deux fois sur petit écran. Débordements corrigés (discussions, statuts,
+  confidentialité, appareils, page introuvable).
+- **Sécurité** (`services/api/test/security.e2e-spec.ts`) : chaque route refuse un
+  inconnu hors des six routes publiques ; aucune erreur interne sur des entrées
+  piégées. Défaut corrigé : un caractère nul provoquait une erreur 500 sur quatre
+  routes.
+- **Charge** (`services/api/test/load.e2e-spec.ts`) : environ 330 envois simultanés,
+  chaque message reçu une seule fois. Mesure locale seulement (p95 sous 1 s), ce n’est
+  pas la capacité en production.
+
+Reste pour finir le lot : essais sur de vrais téléphones et avec de vrais testeurs,
+serveur hébergé, mesure de charge sur ce serveur, lecteur d’écran essayé à la main.
+La revue de sécurité indépendante reste à faire avant toute publication.

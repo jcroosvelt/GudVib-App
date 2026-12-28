@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../demo/demo_mode.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_controller.dart';
-import '../auth/data/auth_repository.dart';
 import '../auth/data/remote_auth_repository.dart';
 import '../auth/data/session_store.dart';
 import 'account_repository.dart';
@@ -104,8 +103,8 @@ class _NewDeviceWatchState extends ConsumerState<NewDeviceWatch>
         if (!mine) await account.revokeDevice(device.id);
         await acknowledgeDevice(devices, device.id, store);
       }
-    } on AuthFailure {
-      // Offline: the next look will tell.
+    } on Exception {
+      // Offline, or the protected storage failed: the next look will tell.
     } finally {
       _asking = false;
     }

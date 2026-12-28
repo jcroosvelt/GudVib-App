@@ -122,15 +122,16 @@ class StoriesScreen extends ConsumerWidget {
             onTap: () => openPreview(context, const StoryComposerPreview()),
           ),
         ),
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(child: title('En direct')),
+            title('En direct'),
             TextButton.icon(
               onPressed: () => openPreview(context, const LivePreview()),
               icon: const Icon(Icons.sensors),
               label: const Text('Lancer un direct'),
             ),
-            const SizedBox(width: Spacing.s),
           ],
         ),
         Padding(
