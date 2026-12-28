@@ -1,0 +1,53 @@
+name: Deploy the API
+
+# Only by hand, from the Actions tab: "Run workflow". See infra/server/README.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      DOMAIN: ${{ vars.API_DOMAIN }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Connect to the server
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          test -n "$HOST" -a -n "$KEY" || { echo "DEPLOY_HOST or DEPLOY_SSH_KEY is missing"; exit 1; }
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$KEY" > ~/.ssh/deploy)
+          # Trusted on first sight: the runner starts with no known server.
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Copy the server code
+        run: |
+          tar -czf - services/api infra/server |
+            ssh -i ~/.ssh/deploy "ubuntu@$HOST" 'mkdir -p gudvib && tar -xzf - -C gudvib'
+      - name: Install and start
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          AUTH_TOKEN_SECRET: ${{ secrets.AUTH_TOKEN_SECRET }}
+          PIN_PEPPER: ${{ secrets.PIN_PEPPER }}
+          GOOGLE_CLIENT_IDS: ${{ vars.GOOGLE_CLIENT_IDS }}
+          CORS_ORIGINS: ${{ vars.CORS_ORIGINS }}
+        run: |
+          # Without a domain of your own, one made from the address of the server.
+          API_DOMAIN=${DOMAIN:-${HOST//./-}.sslip.io}
+          echo "API_DOMAIN=$API_DOMAIN" >> "$GITHUB_ENV"
+          for key in API_DOMAIN DATABASE_URL AUTH_TOKEN_SECRET PIN_PEPPER GOOGLE_CLIENT_IDS CORS_ORIGINS; do
+            printf '%s=%s\n' "$key" "${!key}"
+          done | ssh -i ~/.ssh/deploy "ubuntu@$HOST" 'sudo bash gudvib/infra/server/install.sh'
+      - name: The server answers over HTTPS
+        run: |
+          curl -sSf --retry 30 --retry-delay 4 --retry-all-errors -o /dev/null \
+            "https://$API_DOMAIN/v1/health/ready"

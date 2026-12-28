@@ -1,6 +1,7 @@
 # Déploiement
 
-**Rien n'est déployé à ce jour.** Procédure prévue :
+**Rien n'est déployé à ce jour.** Installation prête pour un serveur Ubuntu :
+[infra/server/README.md](../infra/server/README.md). Étapes générales :
 
 1. Neon : un projet ou une branche par environnement (dev, staging, prod). Utiliser
    l'URL avec `sslmode=require`.
