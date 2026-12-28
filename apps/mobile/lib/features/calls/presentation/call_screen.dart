@@ -11,6 +11,7 @@ import '../../../core/widgets/avatar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../chats/chats_controller.dart';
+import '../data/call_tone.dart';
 import '../data/calls_repository.dart';
 
 const _back = [Color(0xFF0B1F66), Color(0xFF101426)];
@@ -114,6 +115,7 @@ class IncomingCallScreen extends ConsumerStatefulWidget {
 
 class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
   Timer? _check;
+  final _tone = CallTone();
   int _seconds = 0;
   bool _done = false;
 
@@ -122,6 +124,7 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
     super.initState();
     _busy = true;
     HapticFeedback.vibrate();
+    _tone.play(Tone.incoming);
     _check = Timer.periodic(const Duration(seconds: 2), (_) async {
       _seconds += 2;
       HapticFeedback.vibrate();
@@ -140,6 +143,7 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
   void _close() {
     if (_done || !mounted) return;
     _done = true;
+    _tone.stop();
     _busy = false;
     Navigator.of(context).pop();
   }
@@ -147,6 +151,7 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
   @override
   void dispose() {
     _check?.cancel();
+    _tone.stop();
     if (!_done) _busy = false;
     super.dispose();
   }
@@ -165,6 +170,7 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
     if (_done) return;
     _done = true;
     _check?.cancel();
+    _tone.stop();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => CallScreen(
@@ -249,6 +255,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
   Room? _room;
   EventsListener<RoomEvent>? _events;
   Timer? _tick;
+  final _tone = CallTone();
   CallsRepository? _calls;
   String? _id;
   String? _notice;
@@ -267,6 +274,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     _speaker = widget.video;
     _calls = ref.read(callsRepositoryProvider);
     _tick = Timer.periodic(const Duration(seconds: 1), (_) => _second());
+    if (widget.answering == null) _tone.play(Tone.outgoing);
     _connect();
   }
 
@@ -305,7 +313,10 @@ class _CallScreenState extends ConsumerState<CallScreen> {
           } else if (event is ParticipantDisconnectedEvent) {
             _hangUp();
           } else {
-            if (room.remoteParticipants.isNotEmpty) _answered = true;
+            if (room.remoteParticipants.isNotEmpty) {
+              _answered = true;
+              _tone.stop();
+            }
             setState(() {});
           }
         });
@@ -359,6 +370,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
   Future<void> _second() async {
     if (_over || !mounted) return;
     if (_answered) {
+      _tone.stop();
       setState(() => _talked++);
       return;
     }
@@ -404,6 +416,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    _tone.stop();
     _events?.dispose();
     final room = _room;
     room?.disconnect().whenComplete(room.dispose);

@@ -1367,4 +1367,93 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get hdHint => 'HD : la photo part sans être réduite ni compressée';
+
+  @override
+  String get backupTitle => 'Sauvegarde et récupération';
+
+  @override
+  String get backupSubtitle => 'Vos discussions sur un autre appareil';
+
+  @override
+  String get backupNever => 'Aucune sauvegarde';
+
+  @override
+  String get backupExplain =>
+      'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé sur le serveur, qui ne peut pas le lire. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.';
+
+  @override
+  String get backupEnable => 'Activer la sauvegarde chiffrée';
+
+  @override
+  String get backupNow => 'Sauvegarder maintenant';
+
+  @override
+  String get backupShowKey => 'Voir ma clé de récupération';
+
+  @override
+  String get backupRestore => 'Restaurer mes discussions';
+
+  @override
+  String get backupRestoreAction => 'Restaurer';
+
+  @override
+  String get backupDelete => 'Supprimer la sauvegarde';
+
+  @override
+  String get backupDeleteQuestion =>
+      'La copie gardée sur le serveur sera effacée. Vos discussions restent sur cet appareil.';
+
+  @override
+  String get backupReplaceQuestion =>
+      'Une sauvegarde existe déjà. En créer une nouvelle la remplace : restaurez-la d’abord si elle vient d’un autre appareil.';
+
+  @override
+  String get backupReplace => 'Remplacer';
+
+  @override
+  String get backupKeyTitle => 'Clé de récupération';
+
+  @override
+  String get backupKeyWarning =>
+      'Notez-la et gardez-la en lieu sûr. Sans elle, personne ne peut ouvrir la sauvegarde, pas même GudVib.';
+
+  @override
+  String get backupKeyNoted => 'Je l’ai notée';
+
+  @override
+  String get backupWrongKey => 'Cette clé n’ouvre pas la sauvegarde.';
+
+  @override
+  String get backupNone => 'Aucune sauvegarde à restaurer.';
+
+  @override
+  String get backupFailed => 'La sauvegarde n’a pas pu se faire. Réessayez.';
+
+  @override
+  String get newDeviceTitle => 'Nouvel appareil connecté';
+
+  @override
+  String get newDeviceMine => 'C’est moi';
+
+  @override
+  String backupSavedAt(String date) {
+    return 'Dernière sauvegarde : $date';
+  }
+
+  @override
+  String backupRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages restaurés',
+      one: '1 message restauré',
+      zero: 'Rien à ajouter : tout est déjà là.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newDeviceText(String platform) {
+    return 'Un appareil $platform vient de se connecter à votre compte. Si ce n’est pas vous, déconnectez-le.';
+  }
 }

@@ -2582,6 +2582,150 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'HD : la photo part sans être réduite ni compressée'**
   String get hdHint;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde et récupération'**
+  String get backupTitle;
+
+  /// No description provided for @backupSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos discussions sur un autre appareil'**
+  String get backupSubtitle;
+
+  /// No description provided for @backupNever.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sauvegarde'**
+  String get backupNever;
+
+  /// No description provided for @backupExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé sur le serveur, qui ne peut pas le lire. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.'**
+  String get backupExplain;
+
+  /// No description provided for @backupEnable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer la sauvegarde chiffrée'**
+  String get backupEnable;
+
+  /// No description provided for @backupNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarder maintenant'**
+  String get backupNow;
+
+  /// No description provided for @backupShowKey.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir ma clé de récupération'**
+  String get backupShowKey;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer mes discussions'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer'**
+  String get backupRestoreAction;
+
+  /// No description provided for @backupDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la sauvegarde'**
+  String get backupDelete;
+
+  /// No description provided for @backupDeleteQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'La copie gardée sur le serveur sera effacée. Vos discussions restent sur cet appareil.'**
+  String get backupDeleteQuestion;
+
+  /// No description provided for @backupReplaceQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une sauvegarde existe déjà. En créer une nouvelle la remplace : restaurez-la d’abord si elle vient d’un autre appareil.'**
+  String get backupReplaceQuestion;
+
+  /// No description provided for @backupReplace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacer'**
+  String get backupReplace;
+
+  /// No description provided for @backupKeyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé de récupération'**
+  String get backupKeyTitle;
+
+  /// No description provided for @backupKeyWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notez-la et gardez-la en lieu sûr. Sans elle, personne ne peut ouvrir la sauvegarde, pas même GudVib.'**
+  String get backupKeyWarning;
+
+  /// No description provided for @backupKeyNoted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je l’ai notée'**
+  String get backupKeyNoted;
+
+  /// No description provided for @backupWrongKey.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette clé n’ouvre pas la sauvegarde.'**
+  String get backupWrongKey;
+
+  /// No description provided for @backupNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sauvegarde à restaurer.'**
+  String get backupNone;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La sauvegarde n’a pas pu se faire. Réessayez.'**
+  String get backupFailed;
+
+  /// No description provided for @newDeviceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel appareil connecté'**
+  String get newDeviceTitle;
+
+  /// No description provided for @newDeviceMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est moi'**
+  String get newDeviceMine;
+
+  /// No description provided for @backupSavedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière sauvegarde : {date}'**
+  String backupSavedAt(String date);
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Rien à ajouter : tout est déjà là.} =1{1 message restauré} other{{count} messages restaurés}}'**
+  String backupRestored(int count);
+
+  /// No description provided for @newDeviceText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un appareil {platform} vient de se connecter à votre compte. Si ce n’est pas vous, déconnectez-le.'**
+  String newDeviceText(String platform);
 }
 
 class _AppLocalizationsDelegate

@@ -7,6 +7,7 @@ import '../auth/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/session_store.dart';
 import '../settings/preferences.dart';
+import '../backup/data/backup_service.dart';
 import 'data/chat_models.dart';
 import '../calls/data/calls_repository.dart';
 import '../media/data/media_models.dart';
@@ -157,10 +158,24 @@ class ChatsController extends Notifier<ChatsState> {
       _timer = Timer.periodic(_sweep, (_) => refresh());
       await refresh();
       unawaited(_listen(messaging));
+      unawaited(_backUp(messaging));
     } on AuthFailure catch (error) {
       if (!ref.mounted) return;
       state = ChatsState(loading: false, failure: error.reason);
       _timer = Timer(_retry, _start);
+    }
+  }
+
+  /// The daily copy, when the person has turned it on.
+  Future<void> _backUp(Messaging messaging) async {
+    try {
+      await Backups(
+        remote: ApiBackupRemote(messaging.session),
+        store: messaging.store,
+        messaging: messaging,
+      ).backupIfDue();
+    } on Exception {
+      // The backup screen says when the last copy was made.
     }
   }
 

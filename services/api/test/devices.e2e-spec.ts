@@ -124,4 +124,28 @@ describe('Devices and sessions (real PostgreSQL)', () => {
     expect(codes).toContain('device.revoked');
     expect(codes.filter((c) => c === 'device.added')).toHaveLength(2);
   });
+
+  it('keeps one sealed backup per account, for its owner only', async () => {
+    const mine = await signIn('backup');
+    const other = await signIn('backup-other');
+    const put = (token: string, payload: string) =>
+      http().put('/v1/me/backup').auth(token, { type: 'bearer' }).send({ payload });
+    const read = async (token: string) =>
+      (await call(token).get('/v1/me/backup').expect(200)).body as { payload: string | null };
+
+    expect((await read(mine.accessToken)).payload).toBeNull();
+    await put(mine.accessToken, randomBytes(64).toString('base64')).expect(204);
+    const sealed = randomBytes(900 * 1024).toString('base64');
+    await put(mine.accessToken, sealed).expect(204);
+    expect((await read(mine.accessToken)).payload).toBe(sealed);
+    expect((await read(other.accessToken)).payload).toBeNull();
+
+    await put(mine.accessToken, 'not base64 !').expect(400);
+    await put(mine.accessToken, '').expect(400);
+    await put(mine.accessToken, randomBytes(1024 * 1024 + 3).toString('base64')).expect(400);
+    await http().get('/v1/me/backup').expect(401);
+
+    await call(mine.accessToken).delete('/v1/me/backup').expect(204);
+    expect((await read(mine.accessToken)).payload).toBeNull();
+  });
 });

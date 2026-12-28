@@ -525,5 +525,50 @@
   "effectFade": "Fade",
   "effectContrast": "Contrast",
   "rotate": "Rotate",
-  "hdHint": "HD: the photo is sent without being reduced or compressed"
+  "hdHint": "HD: the photo is sent without being reduced or compressed",
+  "backupTitle": "Backup and recovery",
+  "backupSubtitle": "Your chats on another device",
+  "backupNever": "No backup yet",
+  "backupExplain": "The text of your chats is encrypted on this device with a key only you hold, then kept on the server, which cannot read it. Photos, videos and voice messages are not included, nor disappearing messages. Once on, a copy is made once a day.",
+  "backupEnable": "Turn on encrypted backup",
+  "backupNow": "Back up now",
+  "backupShowKey": "Show my recovery key",
+  "backupRestore": "Restore my chats",
+  "backupRestoreAction": "Restore",
+  "backupDelete": "Delete the backup",
+  "backupDeleteQuestion": "The copy kept on the server will be erased. Your chats stay on this device.",
+  "backupReplaceQuestion": "A backup already exists. Creating a new one replaces it: restore it first if it comes from another device.",
+  "backupReplace": "Replace",
+  "backupKeyTitle": "Recovery key",
+  "backupKeyWarning": "Write it down and keep it safe. Without it nobody can open the backup, not even GudVib.",
+  "backupKeyNoted": "I wrote it down",
+  "backupWrongKey": "This key does not open the backup.",
+  "backupNone": "There is no backup to restore.",
+  "backupFailed": "The backup could not be done. Try again.",
+  "newDeviceTitle": "New device signed in",
+  "newDeviceMine": "That was me",
+  "backupSavedAt": "Last backup: {date}",
+  "backupRestored": "{count, plural, =0{Nothing to add: it is all here.} =1{1 message restored} other{{count} messages restored}}",
+  "newDeviceText": "A {platform} device just signed in to your account. If it was not you, disconnect it.",
+  "@backupSavedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@backupRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@newDeviceText": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  }
 }

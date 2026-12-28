@@ -206,7 +206,7 @@ serveur LiveKit local.
 
 Reste, et dépend du propriétaire : clés LiveKit et serveur de l'API en ligne ;
 notifications push (Firebase) pour sonner application fermée ; essai sur téléphone.
-Pas encore fait : sonnerie sonore.
+Ajouté le 28/12/2026 : sonnerie à l’arrivée d’un appel et tonalité pour l’appelant.
 
 ## Réglages de confidentialité, stockage et médias (26/12/2026)
 
@@ -219,8 +219,23 @@ sont comptées et peuvent être effacées depuis la page Stockage.
 
 | Lot | Contenu | Bloqué par |
 |---|---|---|
-| 8 Appels | Réunions chiffrées codées (ci-dessous) ; appels à deux à faire | Compte LiveKit, serveur en ligne |
-| 9 à 12 | Multi-appareils, vie privée, bêta, release | Lots précédents |
+| 8 Appels | Appels à deux et réunions chiffrés codés (voir ci-dessus) | Compte LiveKit, serveur en ligne |
+| 9 Multi-appareils | Codé (ci-dessous) | Serveur en ligne, essai réel |
+| 10 à 12 | Vie privée, bêta, release | Lots précédents |
+
+## Lot 9 — Multi-appareils : CODÉ ET TESTÉ EN LOCAL
+
+Ajout d’un appareil (connexion, code à 4 chiffres s’il est activé, entrée dans les
+conversations MLS), alerte sur les appareils déjà connectés (« C’est moi » ou
+déconnecter), liste et révocation (lot 3), et sauvegarde chiffrée de l’historique :
+clé aléatoire de 256 bits montrée une fois à l’utilisateur, AES-256-GCM sur
+l’appareil, une copie par compte sur le serveur (`/v1/me/backup`, 1 Mio au plus, les
+plus anciens messages laissés de côté au-delà), une fois par jour, restauration par
+fusion. Sans la clé, personne ne peut l’ouvrir.
+
+Limites : ni photos, ni vidéos, ni vocaux, ni messages éphémères dans la sauvegarde ;
+l’alerte n’arrive que l’application ouverte (push à venir) ; pas de sauvegarde
+Google Drive ou iCloud ; jamais essayé sur un téléphone ; format non relu par un tiers.
 
 ## Réunions (lot 8, commencé le 26/12/2026)
 

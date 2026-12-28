@@ -6,6 +6,8 @@ import '../core/widgets/wallpaper.dart';
 import '../demo/demo_data.dart';
 import '../demo/demo_mode.dart';
 import '../features/account/devices_screen.dart';
+import '../features/account/new_device_watch.dart';
+import '../features/backup/backup_screen.dart';
 import '../features/account/edit_profile_screen.dart';
 import '../features/account/people_screen.dart';
 import '../features/account/privacy_screen.dart';
@@ -49,6 +51,7 @@ abstract final class Routes {
   static const privacy = '/privacy';
   static const people = '/people';
   static const devices = '/devices';
+  static const backup = '/backup';
   static const security = '/security';
   static const storage = '/storage';
   static const statusAudience = '/status-audience';
@@ -116,7 +119,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.pin, builder: (context, state) => const PinScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
-            HomeShell(navigationShell: navigationShell),
+            NewDeviceWatch(child: HomeShell(navigationShell: navigationShell)),
         // Order matters: it is the order of the bottom navigation tabs.
         branches: [
           _branch(Routes.chats, const ChatsScreen()),
@@ -198,6 +201,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.devices,
         builder: (context, state) => const DevicesScreen(),
+      ),
+      GoRoute(
+        path: Routes.backup,
+        builder: (context, state) => const BackupScreen(),
       ),
       GoRoute(
         path: Routes.security,

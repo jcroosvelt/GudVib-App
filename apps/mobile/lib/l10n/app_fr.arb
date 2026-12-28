@@ -574,5 +574,50 @@
   "effectFade": "Fondu",
   "effectContrast": "Contraste",
   "rotate": "Pivoter",
-  "hdHint": "HD : la photo part sans être réduite ni compressée"
+  "hdHint": "HD : la photo part sans être réduite ni compressée",
+  "backupTitle": "Sauvegarde et récupération",
+  "backupSubtitle": "Vos discussions sur un autre appareil",
+  "backupNever": "Aucune sauvegarde",
+  "backupExplain": "Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé sur le serveur, qui ne peut pas le lire. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.",
+  "backupEnable": "Activer la sauvegarde chiffrée",
+  "backupNow": "Sauvegarder maintenant",
+  "backupShowKey": "Voir ma clé de récupération",
+  "backupRestore": "Restaurer mes discussions",
+  "backupRestoreAction": "Restaurer",
+  "backupDelete": "Supprimer la sauvegarde",
+  "backupDeleteQuestion": "La copie gardée sur le serveur sera effacée. Vos discussions restent sur cet appareil.",
+  "backupReplaceQuestion": "Une sauvegarde existe déjà. En créer une nouvelle la remplace : restaurez-la d’abord si elle vient d’un autre appareil.",
+  "backupReplace": "Remplacer",
+  "backupKeyTitle": "Clé de récupération",
+  "backupKeyWarning": "Notez-la et gardez-la en lieu sûr. Sans elle, personne ne peut ouvrir la sauvegarde, pas même GudVib.",
+  "backupKeyNoted": "Je l’ai notée",
+  "backupWrongKey": "Cette clé n’ouvre pas la sauvegarde.",
+  "backupNone": "Aucune sauvegarde à restaurer.",
+  "backupFailed": "La sauvegarde n’a pas pu se faire. Réessayez.",
+  "newDeviceTitle": "Nouvel appareil connecté",
+  "newDeviceMine": "C’est moi",
+  "backupSavedAt": "Dernière sauvegarde : {date}",
+  "backupRestored": "{count, plural, =0{Rien à ajouter : tout est déjà là.} =1{1 message restauré} other{{count} messages restaurés}}",
+  "newDeviceText": "Un appareil {platform} vient de se connecter à votre compte. Si ce n’est pas vous, déconnectez-le.",
+  "@backupSavedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@backupRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@newDeviceText": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  }
 }

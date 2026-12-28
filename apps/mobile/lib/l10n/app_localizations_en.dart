@@ -1355,4 +1355,93 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hdHint =>
       'HD: the photo is sent without being reduced or compressed';
+
+  @override
+  String get backupTitle => 'Backup and recovery';
+
+  @override
+  String get backupSubtitle => 'Your chats on another device';
+
+  @override
+  String get backupNever => 'No backup yet';
+
+  @override
+  String get backupExplain =>
+      'The text of your chats is encrypted on this device with a key only you hold, then kept on the server, which cannot read it. Photos, videos and voice messages are not included, nor disappearing messages. Once on, a copy is made once a day.';
+
+  @override
+  String get backupEnable => 'Turn on encrypted backup';
+
+  @override
+  String get backupNow => 'Back up now';
+
+  @override
+  String get backupShowKey => 'Show my recovery key';
+
+  @override
+  String get backupRestore => 'Restore my chats';
+
+  @override
+  String get backupRestoreAction => 'Restore';
+
+  @override
+  String get backupDelete => 'Delete the backup';
+
+  @override
+  String get backupDeleteQuestion =>
+      'The copy kept on the server will be erased. Your chats stay on this device.';
+
+  @override
+  String get backupReplaceQuestion =>
+      'A backup already exists. Creating a new one replaces it: restore it first if it comes from another device.';
+
+  @override
+  String get backupReplace => 'Replace';
+
+  @override
+  String get backupKeyTitle => 'Recovery key';
+
+  @override
+  String get backupKeyWarning =>
+      'Write it down and keep it safe. Without it nobody can open the backup, not even GudVib.';
+
+  @override
+  String get backupKeyNoted => 'I wrote it down';
+
+  @override
+  String get backupWrongKey => 'This key does not open the backup.';
+
+  @override
+  String get backupNone => 'There is no backup to restore.';
+
+  @override
+  String get backupFailed => 'The backup could not be done. Try again.';
+
+  @override
+  String get newDeviceTitle => 'New device signed in';
+
+  @override
+  String get newDeviceMine => 'That was me';
+
+  @override
+  String backupSavedAt(String date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String backupRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages restored',
+      one: '1 message restored',
+      zero: 'Nothing to add: it is all here.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newDeviceText(String platform) {
+    return 'A $platform device just signed in to your account. If it was not you, disconnect it.';
+  }
 }

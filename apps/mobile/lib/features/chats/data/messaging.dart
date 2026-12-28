@@ -10,6 +10,7 @@ import '../../../core/storage/blob_store.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/data/remote_auth_repository.dart';
 import '../../auth/data/session_store.dart';
+import '../../backup/data/history_merge.dart';
 import '../../calls/data/calls_repository.dart';
 import '../../media/data/media_cipher.dart';
 import '../../media/data/media_models.dart';
@@ -240,6 +241,18 @@ class Messaging {
           : last(b).compareTo(last(a)),
     );
   }
+
+  /// What a backup keeps.
+  Future<List<Map<String, Object?>>> exportHistory() =>
+      _locked(() async => historyForBackup((await _load()).values));
+
+  /// Brings back what a backup has and this device does not.
+  Future<int> importHistory(List<Object?> history) => _locked(() async {
+    final chats = await _load();
+    final added = mergeHistory(chats, history);
+    await _save(chats);
+    return added;
+  });
 
   /// A change that stays on this device (pin, favourite, theme, removal).
   Future<void> edit(String chatId, void Function(Conversation chat) change) =>

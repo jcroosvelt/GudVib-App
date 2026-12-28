@@ -15,6 +15,8 @@ import { GOOGLE_VERIFIER, GoogleVerifier } from './modules/auth/google-verifier.
 import { PinService } from './modules/auth/pin.service.js';
 import { ProfileService } from './modules/auth/profile.service.js';
 import { TokenService } from './modules/auth/token.service.js';
+import { BackupController } from './modules/backup/backup.controller.js';
+import { BackupService } from './modules/backup/backup.service.js';
 import { DevicesController } from './modules/devices/devices.controller.js';
 import { DevicesService } from './modules/devices/devices.service.js';
 import { KeysController } from './modules/keys/keys.controller.js';
@@ -52,6 +54,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     AccountController,
     ProfileController,
     DevicesController,
+    BackupController,
     KeysController,
     ChatsController,
     GroupsController,
@@ -75,6 +78,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     PrivacyService,
     DirectoryService,
     DevicesService,
+    BackupService,
     KeysService,
     ChatsService,
     Arrivals,

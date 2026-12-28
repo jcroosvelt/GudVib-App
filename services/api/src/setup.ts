@@ -14,8 +14,9 @@ export function configureApp(app: NestExpressApplication): void {
   app.disable('x-powered-by');
   app.use(requestLog);
   app.use(helmet());
-  // Only messages may be large (voice notes). Parsed first, so the general
-  // limit below does not apply to them.
+  // Only messages (voice notes) and the sealed backup may be large. Parsed
+  // first, so the general limit below does not apply to them.
+  app.use(/^\/v1\/me\/backup$/, json({ limit: '1450kb' }));
   app.use(/^\/v1\/chats\/[^/]+\/messages$/, json({ limit: '720kb' }));
   app.useBodyParser('json', { limit: '100kb' });
   app.enableCors({

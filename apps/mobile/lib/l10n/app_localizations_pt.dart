@@ -1363,4 +1363,93 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get hdHint => 'HD: a foto é enviada sem redução nem compressão';
+
+  @override
+  String get backupTitle => 'Cópia e recuperação';
+
+  @override
+  String get backupSubtitle => 'As suas conversas noutro dispositivo';
+
+  @override
+  String get backupNever => 'Sem cópia de segurança';
+
+  @override
+  String get backupExplain =>
+      'O texto das suas conversas é cifrado neste dispositivo com uma chave que só você tem e guardado no servidor, que não o consegue ler. Não inclui fotos, vídeos, áudios nem mensagens temporárias. Depois de ativada, é feita uma cópia por dia.';
+
+  @override
+  String get backupEnable => 'Ativar a cópia cifrada';
+
+  @override
+  String get backupNow => 'Fazer cópia agora';
+
+  @override
+  String get backupShowKey => 'Ver a minha chave de recuperação';
+
+  @override
+  String get backupRestore => 'Restaurar as minhas conversas';
+
+  @override
+  String get backupRestoreAction => 'Restaurar';
+
+  @override
+  String get backupDelete => 'Eliminar a cópia';
+
+  @override
+  String get backupDeleteQuestion =>
+      'A cópia guardada no servidor será apagada. As conversas ficam neste dispositivo.';
+
+  @override
+  String get backupReplaceQuestion =>
+      'Já existe uma cópia. Criar outra substitui-a: restaure-a primeiro se vier de outro dispositivo.';
+
+  @override
+  String get backupReplace => 'Substituir';
+
+  @override
+  String get backupKeyTitle => 'Chave de recuperação';
+
+  @override
+  String get backupKeyWarning =>
+      'Anote-a e guarde-a em local seguro. Sem ela ninguém abre a cópia, nem a GudVib.';
+
+  @override
+  String get backupKeyNoted => 'Já a anotei';
+
+  @override
+  String get backupWrongKey => 'Esta chave não abre a cópia.';
+
+  @override
+  String get backupNone => 'Não há nenhuma cópia para restaurar.';
+
+  @override
+  String get backupFailed => 'Não foi possível fazer a cópia. Tente de novo.';
+
+  @override
+  String get newDeviceTitle => 'Novo dispositivo ligado';
+
+  @override
+  String get newDeviceMine => 'Sou eu';
+
+  @override
+  String backupSavedAt(String date) {
+    return 'Última cópia: $date';
+  }
+
+  @override
+  String backupRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensagens restauradas',
+      one: '1 mensagem restaurada',
+      zero: 'Nada a acrescentar: já está tudo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String newDeviceText(String platform) {
+    return 'Um dispositivo $platform acabou de se ligar à sua conta. Se não foi você, desligue-o.';
+  }
 }
