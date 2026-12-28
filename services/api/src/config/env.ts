@@ -90,12 +90,20 @@ const settings = z.object({
 
 const KNOWN = settings.shape;
 
+/** Public by design: the app carries it too. Used on Vercel when none is given. */
+const GOOGLE_WEB_CLIENT_ID =
+  '342262148791-a4qhfssj1bujs5i7s689m2rs84o2se52.apps.googleusercontent.com';
+
 const schema = settings
   .transform(({ VERCEL, SHARED_STATE, ...env }) => {
     const shared = SHARED_STATE ? SHARED_STATE === 'true' : VERCEL === '1';
     return {
       ...env,
       SHARED_STATE: shared,
+      GOOGLE_CLIENT_IDS:
+        VERCEL === '1' && !env.GOOGLE_CLIENT_IDS.length
+          ? [GOOGLE_WEB_CLIENT_ID]
+          : env.GOOGLE_CLIENT_IDS,
       // Vercel's proxy stands in front: without this, everyone counts as one address.
       TRUST_PROXY_HOPS: VERCEL === '1' ? Math.max(env.TRUST_PROXY_HOPS, 1) : env.TRUST_PROXY_HOPS,
       // Neon: the direct address, the pooled one refuses the time limit and LISTEN.

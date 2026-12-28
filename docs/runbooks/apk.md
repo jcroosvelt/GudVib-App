@@ -18,7 +18,7 @@ Sur GitHub : *Settings → Environments → `release-signing`*, ajouter les secr
 mise à jour de l'application n'est possible.
 
 ## À chaque version
-1. `API_BASE_URL=https://… infra/build-env/build-apk.sh`
+1. `infra/build-env/build-apk.sh` (serveur et identifiant Google publics déjà indiqués)
 2. Committer `apk/unsigned/*.apk` et pousser.
 3. Télécharger l'artefact `gudvib-signed-apk` du workflow « Sign APK ».
 

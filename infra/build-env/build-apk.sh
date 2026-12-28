@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # Builds the unsigned arm64 release APK into apk/unsigned/.
 # Needs Flutter 3.50.4 and an Android SDK (ANDROID_HOME).
-# Usage: API_BASE_URL=https://api.example.com infra/build-env/build-apk.sh
+# Usage: infra/build-env/build-apk.sh (API_BASE_URL and GOOGLE_SERVER_CLIENT_ID
+# override the public values below).
 set -euo pipefail
+API_BASE_URL=${API_BASE_URL:-https://gud-vib-app.vercel.app}
+GOOGLE_SERVER_CLIENT_ID=${GOOGLE_SERVER_CLIENT_ID:-342262148791-a4qhfssj1bujs5i7s689m2rs84o2se52.apps.googleusercontent.com}
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root/apps/mobile"
 
 "$root/infra/build-env/build-crypto.sh" android
 flutter pub get --enforce-lockfile
 flutter build apk --release --target-platform android-arm64 \
-  ${API_BASE_URL:+--dart-define=API_BASE_URL="$API_BASE_URL"}
+  --dart-define=API_BASE_URL="$API_BASE_URL" \
+  --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 
 version=$(sed -n 's/^version: *\([0-9.]*\)+\([0-9]*\).*/\1-\2/p' pubspec.yaml)
 apk=$(find build/app/outputs -name '*release*.apk' -newer pubspec.yaml | head -1)
