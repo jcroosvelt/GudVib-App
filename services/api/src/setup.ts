@@ -2,6 +2,7 @@ import { ValidationPipe, VersioningType } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
 import { json } from 'express';
+import type { RequestHandler } from 'express';
 import helmet from 'helmet';
 import { ApiExceptionFilter } from './common/api-exception.filter.js';
 import { requestLog } from './common/request-log.middleware.js';
@@ -14,7 +15,8 @@ export function configureApp(app: NestExpressApplication): void {
   app.set('trust proxy', env.TRUST_PROXY_HOPS);
   app.disable('x-powered-by');
   app.use(requestLog);
-  app.use(helmet());
+  // Cast: some builders read helmet's CommonJS declarations and refuse the call.
+  app.use((helmet as unknown as () => RequestHandler)());
   if (env.SHARED_STATE) {
     const maintenance = app.get(MaintenanceService);
     app.use((_request: unknown, _response: unknown, next: () => void) => {

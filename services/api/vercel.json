@@ -1,40 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
+  "framework": "nestjs",
+  "regions": ["iad1"],
   "git": {
     "deploymentEnabled": {
       "claude/sweet-cori-nrtrmo": false
     }
   },
-  "installCommand": "true",
-  "buildCommand": "S=site; [ -d $S ] || S=../../$S; rm -rf public; cp -r $S public",
-  "outputDirectory": "public",
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Config-Probe", "value": "services-api" },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "no-referrer"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'none'; style-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests"
-        },
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-        }
-      ]
-    }
-  ]
+  "crons": [{ "path": "/v1/maintenance", "schedule": "23 4 * * *" }]
 }
