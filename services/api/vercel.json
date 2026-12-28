@@ -13,6 +13,7 @@
     {
       "source": "/(.*)",
       "headers": [
+        { "key": "X-Config-Probe", "value": "services-api" },
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
