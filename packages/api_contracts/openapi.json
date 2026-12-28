@@ -617,6 +617,76 @@
         ]
       }
     },
+    "/v1/me/backup": {
+      "get": {
+        "operationId": "BackupController_read_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Backup"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "backup"
+        ]
+      },
+      "put": {
+        "operationId": "BackupController_write_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutBackup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "backup"
+        ]
+      },
+      "delete": {
+        "operationId": "BackupController_remove_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "backup"
+        ]
+      }
+    },
     "/v1/me/device/keys": {
       "get": {
         "operationId": "KeysController_status_v1",
@@ -2281,6 +2351,34 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "Backup": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "payload",
+          "updatedAt"
+        ]
+      },
+      "PutBackup": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "payload"
         ]
       },
       "KeyStatus": {
