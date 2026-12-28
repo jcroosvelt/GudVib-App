@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import type pg from 'pg';
+import { PgThrottlerStorage } from './common/pg-throttler.storage.js';
+import { PG_POOL } from './database/pg-pool.token.js';
+import { MaintenanceController } from './modules/maintenance/maintenance.controller.js';
+import { MaintenanceService } from './modules/maintenance/maintenance.service.js';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
@@ -43,10 +48,15 @@ import { ProfileController } from './modules/profile/profile.controller.js';
   imports: [
     ConfigModule,
     DatabaseModule,
-    // In-memory counters: enough for one instance. See ADR 0004 before scaling out.
+    // In memory for one server, in the database for several. See ADR 0004.
     ThrottlerModule.forRootAsync({
-      inject: [ENV],
-      useFactory: (env: Env) => [{ ttl: 60_000, limit: env.RATE_LIMIT_PER_MINUTE }],
+      inject: [ENV, PG_POOL],
+      useFactory: (env: Env, pool: pg.Pool) => ({
+        throttlers: [{ ttl: 60_000, limit: env.RATE_LIMIT_PER_MINUTE }],
+        storage: env.SHARED_STATE
+          ? new PgThrottlerStorage(pool, env.AUTH_TOKEN_SECRET ?? env.DATABASE_URL)
+          : undefined,
+      }),
     }),
   ],
   controllers: [
@@ -66,6 +76,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     CallsController,
     MediaContentController,
     MediaController,
+    MaintenanceController,
   ],
   providers: [
     AccountDataService,
@@ -92,6 +103,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     CallsService,
     { provide: MEDIA_STORE, inject: [ENV], useFactory: mediaStore },
     MediaService,
+    MaintenanceService,
     AuthGuard,
   ],
 })

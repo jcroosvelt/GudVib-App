@@ -198,7 +198,7 @@ export class ChatsService {
       }
       return { epoch: current + 1 };
     });
-    recipients.forEach((id) => this.arrivals.wake(id));
+    await this.arrivals.wake(recipients);
     return result;
   }
 
@@ -221,12 +221,13 @@ export class ChatsService {
       );
       return devices;
     });
-    recipients.forEach((id) => this.arrivals.wake(id));
+    await this.arrivals.wake(recipients);
   }
 
   /** Answers as soon as there is news for the device, or after `seconds`. */
   async waitForNews(deviceId: string, seconds: number) {
     // Listening first: nothing can slip between the look and the wait.
+    await this.arrivals.ready();
     const { woken, cancel } = this.arrivals.listen(deviceId, seconds * 1000);
     try {
       if (await this.queued(deviceId)) return { waiting: true, typing: [], changed: [] };
@@ -254,12 +255,14 @@ export class ChatsService {
     );
     if (!rowCount) return;
     const { rows } = await this.pool.query<ChatDevice>(DEVICES, [chatId]);
-    for (const device of rows) {
-      // The identity starts with the account: its own devices are not told.
-      if (device.deviceId !== deviceId && !device.identity.startsWith(`${userId}:`)) {
-        this.arrivals.wake(device.deviceId, { typing: chatId });
-      }
-    }
+    // The identity starts with the account: its own devices are not told.
+    const others = rows.filter(
+      (d) => d.deviceId !== deviceId && !d.identity.startsWith(`${userId}:`),
+    );
+    await this.arrivals.wake(
+      others.map((d) => d.deviceId),
+      { typing: chatId },
+    );
   }
 
   private async queued(deviceId: string) {

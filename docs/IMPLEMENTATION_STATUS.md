@@ -370,3 +370,9 @@ Fait et rejoué à chaque envoi (CI) :
 Reste pour finir le lot : essais sur de vrais téléphones et avec de vrais testeurs,
 serveur hébergé, mesure de charge sur ce serveur, lecteur d’écran essayé à la main.
 La revue de sécurité indépendante reste à faire avant toute publication.
+
+## Serveur pour Vercel (28/12/2026) : CODE ADAPTÉ, NON DÉPLOYÉ
+
+Testé avec deux serveurs sur une base (`test/shared-state.e2e-spec.ts`). Reste à
+créer le projet Vercel et à vérifier sur place, en particulier que la validation des
+entrées refuse bien les requêtes piégées après la compilation de Vercel.

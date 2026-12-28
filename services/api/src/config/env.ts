@@ -26,6 +26,18 @@ const schema = z
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
     PURGE_INTERVAL_SECONDS: z.coerce.number().int().min(0).default(60),
     ENABLE_API_DOCS: flag,
+    /**
+     * Several servers, or one that sleeps between requests (Vercel): news, request
+     * counts and clean-up then go through the database. On by itself on Vercel.
+     */
+    SHARED_STATE: z.enum(['true', 'false']).optional(),
+    /** Lets the host's scheduler start the clean-up. */
+    CRON_SECRET: z
+      .string()
+      .min(16)
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
+    VERCEL: z.string().optional(),
     /** OAuth client IDs accepted as audience of Google ID tokens. Empty: sign-in is off. */
     GOOGLE_CLIENT_IDS: z
       .string()
@@ -75,6 +87,17 @@ const schema = z
           .filter(Boolean),
       )
       .pipe(z.array(z.enum(['meetings', 'calls']))),
+  })
+  .transform(({ VERCEL, SHARED_STATE, ...env }) => {
+    const shared = SHARED_STATE ? SHARED_STATE === 'true' : VERCEL === '1';
+    return {
+      ...env,
+      SHARED_STATE: shared,
+      // Neon: the direct address, the pooled one refuses the time limit and LISTEN.
+      DATABASE_URL: shared ? env.DATABASE_URL.replace('-pooler.', '.') : env.DATABASE_URL,
+      // No timer on a server that sleeps: see MaintenanceService.
+      PURGE_INTERVAL_SECONDS: shared ? 0 : env.PURGE_INTERVAL_SECONDS,
+    };
   })
   .refine(
     (env) =>

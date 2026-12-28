@@ -7,9 +7,10 @@ import { PurgeService } from './purge.service.js';
 function createPool(env: Env): pg.Pool {
   const pool = new pg.Pool({
     connectionString: env.DATABASE_URL,
-    max: 10,
+    // Several servers share the database's connections, and let it sleep.
+    max: env.SHARED_STATE ? 5 : 10,
     connectionTimeoutMillis: 5_000,
-    idleTimeoutMillis: 30_000,
+    idleTimeoutMillis: env.SHARED_STATE ? 5_000 : 30_000,
     statement_timeout: 10_000,
   });
   // Neon closes idle connections; without a listener this would crash the process.

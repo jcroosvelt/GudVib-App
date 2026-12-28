@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import { ApiExceptionFilter } from './common/api-exception.filter.js';
 import { requestLog } from './common/request-log.middleware.js';
 import { ENV, type Env } from './config/env.js';
+import { MaintenanceService } from './modules/maintenance/maintenance.service.js';
 
 /** HTTP hardening shared by the server and the end-to-end tests. */
 export function configureApp(app: NestExpressApplication): void {
@@ -14,6 +15,12 @@ export function configureApp(app: NestExpressApplication): void {
   app.disable('x-powered-by');
   app.use(requestLog);
   app.use(helmet());
+  if (env.SHARED_STATE) {
+    const maintenance = app.get(MaintenanceService);
+    app.use((_request: unknown, _response: unknown, next: () => void) => {
+      void maintenance.runIfDue().then(next);
+    });
+  }
   // Only messages (voice notes) and the sealed backup may be large. Parsed
   // first, so the general limit below does not apply to them.
   app.use(/^\/v1\/me\/backup$/, json({ limit: '1450kb' }));

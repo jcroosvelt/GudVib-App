@@ -177,7 +177,10 @@ export class GroupsService {
       `SELECT id FROM user_devices WHERE user_id = ANY($1) AND status <> 'revoked'`,
       [userIds],
     );
-    rows.forEach((row) => this.arrivals.wake(row.id, { changed: chatId }));
+    await this.arrivals.wake(
+      rows.map((row) => row.id),
+      { changed: chatId },
+    );
   }
 
   /** The owner can remove anyone else; an administrator, plain members. */
@@ -212,7 +215,7 @@ export class GroupsService {
       await this.record(db, chatId, userId, target.userId, 'member_removed');
       return gone;
     });
-    devices.forEach((id) => this.arrivals.wake(id));
+    await this.arrivals.wake(devices);
     return this.chats.read(userId, chatId);
   }
 
