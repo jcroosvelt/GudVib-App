@@ -327,3 +327,9 @@ Aide.
 - Test : toutes les pages tiennent sur un petit écran avec texte agrandi (4 langues).
 - Reste : vérifier le site publié (HTTPS, en-têtes, poids), limite de stockage par compte, boutons « bientôt » des fonctions non faites.
 
+
+## Site public (28/12/2026)
+
+À la demande du propriétaire, le site (`site/`) est en HTML et CSS seuls, sans Flutter
+ni script : accueil, politique de confidentialité, page 404. Flutter ne sert plus qu’à
+l’application ; sa version Web n’est plus publiée.
