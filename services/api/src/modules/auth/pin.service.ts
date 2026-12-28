@@ -52,6 +52,13 @@ export class PinService {
     await this.log(userId, 'pin.set');
   }
 
+  /** For what cannot be undone: the code, when the account has one. */
+  async confirm(userId: string, pin?: string): Promise<void> {
+    if (!(await this.has(userId))) return;
+    if (!pin) throw refused('pin_required');
+    await this.verify(userId, pin);
+  }
+
   /**
    * Gate of a sign-in from a new installation. `forgot` starts, or honours, the
    * delayed removal of a forgotten code.

@@ -2726,6 +2726,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un appareil {platform} vient de se connecter à votre compte. Si ce n’est pas vous, déconnectez-le.'**
   String newDeviceText(String platform);
+
+  /// No description provided for @myData.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes données'**
+  String get myData;
+
+  /// No description provided for @myDataSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les télécharger ou supprimer mon compte'**
+  String get myDataSubtitle;
+
+  /// No description provided for @myDataKept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que le serveur conserve'**
+  String get myDataKept;
+
+  /// No description provided for @myDataAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre pseudo, votre nom, vos réglages et les groupes dont vous êtes membre.'**
+  String get myDataAccount;
+
+  /// No description provided for @myDataDevices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos appareils connectés et leurs clés publiques.'**
+  String get myDataDevices;
+
+  /// No description provided for @myDataDurations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages non remis et fichiers : 30 jours au plus. Appels : 30 jours. Activité de sécurité : 90 jours.'**
+  String get myDataDurations;
+
+  /// No description provided for @myDataSealed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le contenu de vos messages est chiffré : le serveur ne peut pas le lire.'**
+  String get myDataSealed;
+
+  /// No description provided for @myDataDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger mes données'**
+  String get myDataDownload;
+
+  /// No description provided for @myDataSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier enregistré.'**
+  String get myDataSaved;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suppression est immédiate et définitive : profil, appareils, sauvegarde, fichiers envoyés et discussions à deux sont effacés du serveur, et cet appareil est vidé. Ce que vos contacts ont déjà reçu reste sur leurs appareils.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour confirmer, écrivez votre pseudo : {name}'**
+  String deleteAccountType(String name);
+
+  /// No description provided for @deleteAccountPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code à 4 chiffres'**
+  String get deleteAccountPin;
+
+  /// No description provided for @deleteForGood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer définitivement'**
+  String get deleteForGood;
 }
 
 class _AppLocalizationsDelegate

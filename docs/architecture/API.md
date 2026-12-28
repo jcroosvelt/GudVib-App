@@ -11,6 +11,8 @@ Interface Swagger sur `/docs` quand `ENABLE_API_DOCS=true`.
 | `GET /v1/health/ready` | Base joignable et migrée (sinon 503) | aucune |
 | `GET /v1/meta/compatibility?platform=&version=` | Version cliente prise en charge ? | globale |
 | `GET`, `PUT`, `DELETE /v1/me/backup` | Copie chiffrée de l’historique (1 Mio), illisible par le serveur | 20/min |
+| `GET /v1/me/export` | Copie des données du compte, sans secret | 3/min |
+| `POST /v1/me/delete` | Suppression définitive du compte (pseudo et code) | 5/min |
 
 Aucune route d'authentification, de profil ou de messagerie n'existe encore, et il n'y a
 pas encore de WebSocket.

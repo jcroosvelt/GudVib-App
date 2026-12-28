@@ -1444,4 +1444,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String newDeviceText(String platform) {
     return 'A $platform device just signed in to your account. If it was not you, disconnect it.';
   }
+
+  @override
+  String get myData => 'My data';
+
+  @override
+  String get myDataSubtitle => 'Download them or delete my account';
+
+  @override
+  String get myDataKept => 'What the server keeps';
+
+  @override
+  String get myDataAccount =>
+      'Your username, name, settings and the groups you belong to.';
+
+  @override
+  String get myDataDevices => 'Your signed-in devices and their public keys.';
+
+  @override
+  String get myDataDurations =>
+      'Undelivered messages and files: 30 days at most. Calls: 30 days. Security activity: 90 days.';
+
+  @override
+  String get myDataSealed =>
+      'Your messages are encrypted: the server cannot read them.';
+
+  @override
+  String get myDataDownload => 'Download my data';
+
+  @override
+  String get myDataSaved => 'File saved.';
+
+  @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountWarning =>
+      'Deletion is immediate and final: profile, devices, backup, sent files and one-to-one chats are erased from the server, and this device is emptied. What your contacts already received stays on their devices.';
+
+  @override
+  String deleteAccountType(String name) {
+    return 'To confirm, type your username: $name';
+  }
+
+  @override
+  String get deleteAccountPin => '4-digit code';
+
+  @override
+  String get deleteForGood => 'Delete for good';
 }

@@ -458,5 +458,26 @@
         "type": "String"
       }
     }
+  },
+  "myData": "Os meus dados",
+  "myDataSubtitle": "Transferi-los ou eliminar a minha conta",
+  "myDataKept": "O que o servidor guarda",
+  "myDataAccount": "O seu nome de utilizador, nome, definições e grupos.",
+  "myDataDevices": "Os seus dispositivos ligados e as chaves públicas.",
+  "myDataDurations": "Mensagens não entregues e ficheiros: 30 dias no máximo. Chamadas: 30 dias. Atividade de segurança: 90 dias.",
+  "myDataSealed": "As suas mensagens são cifradas: o servidor não as pode ler.",
+  "myDataDownload": "Transferir os meus dados",
+  "myDataSaved": "Ficheiro guardado.",
+  "deleteAccount": "Eliminar a minha conta",
+  "deleteAccountWarning": "A eliminação é imediata e definitiva: perfil, dispositivos, cópia de segurança, ficheiros enviados e conversas a dois são apagados do servidor, e este dispositivo é esvaziado. O que os contactos já receberam fica nos dispositivos deles.",
+  "deleteAccountType": "Para confirmar, escreva o seu nome de utilizador: {name}",
+  "deleteAccountPin": "Código de 4 dígitos",
+  "deleteForGood": "Eliminar definitivamente",
+  "@deleteAccountType": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

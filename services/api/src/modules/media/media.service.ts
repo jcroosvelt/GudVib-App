@@ -142,6 +142,18 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
     await this.forget(id);
   }
 
+  /** Every file this account sent, before the account goes. */
+  async eraseOf(userId: string): Promise<void> {
+    const { rows } = await this.pool.query<{ object_key: string }>(
+      'SELECT object_key FROM attachment_uploads WHERE user_id = $1',
+      [userId],
+    );
+    for (const { object_key: key } of rows) {
+      await this.store?.remove(key);
+      await this.forget(key);
+    }
+  }
+
   /** Erases the files whose time is over, then their trace. */
   async sweep(): Promise<number> {
     const { rows } = await this.pool.query<{ object_key: string }>(

@@ -26,4 +26,7 @@ pour les lignes à échéance. Aucune donnée d'utilisateur réel n'est encore c
 - Sauvegardes : la restauration à un instant donné de Neon conserve des données
   supprimées pendant sa fenêtre ; à documenter dans la politique publique.
 - Exécuter la purge aussi depuis une tâche planifiée si l'API peut être mise en veille.
-- Page de transparence, export et suppression de compte : Lot 10.
+- Suppression de compte (Lot 10) : immédiate. Restent une coquille sans donnée
+  personnelle (identifiant aléatoire) dans les groupes quittés, le pseudo réservé
+  30 jours et la trace de la suppression (90 jours).
+- Une archive chiffrée ou un fichier déjà reçu par un contact reste sur son appareil.

@@ -138,6 +138,13 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                     value: privacy.enabled(key),
                     onChanged: (value) => _set(key, value),
                   ),
+                ListTile(
+                  leading: const Icon(Icons.folder_shared_outlined),
+                  title: Text(l10n.myData),
+                  subtitle: Text(l10n.myDataSubtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(Routes.myData),
+                ),
                 const Divider(),
                 SectionTitle(l10n.tabGroups),
                 Padding(

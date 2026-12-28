@@ -32,3 +32,10 @@ class _Files implements BlobStore {
     if (await file.exists()) await file.delete();
   }
 }
+
+/// Erases every file kept by [rawBlobs].
+Future<void> wipeRawBlobs() async {
+  final root = await getApplicationSupportDirectory();
+  final folder = Directory('${root.path}/blobs');
+  if (await folder.exists()) await folder.delete(recursive: true);
+}

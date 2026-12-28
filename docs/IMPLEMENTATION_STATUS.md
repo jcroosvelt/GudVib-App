@@ -221,7 +221,8 @@ sont comptées et peuvent être effacées depuis la page Stockage.
 |---|---|---|
 | 8 Appels | Appels à deux et réunions chiffrés codés (voir ci-dessus) | Compte LiveKit, serveur en ligne |
 | 9 Multi-appareils | Codé (ci-dessous) | Serveur en ligne, essai réel |
-| 10 à 12 | Vie privée, bêta, release | Lots précédents |
+| 10 Vie privée | Codé (ci-dessous) | Serveur en ligne, essai réel |
+| 11 et 12 | Bêta, release | Lots précédents |
 
 ## Lot 9 — Multi-appareils : CODÉ ET TESTÉ EN LOCAL
 
@@ -333,3 +334,15 @@ Aide.
 À la demande du propriétaire, le site (`site/`) est en HTML et CSS seuls, sans Flutter
 ni script : accueil, politique de confidentialité, page 404. Flutter ne sert plus qu’à
 l’application ; sa version Web n’est plus publiée.
+
+## Lot 10 — Vie privée : CODÉ ET TESTÉ EN LOCAL
+
+« Mes données » (dans Confidentialité) : ce que le serveur conserve, téléchargement
+des données du compte en JSON (`GET /v1/me/export`), suppression définitive
+(`POST /v1/me/delete`, pseudo retapé et code à 4 chiffres s’il existe) qui efface le
+compte, ses fichiers et ses discussions à deux, quitte les groupes et vide l’appareil.
+Déjà en place : durées de conservation appliquées par la purge, journaux sans
+contenu, adresse IP ni jeton.
+
+Limites : pas de suppression automatique des comptes inactifs ; les sauvegardes de la
+base Neon gardent un temps les données effacées ; jamais essayé sur un téléphone.

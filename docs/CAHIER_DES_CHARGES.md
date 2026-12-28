@@ -5,14 +5,14 @@ les points cités.
 
 ## Onglet « Groupes et canaux » (ajouté le 28/12/2026)
 
-L’onglet « Groupes » réunit les groupes et les canaux **sous un seul nom**. Nom
-proposé : **Communautés** (à confirmer ; autres choix : Espaces, Cercles). Les quatre
-onglets deviennent : Discussions, Communautés, Statuts, Appels.
+L’onglet « Groupes » réunit les groupes et les canaux **sous un seul nom**, à choisir.
+« Communautés » a été refusé (28/12/2026). Propositions : Espaces, Cercles, Salons,
+Tribus.
 
 ## Canaux (ajouté le 28/12/2026)
 
 Demande : réunir les canaux de Telegram et les chaînes de WhatsApp. **Pas encore
-codé.** « Demandé » vient du propriétaire ; « proposé » reste à valider.
+codé.** Fonctions demandées et propositions validées le 28/12/2026.
 
 ### Demandé
 - Abonnés sans limite.
@@ -20,7 +20,7 @@ codé.** « Demandé » vient du propriétaire ; « proposé » reste à valider
 - Réactions.
 - Commentaires possibles, comme sur Telegram.
 
-### Proposé
+### Propositions validées
 | Fonction | Détail |
 |---|---|
 | Canal public | Lien et identifiant unique `@nom`, visible dans la recherche et un annuaire |

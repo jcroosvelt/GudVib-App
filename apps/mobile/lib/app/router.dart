@@ -6,6 +6,7 @@ import '../core/widgets/wallpaper.dart';
 import '../demo/demo_data.dart';
 import '../demo/demo_mode.dart';
 import '../features/account/devices_screen.dart';
+import '../features/account/my_data_screen.dart';
 import '../features/account/new_device_watch.dart';
 import '../features/backup/backup_screen.dart';
 import '../features/account/edit_profile_screen.dart';
@@ -52,6 +53,7 @@ abstract final class Routes {
   static const people = '/people';
   static const devices = '/devices';
   static const backup = '/backup';
+  static const myData = '/my-data';
   static const security = '/security';
   static const storage = '/storage';
   static const statusAudience = '/status-audience';
@@ -201,6 +203,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.devices,
         builder: (context, state) => const DevicesScreen(),
+      ),
+      GoRoute(
+        path: Routes.myData,
+        builder: (context, state) => const MyDataScreen(),
       ),
       GoRoute(
         path: Routes.backup,

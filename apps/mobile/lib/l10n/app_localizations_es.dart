@@ -1458,4 +1458,53 @@ class AppLocalizationsEs extends AppLocalizations {
   String newDeviceText(String platform) {
     return 'Un dispositivo $platform acaba de conectarse a su cuenta. Si no ha sido usted, desconéctelo.';
   }
+
+  @override
+  String get myData => 'Mis datos';
+
+  @override
+  String get myDataSubtitle => 'Descargarlos o eliminar mi cuenta';
+
+  @override
+  String get myDataKept => 'Lo que guarda el servidor';
+
+  @override
+  String get myDataAccount =>
+      'Su usuario, nombre, ajustes y los grupos a los que pertenece.';
+
+  @override
+  String get myDataDevices =>
+      'Sus dispositivos conectados y sus claves públicas.';
+
+  @override
+  String get myDataDurations =>
+      'Mensajes no entregados y archivos: 30 días como máximo. Llamadas: 30 días. Actividad de seguridad: 90 días.';
+
+  @override
+  String get myDataSealed =>
+      'Sus mensajes están cifrados: el servidor no puede leerlos.';
+
+  @override
+  String get myDataDownload => 'Descargar mis datos';
+
+  @override
+  String get myDataSaved => 'Archivo guardado.';
+
+  @override
+  String get deleteAccount => 'Eliminar mi cuenta';
+
+  @override
+  String get deleteAccountWarning =>
+      'La eliminación es inmediata y definitiva: perfil, dispositivos, copia de seguridad, archivos enviados y chats individuales se borran del servidor, y este dispositivo se vacía. Lo que sus contactos ya recibieron permanece en sus dispositivos.';
+
+  @override
+  String deleteAccountType(String name) {
+    return 'Para confirmar, escriba su usuario: $name';
+  }
+
+  @override
+  String get deleteAccountPin => 'Código de 4 cifras';
+
+  @override
+  String get deleteForGood => 'Eliminar definitivamente';
 }

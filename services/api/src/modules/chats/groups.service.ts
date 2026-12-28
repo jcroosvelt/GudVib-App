@@ -282,6 +282,29 @@ export class GroupsService {
     });
   }
 
+  /** Leaves every group and tells those who stay; a group left empty is removed. */
+  async leaveAll(userId: string): Promise<void> {
+    const { rows } = await this.pool.query<{ id: string }>(
+      `SELECT c.id FROM chat_members m JOIN chats c ON c.id = m.chat_id
+        WHERE m.user_id = $1 AND m.left_at IS NULL AND c.kind = 'group'`,
+      [userId],
+    );
+    for (const { id } of rows) {
+      await this.leave(userId, id);
+      const stay = await this.pool.query<{ user_id: string }>(
+        'SELECT user_id FROM chat_members WHERE chat_id = $1 AND left_at IS NULL',
+        [id],
+      );
+      if (!stay.rowCount) await this.pool.query('DELETE FROM chats WHERE id = $1', [id]);
+      else {
+        await this.signal(
+          stay.rows.map((row) => row.user_id),
+          id,
+        );
+      }
+    }
+  }
+
   /** Marks the member gone and forgets what was still waiting for them. */
   private async drop(db: pg.PoolClient, chatId: string, userId: string): Promise<string[]> {
     const { rows } = await db.query<{ id: string }>(

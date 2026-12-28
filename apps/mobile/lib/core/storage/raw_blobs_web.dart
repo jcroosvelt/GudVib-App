@@ -34,3 +34,16 @@ class _Indexed implements BlobStore {
   Future<void> delete(String key) async =>
       (await _store(idbModeReadWrite)).delete(key);
 }
+
+/// Erases everything kept by [rawBlobs].
+Future<void> wipeRawBlobs() async {
+  final database = await idbFactoryBrowser.open(
+    'gudvib',
+    version: 1,
+    onUpgradeNeeded: (event) => event.database.createObjectStore(_name),
+  );
+  await database
+      .transaction(_name, idbModeReadWrite)
+      .objectStore(_name)
+      .clear();
+}

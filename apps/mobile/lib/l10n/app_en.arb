@@ -570,5 +570,26 @@
         "type": "String"
       }
     }
+  },
+  "myData": "My data",
+  "myDataSubtitle": "Download them or delete my account",
+  "myDataKept": "What the server keeps",
+  "myDataAccount": "Your username, name, settings and the groups you belong to.",
+  "myDataDevices": "Your signed-in devices and their public keys.",
+  "myDataDurations": "Undelivered messages and files: 30 days at most. Calls: 30 days. Security activity: 90 days.",
+  "myDataSealed": "Your messages are encrypted: the server cannot read them.",
+  "myDataDownload": "Download my data",
+  "myDataSaved": "File saved.",
+  "deleteAccount": "Delete my account",
+  "deleteAccountWarning": "Deletion is immediate and final: profile, devices, backup, sent files and one-to-one chats are erased from the server, and this device is emptied. What your contacts already received stays on their devices.",
+  "deleteAccountType": "To confirm, type your username: {name}",
+  "deleteAccountPin": "4-digit code",
+  "deleteForGood": "Delete for good",
+  "@deleteAccountType": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -1452,4 +1452,53 @@ class AppLocalizationsPt extends AppLocalizations {
   String newDeviceText(String platform) {
     return 'Um dispositivo $platform acabou de se ligar à sua conta. Se não foi você, desligue-o.';
   }
+
+  @override
+  String get myData => 'Os meus dados';
+
+  @override
+  String get myDataSubtitle => 'Transferi-los ou eliminar a minha conta';
+
+  @override
+  String get myDataKept => 'O que o servidor guarda';
+
+  @override
+  String get myDataAccount =>
+      'O seu nome de utilizador, nome, definições e grupos.';
+
+  @override
+  String get myDataDevices =>
+      'Os seus dispositivos ligados e as chaves públicas.';
+
+  @override
+  String get myDataDurations =>
+      'Mensagens não entregues e ficheiros: 30 dias no máximo. Chamadas: 30 dias. Atividade de segurança: 90 dias.';
+
+  @override
+  String get myDataSealed =>
+      'As suas mensagens são cifradas: o servidor não as pode ler.';
+
+  @override
+  String get myDataDownload => 'Transferir os meus dados';
+
+  @override
+  String get myDataSaved => 'Ficheiro guardado.';
+
+  @override
+  String get deleteAccount => 'Eliminar a minha conta';
+
+  @override
+  String get deleteAccountWarning =>
+      'A eliminação é imediata e definitiva: perfil, dispositivos, cópia de segurança, ficheiros enviados e conversas a dois são apagados do servidor, e este dispositivo é esvaziado. O que os contactos já receberam fica nos dispositivos deles.';
+
+  @override
+  String deleteAccountType(String name) {
+    return 'Para confirmar, escreva o seu nome de utilizador: $name';
+  }
+
+  @override
+  String get deleteAccountPin => 'Código de 4 dígitos';
+
+  @override
+  String get deleteForGood => 'Eliminar definitivamente';
 }

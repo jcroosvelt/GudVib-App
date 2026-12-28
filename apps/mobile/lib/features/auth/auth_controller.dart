@@ -1,4 +1,8 @@
 import 'package:flutter/foundation.dart';
+
+import '../../core/storage/wipe_device.dart';
+import '../lock/app_lock.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/crypto/crypto_engine.dart';
@@ -193,6 +197,13 @@ class AuthController extends Notifier<AuthState> {
             bio: bio,
           ),
     );
+  }
+
+  /// The account is gone from the server: this device forgets it too.
+  Future<void> accountDeleted() async {
+    await signOut();
+    if (!ref.read(demoModeProvider)) await wipeDevice();
+    await ref.read(lockProvider.notifier).remove();
   }
 
   Future<void> signOut() async {

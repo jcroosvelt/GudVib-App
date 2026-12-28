@@ -619,5 +619,26 @@
         "type": "String"
       }
     }
+  },
+  "myData": "Mes données",
+  "myDataSubtitle": "Les télécharger ou supprimer mon compte",
+  "myDataKept": "Ce que le serveur conserve",
+  "myDataAccount": "Votre pseudo, votre nom, vos réglages et les groupes dont vous êtes membre.",
+  "myDataDevices": "Vos appareils connectés et leurs clés publiques.",
+  "myDataDurations": "Messages non remis et fichiers : 30 jours au plus. Appels : 30 jours. Activité de sécurité : 90 jours.",
+  "myDataSealed": "Le contenu de vos messages est chiffré : le serveur ne peut pas le lire.",
+  "myDataDownload": "Télécharger mes données",
+  "myDataSaved": "Fichier enregistré.",
+  "deleteAccount": "Supprimer mon compte",
+  "deleteAccountWarning": "La suppression est immédiate et définitive : profil, appareils, sauvegarde, fichiers envoyés et discussions à deux sont effacés du serveur, et cet appareil est vidé. Ce que vos contacts ont déjà reçu reste sur leurs appareils.",
+  "deleteAccountType": "Pour confirmer, écrivez votre pseudo : {name}",
+  "deleteAccountPin": "Code à 4 chiffres",
+  "deleteForGood": "Supprimer définitivement",
+  "@deleteAccountType": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

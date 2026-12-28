@@ -458,5 +458,26 @@
         "type": "String"
       }
     }
+  },
+  "myData": "Mis datos",
+  "myDataSubtitle": "Descargarlos o eliminar mi cuenta",
+  "myDataKept": "Lo que guarda el servidor",
+  "myDataAccount": "Su usuario, nombre, ajustes y los grupos a los que pertenece.",
+  "myDataDevices": "Sus dispositivos conectados y sus claves públicas.",
+  "myDataDurations": "Mensajes no entregados y archivos: 30 días como máximo. Llamadas: 30 días. Actividad de seguridad: 90 días.",
+  "myDataSealed": "Sus mensajes están cifrados: el servidor no puede leerlos.",
+  "myDataDownload": "Descargar mis datos",
+  "myDataSaved": "Archivo guardado.",
+  "deleteAccount": "Eliminar mi cuenta",
+  "deleteAccountWarning": "La eliminación es inmediata y definitiva: perfil, dispositivos, copia de seguridad, archivos enviados y chats individuales se borran del servidor, y este dispositivo se vacía. Lo que sus contactos ya recibieron permanece en sus dispositivos.",
+  "deleteAccountType": "Para confirmar, escriba su usuario: {name}",
+  "deleteAccountPin": "Código de 4 cifras",
+  "deleteForGood": "Eliminar definitivamente",
+  "@deleteAccountType": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

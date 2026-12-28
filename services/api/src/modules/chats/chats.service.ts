@@ -91,11 +91,11 @@ export class ChatsService {
   async read(userId: string, chatId: string): Promise<Chat> {
     await this.member(this.pool, userId, chatId);
     const { rows } = await this.pool.query<Member & { left: boolean; kind: 'direct' | 'group' }>(
-      `SELECT c.kind, m.role, m.left_at IS NOT NULL AS left, p.user_id AS "userId",
+      `SELECT c.kind, m.role, m.left_at IS NOT NULL AS left, m.user_id AS "userId",
               p.username_normalized AS username, p.display_name AS "displayName"
          FROM chats c
          JOIN chat_members m ON m.chat_id = c.id
-         JOIN user_profiles p ON p.user_id = m.user_id
+         LEFT JOIN user_profiles p ON p.user_id = m.user_id
         WHERE c.id = $1
         ORDER BY m.joined_at, p.username_normalized`,
       [chatId],

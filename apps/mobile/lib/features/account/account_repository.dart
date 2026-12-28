@@ -140,6 +140,12 @@ abstract interface class AccountRepository {
   Future<void> revokeOtherDevices();
 
   Future<List<SecurityEvent>> securityEvents();
+
+  /// Everything the server holds about the account.
+  Future<Map<String, Object?>> exportData();
+
+  /// For good. Throws [AuthFailure] when the name or the code is refused.
+  Future<void> deleteAccount({required String username, String? pin});
 }
 
 class RemoteAccountRepository implements AccountRepository {
@@ -148,6 +154,21 @@ class RemoteAccountRepository implements AccountRepository {
   final RemoteAuthRepository _session;
 
   ApiClient get _api => _session.client;
+
+  @override
+  Future<Map<String, Object?>> exportData() =>
+      _session.authorised((token) => _api.getJson('me/export', token: token));
+
+  @override
+  Future<void> deleteAccount({required String username, String? pin}) async {
+    await _session.authorised(
+      (token) => _api.postJson(
+        'me/delete',
+        token: token,
+        body: {'username': username, 'pin': ?pin},
+      ),
+    );
+  }
 
   @override
   Future<Account> updateProfile({
@@ -326,6 +347,15 @@ class DemoAccountRepository implements AccountRepository {
   @override
   Future<void> revokeOtherDevices() async =>
       _devices.removeWhere((d) => !d.current);
+
+  @override
+  Future<Map<String, Object?>> exportData() async => {
+    'createdAt': DateTime.now().toUtc().toIso8601String(),
+    'data': {'mode': 'demo'},
+  };
+
+  @override
+  Future<void> deleteAccount({required String username, String? pin}) async {}
 
   @override
   Future<List<SecurityEvent>> securityEvents() async => [

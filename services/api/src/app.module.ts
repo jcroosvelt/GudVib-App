@@ -5,6 +5,8 @@ import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
 import { CallsController } from './modules/calls/calls.controller.js';
 import { CallsService } from './modules/calls/calls.service.js';
+import { AccountDataController } from './modules/account-data/account-data.controller.js';
+import { AccountDataService } from './modules/account-data/account-data.service.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './modules/health/health.controller.js';
 import { AccountController } from './modules/auth/account.controller.js';
@@ -52,6 +54,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     MetaController,
     AuthController,
     AccountController,
+    AccountDataController,
     ProfileController,
     DevicesController,
     BackupController,
@@ -65,6 +68,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     MediaController,
   ],
   providers: [
+    AccountDataService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     {
       provide: GOOGLE_VERIFIER,
