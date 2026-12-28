@@ -5,89 +5,92 @@ const flag = z
   .default('false')
   .transform((value) => value === 'true');
 
-const schema = z
-  .object({
-    NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
-    PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-    /** Comma-separated list of exact browser origins. Empty: no cross-origin access. */
-    CORS_ORIGINS: z
-      .string()
-      .default('')
-      .transform((value) =>
-        value
-          .split(',')
-          .map((origin) => origin.trim())
-          .filter(Boolean),
-      )
-      .refine((origins) => !origins.includes('*'), 'wildcard origins are not allowed'),
-    /** Number of reverse proxies in front of the API (used for rate limiting). */
-    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
-    RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
-    PURGE_INTERVAL_SECONDS: z.coerce.number().int().min(0).default(60),
-    ENABLE_API_DOCS: flag,
-    /**
-     * Several servers, or one that sleeps between requests (Vercel): news, request
-     * counts and clean-up then go through the database. On by itself on Vercel.
-     */
-    SHARED_STATE: z.enum(['true', 'false']).optional(),
-    /** Lets the host's scheduler start the clean-up. */
-    CRON_SECRET: z
-      .string()
-      .min(16)
-      .optional()
-      .or(z.literal('').transform(() => undefined)),
-    VERCEL: z.string().optional(),
-    /** OAuth client IDs accepted as audience of Google ID tokens. Empty: sign-in is off. */
-    GOOGLE_CLIENT_IDS: z
-      .string()
-      .default('')
-      .transform((value) =>
-        value
-          .split(',')
-          .map((id) => id.trim())
-          .filter(Boolean),
-      ),
-    /** Signs access tokens. Absent: sign-in is off. */
-    AUTH_TOKEN_SECRET: z
-      .string()
-      .min(32)
-      .optional()
-      .or(z.literal('').transform(() => undefined)),
-    /** Secret part of the two-factor code hashes. Absent: codes are off. */
-    PIN_PEPPER: z
-      .string()
-      .min(32)
-      .optional()
-      .or(z.literal('').transform(() => undefined)),
-    /** Media server of the meetings (LiveKit). Any of the three absent: meetings are off. */
-    LIVEKIT_URL: z
-      .url({ protocol: /^wss?$/ })
-      .optional()
-      .or(z.literal('').transform(() => undefined)),
-    LIVEKIT_API_KEY: z.string().optional(),
-    LIVEKIT_API_SECRET: z.string().optional(),
-    /** Where encrypted files go. `local` is a folder, for development and tests. */
-    MEDIA_STORE: z.enum(['off', 'local', 'r2']).default('off'),
-    MEDIA_DIR: z.string().default('.media'),
-    /** Largest file accepted, before encryption. 100 MB without Premium. */
-    MEDIA_MAX_BYTES: z.coerce.number().int().positive().max(262_144_000).default(104_857_600),
-    R2_ACCOUNT_ID: z.string().optional(),
-    R2_ACCESS_KEY_ID: z.string().optional(),
-    R2_SECRET_ACCESS_KEY: z.string().optional(),
-    R2_BUCKET: z.string().optional(),
-    /** Communication modules switched on, comma separated. None by default. */
-    COMMUNICATION_MODULES: z
-      .string()
-      .default('')
-      .transform((value) =>
-        value
-          .split(',')
-          .map((name) => name.trim())
-          .filter(Boolean),
-      )
-      .pipe(z.array(z.enum(['meetings', 'calls']))),
-  })
+const settings = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  /** Comma-separated list of exact browser origins. Empty: no cross-origin access. */
+  CORS_ORIGINS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    )
+    .refine((origins) => !origins.includes('*'), 'wildcard origins are not allowed'),
+  /** Number of reverse proxies in front of the API (used for rate limiting). */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
+  PURGE_INTERVAL_SECONDS: z.coerce.number().int().min(0).default(60),
+  ENABLE_API_DOCS: flag,
+  /**
+   * Several servers, or one that sleeps between requests (Vercel): news, request
+   * counts and clean-up then go through the database. On by itself on Vercel.
+   */
+  SHARED_STATE: z.enum(['true', 'false']).optional(),
+  /** Lets the host's scheduler start the clean-up. */
+  CRON_SECRET: z
+    .string()
+    .min(16)
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
+  VERCEL: z.string().optional(),
+  /** OAuth client IDs accepted as audience of Google ID tokens. Empty: sign-in is off. */
+  GOOGLE_CLIENT_IDS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean),
+    ),
+  /** Signs access tokens. Absent: sign-in is off. */
+  AUTH_TOKEN_SECRET: z
+    .string()
+    .min(32)
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
+  /** Secret part of the two-factor code hashes. Absent: codes are off. */
+  PIN_PEPPER: z
+    .string()
+    .min(32)
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
+  /** Media server of the meetings (LiveKit). Any of the three absent: meetings are off. */
+  LIVEKIT_URL: z
+    .url({ protocol: /^wss?$/ })
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
+  LIVEKIT_API_KEY: z.string().optional(),
+  LIVEKIT_API_SECRET: z.string().optional(),
+  /** Where encrypted files go. `local` is a folder, for development and tests. */
+  MEDIA_STORE: z.enum(['off', 'local', 'r2']).default('off'),
+  MEDIA_DIR: z.string().default('.media'),
+  /** Largest file accepted, before encryption. 100 MB without Premium. */
+  MEDIA_MAX_BYTES: z.coerce.number().int().positive().max(262_144_000).default(104_857_600),
+  R2_ACCOUNT_ID: z.string().optional(),
+  R2_ACCESS_KEY_ID: z.string().optional(),
+  R2_SECRET_ACCESS_KEY: z.string().optional(),
+  R2_BUCKET: z.string().optional(),
+  /** Communication modules switched on, comma separated. None by default. */
+  COMMUNICATION_MODULES: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.enum(['meetings', 'calls']))),
+});
+
+const KNOWN = settings.shape;
+
+const schema = settings
   .transform(({ VERCEL, SHARED_STATE, ...env }) => {
     const shared = SHARED_STATE ? SHARED_STATE === 'true' : VERCEL === '1';
     return {
@@ -132,9 +135,25 @@ export type Env = z.infer<typeof schema>;
 
 export const ENV = Symbol('ENV');
 
+/**
+ * Forgives what is often pasted along with a value in a host's form: spaces,
+ * line ends, quotes, `NAME=`, and the `psql` command around a database address.
+ */
+function tidy(source: Record<string, string | undefined>) {
+  return Object.fromEntries(
+    Object.entries(source).map(([name, raw]) => {
+      if (raw === undefined || !(name in KNOWN)) return [name, raw];
+      let value = raw.trim();
+      if (value.startsWith(`${name}=`)) value = value.slice(name.length + 1);
+      if (name === 'DATABASE_URL') value = value.replace(/^psql\s+/, '');
+      return [name, value.replace(/^(['"])(.*)\1$/s, '$2').trim()];
+    }),
+  );
+}
+
 /** Fails fast on bad configuration. Never echoes the offending values. */
 export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
-  const result = schema.safeParse(source);
+  const result = schema.safeParse(tidy(source));
   if (result.success) return result.data;
   const problems = result.error.issues
     .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
