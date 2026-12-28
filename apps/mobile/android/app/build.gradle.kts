@@ -28,6 +28,14 @@ android {
         versionName = flutter.versionName
     }
 
+    // Compressed native code: one APK carries three processors, so the download
+    // matters more than the space taken once installed.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     // Release signing is set up with CI secrets (Lot 12). Never sign a release
     // with the debug key.
 }
