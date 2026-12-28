@@ -15,10 +15,13 @@ try {
   problem = (error as Error).message;
 }
 
-if (problem) {
-  console.error(problem);
-  serveSetupRequired(problem, Number(process.env.PORT) || 3000);
-} else {
+// No `await` outside a function: a host may load this file with require().
+async function bootstrap() {
+  if (problem) {
+    console.error(problem);
+    serveSetupRequired(problem, Number(process.env.PORT) || 3000);
+    return;
+  }
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
     logger: new ConsoleLogger({ json: true }),
@@ -28,3 +31,5 @@ if (problem) {
   if (env.ENABLE_API_DOCS) SwaggerModule.setup('docs', app, buildOpenApi(app));
   await app.listen(env.PORT);
 }
+
+void bootstrap();
