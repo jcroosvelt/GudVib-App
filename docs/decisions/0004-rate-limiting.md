@@ -12,3 +12,7 @@ Vercel), les compteurs passent par la table `rate_limit_counters` (empreinte à 
 jamais d’adresse), les nouvelles entre serveurs par `LISTEN/NOTIFY` de PostgreSQL, et
 l’effacement des données expirées par les requêtes (au plus une fois par heure) et
 par `GET /v1/maintenance` (tâche quotidienne, `CRON_SECRET`).
+
+**Mise à jour (28/12/2026, déploiement).** La bibliothèque `@nestjs/throttler` est en
+CommonJS et Vercel ne pouvait pas la charger. Elle est remplacée par
+`src/common/rate-limit.ts` : mêmes limites, par adresse et par route.

@@ -371,8 +371,9 @@ Reste pour finir le lot : essais sur de vrais téléphones et avec de vrais test
 serveur hébergé, mesure de charge sur ce serveur, lecteur d’écran essayé à la main.
 La revue de sécurité indépendante reste à faire avant toute publication.
 
-## Serveur pour Vercel (28/12/2026) : CODE ADAPTÉ, NON DÉPLOYÉ
+## Serveur sur Vercel (28/12/2026) : EN LIGNE, CONNEXION NON CONFIGURÉE
 
-Testé avec deux serveurs sur une base (`test/shared-state.e2e-spec.ts`). Reste à
-créer le projet Vercel et à vérifier sur place, en particulier que la validation des
-entrées refuse bien les requêtes piégées après la compilation de Vercel.
+`https://gud-vib-app.vercel.app` (Root Directory `services/api`). Vérifié sur place :
+base joignable (`/v1/health/ready`), routes protégées refusées (401), requête mal
+formée refusée (400). Restent à faire : identifiants Google (`GOOGLE_CLIENT_IDS`),
+adresse du serveur dans l'application, essais sur de vrais téléphones, mesure de charge.
