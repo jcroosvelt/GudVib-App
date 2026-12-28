@@ -155,6 +155,20 @@ describe('Sign-in and username (real PostgreSQL, locally signed Google tokens)',
       .expect(401);
   });
 
+  it('refuses a session past its end date', async () => {
+    const session = await signIn();
+    await db.query(
+      `UPDATE device_sessions SET created_at = now() - interval '2 days', expires_at = now() - interval '1 second'
+        WHERE device_id = $1`,
+      [session.deviceId],
+    );
+    await http().post('/v1/auth/refresh').send({ refreshToken: session.refreshToken }).expect(401);
+    await http()
+      .get('/v1/me')
+      .set(...bearer(session.accessToken))
+      .expect(401);
+  });
+
   it('signs out and refuses requests without a valid token', async () => {
     const session = await signIn();
     await http().get('/v1/me').expect(401);

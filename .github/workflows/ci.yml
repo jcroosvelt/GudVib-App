@@ -57,6 +57,13 @@ jobs:
       - name: Database documentation is up to date
         run: pnpm docs:db && git diff --exit-code -- ../../docs/architecture/DATABASE.md
       - run: pnpm audit --audit-level=high
+      - name: The server image builds, migrates and answers
+        run: |
+          docker build -t gudvib-api .
+          docker run --rm --network host -e DATABASE_URL gudvib-api \
+            node_modules/.bin/node-pg-migrate up -m migrations
+          docker run -d --name smoke --network host -e DATABASE_URL -e NODE_ENV=staging gudvib-api
+          curl -sSf --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:3000/v1/health/ready
 
   mobile:
     name: Mobile (Flutter)
@@ -79,6 +86,8 @@ jobs:
       # The tests call the real encryption library.
       - run: ../../infra/build-env/build-crypto.sh host
       - run: flutter test
+      - name: The web build succeeds
+        run: flutter build web
       # APKs are built in the development session, not here; see sign-apk.yml.
 
   crypto:

@@ -363,6 +363,10 @@ Fait et rejoué à chaque envoi (CI) :
   chaque message reçu une seule fois. Mesure locale seulement (p95 sous 1 s), ce n’est
   pas la capacité en production.
 
+- **Constructions** (CI) : l’image du serveur se construit, applique les migrations
+  et répond ; l’application se construit pour le web.
+- **Sessions expirées** : refusées (test ajouté).
+
 Reste pour finir le lot : essais sur de vrais téléphones et avec de vrais testeurs,
 serveur hébergé, mesure de charge sur ce serveur, lecteur d’écran essayé à la main.
 La revue de sécurité indépendante reste à faire avant toute publication.
