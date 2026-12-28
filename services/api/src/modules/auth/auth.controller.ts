@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Inject, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '../../common/rate-limit.js';
 import { Auth, AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { GoogleSignInBody, RefreshBody, SessionResponse } from './dto.js';

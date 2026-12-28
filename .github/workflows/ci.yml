@@ -52,6 +52,9 @@ jobs:
       - run: pnpm test
       - run: pnpm test:e2e
       - run: pnpm build
+      # Vercel refuses require() of ES modules: a CommonJS library would break it.
+      - name: Loads without require(esm)
+        run: node --no-experimental-require-module --input-type=module -e "await import('./dist/app.module.js')"
       - name: OpenAPI contract is up to date
         run: pnpm openapi && git diff --exit-code -- ../../packages/api_contracts
       - name: Database documentation is up to date

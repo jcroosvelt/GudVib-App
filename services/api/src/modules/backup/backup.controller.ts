@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Put, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '../../common/rate-limit.js';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
 import { BackupService } from './backup.service.js';

@@ -16,7 +16,7 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '../../common/rate-limit.js';
 import { Auth, AuthGuard } from './auth.guard.js';
 import { AvailabilityResponse, CreateProfileBody, MeResponse, PinBody, Profile } from './dto.js';
 import { PinService } from './pin.service.js';

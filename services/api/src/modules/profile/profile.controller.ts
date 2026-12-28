@@ -12,7 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '../../common/rate-limit.js';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import { Profile } from '../auth/dto.js';
 import { ProfileService } from '../auth/profile.service.js';

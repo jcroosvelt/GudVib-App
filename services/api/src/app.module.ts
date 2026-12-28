@@ -1,11 +1,15 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, Reflector } from '@nestjs/core';
 import type pg from 'pg';
-import { PgThrottlerStorage } from './common/pg-throttler.storage.js';
+import {
+  MemoryRateLimitStore,
+  PgRateLimitStore,
+  RateLimitGuard,
+  RateLimitStore,
+} from './common/rate-limit.js';
 import { PG_POOL } from './database/pg-pool.token.js';
 import { MaintenanceController } from './modules/maintenance/maintenance.controller.js';
 import { MaintenanceService } from './modules/maintenance/maintenance.service.js';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
 import { CallsController } from './modules/calls/calls.controller.js';
@@ -45,20 +49,7 @@ import { PrivacyService } from './modules/profile/privacy.service.js';
 import { ProfileController } from './modules/profile/profile.controller.js';
 
 @Module({
-  imports: [
-    ConfigModule,
-    DatabaseModule,
-    // In memory for one server, in the database for several. See ADR 0004.
-    ThrottlerModule.forRootAsync({
-      inject: [ENV, PG_POOL],
-      useFactory: (env: Env, pool: pg.Pool) => ({
-        throttlers: [{ ttl: 60_000, limit: env.RATE_LIMIT_PER_MINUTE }],
-        storage: env.SHARED_STATE
-          ? new PgThrottlerStorage(pool, env.AUTH_TOKEN_SECRET ?? env.DATABASE_URL)
-          : undefined,
-      }),
-    }),
-  ],
+  imports: [ConfigModule, DatabaseModule],
   controllers: [
     HealthController,
     MetaController,
@@ -80,7 +71,21 @@ import { ProfileController } from './modules/profile/profile.controller.js';
   ],
   providers: [
     AccountDataService,
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    // Counted in memory for one server, in the database for several. See ADR 0004.
+    {
+      provide: RateLimitStore,
+      inject: [ENV, PG_POOL],
+      useFactory: (env: Env, pool: pg.Pool) =>
+        env.SHARED_STATE
+          ? new PgRateLimitStore(pool, env.AUTH_TOKEN_SECRET ?? env.DATABASE_URL)
+          : new MemoryRateLimitStore(),
+    },
+    {
+      provide: APP_GUARD,
+      inject: [Reflector, RateLimitStore, ENV],
+      useFactory: (reflector: Reflector, store: RateLimitStore, env: Env) =>
+        new RateLimitGuard(reflector, store, { limit: env.RATE_LIMIT_PER_MINUTE, ttl: 60_000 }),
+    },
     {
       provide: GOOGLE_VERIFIER,
       inject: [ENV],
