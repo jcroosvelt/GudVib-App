@@ -1,35 +1,22 @@
-import 'reflect-metadata';
-import { ConsoleLogger } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import type { NestExpressApplication } from '@nestjs/platform-express';
-import { SwaggerModule } from '@nestjs/swagger';
-import { AppModule } from './app.module.js';
-import { ENV, type Env, loadEnv } from './config/env.js';
+// Hosts recognise a NestJS entry file by this import.
+import type {} from '@nestjs/core';
 import { serveSetupRequired } from './config/setup-required.js';
-import { buildOpenApi, configureApp } from './setup.js';
 
-let problem: string | undefined;
-try {
-  loadEnv();
-} catch (error) {
-  problem = (error as Error).message;
-}
-
-// No `await` outside a function: a host may load this file with require().
-async function bootstrap() {
-  if (problem) {
+// Loaded here so that a failure while loading is reported too. No `await`
+// outside a function: a host may load this file with require().
+void import('./bootstrap.js')
+  .then(({ bootstrap }) => bootstrap())
+  .catch((error: unknown) => {
+    const problem = describe(error);
     console.error(problem);
     serveSetupRequired(problem, Number(process.env.PORT) || 3000);
-    return;
-  }
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    bodyParser: false,
-    logger: new ConsoleLogger({ json: true }),
   });
-  configureApp(app);
-  const env = app.get<Env>(ENV);
-  if (env.ENABLE_API_DOCS) SwaggerModule.setup('docs', app, buildOpenApi(app));
-  await app.listen(env.PORT);
-}
 
-void bootstrap();
+/** The error in one line, without addresses or long strings that may be secret. */
+function describe(error: unknown): string {
+  const { name, code, message } = error as { name?: string; code?: string; message?: string };
+  const text = String(message)
+    .replace(/\b[a-z][a-z+]*:\/\/\S+/gi, '[address]')
+    .replace(/[A-Za-z0-9+=_-]{24,}/g, '[hidden]');
+  return [name, code, text].filter(Boolean).join(' · ').slice(0, 600);
+}
