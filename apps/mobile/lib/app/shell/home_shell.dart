@@ -88,7 +88,7 @@ class HomeShell extends ConsumerWidget {
       actions: actions,
       title: index == 0
           ? const _HomeTitle()
-          : Text([l10n.tabGroups, l10n.tabStories, l10n.tabCalls][index - 1]),
+          : Text([l10n.tabSpaces, l10n.tabStories, l10n.tabCalls][index - 1]),
       drawer: const AppMenu(),
       body: navigationShell,
       bottomNavigationBar: BrandNavBar(

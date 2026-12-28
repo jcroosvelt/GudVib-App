@@ -22,7 +22,7 @@ class BrandNavBar extends StatelessWidget {
       destinations: [
         for (final (icon, label) in [
           (const BubbleIcon(), l10n.tabChats),
-          (const Icon(Icons.groups), l10n.tabGroups),
+          (const Icon(Icons.groups), l10n.tabSpaces),
           (const Icon(Icons.play_circle_fill), l10n.tabStories),
           (const Icon(Icons.call), l10n.tabCalls),
         ])

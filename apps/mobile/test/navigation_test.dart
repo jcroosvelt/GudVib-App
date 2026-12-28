@@ -11,14 +11,14 @@ void main() {
     final labels = tester
         .widgetList<NavigationDestination>(find.byType(NavigationDestination))
         .map((destination) => destination.label);
-    expect(labels, ['Discussions', 'Groupes', 'Statuts', 'Appels']);
+    expect(labels, ['Discussions', 'Espaces', 'Statuts', 'Appels']);
   });
 
   testWidgets('each tab shows its own screen', (tester) async {
     await pumpApp(tester);
     expect(find.text('Aucune discussion'), findsOneWidget);
     for (final (tab, title) in [
-      ('Groupes', 'Aucun groupe'),
+      ('Espaces', 'Aucun groupe'),
       ('Statuts', 'Aucun statut'),
       ('Appels', 'Aucun appel'),
       ('Discussions', 'Aucune discussion'),

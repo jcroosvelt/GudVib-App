@@ -1492,4 +1492,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteForGood => 'Delete for good';
+
+  @override
+  String get tabSpaces => 'Hub';
 }

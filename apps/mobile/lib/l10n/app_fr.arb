@@ -640,5 +640,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tabSpaces": "Espaces"
 }

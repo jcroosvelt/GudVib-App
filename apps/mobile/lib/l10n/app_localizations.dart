@@ -2810,6 +2810,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Supprimer définitivement'**
   String get deleteForGood;
+
+  /// No description provided for @tabSpaces.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espaces'**
+  String get tabSpaces;
 }
 
 class _AppLocalizationsDelegate

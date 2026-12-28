@@ -5,9 +5,9 @@ les points cités.
 
 ## Onglet « Groupes et canaux » (ajouté le 28/12/2026)
 
-L’onglet « Groupes » réunit les groupes et les canaux **sous un seul nom**, à choisir.
-« Communautés » a été refusé (28/12/2026). Propositions : Espaces, Cercles, Salons,
-Tribus.
+L’onglet « Groupes » réunit les groupes et les canaux sous un seul nom (choisi le
+28/12/2026) : **Espaces** en français, **Hub** en anglais, **Espacios** en espagnol,
+**Espaços** en portugais. Les quatre onglets : Discussions, Espaces, Statuts, Appels.
 
 ## Canaux (ajouté le 28/12/2026)
 

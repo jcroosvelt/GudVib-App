@@ -479,5 +479,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tabSpaces": "Espacios"
 }

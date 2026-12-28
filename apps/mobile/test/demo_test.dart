@@ -59,7 +59,7 @@ void main() {
     _phone(tester);
     await pumpApp(tester, demo: true);
     await _enter(tester);
-    for (final tab in ['Groupes', 'Statuts', 'Appels', 'Discussions']) {
+    for (final tab in ['Espaces', 'Statuts', 'Appels', 'Discussions']) {
       await tester.tap(find.widgetWithText(NavigationDestination, tab));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: tab);
@@ -101,7 +101,7 @@ void main() {
     await pumpApp(tester, demo: true);
     await _enter(tester);
     expect(find.byType(StoryStrip).hitTestable(), findsOneWidget);
-    await tester.tap(find.text('Groupes').last);
+    await tester.tap(find.text('Espaces').last);
     await tester.pumpAndSettle();
     expect(find.byType(StoryStrip).hitTestable(), findsOneWidget);
   });

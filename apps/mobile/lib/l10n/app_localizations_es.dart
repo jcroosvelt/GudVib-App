@@ -1507,4 +1507,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteForGood => 'Eliminar definitivamente';
+
+  @override
+  String get tabSpaces => 'Espacios';
 }
