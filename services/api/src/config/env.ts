@@ -93,6 +93,8 @@ const schema = z
     return {
       ...env,
       SHARED_STATE: shared,
+      // Vercel's proxy stands in front: without this, everyone counts as one address.
+      TRUST_PROXY_HOPS: VERCEL === '1' ? Math.max(env.TRUST_PROXY_HOPS, 1) : env.TRUST_PROXY_HOPS,
       // Neon: the direct address, the pooled one refuses the time limit and LISTEN.
       DATABASE_URL: shared ? env.DATABASE_URL.replace('-pooler.', '.') : env.DATABASE_URL,
       // No timer on a server that sleeps: see MaintenanceService.
