@@ -49,6 +49,24 @@ export class R2Store implements MediaStore {
     return signed.url;
   }
 
+  /** Lists one object: tells whether the keys and the bucket are right. */
+  async check(): Promise<string> {
+    const url = new URL(this.base);
+    url.searchParams.set('list-type', '2');
+    url.searchParams.set('max-keys', '1');
+    try {
+      const response = await this.client.fetch(url.toString(), {
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (response.ok) return 'ok';
+      if (response.status === 401 || response.status === 403) return 'keys refused';
+      if (response.status === 404) return 'bucket not found';
+      return `storage answered ${response.status}`;
+    } catch {
+      return 'storage unreachable';
+    }
+  }
+
   uploadUrl(key: string, size: number): Promise<string> {
     return this.sign('PUT', key, { 'content-length': String(size) });
   }

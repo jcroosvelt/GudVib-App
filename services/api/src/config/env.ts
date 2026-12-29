@@ -67,14 +67,21 @@ const settings = z.object({
   LIVEKIT_API_KEY: z.string().optional(),
   LIVEKIT_API_SECRET: z.string().optional(),
   /** Where encrypted files go. `local` is a folder, for development and tests. */
-  MEDIA_STORE: z.enum(['off', 'local', 'r2']).default('off'),
+  /** Absent: `r2` as soon as the R2 values are there and well formed. */
+  MEDIA_STORE: z
+    .enum(['off', 'local', 'r2'])
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
   MEDIA_DIR: z.string().default('.media'),
   /** Largest file accepted, before encryption. 100 MB without Premium. */
   MEDIA_MAX_BYTES: z.coerce.number().int().positive().max(262_144_000).default(104_857_600),
   R2_ACCOUNT_ID: z.string().optional(),
   R2_ACCESS_KEY_ID: z.string().optional(),
   R2_SECRET_ACCESS_KEY: z.string().optional(),
-  R2_BUCKET: z.string().optional(),
+  R2_BUCKET: z
+    .string()
+    .optional()
+    .transform((value) => value || 'gudvib-media'),
   /** Communication modules switched on, comma separated. None by default. */
   COMMUNICATION_MODULES: z
     .string()
@@ -94,11 +101,40 @@ const KNOWN = settings.shape;
 const GOOGLE_WEB_CLIENT_ID =
   '342262148791-a4qhfssj1bujs5i7s689m2rs84o2se52.apps.googleusercontent.com';
 
+/** The shape Cloudflare gives each R2 value. Only the name is ever reported. */
+const R2_SHAPES = {
+  R2_ACCOUNT_ID: /^[0-9a-f]{32}$/,
+  R2_ACCESS_KEY_ID: /^[0-9a-f]{32}$/,
+  R2_SECRET_ACCESS_KEY: /^[0-9a-f]{64}$/,
+} as const;
+
+/** Which R2 value is absent or cannot be right; null when all three can be. */
+function r2Problem(env: Partial<Record<keyof typeof R2_SHAPES, string>>): string | null {
+  const wrong = Object.entries(R2_SHAPES).flatMap(([name, shape]) => {
+    const value = env[name as keyof typeof R2_SHAPES];
+    if (!value) return [`${name} missing`];
+    return shape.test(value) ? [] : [`${name} malformed`];
+  });
+  return wrong.length ? wrong.join(', ') : null;
+}
+
 const schema = settings
   .transform(({ VERCEL, SHARED_STATE, ...env }) => {
     const shared = SHARED_STATE ? SHARED_STATE === 'true' : VERCEL === '1';
+    // The address of the storage may be pasted instead of the account number.
+    const account = env.R2_ACCOUNT_ID?.replace(
+      /^https:\/\/([0-9a-f]{32})\.(?:eu\.)?r2\.cloudflarestorage\.com.*$/,
+      '$1',
+    );
+    const problem = r2Problem({ ...env, R2_ACCOUNT_ID: account });
+    const started = Boolean(account || env.R2_ACCESS_KEY_ID || env.R2_SECRET_ACCESS_KEY);
+    const store = env.MEDIA_STORE ?? (problem ? 'off' : 'r2');
     return {
       ...env,
+      R2_ACCOUNT_ID: account,
+      MEDIA_STORE: store,
+      /** Why the files stay off although R2 values were entered. */
+      MEDIA_PROBLEM: env.MEDIA_STORE === undefined && started ? problem : null,
       SHARED_STATE: shared,
       GOOGLE_CLIENT_IDS:
         VERCEL === '1' && !env.GOOGLE_CLIENT_IDS.length
@@ -118,7 +154,7 @@ const schema = settings
       Boolean(
         env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET,
       ),
-    { message: 'r2 needs the four R2_ values', path: ['MEDIA_STORE'] },
+    { message: 'r2 needs the three R2_ values', path: ['MEDIA_STORE'] },
   )
   .refine((env) => env.MEDIA_STORE !== 'local' || env.NODE_ENV !== 'production', {
     message: 'the local storage is not for production',

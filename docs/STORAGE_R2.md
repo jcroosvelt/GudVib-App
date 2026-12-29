@@ -28,9 +28,10 @@ fichier. L'appareil garde sa copie chiffrée. Limite : 100 Mo (`MEDIA_MAX_BYTES`
 1. Cloudflare → R2 : activer R2 (un moyen de paiement est demandé).
 2. Créer le bucket privé `gudvib-media`.
 3. « Manage R2 API Tokens » : un jeton « Object Read & Write » limité à ce bucket.
-4. Sur le serveur de l'API, dans les réglages secrets (jamais dans le dépôt ni dans une
-   conversation) : `MEDIA_STORE=r2`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
-   `R2_SECRET_ACCESS_KEY`, `R2_BUCKET=gudvib-media`.
+4. Dans les réglages secrets du serveur de l'API (jamais dans le dépôt ni dans une
+   conversation), trois valeurs : `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+   `R2_SECRET_ACCESS_KEY`. Le stockage s'allume seul quand elles sont bien formées ;
+   `GET /v1/health/media` répond `ok` ou nomme la valeur fautive.
 5. Règle CORS du bucket, avec les origines du site web :
 
 ```json

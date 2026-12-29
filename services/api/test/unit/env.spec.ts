@@ -37,3 +37,33 @@ describe('loadEnv', () => {
     expect(message).not.toContain('s3cret-value');
   });
 });
+
+describe('the R2 values', () => {
+  const base = { DATABASE_URL: 'postgres://u:p@localhost:5432/db' };
+  const account = 'a'.repeat(32);
+  const id = 'b'.repeat(32);
+  const secret = 'c'.repeat(64);
+
+  it('switches the files on by itself once the three values are there', () => {
+    const env = loadEnv({
+      ...base,
+      R2_ACCOUNT_ID: ` "https://${account}.r2.cloudflarestorage.com" `,
+      R2_ACCESS_KEY_ID: `R2_ACCESS_KEY_ID=${id}`,
+      R2_SECRET_ACCESS_KEY: `${secret}\n`,
+    });
+    expect(env.MEDIA_STORE).toBe('r2');
+    expect(env.R2_ACCOUNT_ID).toBe(account);
+    expect(env.R2_BUCKET).toBe('gudvib-media');
+    expect(env.MEDIA_PROBLEM).toBeNull();
+  });
+
+  it('names the wrong value without showing it, and keeps the server up', () => {
+    const env = loadEnv({ ...base, R2_ACCOUNT_ID: account, R2_ACCESS_KEY_ID: 'cfat_oops' });
+    expect(env.MEDIA_STORE).toBe('off');
+    expect(env.MEDIA_PROBLEM).toBe('R2_ACCESS_KEY_ID malformed, R2_SECRET_ACCESS_KEY missing');
+  });
+
+  it('says nothing when R2 was never set up', () => {
+    expect(loadEnv(base).MEDIA_PROBLEM).toBeNull();
+  });
+});

@@ -108,6 +108,8 @@ describe('Every route against strangers and junk (real PostgreSQL)', () => {
   const open = [
     'get /v1/health/live',
     'get /v1/health/ready',
+    // Says which setting is wrong, never a value.
+    'get /v1/health/media',
     'get /v1/meta/compatibility',
     'post /v1/auth/google',
     'post /v1/auth/refresh',
