@@ -8,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import 'admin_accounts.dart';
+import '../official/official.dart';
 import 'admin_money.dart';
+import 'admin_official.dart';
 import 'admin_platform.dart';
 import 'admin_repository.dart';
 import 'admin_widgets.dart';
@@ -144,6 +146,28 @@ List<Widget> _overview(BuildContext context, WidgetRef ref, Json data) {
         ],
       ),
     ),
+    const Heading('Écrire à tout le monde'),
+    Panel(
+      child: Column(
+        children: [
+          for (final (kind, detail) in const [
+            (officialTeam, 'Message ou statut, au nom de l’équipe'),
+            (officialAds, 'Publicités, en discussion et en statut'),
+          ])
+            ListTile(
+              leading: OfficialAvatar(kind, radius: 20),
+              title: Text(officialName(kind)),
+              subtitle: Text(detail),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => AdminOfficialScreen(kind),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
     const Heading('Gérer'),
     Panel(
       child: Column(
@@ -167,7 +191,7 @@ List<Widget> _overview(BuildContext context, WidgetRef ref, Json data) {
           ),
           door(
             Icons.notifications_active_outlined,
-            'Annonces',
+            'Bandeau d’information',
             const AdminAnnouncementsScreen(),
           ),
           door(Icons.tune, 'Réglages et services', const AdminSettingsScreen()),

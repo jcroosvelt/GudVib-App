@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { waitUntil } from '@vercel/functions';
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
-import { PUSH_GATEWAY, type PushGateway } from './push-gateway.js';
+import { PUSH_GATEWAY, type PushGateway, type PushMessage } from './push-gateway.js';
 import type { PushBody } from './dto.js';
 
 export type PushKind = 'message' | 'call' | 'missed' | 'live';
@@ -99,6 +99,39 @@ export class PushService {
     );
   }
 
+  /** Tells every phone that the team wrote, behind the answer. */
+  announce(channelId: string, from: string): void {
+    if (!this.gateway) return;
+    waitUntil(
+      this.broadcast(channelId, from).catch((error: unknown) => {
+        this.logger.warn(`Notification not sent: ${(error as Error).name}`);
+      }),
+    );
+  }
+
+  private async broadcast(channelId: string, from: string) {
+    const { rows } = await this.pool.query<Target>(
+      `SELECT t.id, t.token, t.language, $1::uuid AS chat
+         FROM push_tokens t
+         JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
+        WHERE d.user_id <> $2
+          AND t.revoked_at IS NULL AND t.expires_at > now()
+          AND NOT EXISTS (SELECT 1 FROM channel_members m
+                           WHERE m.channel_id = $1 AND m.user_id = d.user_id AND m.muted)
+          AND EXISTS (SELECT 1 FROM device_sessions s
+                       WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())`,
+      [channelId, from],
+    );
+    await this.deliver(rows, (target) => ({
+      token: target.token,
+      body: (TEXT[target.language] ?? TEXT.fr!).message,
+      channel: 'messages',
+      tag: target.chat,
+      data: { kind: 'official', chat: target.chat },
+      seconds: SECONDS.message,
+    }));
+  }
+
   private async notify(alert: Alert) {
     const { rows } = await this.pool.query<Target>(
       `SELECT t.id, t.token, t.language, c.id AS chat
@@ -122,22 +155,26 @@ export class PushService {
       [alert.chatId ?? null, alert.from, alert.devices ?? [], alert.users ?? []],
     );
     const call = alert.kind === 'call' || alert.kind === 'missed';
+    await this.deliver(rows, (target) => ({
+      token: target.token,
+      body: (TEXT[target.language] ?? TEXT.fr!)[alert.kind],
+      channel: alert.kind === 'call' ? 'calls' : 'messages',
+      tag: call
+        ? `call-${target.chat}`
+        : alert.kind === 'live'
+          ? `live-${target.chat}`
+          : target.chat,
+      data: { kind: alert.kind, chat: target.chat },
+      seconds: SECONDS[alert.kind],
+    }));
+  }
+
+  private async deliver(rows: Target[], message: (target: Target) => PushMessage) {
     const gone: string[] = [];
     for (let i = 0; i < rows.length; i += AT_ONCE) {
       await Promise.all(
         rows.slice(i, i + AT_ONCE).map(async (target) => {
-          const sent = await this.gateway!.send({
-            token: target.token,
-            body: (TEXT[target.language] ?? TEXT.fr!)[alert.kind],
-            channel: alert.kind === 'call' ? 'calls' : 'messages',
-            tag: call
-              ? `call-${target.chat}`
-              : alert.kind === 'live'
-                ? `live-${target.chat}`
-                : target.chat,
-            data: { kind: alert.kind, chat: target.chat },
-            seconds: SECONDS[alert.kind],
-          });
+          const sent = await this.gateway!.send(message(target));
           if (sent === 'gone') gone.push(target.id);
         }),
       );

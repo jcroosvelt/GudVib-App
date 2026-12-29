@@ -27,13 +27,20 @@ void main() {
       ('Signalements', '@promo509'),
       ('Canaux et groupes', 'Actu Haïti'),
       ('Premium, prix et codes', 'NOEL7K2QXM'),
-      ('Annonces', 'Bienvenue sur GudVib'),
+      ('Bandeau d’information', 'Bienvenue sur GudVib'),
+      ('Équipe GudVib', 'Statut texte'),
+      ('Annonces', 'Vu par 388 · jusqu’au Jan 1, 2027'),
       ('Réglages et services', 'Inscriptions ouvertes'),
       ('Journal', 'Compte suspendu'),
     ]) {
       await tester.tap(find.text(door));
       await tester.pumpAndSettle();
-      expect(find.text(shown), findsOneWidget, reason: door);
+      expect(
+        find.textContaining(shown.split(' · ').first),
+        findsWidgets,
+        reason: door,
+      );
+      // A date is written as the phone writes it.
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
     }

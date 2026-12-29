@@ -58,7 +58,7 @@ export class AdminToolsService {
           AS revenue,
         (SELECT coalesce(sum(amount_htg), 0)::int FROM premium_orders
           WHERE status = 'paid' AND paid_at > now() - interval '30 days') AS "revenueMonth",
-        (SELECT count(*)::int FROM channels WHERE kind = 'channel') AS channels,
+        (SELECT count(*)::int FROM channels WHERE kind = 'channel' AND official IS NULL) AS channels,
         (SELECT count(*)::int FROM channels WHERE kind = 'group') AS groups,
         (SELECT count(*)::int FROM user_reports WHERE status IN ('open', 'reviewing'))
           + (SELECT count(*)::int FROM channel_reports WHERE status = 'open') AS "openReports",
@@ -230,7 +230,7 @@ export class AdminToolsService {
               (SELECT count(*)::int FROM channel_members m
                 WHERE m.channel_id = c.id AND m.role <> 'banned') AS members
          FROM channels c
-        WHERE c.name ILIKE $1 OR c.handle ILIKE $1
+        WHERE c.official IS NULL AND (c.name ILIKE $1 OR c.handle ILIKE $1)
         ORDER BY members DESC, c.name LIMIT 100`,
       [like(search)],
     );
@@ -240,7 +240,7 @@ export class AdminToolsService {
   async setChannel(adminId: string, id: string, body: ChannelActionBody): Promise<void> {
     const { rowCount } = await this.pool.query(
       `UPDATE channels SET verified = coalesce($2, verified), suspended = coalesce($3, suspended)
-        WHERE id = $1`,
+        WHERE id = $1 AND official IS NULL`,
       [id, body.verified ?? null, body.suspended ?? null],
     );
     if (!rowCount) throw new NotFoundException();

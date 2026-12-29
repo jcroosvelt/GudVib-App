@@ -16,7 +16,14 @@ typedef StatusDraft = ({
 });
 
 class TextStatusEditor extends StatefulWidget {
-  const TextStatusEditor({super.key, this.onPublish});
+  const TextStatusEditor({
+    super.key,
+    this.onPublish,
+    this.unrestricted = false,
+  });
+
+  /// The official accounts use every colour, font and motion.
+  final bool unrestricted;
 
   /// True once published, which closes the editor. Null in the demo, where
   /// nothing is sent.
@@ -37,7 +44,7 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
 
   /// What this status uses that a free account may only try.
   List<String> _premium(AppLocalizations l10n) => [
-    if (!premiumActive) ...[
+    if (!premiumActive && !widget.unrestricted) ...[
       if (_background.length > 1) l10n.premiumGradient,
       if (_fontIndex >= freeFonts) l10n.premiumFont,
       if (_motion.premium) l10n.premiumMotion,

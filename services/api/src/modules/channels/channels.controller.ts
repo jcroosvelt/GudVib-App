@@ -31,6 +31,7 @@ import {
   CreateChannelBody,
   EditPostBody,
   MuteBody,
+  OfficialStatuses,
   PostBody,
   ReactionBody,
   UpdateChannelBody,
@@ -67,6 +68,23 @@ export class ChannelsController {
   @ApiOkResponse({ type: Channel })
   create(@Auth() auth: AccessClaims, @Body() body: CreateChannelBody): Promise<Channel> {
     return this.channels.create(auth.userId, body);
+  }
+
+  @Get('official/statuses')
+  @ApiOkResponse({ type: OfficialStatuses })
+  async statuses(@Auth() auth: AccessClaims): Promise<OfficialStatuses> {
+    return { items: await this.channels.statuses(auth.userId) };
+  }
+
+  @Post('official/statuses/:postId/view')
+  @HttpCode(204)
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  @ApiNoContentResponse()
+  seeStatus(
+    @Auth() auth: AccessClaims,
+    @Param('postId', ParseUUIDPipe) postId: string,
+  ): Promise<void> {
+    return this.channels.seeStatus(auth.userId, postId);
   }
 
   @Get(':id')

@@ -22,6 +22,9 @@ import '../data/chat_models.dart';
 import '../../stories/presentation/status_actions.dart';
 import 'chat_options.dart';
 import '../../admin/announcement_banner.dart';
+import '../../channels/channels_repository.dart';
+import '../../channels/channels_screens.dart';
+import '../../official/official.dart';
 
 class ChatsScreen extends ConsumerStatefulWidget {
   const ChatsScreen({super.key});
@@ -36,7 +39,16 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (!ref.watch(demoModeProvider)) return const ConversationList();
+    final official = ref.watch(officialChannelsProvider);
+    Widget row(Channel channel) => ChannelTile(
+      channel,
+      () => openFromSpaces(context, ref, ChannelScreen(channel.id)),
+    );
+    if (!ref.watch(demoModeProvider)) {
+      return ConversationList(
+        others: [for (final c in official) (c.lastAt, row(c))],
+      );
+    }
     final chats = Demo.chats
         .where((c) => c.name.toLowerCase().contains(_query.toLowerCase()))
         .toList();
@@ -53,6 +65,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
               hint: l10n.searchChats,
               onChanged: (value) => setState(() => _query = value),
             ),
+            for (final channel in official)
+              if (channel.name.toLowerCase().contains(_query.toLowerCase()))
+                row(channel),
             for (final chat in chats) ChatTile(chat),
           ],
         ),

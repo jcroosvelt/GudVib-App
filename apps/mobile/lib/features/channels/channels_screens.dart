@@ -27,6 +27,7 @@ import '../chats/presentation/chat_options.dart';
 import '../settings/preferences.dart';
 import 'channels_repository.dart';
 import 'post_media.dart';
+import '../official/official.dart';
 
 Future<void> _push(BuildContext context, Widget screen) => Navigator.of(
   context,
@@ -81,17 +82,20 @@ class ChannelTile extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.m),
       minVerticalPadding: 10,
       horizontalTitleGap: 12,
-      leading: Avatar(channel.name, photo: false, group: true),
+      leading: channel.official != null
+          ? OfficialAvatar(channel.official!)
+          : Avatar(channel.name, photo: false, group: true),
       title: Row(
         spacing: 4,
         children: [
           // A channel or a group, at a glance.
-          Icon(
-            channel.group ? Icons.group_outlined : Icons.campaign_outlined,
-            size: 15,
-            color: scheme.onSurfaceVariant,
-            semanticLabel: channel.group ? l10n.kindGroup : l10n.kindChannel,
-          ),
+          if (channel.official == null)
+            Icon(
+              channel.group ? Icons.group_outlined : Icons.campaign_outlined,
+              size: 15,
+              color: scheme.onSurfaceVariant,
+              semanticLabel: channel.group ? l10n.kindGroup : l10n.kindChannel,
+            ),
           Flexible(
             child: Text(
               channel.name,
@@ -111,29 +115,34 @@ class ChannelTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(color: scheme.onSurfaceVariant),
       ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          if (at != null)
-            Text(
-              DateUtils.isSameDay(at, DateTime.now())
-                  ? dates.formatTimeOfDay(TimeOfDay.fromDateTime(at))
-                  : dates.formatShortMonthDay(at),
-              style: small,
-            ),
-          const SizedBox(height: 6),
-          if (channel.unread > 0 && !channel.muted)
-            Badge(
-              largeSize: 20,
-              padding: const EdgeInsets.symmetric(horizontal: 7),
-              label: Text('${channel.unread}'),
-              backgroundColor: scheme.primary,
-              textColor: scheme.onPrimary,
-            )
-          else
-            const SizedBox(height: 18),
-        ],
+      // Very large text shrinks the time and the count rather than spilling.
+      trailing: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (at != null)
+              Text(
+                DateUtils.isSameDay(at, DateTime.now())
+                    ? dates.formatTimeOfDay(TimeOfDay.fromDateTime(at))
+                    : dates.formatShortMonthDay(at),
+                style: small,
+              ),
+            const SizedBox(height: 6),
+            if (channel.unread > 0 && !channel.muted)
+              Badge(
+                largeSize: 20,
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                label: Text('${channel.unread}'),
+                backgroundColor: scheme.primary,
+                textColor: scheme.onPrimary,
+              )
+            else
+              const SizedBox(height: 18),
+          ],
+        ),
       ),
       onTap: onTap,
     );
@@ -415,7 +424,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
   }
 
   Future<void> _refresh() async {
-    if (_channel?.group != true || ModalRoute.of(context)?.isCurrent != true) {
+    final talks = _channel?.group == true || _channel?.official != null;
+    if (!talks || ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
     try {
@@ -739,7 +749,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 item('delete', Icons.delete_outline, l10n.delete),
               if (channel.group && channel.runs && !post.mine)
                 item('expel', Icons.person_remove_outlined, l10n.groupExpel),
-              if (!channel.runs && !post.mine)
+              if (!channel.runs && !post.mine && channel.official == null)
                 item('report', Icons.flag_outlined, l10n.channelReport),
             ],
           ),
@@ -829,6 +839,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                       channel.group
                           ? post.author ?? l10n.channelFollower
                           : channel.name,
+                      if (channel.official == officialAds) 'Publicité',
                       time.formatShortDate(post.publishAt),
                       time.formatTimeOfDay(
                         TimeOfDay.fromDateTime(post.publishAt),
@@ -889,8 +900,15 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
               Row(
                 spacing: 6,
                 children: [
-                  Icon(Icons.visibility_outlined, size: 14, color: small.color),
-                  Text('${post.views}', style: small),
+                  // How many saw an official word is for its authors.
+                  if (channel.official == null || channel.runs) ...[
+                    Icon(
+                      Icons.visibility_outlined,
+                      size: 14,
+                      color: small.color,
+                    ),
+                    Text('${post.views}', style: small),
+                  ],
                   const Spacer(),
                   if (post.commentsEnabled && !post.scheduled)
                     TextButton.icon(
@@ -922,11 +940,12 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
               Wrap(
                 spacing: 6,
                 children: [
-                  FilterChip(
-                    label: Text(l10n.channelSign),
-                    selected: _signed,
-                    onSelected: (on) => setState(() => _signed = on),
-                  ),
+                  if (_channel!.official == null)
+                    FilterChip(
+                      label: Text(l10n.channelSign),
+                      selected: _signed,
+                      onSelected: (on) => setState(() => _signed = on),
+                    ),
                   if (_channel!.commentsEnabled)
                     FilterChip(
                       label: Text(l10n.channelAllowComments),
@@ -1068,26 +1087,51 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         title: channel == null
             ? null
             : InkWell(
-                onTap: _info,
+                onTap: channel.official == null ? _info : null,
                 child: Row(
                   spacing: 10,
                   children: [
-                    Avatar(channel.name, radius: 22, photo: false, group: true),
+                    if (channel.official case final kind?)
+                      OfficialAvatar(kind, radius: 22)
+                    else
+                      Avatar(
+                        channel.name,
+                        radius: 22,
+                        photo: false,
+                        group: true,
+                      ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            channel.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                            ),
+                          Row(
+                            spacing: 4,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  channel.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              if (channel.official != null)
+                                const Icon(
+                                  Icons.verified,
+                                  size: 16,
+                                  color: Color(0xFF1D9BF0),
+                                ),
+                            ],
                           ),
                           Text(
-                            _count(l10n, channel),
+                            switch (channel.official) {
+                              officialAds => 'Publicité',
+                              officialTeam => 'Compte officiel',
+                              _ => _count(l10n, channel),
+                            },
                             style: TextStyle(
                               fontSize: 12,
                               color: scheme.onSurfaceVariant,
@@ -1100,7 +1144,19 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 ),
               ),
         actions: [
-          if (channel != null)
+          // An official account has no page: it can only be silenced.
+          if (channel != null && channel.official != null)
+            IconButton(
+              tooltip: channel.muted ? l10n.unmute : l10n.mute,
+              icon: Icon(
+                channel.muted
+                    ? Icons.notifications_off
+                    : Icons.notifications_none,
+              ),
+              onPressed: () =>
+                  _do(() => _repository.mute(widget.id, !channel.muted)),
+            )
+          else if (channel != null)
             IconButton(
               tooltip: channel.group ? l10n.groupInfo : l10n.channelInfo,
               icon: const Icon(Icons.info_outline),

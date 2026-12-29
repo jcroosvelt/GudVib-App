@@ -15,6 +15,8 @@ import '../../chats/presentation/encryption_repair.dart';
 import '../../lives/presentation/live_section.dart';
 import '../../settings/preferences.dart';
 import 'status_actions.dart';
+import '../../official/official.dart';
+import '../../official/official_statuses.dart';
 
 class RealStories extends ConsumerWidget {
   const RealStories({super.key});
@@ -121,6 +123,11 @@ class RealStories extends ConsumerWidget {
     );
 
     final views = {for (final post in mine) ...post.viewers.keys}.length;
+    final seenOfficial = ref.watch(seenOfficialProvider).value ?? const {};
+    final official = officialStories(
+      ref.watch(officialStatusesProvider).value ?? const [],
+      seenOfficial,
+    );
     return Stack(
       children: [
         ListView(
@@ -156,6 +163,30 @@ class RealStories extends ConsumerWidget {
               ),
             ),
             const LiveSection(),
+            if (official.isNotEmpty) ...[
+              title('GudVib'),
+              card(
+                Column(
+                  children: [
+                    for (final (i, entry) in official.indexed)
+                      ListTile(
+                        leading: OfficialAvatar(
+                          entry.kind,
+                          radius: 22,
+                          ring: entry.unseen,
+                        ),
+                        title: Text(
+                          officialName(entry.kind),
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        subtitle: Text(ago(l10n, entry.posts.last.publishAt)),
+                        onTap: () =>
+                            viewOfficial(context, ref, official, start: i),
+                      ),
+                  ],
+                ),
+              ),
+            ],
             if (recent.isNotEmpty) ...[
               title(l10n.recentStatuses),
               rows(recent),

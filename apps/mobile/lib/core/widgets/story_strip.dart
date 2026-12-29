@@ -15,6 +15,8 @@ import 'avatar.dart';
 import 'coming_soon.dart';
 import 'status_preview.dart';
 import 'status_viewer.dart';
+import '../../features/official/official.dart';
+import '../../features/official/official_statuses.dart';
 
 /// Horizontal row: "My status", then the people and groups with an unseen
 /// status. It heads both the conversations and the groups.
@@ -82,6 +84,10 @@ class StoryStrip extends ConsumerWidget {
     final account = auth is SignedIn ? auth.account : null;
     final username = account?.username ?? '';
     final myName = account?.displayName ?? mine;
+    final official = officialStories(
+      ref.watch(officialStatusesProvider).value ?? const [],
+      ref.watch(seenOfficialProvider).value ?? const {},
+    );
     Widget item(String label, Widget avatar, VoidCallback open) => InkWell(
       borderRadius: BorderRadius.circular(Spacing.s),
       onTap: open,
@@ -139,6 +145,12 @@ class StoryStrip extends ConsumerWidget {
                 ? addStatus(context, ref)
                 : _mine(context, ref, own),
           ),
+          for (final (i, entry) in official.indexed)
+            item(
+              officialName(entry.kind),
+              OfficialAvatar(entry.kind, radius: 28, ring: entry.unseen),
+              () => viewOfficial(context, ref, official, start: i),
+            ),
           for (final (i, stories) in others.indexed)
             item(
               stories.name,

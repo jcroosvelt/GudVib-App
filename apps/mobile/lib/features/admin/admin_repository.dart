@@ -100,12 +100,20 @@ final adminRepositoryProvider = Provider<AdminRepository?>((ref) {
       : null;
 });
 
-final isAdminProvider = FutureProvider<bool>(
-  (ref) async => await ref.watch(adminRepositoryProvider)?.isAdmin() ?? false,
-  retry: (_, _) => null,
-);
+/// Who is signed in: what was read for one account is not kept for the next.
+final _who = Provider<String?>((ref) {
+  if (ref.watch(demoModeProvider)) return 'demo';
+  final auth = ref.watch(authProvider);
+  return auth is SignedIn ? auth.account.username : null;
+});
+
+final isAdminProvider = FutureProvider<bool>((ref) async {
+  if (ref.watch(_who) == null) return false;
+  return await ref.watch(adminRepositoryProvider)?.isAdmin() ?? false;
+}, retry: (_, _) => null);
 
 final announcementsProvider = FutureProvider<List<Announcement>>((ref) async {
+  if (ref.watch(_who) == null) return [];
   try {
     return await ref.watch(adminRepositoryProvider)?.announcements() ?? [];
   } on AuthFailure {

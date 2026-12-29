@@ -14,7 +14,7 @@ class AdminAnnouncementsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => BrandScaffold(
     leading: const BackButton(),
-    title: const Text('Annonces'),
+    title: const Text('Bandeau d’information'),
     floatingActionButton: FloatingActionButton.extended(
       onPressed: () => _publish(context, ref),
       icon: const Icon(Icons.edit_outlined),
@@ -259,6 +259,8 @@ const _actions = {
   'announcement.publish': 'Annonce publiée',
   'announcement.withdraw': 'Annonce retirée',
   'settings.change': 'Réglages modifiés',
+  'official.publish': 'Publication officielle',
+  'official.delete': 'Publication officielle supprimée',
 };
 
 List<Widget> _journal(BuildContext context, WidgetRef ref, Json data) {

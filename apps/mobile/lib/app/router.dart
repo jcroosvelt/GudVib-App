@@ -38,6 +38,7 @@ import '../features/settings/presentation/about_screen.dart';
 import '../features/stories/presentation/stories_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'shell/home_shell.dart';
+import '../features/channels/channels_screens.dart';
 
 abstract final class Routes {
   static const chats = '/chats';
@@ -68,6 +69,7 @@ abstract final class Routes {
   static const help = '/help';
   static const newCall = '/new-call';
   static const subscription = '/subscription';
+  static String official(String id) => '/official/$id';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -155,6 +157,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           builder: (context, state) => const NotificationsScreen(),
         ),
       ],
+      GoRoute(
+        path: '/official/:id',
+        builder: (context, state) => ChannelScreen(state.pathParameters['id']!),
+      ),
       GoRoute(
         path: Routes.subscription,
         builder: (context, state) => const SubscriptionScreen(),

@@ -13,12 +13,14 @@ import '../media/data/media_cipher.dart';
 import '../media/data/media_models.dart';
 import '../../core/storage/blob_store.dart';
 import '../auth/data/session_store.dart';
+import '../official/demo_channels.dart';
 
 /// A public broadcast. Not encrypted end to end: the server reads it.
 class Channel {
   Channel.fromJson(Map<String, Object?> json)
     : id = json['id']! as String,
       group = json['kind'] == 'group',
+      official = json['official'] as String?,
       handle = json['handle'] as String?,
       name = json['name']! as String,
       description = json['description'] as String? ?? '',
@@ -34,6 +36,9 @@ class Channel {
       lastAt = DateTime.tryParse(json['lastAt'] as String? ?? '')?.toLocal();
 
   final String id;
+
+  /// `team` or `ads` for the operator's own accounts.
+  final String? official;
 
   /// A public group: every member writes, and is named.
   final bool group;
@@ -105,6 +110,46 @@ class ChannelPost {
 
   /// A photo, a video, a voice note or a document.
   final MediaRef? media;
+}
+
+/// How a text status looks.
+typedef OfficialStyle = ({
+  int background,
+  int font,
+  String effect,
+  String motion,
+});
+
+/// A status of an official account.
+class OfficialStatus {
+  OfficialStatus.fromJson(Map<String, Object?> json)
+    : id = json['id']! as String,
+      official = json['official']! as String,
+      text = json['text'] as String? ?? '',
+      media = MediaRef.fromJson(json['media']),
+      style = switch (json['style']) {
+        final Map<dynamic, dynamic> s => (
+          background: s['background'] as int? ?? 0,
+          font: s['font'] as int? ?? 0,
+          effect: s['effect'] as String? ?? 'none',
+          motion: s['motion'] as String? ?? 'none',
+        ),
+        _ => null,
+      },
+      publishAt = DateTime.parse(json['publishAt']! as String).toLocal(),
+      until = DateTime.parse(json['until']! as String).toLocal(),
+      views = json['views'] as int?;
+
+  final String id;
+  final String official;
+  final String text;
+  final MediaRef? media;
+  final OfficialStyle? style;
+  final DateTime publishAt;
+  final DateTime until;
+
+  /// Told to administrators only.
+  final int? views;
 }
 
 /// Comments carry no name: readers never learn who else follows a channel.
@@ -271,7 +316,17 @@ class ChannelsRepository {
     DateTime? at,
     LinkPreview? preview,
     MediaRef? media,
+    int? statusDays,
+    OfficialStyle? style,
   }) => _post('channels/$id/posts', {
+    'statusDays': ?statusDays,
+    if (style != null)
+      'statusStyle': {
+        'background': style.background,
+        'font': style.font,
+        'effect': style.effect,
+        'motion': style.motion,
+      },
     'text': text,
     'media': ?media?.toJson(),
     'signed': signed,
@@ -279,6 +334,16 @@ class ChannelsRepository {
     'publishAt': ?at?.toUtc().toIso8601String(),
     'preview': ?preview?.toJson(),
   });
+
+  Future<List<OfficialStatus>> statuses() async => [
+    for (final s
+        in (await _get('channels/official/statuses'))['items'] as List? ??
+            const [])
+      OfficialStatus.fromJson((s as Map).cast()),
+  ];
+
+  Future<void> seeStatus(String id) =>
+      _post('channels/official/statuses/$id/view');
 
   /// Files known to be on this device already.
   final _held = <String>{};
@@ -403,9 +468,9 @@ class ChannelsRepository {
       _post('channels/$id/reports', {'reason': reason, 'postId': ?post});
 }
 
-/// Null without a server session (demonstration).
+/// Null without a server session; the demonstration has its own.
 final channelsRepositoryProvider = Provider<ChannelsRepository?>((ref) {
-  if (ref.watch(demoModeProvider)) return null;
+  if (ref.watch(demoModeProvider)) return DemoChannelsRepository();
   final session = ref.watch(authRepositoryProvider);
   return session is RemoteAuthRepository
       ? ChannelsRepository(session, deviceBlobs(const SecureSessionStore()))

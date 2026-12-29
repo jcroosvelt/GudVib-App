@@ -88,13 +88,19 @@ class FirebasePhone implements PushPhone {
       .cast();
 
   static String? _about(RemoteMessage? message) =>
-      message?.data['kind'] == pushLive
-      ? pushLive
-      : message?.data['chat'] as String?;
+      switch ((message?.data['kind'], message?.data['chat'])) {
+        (pushLive, _) => pushLive,
+        (pushOfficial, final String chat) => '$pushOfficial:$chat',
+        (_, final String chat) => chat,
+        _ => null,
+      };
 }
 
 /// A notification about a live broadcast: they are listed with the statuses.
 const pushLive = 'live';
+
+/// The team wrote to everyone; the conversation is that of a channel.
+const pushOfficial = 'official';
 
 final pushPhoneProvider = FutureProvider<PushPhone?>(
   (ref) => FirebasePhone.open(),

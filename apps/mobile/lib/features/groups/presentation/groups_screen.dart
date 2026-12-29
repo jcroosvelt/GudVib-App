@@ -247,13 +247,15 @@ class _Spaces extends ConsumerWidget {
       ),
       others: [
         for (final channel in channels.value ?? const <Channel>[])
-          (
-            channel.lastAt,
-            ChannelTile(
-              channel,
-              () => openFromSpaces(context, ref, ChannelScreen(channel.id)),
+          // The official accounts are among the conversations.
+          if (channel.official == null)
+            (
+              channel.lastAt,
+              ChannelTile(
+                channel,
+                () => openFromSpaces(context, ref, ChannelScreen(channel.id)),
+              ),
             ),
-          ),
       ],
       button: FloatingActionButton(
         tooltip: l10n.newSpace,

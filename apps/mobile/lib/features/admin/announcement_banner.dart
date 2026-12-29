@@ -5,31 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../auth/auth_controller.dart';
+import '../official/official.dart';
 import 'admin_repository.dart';
 
-const _key = 'closed_announcements';
-
 /// Those already closed on this device.
-class ClosedAnnouncements extends AsyncNotifier<Set<String>> {
-  @override
-  Future<Set<String>> build() async {
-    final stored = await ref.read(accountStoreProvider).read(_key);
-    return {...?stored?.split(',')};
-  }
-
-  Future<void> close(String id) async {
-    // Only the latest are kept: older ones are gone from the server.
-    final closed = [...?state.value, id];
-    final kept = closed.skip(closed.length > 20 ? closed.length - 20 : 0);
-    state = AsyncData({...kept});
-    await ref.read(accountStoreProvider).write(_key, kept.join(','));
-  }
-}
-
 final closedAnnouncementsProvider =
-    AsyncNotifierProvider<ClosedAnnouncements, Set<String>>(
-      ClosedAnnouncements.new,
+    AsyncNotifierProvider<LocalIds, Set<String>>(
+      () => LocalIds('closed_announcements'),
     );
 
 class AnnouncementBanner extends ConsumerWidget {
@@ -80,7 +62,7 @@ class AnnouncementBanner extends ConsumerWidget {
             icon: const Icon(Icons.close, size: 20),
             onPressed: () => ref
                 .read(closedAnnouncementsProvider.notifier)
-                .close(announcement.id),
+                .add(announcement.id),
           ),
         ],
       ),

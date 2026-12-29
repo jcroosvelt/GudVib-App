@@ -18,6 +18,7 @@ import 'status_animation.dart';
 import 'status_style.dart';
 import 'avatar.dart';
 import 'premium_badge.dart';
+import '../../features/official/official.dart';
 
 /// One screen of a status: a picture, or a text on a coloured background.
 class StatusPart {
@@ -141,7 +142,11 @@ class Reel {
     this.photo = true,
     this.avatar,
     this.first = 0,
+    this.official,
   });
+
+  /// `team` or `ads`: an official account, which takes no answer.
+  final String? official;
 
   /// Of the person shown, for their badge.
   final String username;
@@ -638,13 +643,16 @@ class _StatusViewerState extends State<_StatusViewer>
                               const SizedBox(height: Spacing.s),
                               Row(
                                 children: [
-                                  Avatar(
-                                    reel.avatar ?? reel.name,
-                                    radius: 20,
-                                    group: reel.group,
-                                    image: reel.image,
-                                    photo: reel.photo,
-                                  ),
+                                  if (reel.official case final kind?)
+                                    OfficialAvatar(kind, radius: 20)
+                                  else
+                                    Avatar(
+                                      reel.avatar ?? reel.name,
+                                      radius: 20,
+                                      group: reel.group,
+                                      image: reel.image,
+                                      photo: reel.photo,
+                                    ),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: Column(
@@ -677,7 +685,7 @@ class _StatusViewerState extends State<_StatusViewer>
                         ),
                       ),
                     ),
-                    if (!reel.mine)
+                    if (!reel.mine && reel.official == null)
                       Positioned(
                         right: 10,
                         bottom: 12,
@@ -744,7 +752,7 @@ class _StatusViewerState extends State<_StatusViewer>
                   ],
                 ),
               )
-            else
+            else if (reel.official == null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   12,

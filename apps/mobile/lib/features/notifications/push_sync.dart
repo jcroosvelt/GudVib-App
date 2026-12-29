@@ -71,6 +71,9 @@ class _PushSyncState extends ConsumerState<PushSync> {
   void _open(String about) {
     if (about == pushLive) {
       widget.router.go(Routes.stories);
+    } else if (about.startsWith('$pushOfficial:')) {
+      final id = about.substring(pushOfficial.length + 1);
+      if (_uuid.hasMatch(id)) widget.router.push(Routes.official(id));
     } else if (_uuid.hasMatch(about)) {
       widget.router.push(Routes.chat(about));
     }

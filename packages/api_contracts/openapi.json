@@ -1922,6 +1922,60 @@
         ]
       }
     },
+    "/v1/channels/official/statuses": {
+      "get": {
+        "operationId": "ChannelsController_statuses_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficialStatuses"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "channels"
+        ]
+      }
+    },
+    "/v1/channels/official/statuses/{postId}/view": {
+      "post": {
+        "operationId": "ChannelsController_seeStatus_v1",
+        "parameters": [
+          {
+            "name": "postId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "channels"
+        ]
+      }
+    },
     "/v1/channels/{id}": {
       "get": {
         "operationId": "ChannelsController_read_v1",
@@ -5354,6 +5408,14 @@
       "Channel": {
         "type": "object",
         "properties": {
+          "official": {
+            "type": "string",
+            "enum": [
+              "team",
+              "ads"
+            ],
+            "nullable": true
+          },
           "id": {
             "type": "string"
           },
@@ -5470,6 +5532,146 @@
           "handle"
         ]
       },
+      "PostMedia": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "seconds": {
+            "type": "number"
+          },
+          "thumb": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "mime",
+          "size",
+          "width",
+          "height"
+        ]
+      },
+      "StatusStyle": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "type": "number"
+          },
+          "font": {
+            "type": "number"
+          },
+          "effect": {
+            "type": "string"
+          },
+          "motion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "background",
+          "font",
+          "effect",
+          "motion"
+        ]
+      },
+      "OfficialStatus": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "official": {
+            "type": "string",
+            "enum": [
+              "team",
+              "ads"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "media": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostMedia"
+              }
+            ]
+          },
+          "style": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatusStyle"
+              }
+            ]
+          },
+          "publishAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "until": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "views": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "channelId",
+          "official",
+          "name",
+          "text",
+          "publishAt",
+          "until"
+        ]
+      },
+      "OfficialStatuses": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfficialStatus"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "UpdateChannelBody": {
         "type": "object",
         "properties": {
@@ -5550,46 +5752,6 @@
         "required": [
           "url",
           "title"
-        ]
-      },
-      "PostMedia": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "key": {
-            "type": "string"
-          },
-          "mime": {
-            "type": "string"
-          },
-          "size": {
-            "type": "number"
-          },
-          "width": {
-            "type": "number"
-          },
-          "height": {
-            "type": "number"
-          },
-          "seconds": {
-            "type": "number"
-          },
-          "thumb": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "key",
-          "mime",
-          "size",
-          "width",
-          "height"
         ]
       },
       "ChannelPost": {
@@ -5715,6 +5877,12 @@
           },
           "publishAt": {
             "type": "string"
+          },
+          "statusDays": {
+            "type": "number"
+          },
+          "statusStyle": {
+            "$ref": "#/components/schemas/StatusStyle"
           },
           "preview": {
             "$ref": "#/components/schemas/PostPreview"

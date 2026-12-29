@@ -157,6 +157,29 @@ export class PostMedia {
   name?: string;
 }
 
+/** How a text status looks, as the editor names it. */
+export class StatusStyle {
+  @ApiProperty()
+  @IsInt()
+  @Min(0)
+  @Max(99)
+  background: number;
+
+  @ApiProperty()
+  @IsInt()
+  @Min(0)
+  @Max(99)
+  font: number;
+
+  @ApiProperty()
+  @Matches(/^[a-zA-Z]{1,30}$/)
+  effect: string;
+
+  @ApiProperty()
+  @Matches(/^[a-zA-Z]{1,30}$/)
+  motion: string;
+}
+
 export class PostBody {
   /** May be empty when a file is attached. */
   @ApiProperty()
@@ -186,6 +209,20 @@ export class PostBody {
   @IsOptional()
   @IsDateString()
   publishAt?: string;
+
+  /** Official accounts only: publishes a status that lasts this long. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(7)
+  statusDays?: number;
+
+  @ApiPropertyOptional({ type: StatusStyle })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => StatusStyle)
+  statusStyle?: StatusStyle;
 
   /** Made by the publisher's device from the first link of the text. */
   @ApiPropertyOptional({ type: PostPreview })
@@ -259,6 +296,10 @@ export class ChannelReportBody {
 }
 
 export class Channel {
+  /** `team` or `ads` for the operator's own accounts, followed by everyone. */
+  @ApiPropertyOptional({ enum: ['team', 'ads'], nullable: true })
+  official?: 'team' | 'ads' | null;
+
   @ApiProperty() id: string;
   @ApiProperty({ enum: ['channel', 'group'] }) kind: 'channel' | 'group';
   @ApiProperty({ type: String, nullable: true }) handle: string | null;
@@ -335,4 +376,22 @@ export class ChannelAdmins {
 
 export class ChannelComments {
   @ApiProperty({ type: [ChannelComment] }) comments: ChannelComment[];
+}
+
+export class OfficialStatus {
+  @ApiProperty() id: string;
+  @ApiProperty() channelId: string;
+  @ApiProperty({ enum: ['team', 'ads'] }) official: 'team' | 'ads';
+  @ApiProperty() name: string;
+  @ApiProperty() text: string;
+  @ApiPropertyOptional({ type: PostMedia, nullable: true }) media?: PostMedia | null;
+  @ApiPropertyOptional({ type: StatusStyle, nullable: true }) style?: StatusStyle | null;
+  @ApiProperty() publishAt: Date;
+  @ApiProperty() until: Date;
+  /** Told to administrators only. */
+  @ApiPropertyOptional({ nullable: true }) views?: number | null;
+}
+
+export class OfficialStatuses {
+  @ApiProperty({ type: [OfficialStatus] }) items: OfficialStatus[];
 }

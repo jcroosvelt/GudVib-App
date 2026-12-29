@@ -20,10 +20,12 @@ import type {
   CreateChannelBody,
   ChannelAdmin,
   EditPostBody,
+  OfficialStatus,
   PostBody,
   UpdateChannelBody,
 } from './dto.js';
 import { PUBLISHED_SECONDS } from '../media/media.service.js';
+import { PushService } from '../push/push.service.js';
 
 export const MAX_GROUP_MEMBERS = 5000;
 const PAGE = 30;
@@ -38,21 +40,26 @@ const CHANNEL = `
          c.forwarding_allowed AS "forwardingAllowed",
          (SELECT count(*)::int FROM channel_members s
            WHERE s.channel_id = c.id AND s.role <> 'banned') AS subscribers,
-         nullif(m.role, 'banned') AS role, coalesce(m.muted, false) AS muted,
+         c.official,
+         CASE WHEN c.official IS NULL THEN nullif(m.role, 'banned')
+              WHEN (SELECT u.is_admin FROM users u WHERE u.id = $1) THEN 'admin'
+              ELSE 'subscriber' END AS role,
+         coalesce(m.muted, false) AS muted,
          (SELECT coalesce(nullif(p.public_text, ''),
                    CASE WHEN p.media->>'name' LIKE 'vocal-%' THEN '🎤'
                         WHEN p.media->>'name' IS NOT NULL THEN '📄 ' || (p.media->>'name')
                         WHEN p.media->>'seconds' IS NOT NULL THEN '🎬'
                         ELSE '📷' END)
             FROM channel_posts p
-           WHERE p.channel_id = c.id AND p.publish_at <= now()
+           WHERE p.channel_id = c.id AND p.publish_at <= now() AND p.status_until IS NULL
            ORDER BY p.publish_at DESC LIMIT 1) AS "lastText",
          (SELECT max(p.publish_at) FROM channel_posts p
-           WHERE p.channel_id = c.id AND p.publish_at <= now()) AS "lastAt",
+           WHERE p.channel_id = c.id AND p.publish_at <= now()
+             AND p.status_until IS NULL) AS "lastAt",
          CASE WHEN m.id IS NULL OR m.role = 'banned' THEN 0 ELSE
            (SELECT count(*)::int FROM channel_posts p
              WHERE p.channel_id = c.id AND p.publish_at > m.read_at AND p.publish_at <= now()
-               AND p.author_id IS DISTINCT FROM $1) END AS unread
+               AND p.status_until IS NULL AND p.author_id IS DISTINCT FROM $1) END AS unread
     FROM channels c
     LEFT JOIN channel_members m ON m.channel_id = c.id AND m.user_id = $1`;
 
@@ -65,17 +72,75 @@ const staff = (channel: Channel): boolean => channel.role === 'owner' || channel
 
 @Injectable()
 export class ChannelsService {
-  constructor(@Inject(PG_POOL) private readonly pool: pg.Pool) {}
+  constructor(
+    @Inject(PG_POOL) private readonly pool: pg.Pool,
+    @Inject(PushService) private readonly push: PushService,
+  ) {}
 
+  /**
+   * What one follows. The official ones are followed by everyone: they appear
+   * once something was published there, and always for those who run them.
+   */
   async mine(userId: string): Promise<Channel[]> {
+    await this.followOfficial(userId);
     const { rows } = await this.pool.query<Channel>(
       `${CHANNEL} WHERE m.role <> 'banned' AND NOT c.suspended
+          AND (c.official IS NULL
+               OR (SELECT u.is_admin FROM users u WHERE u.id = $1)
+               OR EXISTS (SELECT 1 FROM channel_posts p
+                           WHERE p.channel_id = c.id AND p.publish_at <= now()
+                             AND p.status_until IS NULL))
         ORDER BY (SELECT max(p.publish_at) FROM channel_posts p
-                   WHERE p.channel_id = c.id AND p.publish_at <= now()) DESC NULLS LAST,
+                   WHERE p.channel_id = c.id AND p.publish_at <= now()
+                     AND p.status_until IS NULL) DESC NULLS LAST,
                  c.created_at DESC`,
       [userId],
     );
     return rows;
+  }
+
+  /** Unread counts from the day the account was opened. */
+  private async followOfficial(userId: string): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO channel_members (channel_id, user_id, read_at)
+       SELECT c.id, u.id, u.created_at FROM channels c, users u
+        WHERE c.official IS NOT NULL AND u.id = $1
+          AND NOT EXISTS (SELECT 1 FROM channel_members m
+                           WHERE m.channel_id = c.id AND m.user_id = u.id)
+       ON CONFLICT (channel_id, user_id) DO NOTHING`,
+      [userId],
+    );
+  }
+
+  /** The statuses of the official accounts that have not ended. */
+  async statuses(userId: string): Promise<OfficialStatus[]> {
+    const { rows } = await this.pool.query<OfficialStatus>(
+      `SELECT p.id, c.id AS "channelId", c.official, c.name, p.public_text AS text,
+              p.media, p.status_style AS style, p.publish_at AS "publishAt",
+              p.status_until AS until,
+              CASE WHEN (SELECT u.is_admin FROM users u WHERE u.id = $1)
+                   THEN p.view_count END AS views
+         FROM channel_posts p JOIN channels c ON c.id = p.channel_id
+        WHERE c.official IS NOT NULL AND p.status_until > now() AND p.publish_at <= now()
+        ORDER BY c.official DESC, p.publish_at`,
+      [userId],
+    );
+    return rows;
+  }
+
+  /** Counted once per account. */
+  async seeStatus(userId: string, postId: string): Promise<void> {
+    await this.pool.query(
+      `WITH seen AS (
+         INSERT INTO channel_post_views (post_id, user_id)
+         SELECT p.id, $2 FROM channel_posts p JOIN channels c ON c.id = p.channel_id
+          WHERE p.id = $1 AND c.official IS NOT NULL AND p.status_until > now()
+            AND p.author_id IS DISTINCT FROM $2
+         ON CONFLICT DO NOTHING RETURNING post_id)
+       UPDATE channel_posts SET view_count = view_count + 1
+        WHERE id IN (SELECT post_id FROM seen)`,
+      [postId, userId],
+    );
   }
 
   /** Channels and public groups whose name or handle starts like [query]. */
@@ -99,7 +164,7 @@ export class ChannelsService {
   async read(userId: string, channelId: string): Promise<Channel> {
     const { rows } = await this.pool.query<Channel>(
       `${CHANNEL} WHERE c.id = $2 AND NOT c.suspended
-          AND (c.handle IS NOT NULL OR m.id IS NOT NULL)`,
+          AND (c.handle IS NOT NULL OR c.official IS NOT NULL OR m.id IS NOT NULL)`,
       [userId, channelId],
     );
     if (!rows[0]) throw new NotFoundException();
@@ -216,15 +281,19 @@ export class ChannelsService {
   }
 
   async unsubscribe(userId: string, channelId: string): Promise<void> {
-    // The owner deletes the channel instead of leaving it to nobody.
+    // The owner deletes the channel instead of leaving it to nobody, and the
+    // official ones cannot be left, only silenced.
     const { rowCount } = await this.pool.query(
-      `DELETE FROM channel_members WHERE channel_id = $1 AND user_id = $2 AND role NOT IN ('owner', 'banned')`,
+      `DELETE FROM channel_members m USING channels c
+        WHERE m.channel_id = $1 AND m.user_id = $2 AND m.role NOT IN ('owner', 'banned')
+          AND c.id = m.channel_id AND c.official IS NULL`,
       [channelId, userId],
     );
     if (!rowCount) throw new ForbiddenException();
   }
 
   async mute(userId: string, channelId: string, muted: boolean): Promise<void> {
+    await this.followOfficial(userId);
     await this.pool.query(
       'UPDATE channel_members SET muted = $3 WHERE channel_id = $1 AND user_id = $2',
       [channelId, userId, muted],
@@ -259,7 +328,7 @@ export class ChannelsService {
     const start = before && !Number.isNaN(Date.parse(before)) ? new Date(before) : null;
     const { rows } = await this.pool.query<{ id: string }>(
       `SELECT id FROM channel_posts
-        WHERE channel_id = $1 AND ($2 OR publish_at <= now())
+        WHERE channel_id = $1 AND ($2 OR publish_at <= now()) AND status_until IS NULL
           AND ($3::timestamptz IS NULL OR publish_at < $3)
         ORDER BY publish_at DESC LIMIT $4`,
       [channelId, staff, start, PAGE + 1],
@@ -276,6 +345,7 @@ export class ChannelsService {
       [ids, userId],
     );
     if (!start) {
+      if (channel.official) await this.followOfficial(userId);
       await this.pool.query(
         'UPDATE channel_members SET read_at = now() WHERE channel_id = $1 AND user_id = $2',
         [channelId, userId],
@@ -291,27 +361,48 @@ export class ChannelsService {
     if (!(group ? channel.role : staff(channel))) throw new ForbiddenException();
     const text = body.text.trim();
     if (!text && !body.media) throw new BadRequestException();
+    // Only the official accounts publish statuses this way, and only they can
+    // publish a status without a word: its colours say something.
+    const days = channel.official ? (body.statusDays ?? null) : null;
+    if (body.statusDays && !days) throw new BadRequestException();
     const publishAt = group && !staff(channel) ? null : (body.publishAt ?? null);
     if (body.media) await this.keep(userId, body.media.id, publishAt);
     const { rows } = await this.pool.query<{ id: string }>(
       `INSERT INTO channel_posts
          (channel_id, author_id, public_text, signed, comments_enabled, publish_at, link_preview,
-          media, media_id)
-       VALUES ($1, $2, $3, $4, $5, greatest(coalesce($6::timestamptz, now()), now()), $7, $8, $9)
+          media, media_id, status_until, status_style)
+       VALUES ($1, $2, $3, $4, $5, greatest(coalesce($6::timestamptz, now()), now()), $7, $8, $9,
+               greatest(coalesce($6::timestamptz, now()), now()) + make_interval(days => $10), $11)
        RETURNING id`,
       [
         channelId,
         userId,
         text,
-        group || (body.signed ?? false),
-        !group && (body.commentsEnabled ?? true),
+        group || (!channel.official && (body.signed ?? false)),
+        !group && !channel.official && (body.commentsEnabled ?? true),
         publishAt,
         body.preview ? JSON.stringify(body.preview) : null,
         body.media ? JSON.stringify(body.media) : null,
         body.media?.id ?? null,
+        days,
+        days && body.statusStyle ? JSON.stringify(body.statusStyle) : null,
       ],
     );
+    if (channel.official) {
+      await this.journal(userId, 'official.publish', channelId);
+      // Advertising never rings a phone.
+      if (channel.official === 'team' && !days && !publishAt) {
+        this.push.announce(channelId, userId);
+      }
+    }
     return this.post(userId, channelId, rows[0]!.id);
+  }
+
+  private async journal(userId: string, action: string, target: string): Promise<void> {
+    await this.pool.query(
+      'INSERT INTO admin_audit_logs (admin_ref, action_code, target_id) VALUES ($1, $2, $3)',
+      [userId, action, target],
+    );
   }
 
   /** The file, one's own and not yet published, now lasts 45 days from the post. */
@@ -365,6 +456,7 @@ export class ChannelsService {
       channelId,
       postId,
     ]);
+    if (channel.official) await this.journal(userId, 'official.delete', channelId);
   }
 
   async react(

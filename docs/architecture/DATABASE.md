@@ -756,7 +756,7 @@ erDiagram
 | Colonne | Type | Nul | Défaut | Référence |
 |---|---|---|---|---|
 | id | uuid | non | `gen_random_uuid()` |  |
-| owner_id | uuid | non |  | users (CASCADE) |
+| owner_id | uuid | oui |  | users (CASCADE) |
 | handle | text | oui |  |  |
 | invite_code | text | non |  |  |
 | name | text | non |  |  |
@@ -768,6 +768,7 @@ erDiagram
 | suspended | boolean | non | `false` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | kind | text | non | `'channel'::text` |  |
+| official | text | oui |  |  |
 
 ### channel_members
 
@@ -799,6 +800,8 @@ erDiagram
 | link_preview | jsonb | oui |  |  |
 | media | jsonb | oui |  |  |
 | media_id | uuid | oui |  |  |
+| status_until | timestamp with time zone | oui |  |  |
+| status_style | jsonb | oui |  |  |
 
 ### channel_post_views
 

@@ -15,9 +15,15 @@ Le rôle est dans la base (`users.is_admin`), vérifié à chaque requête. Pour
 | Signalements | ignorer, retirer la publication publique, suspendre |
 | Canaux et groupes | vérifier, suspendre, rétablir |
 | Premium | prix des abonnements, codes cadeaux, derniers paiements |
-| Annonces | publier à tous pour 1, 3 ou 7 jours, retirer |
+| Équipe GudVib | écrire à tous comme dans une discussion, publier des statuts (1, 3 ou 7 jours) |
+| Annonces | la même chose pour les publicités, sans notification |
+| Bandeau d'information | bandeau en haut des discussions pour 1, 3 ou 7 jours, retirer |
 | Réglages et services | ouvrir ou fermer inscriptions, directs, réunions, paiements ; état des services |
 | Journal | chaque décision, avec sa date, gardée un an |
+
+## Comptes officiels
+
+« Équipe GudVib » et « Annonces » sont deux canaux que tout le monde suit, affichés parmi les discussions. Seuls les administrateurs y publient ; les autres peuvent seulement les mettre en sourdine. Leurs messages et statuts ne sont pas chiffrés de bout en bout.
 
 ## Limites
 
