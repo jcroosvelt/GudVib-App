@@ -140,6 +140,7 @@ extension MessagingStatuses on Messaging {
         ? await _keepLocally(media)
         : await _upload(media, recipients, status: true);
     final post = StatusPost(
+      noCapture: allowsStatusCapture?.call() == false,
       preview: preview,
       id: newId(),
       author: _userId,
@@ -345,6 +346,7 @@ extension MessagingStatuses on Messaging {
         final reposted = content['repostedFrom'];
         final post = StatusPost(
           preview: LinkPreview.fromJson(content['preview']),
+          noCapture: content['noCapture'] == true,
           id: id,
           author: sender,
           at: published,

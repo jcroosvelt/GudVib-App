@@ -1835,4 +1835,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get linkPreviewsHint =>
       'Votre téléphone lit la page avant l’envoi ; le destinataire ne contacte pas le site.';
+
+  @override
+  String get captureChats => 'Autoriser les captures de nos discussions';
+
+  @override
+  String get captureStatuses => 'Autoriser les captures de mes statuts';
+
+  @override
+  String get captureProfile => 'Autoriser les captures de mon profil';
+
+  @override
+  String get captureHint =>
+      'Le blocage n’agit que sur les téléphones Android, et n’empêche pas de photographier l’écran avec un autre appareil. Pour une discussion, il s’applique dès votre prochain message.';
+
+  @override
+  String get viewPhoto => 'Voir la photo';
 }

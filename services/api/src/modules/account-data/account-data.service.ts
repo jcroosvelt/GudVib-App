@@ -28,7 +28,8 @@ const EXPORT: Record<string, string> = {
   supportRequests: `SELECT category, details, created_at FROM support_requests WHERE user_id = $1`,
   reportsMade: 'SELECT reason_code, details, created_at FROM user_reports WHERE reporter_id = $1',
   privacy: `SELECT discoverable_by, invitable_by, avatar_visibility, bio_visibility,
-                   presence_visibility, story_visibility, read_receipts_enabled, typing_enabled
+                   presence_visibility, story_visibility, read_receipts_enabled, typing_enabled,
+                   profile_capture_enabled
               FROM user_privacy_settings WHERE user_id = $1`,
   devices: `SELECT platform, status, last_active_on, created_at
               FROM user_devices WHERE user_id = $1 ORDER BY created_at`,

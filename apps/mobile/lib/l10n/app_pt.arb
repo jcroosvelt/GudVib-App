@@ -582,5 +582,10 @@
   "browserForward": "Avançar",
   "browserOutside": "Abrir no navegador",
   "linkPreviews": "Prévia de links",
-  "linkPreviewsHint": "Seu telefone lê a página antes de enviar; quem recebe não contata o site."
+  "linkPreviewsHint": "Seu telefone lê a página antes de enviar; quem recebe não contata o site.",
+  "captureChats": "Permitir capturas das nossas conversas",
+  "captureStatuses": "Permitir capturas dos meus status",
+  "captureProfile": "Permitir capturas do meu perfil",
+  "captureHint": "O bloqueio só funciona em Android e não impede fotografar a tela com outro aparelho. Numa conversa vale a partir da sua próxima mensagem.",
+  "viewPhoto": "Ver a foto"
 }

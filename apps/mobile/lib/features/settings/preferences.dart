@@ -33,6 +33,8 @@ class Preferences {
     this.chatWallpapers = const {},
     this.enterSends = true,
     this.linkPreviews = true,
+    this.chatCapture = true,
+    this.statusCapture = true,
     this.reduceMotion = false,
     this.boldText = false,
     this.groupReadReceipts = true,
@@ -61,6 +63,10 @@ class Preferences {
   /// Conversations that chose their own.
   final Map<String, String> chatWallpapers;
   final bool enterSends;
+
+  /// Whether the other side may capture my chats and statuses on screen.
+  final bool chatCapture;
+  final bool statusCapture;
 
   /// Fetch what a link leads to before sending it.
   final bool linkPreviews;
@@ -100,6 +106,8 @@ class Preferences {
     Map<String, String>? chatWallpapers,
     bool? enterSends,
     bool? linkPreviews,
+    bool? chatCapture,
+    bool? statusCapture,
     bool? reduceMotion,
     bool? boldText,
     bool? groupReadReceipts,
@@ -122,6 +130,8 @@ class Preferences {
     chatWallpapers: chatWallpapers ?? this.chatWallpapers,
     enterSends: enterSends ?? this.enterSends,
     linkPreviews: linkPreviews ?? this.linkPreviews,
+    chatCapture: chatCapture ?? this.chatCapture,
+    statusCapture: statusCapture ?? this.statusCapture,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     boldText: boldText ?? this.boldText,
     groupReadReceipts: groupReadReceipts ?? this.groupReadReceipts,
@@ -146,6 +156,8 @@ class Preferences {
     'chatWallpapers': chatWallpapers,
     'enterSends': enterSends,
     'linkPreviews': linkPreviews,
+    'chatCapture': chatCapture,
+    'statusCapture': statusCapture,
     'reduceMotion': reduceMotion,
     'boldText': boldText,
     'groupReadReceipts': groupReadReceipts,
@@ -172,6 +184,8 @@ class Preferences {
         (json['chatWallpapers'] as Map?)?.cast<String, String>() ?? const {},
     enterSends: json['enterSends'] != false,
     linkPreviews: json['linkPreviews'] != false,
+    chatCapture: json['chatCapture'] != false,
+    statusCapture: json['statusCapture'] != false,
     reduceMotion: json['reduceMotion'] == true,
     boldText: json['boldText'] == true,
     groupReadReceipts: json['groupReadReceipts'] != false,

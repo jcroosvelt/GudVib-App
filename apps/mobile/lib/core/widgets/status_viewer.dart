@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'secure_screen.dart';
+
 import '../../features/browser/link_card.dart';
 import '../../features/browser/link_preview.dart';
 
@@ -86,6 +88,7 @@ class ReelPart {
     this.voiceLabel = '',
     this.note,
     this.preview,
+    this.noCapture = false,
     this.downloadable = false,
     this.liked = false,
     this.viewers,
@@ -109,6 +112,9 @@ class ReelPart {
   final MediaRef? media;
   final MediaLoader? loadMedia;
   final String voiceLabel;
+
+  /// Its author asks that it not be captured.
+  final bool noCapture;
 
   /// What the first link of the text leads to.
   final LinkPreview? preview;
@@ -580,7 +586,10 @@ class _StatusViewerState extends State<_StatusViewer>
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      SecureScreen(block: _current.noCapture, child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final reel = _reel;
     final part = _current;

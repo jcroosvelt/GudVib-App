@@ -18,6 +18,7 @@ class StatusPost {
     this.media,
     this.preview,
     this.downloadable = false,
+    this.noCapture = false,
     this.repostedFrom,
     this.mine = false,
     this.seen = false,
@@ -52,6 +53,9 @@ class StatusPost {
 
   /// Photo or video; [text] is then its caption.
   final MediaRef? media;
+
+  /// The author asks that it not be captured on screen.
+  final bool noCapture;
 
   /// The author lets others save the file.
   final bool downloadable;
@@ -95,6 +99,7 @@ class StatusPost {
     'media': ?media?.toJson(),
     'preview': ?preview?.toJson(),
     if (downloadable) 'download': true,
+    if (noCapture) 'noCapture': true,
   };
 
   Map<String, Object?> toJson() => {
@@ -124,6 +129,7 @@ class StatusPost {
     media: MediaRef.fromJson(json['media']),
     preview: LinkPreview.fromJson(json['preview']),
     downloadable: json['download'] == true,
+    noCapture: json['noCapture'] == true,
     mine: json['mine'] == true,
     seen: json['seen'] == true,
     liked: json['liked'] == true,

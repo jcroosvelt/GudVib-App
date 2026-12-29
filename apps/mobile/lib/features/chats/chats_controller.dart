@@ -156,6 +156,8 @@ class ChatsController extends Notifier<ChatsState> {
         mls: mls,
         store: const SecureSessionStore(),
         blobs: deviceBlobs(const SecureSessionStore()),
+        allowsCapture: () => ref.read(preferencesProvider).chatCapture,
+        allowsStatusCapture: () => ref.read(preferencesProvider).statusCapture,
         sendsReadReceipts: _sendsReadReceipts,
         sendsGroupReceipts: () =>
             ref.read(preferencesProvider).groupReadReceipts,

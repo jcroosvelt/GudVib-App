@@ -2551,6 +2551,9 @@
           },
           "typingIndicator": {
             "type": "boolean"
+          },
+          "profileCapture": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2561,7 +2564,8 @@
           "presenceVisibility",
           "storyVisibility",
           "readReceipts",
-          "typingIndicator"
+          "typingIndicator",
+          "profileCapture"
         ]
       },
       "UpdatePrivacyBody": {
@@ -2620,6 +2624,9 @@
           },
           "typingIndicator": {
             "type": "boolean"
+          },
+          "profileCapture": {
+            "type": "boolean"
           }
         }
       },
@@ -2635,12 +2642,16 @@
           "bio": {
             "type": "string",
             "nullable": true
+          },
+          "captureAllowed": {
+            "type": "boolean"
           }
         },
         "required": [
           "username",
           "displayName",
-          "bio"
+          "bio",
+          "captureAllowed"
         ]
       },
       "PublicProfileList": {

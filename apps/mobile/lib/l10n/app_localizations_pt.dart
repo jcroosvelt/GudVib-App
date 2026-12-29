@@ -1827,4 +1827,20 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get linkPreviewsHint =>
       'Seu telefone lê a página antes de enviar; quem recebe não contata o site.';
+
+  @override
+  String get captureChats => 'Permitir capturas das nossas conversas';
+
+  @override
+  String get captureStatuses => 'Permitir capturas dos meus status';
+
+  @override
+  String get captureProfile => 'Permitir capturas do meu perfil';
+
+  @override
+  String get captureHint =>
+      'O bloqueio só funciona em Android e não impede fotografar a tela com outro aparelho. Numa conversa vale a partir da sua próxima mensagem.';
+
+  @override
+  String get viewPhoto => 'Ver a foto';
 }

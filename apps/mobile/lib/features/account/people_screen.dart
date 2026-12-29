@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/widgets/brand_scaffold.dart';
+import '../../core/widgets/secure_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/data/auth_repository.dart';
 import '../chats/chats_controller.dart';
@@ -78,54 +79,57 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     final choice = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.l,
-            0,
-            Spacing.l,
-            Spacing.l,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PersonAvatar(person.username, person.displayName, radius: 40),
-              const SizedBox(height: Spacing.s),
-              Text(
-                person.displayName,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              Text('@${person.username}'),
-              if (person.bio != null) ...[
+      builder: (context) => SecureScreen(
+        block: !person.captureAllowed,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.l,
+              0,
+              Spacing.l,
+              Spacing.l,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PersonAvatar(person.username, person.displayName, radius: 40),
                 const SizedBox(height: Spacing.s),
-                Text(person.bio!, textAlign: TextAlign.center),
-              ],
-              const SizedBox(height: Spacing.m),
-              if (canWrite) ...[
-                FilledButton.icon(
-                  onPressed: () => Navigator.pop(context, 'write'),
-                  icon: const Icon(Icons.chat_bubble_outline),
-                  label: Text(l10n.write),
+                Text(
+                  person.displayName,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Text('@${person.username}'),
+                if (person.bio != null) ...[
+                  const SizedBox(height: Spacing.s),
+                  Text(person.bio!, textAlign: TextAlign.center),
+                ],
+                const SizedBox(height: Spacing.m),
+                if (canWrite) ...[
+                  FilledButton.icon(
+                    onPressed: () => Navigator.pop(context, 'write'),
+                    icon: const Icon(Icons.chat_bubble_outline),
+                    label: Text(l10n.write),
+                  ),
+                  const SizedBox(height: Spacing.s),
+                ],
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(context, 'save'),
+                  icon: const Icon(Icons.person_add),
+                  label: Text(l10n.saveContact),
                 ),
                 const SizedBox(height: Spacing.s),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(context, 'block'),
+                  icon: const Icon(Icons.block),
+                  label: Text(l10n.block),
+                ),
+                TextButton.icon(
+                  onPressed: () => Navigator.pop(context, 'report'),
+                  icon: const Icon(Icons.flag_outlined),
+                  label: Text(l10n.report),
+                ),
               ],
-              OutlinedButton.icon(
-                onPressed: () => Navigator.pop(context, 'save'),
-                icon: const Icon(Icons.person_add),
-                label: Text(l10n.saveContact),
-              ),
-              const SizedBox(height: Spacing.s),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.pop(context, 'block'),
-                icon: const Icon(Icons.block),
-                label: Text(l10n.block),
-              ),
-              TextButton.icon(
-                onPressed: () => Navigator.pop(context, 'report'),
-                icon: const Icon(Icons.flag_outlined),
-                label: Text(l10n.report),
-              ),
-            ],
+            ),
           ),
         ),
       ),

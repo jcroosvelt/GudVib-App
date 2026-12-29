@@ -760,5 +760,10 @@
   "browserForward": "Suivant",
   "browserOutside": "Ouvrir dans le navigateur",
   "linkPreviews": "Aperçu des liens",
-  "linkPreviewsHint": "Votre téléphone lit la page avant l’envoi ; le destinataire ne contacte pas le site."
+  "linkPreviewsHint": "Votre téléphone lit la page avant l’envoi ; le destinataire ne contacte pas le site.",
+  "captureChats": "Autoriser les captures de nos discussions",
+  "captureStatuses": "Autoriser les captures de mes statuts",
+  "captureProfile": "Autoriser les captures de mon profil",
+  "captureHint": "Le blocage n’agit que sur les téléphones Android, et n’empêche pas de photographier l’écran avec un autre appareil. Pour une discussion, il s’applique dès votre prochain message.",
+  "viewPhoto": "Voir la photo"
 }

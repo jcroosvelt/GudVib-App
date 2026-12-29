@@ -36,7 +36,8 @@ class AccountSection extends ConsumerWidget {
     final details = demo
         ? const Details()
         : ref.watch(detailsProvider).value ?? const Details();
-    void edit() => _go(context, Routes.editProfile);
+    // The profile is edited from "Mon profil", under the photo.
+    void edit() => _go(context, Routes.profile);
     // Everything the account holds, each line opening the form that edits it.
     final lines = <(IconData, String, String)>[
       (Icons.badge_outlined, l10n.firstName, details.firstName),
@@ -56,7 +57,6 @@ class AccountSection extends ConsumerWidget {
     return SectionPage(
       title: l10n.account,
       children: [
-        SettingsRow(icon: Icons.edit, label: l10n.editProfile, onTap: edit),
         for (final (icon, label, value) in lines)
           SettingsRow(
             icon: icon,
@@ -290,6 +290,25 @@ class PrivacySection extends ConsumerWidget {
           onChanged: (on) => ref
               .read(preferencesProvider.notifier)
               .change(ref.read(preferencesProvider).copyWith(linkPreviews: on)),
+        ),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.captureChats),
+          subtitle: Text(l10n.captureHint),
+          value: ref.watch(preferencesProvider).chatCapture,
+          onChanged: (on) => ref
+              .read(preferencesProvider.notifier)
+              .change(ref.read(preferencesProvider).copyWith(chatCapture: on)),
+        ),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.captureStatuses),
+          value: ref.watch(preferencesProvider).statusCapture,
+          onChanged: (on) => ref
+              .read(preferencesProvider.notifier)
+              .change(
+                ref.read(preferencesProvider).copyWith(statusCapture: on),
+              ),
         ),
         // Who sees the photo, the bio, the presence; who may add to groups;
         // blocked accounts.

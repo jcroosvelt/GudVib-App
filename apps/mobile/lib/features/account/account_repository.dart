@@ -25,7 +25,11 @@ class Privacy {
     'presenceVisibility',
     'storyVisibility',
   ];
-  static const switchKeys = ['readReceipts', 'typingIndicator'];
+  static const switchKeys = [
+    'readReceipts',
+    'typingIndicator',
+    'profileCapture',
+  ];
 
   /// The protective defaults of ADR 0006.
   static const defaults = Privacy({
@@ -37,6 +41,7 @@ class Privacy {
     'storyVisibility': 'contacts',
     'readReceipts': true,
     'typingIndicator': true,
+    'profileCapture': true,
   });
 
   final Map<String, Object?> values;
@@ -49,11 +54,19 @@ class Privacy {
 
 /// Someone else, as far as they let us see.
 class Person {
-  const Person({required this.username, required this.displayName, this.bio});
+  const Person({
+    required this.username,
+    required this.displayName,
+    this.bio,
+    this.captureAllowed = true,
+  });
 
   final String username;
   final String displayName;
   final String? bio;
+
+  /// Whether they let their profile be captured.
+  final bool captureAllowed;
 
   static Person? fromJson(Object? json) {
     if (json is! Map<String, Object?>) return null;
@@ -65,6 +78,7 @@ class Person {
             username: username,
             displayName: name,
             bio: bio is String ? bio : null,
+            captureAllowed: json['captureAllowed'] != false,
           )
         : null;
   }

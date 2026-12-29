@@ -74,7 +74,14 @@ class Messaging {
     this.sendsReadReceipts,
     this.sendsGroupReceipts,
     this.voiceDays,
+    this.allowsCapture,
+    this.allowsStatusCapture,
   });
+
+  final bool Function()? allowsStatusCapture;
+
+  /// Whether I let the other side capture our conversations.
+  final bool Function()? allowsCapture;
 
   /// Whether groups are told too.
   final bool Function()? sendsGroupReceipts;
@@ -829,6 +836,7 @@ class Messaging {
             'status': ?about?.id,
             'media': ?media?.toJson(),
             'preview': ?preview?.toJson(),
+            if (allowsCapture?.call() == false) 'noCapture': true,
             if (voice != null)
               'voice': {
                 'seconds': voice.seconds,
@@ -1288,6 +1296,7 @@ class Messaging {
     if (sound != null) await _keepVoice(id, sound, mime!);
     conversation.messages.add(message);
     if (sender != _userId) {
+      conversation.noCapture = content['noCapture'] == true;
       conversation.unread++;
       (_toAcknowledge[chatId] ??= []).add(id);
       // An old invitation, found after a while offline, no longer rings.

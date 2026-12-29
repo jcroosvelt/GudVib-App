@@ -92,7 +92,56 @@ Future<void> changeAvatar(
 ) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final has = ref.read(avatarProvider(username)).value != null;
+  final photo = ref.read(avatarProvider(username)).value;
+  final has = photo != null;
+  if (photo != null) {
+    // First: look at it, or change it.
+    final first = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.visibility_outlined),
+              title: Text(l10n.viewPhoto),
+              onTap: () => Navigator.pop(sheet, 'view'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: Text(l10n.changePhoto),
+              onTap: () => Navigator.pop(sheet, 'change'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (first == null || !context.mounted) return;
+    if (first == 'view') {
+      await Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            backgroundColor: Colors.black,
+            appBar: AppBar(
+              backgroundColor: Colors.black,
+              foregroundColor: Colors.white,
+            ),
+            body: Center(
+              child: InteractiveViewer(
+                child: Image.memory(
+                  photo,
+                  width: double.infinity,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+  }
   final choice = await showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,

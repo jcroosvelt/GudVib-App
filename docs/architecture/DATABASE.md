@@ -145,6 +145,7 @@ erDiagram
 | typing_enabled | boolean | non | `true` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | updated_at | timestamp with time zone | non | `now()` |  |
+| profile_capture_enabled | boolean | non | `true` |  |
 
 ### user_blocks
 

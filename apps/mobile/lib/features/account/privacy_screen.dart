@@ -87,6 +87,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
       'storyVisibility': l10n.privacyStories,
       'readReceipts': l10n.privacyReadReceipts,
       'typingIndicator': l10n.privacyTyping,
+      'profileCapture': l10n.captureProfile,
     };
     final audiences = {
       Audience.everyone: l10n.audienceEveryone,

@@ -124,7 +124,12 @@ describe('Profile, privacy and directory (real PostgreSQL)', () => {
       typingIndicator: true,
     });
     const seen = await call(bob).get(`/v1/users/${run}alice`).expect(200);
-    expect(seen.body).toEqual({ username: `${run}alice`, displayName: 'Alice A', bio: null });
+    expect(seen.body).toEqual({
+      username: `${run}alice`,
+      displayName: 'Alice A',
+      bio: null,
+      captureAllowed: true,
+    });
   });
 
   it('applies changed settings', async () => {

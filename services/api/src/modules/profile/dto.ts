@@ -65,6 +65,11 @@ export class UpdatePrivacyBody {
   @IsOptional()
   @IsBoolean()
   typingIndicator?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  profileCapture?: boolean;
 }
 
 export class PrivacySettings {
@@ -91,6 +96,9 @@ export class PrivacySettings {
 
   @ApiProperty()
   typingIndicator: boolean;
+
+  @ApiProperty()
+  profileCapture: boolean;
 }
 
 /** What one account may see of another. */
@@ -103,6 +111,10 @@ export class PublicProfile {
 
   @ApiProperty({ type: String, nullable: true })
   bio: string | null;
+
+  /** Whether the viewer's app may capture the screen showing this profile. */
+  @ApiProperty()
+  captureAllowed: boolean;
 }
 
 export class PublicProfileList {

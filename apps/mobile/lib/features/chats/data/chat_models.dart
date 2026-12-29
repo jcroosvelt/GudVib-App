@@ -248,12 +248,16 @@ class Conversation {
     this.favorite = false,
     this.locked = false,
     this.theme = 0,
+    this.noCapture = false,
     this.timer = 0,
     this.timerAt = 0,
   }) : messages = messages ?? [],
        members = members ?? {},
        invited = invited ?? [],
        formerNames = formerNames ?? {};
+
+  /// The other side asks that this conversation not be captured.
+  bool noCapture;
 
   final String id;
   final String peerId;
@@ -371,6 +375,7 @@ class Conversation {
     'pinned': pinned,
     'favorite': favorite,
     'locked': locked,
+    if (noCapture) 'noCapture': true,
     'theme': theme,
     'timer': timer,
     'timerAt': timerAt,
@@ -403,6 +408,7 @@ class Conversation {
     favorite: json['favorite'] == true,
     locked: json['locked'] == true,
     theme: json['theme'] as int? ?? 0,
+    noCapture: json['noCapture'] == true,
     timer: json['timer'] as int? ?? 0,
     timerAt: json['timerAt'] as int? ?? 0,
     messages: [

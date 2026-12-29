@@ -694,5 +694,10 @@
   "browserForward": "Forward",
   "browserOutside": "Open in browser",
   "linkPreviews": "Link previews",
-  "linkPreviewsHint": "Your phone reads the page before sending; the recipient does not contact the site."
+  "linkPreviewsHint": "Your phone reads the page before sending; the recipient does not contact the site.",
+  "captureChats": "Allow captures of our chats",
+  "captureStatuses": "Allow captures of my statuses",
+  "captureProfile": "Allow captures of my profile",
+  "captureHint": "Blocking only works on Android phones, and cannot stop a photo taken with another device. In a chat it applies from your next message.",
+  "viewPhoto": "View photo"
 }

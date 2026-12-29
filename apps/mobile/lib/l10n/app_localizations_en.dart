@@ -1818,4 +1818,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get linkPreviewsHint =>
       'Your phone reads the page before sending; the recipient does not contact the site.';
+
+  @override
+  String get captureChats => 'Allow captures of our chats';
+
+  @override
+  String get captureStatuses => 'Allow captures of my statuses';
+
+  @override
+  String get captureProfile => 'Allow captures of my profile';
+
+  @override
+  String get captureHint =>
+      'Blocking only works on Android phones, and cannot stop a photo taken with another device. In a chat it applies from your next message.';
+
+  @override
+  String get viewPhoto => 'View photo';
 }

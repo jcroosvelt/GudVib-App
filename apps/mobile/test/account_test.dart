@@ -60,7 +60,10 @@ void main() {
     _phone(tester);
     await pumpApp(tester, demo: true, signedIn: false);
     await _enter(tester);
-    await _menu(tester, 'Compte');
+    // The profile is edited from "Mon profil".
+    await _menu(tester, 'Mon profil');
+    await tester.ensureVisible(find.text('Modifier le profil'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Modifier le profil'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Nouveau Nom');

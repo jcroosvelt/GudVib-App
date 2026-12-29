@@ -12,6 +12,7 @@ const COLUMNS = {
   storyVisibility: 'story_visibility',
   readReceipts: 'read_receipts_enabled',
   typingIndicator: 'typing_enabled',
+  profileCapture: 'profile_capture_enabled',
 } as const;
 
 const SELECTION = Object.entries(COLUMNS)

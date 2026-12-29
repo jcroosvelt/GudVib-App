@@ -212,6 +212,7 @@ void viewStories(
           : ago(l10n, post.at),
       text: post.text,
       preview: post.preview,
+      noCapture: post.noCapture && !post.mine,
       media: post.media,
       loadMedia: post.media == null
           ? null

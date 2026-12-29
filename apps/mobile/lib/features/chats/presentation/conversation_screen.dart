@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../core/widgets/secure_screen.dart';
 import '../../../core/widgets/wallpaper.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
@@ -494,7 +495,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SecureScreen(
+    block: ref.watch(chatsProvider).byId(widget.chatId)?.noCapture ?? false,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final chat = ref.watch(chatsProvider).byId(widget.chatId);

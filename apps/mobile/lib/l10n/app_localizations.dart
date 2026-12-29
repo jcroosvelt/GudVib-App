@@ -3428,6 +3428,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre téléphone lit la page avant l’envoi ; le destinataire ne contacte pas le site.'**
   String get linkPreviewsHint;
+
+  /// No description provided for @captureChats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser les captures de nos discussions'**
+  String get captureChats;
+
+  /// No description provided for @captureStatuses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser les captures de mes statuts'**
+  String get captureStatuses;
+
+  /// No description provided for @captureProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser les captures de mon profil'**
+  String get captureProfile;
+
+  /// No description provided for @captureHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le blocage n’agit que sur les téléphones Android, et n’empêche pas de photographier l’écran avec un autre appareil. Pour une discussion, il s’applique dès votre prochain message.'**
+  String get captureHint;
+
+  /// No description provided for @viewPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la photo'**
+  String get viewPhoto;
 }
 
 class _AppLocalizationsDelegate
