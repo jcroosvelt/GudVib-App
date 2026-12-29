@@ -26,3 +26,28 @@ export function liveKitRooms(env: Env): MediaRooms {
     remove: (room, identity) => client().removeParticipant(room, identity).catch(gone),
   };
 }
+
+/** Asks the media server for its rooms: tells whether the address and keys are right. */
+export async function checkLiveKit(env: Env): Promise<string> {
+  const client = new RoomServiceClient(
+    env.LIVEKIT_URL!.replace(/^ws/, 'http'),
+    env.LIVEKIT_API_KEY,
+    env.LIVEKIT_API_SECRET,
+  );
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    await Promise.race([
+      client.listRooms(),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), 8_000);
+      }),
+    ]);
+    return 'ok';
+  } catch (error) {
+    const { status } = error as { status?: number };
+    if (status === 401 || status === 403) return 'keys refused';
+    return status ? `server answered ${status}` : 'server unreachable';
+  } finally {
+    clearTimeout(timer);
+  }
+}

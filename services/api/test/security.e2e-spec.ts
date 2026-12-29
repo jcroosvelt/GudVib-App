@@ -70,7 +70,7 @@ describe('Every route against strangers and junk (real PostgreSQL)', () => {
       MEDIA_DIR: '.media/security-test',
       COMMUNICATION_MODULES: 'meetings,calls',
       LIVEKIT_URL: 'ws://127.0.0.1:1',
-      LIVEKIT_API_KEY: 'test',
+      LIVEKIT_API_KEY: 'APItest',
       LIVEKIT_API_SECRET: 'x'.repeat(32),
       AUTH_TOKEN_SECRET: randomBytes(32).toString('hex'),
       PIN_PEPPER: randomBytes(32).toString('hex'),
@@ -110,6 +110,7 @@ describe('Every route against strangers and junk (real PostgreSQL)', () => {
     'get /v1/health/ready',
     // Says which setting is wrong, never a value.
     'get /v1/health/media',
+    'get /v1/health/calls',
     'get /v1/meta/compatibility',
     'post /v1/auth/google',
     'post /v1/auth/refresh',

@@ -15,6 +15,20 @@
         ]
       }
     },
+    "/v1/health/calls": {
+      "get": {
+        "operationId": "HealthController_calls_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
     "/v1/health/live": {
       "get": {
         "operationId": "HealthController_live_v1",

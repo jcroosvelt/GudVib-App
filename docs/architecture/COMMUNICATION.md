@@ -64,8 +64,10 @@ téléphone ni sur un vrai réseau.
 
 ## Mise en route
 
-Dans les réglages **secrets** du serveur : `COMMUNICATION_MODULES=meetings,calls`,
-`LIVEKIT_URL` (wss), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`.
+Dans les réglages **secrets** du serveur : `LIVEKIT_URL` (wss),
+`LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`. Appels et réunions s'allument seuls quand les
+trois sont bien formées (`COMMUNICATION_MODULES` sert à n'en garder qu'un) ;
+`GET /v1/health/calls` répond `ok` ou nomme la valeur fautive.
 
 Essai local : `livekit-server --dev` et `LIVEKIT_URL=ws://127.0.0.1:7880`.
 

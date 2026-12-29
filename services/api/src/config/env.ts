@@ -59,11 +59,8 @@ const settings = z.object({
     .min(32)
     .optional()
     .or(z.literal('').transform(() => undefined)),
-  /** Media server of the meetings (LiveKit). Any of the three absent: meetings are off. */
-  LIVEKIT_URL: z
-    .url({ protocol: /^wss?$/ })
-    .optional()
-    .or(z.literal('').transform(() => undefined)),
+  /** Media server of the calls and meetings (LiveKit). A wrong value turns them off. */
+  LIVEKIT_URL: z.string().optional(),
   LIVEKIT_API_KEY: z.string().optional(),
   LIVEKIT_API_SECRET: z.string().optional(),
   /** Where encrypted files go. `local` is a folder, for development and tests. */
@@ -82,17 +79,20 @@ const settings = z.object({
     .string()
     .optional()
     .transform((value) => value || 'gudvib-media'),
-  /** Communication modules switched on, comma separated. None by default. */
+  /**
+   * Communication modules switched on, comma separated. Absent: all of them as
+   * soon as the LiveKit values are there and well formed.
+   */
   COMMUNICATION_MODULES: z
     .string()
-    .default('')
+    .optional()
     .transform((value) =>
       value
-        .split(',')
+        ?.split(',')
         .map((name) => name.trim())
         .filter(Boolean),
     )
-    .pipe(z.array(z.enum(['meetings', 'calls']))),
+    .pipe(z.array(z.enum(['meetings', 'calls'])).optional()),
 });
 
 const KNOWN = settings.shape;
@@ -118,6 +118,21 @@ function r2Problem(env: Partial<Record<keyof typeof R2_SHAPES, string>>): string
   return wrong.length ? wrong.join(', ') : null;
 }
 
+/** Which LiveKit value is absent or cannot be right; null when all three can be. */
+function liveKitProblem(url?: string, key?: string, secret?: string): string | null {
+  const wrong = (
+    [
+      ['LIVEKIT_URL', url, /^wss?:\/\/[a-z0-9.-]+(:\d+)?$/i],
+      ['LIVEKIT_API_KEY', key, /^API\w+$/],
+      ['LIVEKIT_API_SECRET', secret, /^\S{32,}$/],
+    ] as const
+  ).flatMap(([name, value, shape]) => {
+    if (!value) return [`${name} missing`];
+    return shape.test(value) ? [] : [`${name} malformed`];
+  });
+  return wrong.length ? wrong.join(', ') : null;
+}
+
 const schema = settings
   .transform(({ VERCEL, SHARED_STATE, ...env }) => {
     const shared = SHARED_STATE ? SHARED_STATE === 'true' : VERCEL === '1';
@@ -129,8 +144,21 @@ const schema = settings
     const problem = r2Problem({ ...env, R2_ACCOUNT_ID: account });
     const started = Boolean(account || env.R2_ACCESS_KEY_ID || env.R2_SECRET_ACCESS_KEY);
     const store = env.MEDIA_STORE ?? (problem ? 'off' : 'r2');
+    // The page of the project may be pasted with `https`, or with a final slash.
+    const url = env.LIVEKIT_URL?.replace(/^http/, 'ws').replace(/\/+$/, '') || undefined;
+    const talk =
+      liveKitProblem(url, env.LIVEKIT_API_KEY, env.LIVEKIT_API_SECRET) ??
+      (env.NODE_ENV === 'production' && url!.startsWith('ws:')
+        ? 'LIVEKIT_URL must start with wss'
+        : null);
+    const talking = Boolean(url || env.LIVEKIT_API_KEY || env.LIVEKIT_API_SECRET);
     return {
       ...env,
+      LIVEKIT_URL: talk ? undefined : url,
+      COMMUNICATION_MODULES:
+        env.COMMUNICATION_MODULES ?? (talk ? [] : (['meetings', 'calls'] as const).slice()),
+      /** Why calls stay off although LiveKit values were entered. */
+      LIVEKIT_PROBLEM: talking ? talk : null,
       R2_ACCOUNT_ID: account,
       MEDIA_STORE: store,
       /** Why the files stay off although R2 values were entered. */
@@ -163,10 +191,6 @@ const schema = settings
   .refine((env) => env.MEDIA_STORE !== 'local' || Boolean(env.AUTH_TOKEN_SECRET), {
     message: 'the local storage needs AUTH_TOKEN_SECRET',
     path: ['MEDIA_STORE'],
-  })
-  .refine((env) => env.NODE_ENV !== 'production' || !env.LIVEKIT_URL?.startsWith('ws:'), {
-    message: 'LIVEKIT_URL must use TLS in production',
-    path: ['LIVEKIT_URL'],
   })
   .refine(
     (env) =>

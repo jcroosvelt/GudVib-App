@@ -67,3 +67,33 @@ describe('the R2 values', () => {
     expect(loadEnv(base).MEDIA_PROBLEM).toBeNull();
   });
 });
+
+describe('the LiveKit values', () => {
+  const base = { DATABASE_URL: 'postgres://u:p@localhost:5432/db' };
+  const secret = 's'.repeat(43);
+
+  it('switches calls and meetings on by itself once the three values are there', () => {
+    const env = loadEnv({
+      ...base,
+      LIVEKIT_URL: ' "https://gudvib-abc.livekit.cloud/" ',
+      LIVEKIT_API_KEY: 'LIVEKIT_API_KEY=APIabc123',
+      LIVEKIT_API_SECRET: `'${secret}'`,
+    });
+    expect(env.LIVEKIT_URL).toBe('wss://gudvib-abc.livekit.cloud');
+    expect(env.COMMUNICATION_MODULES).toEqual(['meetings', 'calls']);
+    expect(env.LIVEKIT_PROBLEM).toBeNull();
+  });
+
+  it('names the wrong value without showing it, and keeps the server up', () => {
+    const env = loadEnv({ ...base, LIVEKIT_URL: 'gudvib', LIVEKIT_API_KEY: secret });
+    expect(env.COMMUNICATION_MODULES).toEqual([]);
+    expect(env.LIVEKIT_PROBLEM).toBe(
+      'LIVEKIT_URL malformed, LIVEKIT_API_KEY malformed, LIVEKIT_API_SECRET missing',
+    );
+  });
+
+  it('says nothing when LiveKit was never set up', () => {
+    expect(loadEnv(base).LIVEKIT_PROBLEM).toBeNull();
+    expect(loadEnv(base).COMMUNICATION_MODULES).toEqual([]);
+  });
+});
