@@ -29,7 +29,7 @@ Une case n'est cochée que lorsque la fonction marche vraiment et qu'elle est te
 - [ ] Icône de l’application, dont des icônes discrètes (codé, Android compile ; à vérifier sur un téléphone)
 - [x] Couleur principale de l'application
 
-## Notifications (discussions, groupes, canaux)
+## Notifications (discussions, groupes ; canaux à faire)
 - [ ] Son des messages (codé, application ouverte ; à écouter sur un téléphone)
 - [ ] Son des appels (codé, 3 sonneries ; à écouter sur un téléphone)
 - [x] Rappels (application ouverte)
@@ -40,8 +40,31 @@ Une case n'est cochée que lorsque la fonction marche vraiment et qu'elle est te
 - [x] Utilisation du réseau (hors appels et navigateur)
 - [ ] Proxy (codé ; à essayer avec un vrai proxy)
 
-## À faire ensuite
-- [ ] Rechercher toutes les fonctionnalités oubliées (cahier des charges et toutes les demandes)
+## Fonctions retrouvées, pas encore faites (inventaire du 29/12/2026)
+
+Faisables sans rien attendre :
+- [ ] Transférer un message à un autre contact ou groupe
+- [ ] Page des médias, documents et liens partagés d’une discussion
+- [ ] Partager sa position
+- [ ] Alertes de nouvelles publications des canaux
+- [ ] Autocollants
+- [ ] Contrôle parental et contenu 18+ (démo seulement)
+- [ ] « Qui peut m’appeler » (démo seulement)
+- [ ] Suppression du compte après inactivité (démo seulement)
+- [ ] Présence en ligne (le réglage sans effet a été retiré)
+- [ ] Archiver une discussion
+- [ ] Numéro de sécurité d’un contact à comparer (cahier des charges)
+- [ ] Synchroniser les contacts du téléphone (démo seulement ; à confirmer, le cahier des charges ne l’exige pas)
+
+En attente du propriétaire :
+- [ ] Notifications application fermée (compte Firebase)
+- [ ] Photos, vidéos et fichiers en ligne (activation de Cloudflare R2)
+- [ ] Appels et réunions en ligne, directs audio et vidéo (clés LiveKit)
+- [ ] Paiement Premium (Google Play)
+- [ ] Sauvegarde Google Drive / iCloud (autorisations Google, application iOS)
+- [ ] Essais sur de vrais téléphones, testeurs, revue de sécurité indépendante
+
+Reporté par le propriétaire : « Vibes ».
 
 ## Autres
 - [x] Broadcast (liste de diffusion, 200 personnes)

@@ -1,6 +1,6 @@
 # État d'avancement
 
-Mis à jour le 26/12/2026. DONE = relié à ce qui doit l'être **et** vérifié.
+Mis à jour le 29/12/2026. Le suivi détaillé des demandes, avec ce qui reste, est dans [DEMANDES.md](DEMANDES.md) ; des passages ci-dessous datent du 26 au 28/12. DONE = relié à ce qui doit l'être **et** vérifié.
 
 ## Lot 0 — Audit : DONE
 [Audit](AUDIT_LOT0.md), [architecture](architecture/ARCHITECTURE.md), [décisions](decisions/),
@@ -377,3 +377,10 @@ La revue de sécurité indépendante reste à faire avant toute publication.
 base joignable (`/v1/health/ready`), routes protégées refusées (401), requête mal
 formée refusée (400). Restent à faire : identifiants Google (`GOOGLE_CLIENT_IDS`),
 adresse du serveur dans l'application, essais sur de vrais téléphones, mesure de charge.
+
+## Canaux (29/12/2026) : CODÉS ET TESTÉS EN LOCAL, serveur en ligne
+
+Publics ou privés par code, publications (texte), vues, réactions, commentaires,
+programmation, administrateurs, sourdine, signalement. **Non chiffrés de bout en bout**
+(diffusion publique, annoncé dans l’application et la politique de confidentialité).
+Migrations 0015 et 0016 appliquées. Jamais essayés sur un téléphone.
