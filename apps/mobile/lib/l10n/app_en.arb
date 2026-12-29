@@ -412,7 +412,7 @@
   "myContacts": "My contacts",
   "contactsExcept": "My contacts except…",
   "onlyThese": "Only…",
-  "statusAudienceHint": "Your contacts are the people you have written to. The choice applies to your next statuses, on this device.",
+  "statusAudienceHint": "A contact gets your statuses once you have written to them. The choice applies to your next statuses, on this device.",
   "noContactsYet": "Write to someone first.",
   "noMuted": "No muted statuses.",
   "repostedFrom": "Shared from {name}",
@@ -938,5 +938,7 @@
   "searchContactsSection": "My contacts",
   "searchMyChannelsSection": "My channels",
   "searchGlobalSection": "Everyone on GudVib",
-  "backupNeedsDrive": "The backup is kept in Google Drive, on the Android app."
+  "backupNeedsDrive": "The backup is kept in Google Drive, on the Android app.",
+  "peopleChosen": "{count, plural, =0{No one chosen} =1{1 person chosen} other{{count} people chosen}}",
+  "noContactsToChoose": "Add contacts first, with the search."
 }

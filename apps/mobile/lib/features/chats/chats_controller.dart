@@ -520,13 +520,16 @@ class ChatsController extends Notifier<ChatsState> {
   List<String> statusTargets() {
     final prefs = ref.read(preferencesProvider);
     final chosen = prefs.statusPeople.toSet();
+    // Someone chosen before the first message is kept by pseudo.
+    bool picked(Conversation chat) =>
+        chosen.contains(chat.id) || chosen.contains(chat.username);
     return [
       for (final chat in state.conversations)
-        if (chat.isContact &&
+        if (!chat.isGroup &&
             switch (prefs.statusAudience) {
-              StatusAudience.contacts => true,
-              StatusAudience.except => !chosen.contains(chat.id),
-              StatusAudience.only => chosen.contains(chat.id),
+              StatusAudience.contacts => chat.isContact,
+              StatusAudience.except => chat.isContact && !picked(chat),
+              StatusAudience.only => picked(chat),
               StatusAudience.nobody => false,
             })
           chat.id,

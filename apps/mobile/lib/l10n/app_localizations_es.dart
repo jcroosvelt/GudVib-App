@@ -1099,7 +1099,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get statusAudienceHint =>
-      'Tus contactos son las personas a quienes has escrito. La elección vale para los próximos estados, en este dispositivo.';
+      'Un contacto recibe tus estados en cuanto le hayas escrito. La elección vale para los próximos estados, en este dispositivo.';
 
   @override
   String get noContactsYet => 'Primero escribe a alguien.';
@@ -2672,4 +2672,19 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get backupNeedsDrive =>
       'La copia se guarda en Google Drive, en la aplicación Android.';
+
+  @override
+  String peopleChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas elegidas',
+      one: '1 persona elegida',
+      zero: 'Nadie elegido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noContactsToChoose => 'Primero añade contactos con la búsqueda.';
 }

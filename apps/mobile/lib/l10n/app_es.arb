@@ -328,7 +328,7 @@
   "myContacts": "Mis contactos",
   "contactsExcept": "Mis contactos excepto…",
   "onlyThese": "Solo…",
-  "statusAudienceHint": "Tus contactos son las personas a quienes has escrito. La elección vale para los próximos estados, en este dispositivo.",
+  "statusAudienceHint": "Un contacto recibe tus estados en cuanto le hayas escrito. La elección vale para los próximos estados, en este dispositivo.",
   "noContactsYet": "Primero escribe a alguien.",
   "noMuted": "No hay estados silenciados.",
   "repostedFrom": "Compartido de {name}",
@@ -826,5 +826,7 @@
   "searchContactsSection": "Mis contactos",
   "searchMyChannelsSection": "Mis canales",
   "searchGlobalSection": "Búsqueda global",
-  "backupNeedsDrive": "La copia se guarda en Google Drive, en la aplicación Android."
+  "backupNeedsDrive": "La copia se guarda en Google Drive, en la aplicación Android.",
+  "peopleChosen": "{count, plural, =0{Nadie elegido} =1{1 persona elegida} other{{count} personas elegidas}}",
+  "noContactsToChoose": "Primero añade contactos con la búsqueda."
 }

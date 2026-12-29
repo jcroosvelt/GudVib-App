@@ -2070,7 +2070,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusAudienceHint.
   ///
   /// In fr, this message translates to:
-  /// **'Vos contacts sont les personnes à qui vous avez écrit. Le choix vaut pour les prochains statuts, sur cet appareil.'**
+  /// **'Un contact reçoit vos statuts dès que vous lui avez écrit. Le choix vaut pour les prochains statuts, sur cet appareil.'**
   String get statusAudienceHint;
 
   /// No description provided for @noContactsYet.
@@ -4892,6 +4892,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La sauvegarde se garde dans Google Drive, sur l’application Android.'**
   String get backupNeedsDrive;
+
+  /// No description provided for @peopleChosen.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Personne choisie : aucune} =1{1 personne choisie} other{{count} personnes choisies}}'**
+  String peopleChosen(int count);
+
+  /// No description provided for @noContactsToChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d’abord des contacts avec la recherche.'**
+  String get noContactsToChoose;
 }
 
 class _AppLocalizationsDelegate
