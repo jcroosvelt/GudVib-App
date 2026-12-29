@@ -1,5 +1,6 @@
 import '../../core/crypto/crypto_engine.dart';
 import '../../core/crypto/mls_client.dart';
+import '../../core/storage/blob_store.dart';
 import '../auth/data/remote_auth_repository.dart';
 import '../auth/data/session_store.dart';
 
@@ -19,11 +20,13 @@ class DeviceKeys {
     required this.session,
     required this.engine,
     required this.store,
+    this.blobs,
   });
 
   final RemoteAuthRepository session;
   final CryptoEngine engine;
   final SessionStore store;
+  final BlobStore? blobs;
 
   Future<MlsClient?>? _publishing;
   MlsClient? _client;
@@ -45,7 +48,12 @@ class DeviceKeys {
     final hasLastResort = status['hasLastResort'] == true;
     final mls = _client?.identity == identity
         ? _client!
-        : _client = MlsClient(engine: engine, store: store, identity: identity);
+        : _client = MlsClient(
+            engine: engine,
+            store: store,
+            identity: identity,
+            blobs: blobs,
+          );
     if (!await mls.exists) {
       // The server never lets a device change its key: without the private
       // one, this device needs a new registration.

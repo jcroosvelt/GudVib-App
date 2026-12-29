@@ -78,13 +78,21 @@ export class Arrivals implements OnModuleDestroy {
     this.wakeHere(deviceIds, signal);
     if (!this.env.SHARED_STATE) return;
     try {
+      const notices: string[] = [];
       for (let i = 0; i < deviceIds.length; i += PER_NOTICE) {
         const notice: Notice = {
           from: this.origin,
           ids: deviceIds.slice(i, i + PER_NOTICE),
           signal,
         };
-        await this.pool.query('SELECT pg_notify($1, $2)', [CHANNEL, JSON.stringify(notice)]);
+        notices.push(JSON.stringify(notice));
+      }
+      // One round trip, even for a group of thousands.
+      if (notices.length) {
+        await this.pool.query('SELECT pg_notify($1, n) FROM unnest($2::text[]) AS n', [
+          CHANNEL,
+          notices,
+        ]);
       }
     } catch (error) {
       // What was sent is stored: the others find it at the end of their wait.

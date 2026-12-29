@@ -7,6 +7,7 @@ import pg from 'pg';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
+import { ChannelsService } from '../src/modules/channels/channels.service.js';
 import { configureApp } from '../src/setup.js';
 
 const CLIENT_ID = 'test-client.apps.googleusercontent.com';
@@ -201,5 +202,30 @@ describe('Channels (real PostgreSQL)', () => {
     expect(seen.body).toMatchObject({ subscribers: 2 });
     await owner.delete(post).expect(204);
     await owner.delete(`/v1/channels/${id}`).expect(204);
+  });
+
+  it('lets an account without a subscription own 20 channels and 20 groups', async () => {
+    const owner = await account('many');
+    const handle = (i: number) => `m${i}x${run.slice(-8)}`;
+    await db.query(
+      `INSERT INTO channels (owner_id, handle, invite_code, name, kind)
+       SELECT p.user_id, 'seed' || n || $2, 'code' || n || $2, 'x',
+              CASE WHEN n <= 20 THEN 'channel' ELSE 'group' END
+         FROM user_profiles p, generate_series(1, 39) AS n
+        WHERE p.username_normalized = $1`,
+      [owner.username, run.slice(-8)],
+    );
+    // 20 channels and 19 groups: one group left, no channel. The service is
+    // asked directly, past the per-minute limit on creations.
+    const { rows } = await db.query<{ id: string }>(
+      'SELECT user_id AS id FROM user_profiles WHERE username_normalized = $1',
+      [owner.username],
+    );
+    const channels = app.get(ChannelsService);
+    const make = (i: number, kind: 'channel' | 'group') =>
+      channels.create(rows[0]!.id, { name: 'x', handle: handle(i), kind });
+    await expect(make(0, 'channel')).rejects.toMatchObject({ status: 402 });
+    await make(1, 'group');
+    await expect(make(2, 'group')).rejects.toMatchObject({ status: 402 });
   });
 });

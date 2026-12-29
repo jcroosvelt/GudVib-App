@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../storage/blob_store.dart';
 import '../../features/auth/data/session_store.dart';
 import 'crypto_engine.dart';
 
@@ -22,13 +23,38 @@ class MlsClient {
     required this.engine,
     required this.store,
     required this.identity,
+    this.blobs,
   });
 
   final CryptoEngine engine;
   final SessionStore store;
 
+  /// Where the state goes once a large group makes it too big for [store].
+  final BlobStore? blobs;
+
   /// `user:device`, as given by the server.
   final String identity;
+
+  /// Above this the state is kept in [blobs], and [store] only says so.
+  static const _large = 200000;
+  static const _elsewhere = 'blob';
+
+  Future<String?> _read() async {
+    final saved = await store.read(_key);
+    if (saved != _elsewhere) return saved;
+    final bytes = await blobs?.get(_key);
+    return bytes == null ? null : utf8.decode(bytes);
+  }
+
+  Future<void> _write(String state) async {
+    final files = blobs;
+    if (files == null || state.length <= _large) {
+      return store.write(_key, state);
+    }
+    // The file first: the marker never points to nothing.
+    await files.put(_key, utf8.encode(state));
+    await store.write(_key, _elsewhere);
+  }
 
   Future<Object?> _queue = Future.value();
 
@@ -49,7 +75,7 @@ class MlsClient {
   }) {
     final next = _queue.then(
       (_) => exclusive(_key, () async {
-        final state = fresh ? null : await store.read(_key);
+        final state = fresh ? null : await _read();
         if (!fresh && state == null) throw MlsFailure('no_identity');
         final response = jsonDecode(
           utf8.decode(
@@ -60,7 +86,7 @@ class MlsClient {
           final code = response is Map ? response['error'] : null;
           throw MlsFailure(code is String ? code : 'internal');
         }
-        await store.write(_key, response['state']! as String);
+        await _write(response['state']! as String);
         return response['result']! as Map<String, Object?>;
       }),
     );

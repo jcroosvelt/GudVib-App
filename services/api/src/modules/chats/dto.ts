@@ -17,11 +17,12 @@ import {
 import { Type } from 'class-transformer';
 
 /** Base64 of the 64 KiB an envelope may hold. */
-const MAX_CIPHERTEXT = 87_380;
+/** A change to a group of 5,000 people: under 3 MiB, in base64. */
+const MAX_CIPHERTEXT = 3_000_000;
 /** Base64 of 512 KiB: a message may carry a voice note. */
 const MAX_MESSAGE = 699_052;
-/** A group of 32 people with a few devices each. */
-const MAX_DEVICES = 100;
+/** Devices added to a group in one change: a large group grows by batches. */
+const MAX_DEVICES = 250;
 
 export class OpenDirectChatBody {
   @ApiProperty()
@@ -78,7 +79,7 @@ export class CreateGroupBody {
   @ApiProperty({ type: [String] })
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(31)
+  @ArrayMaxSize(250)
   @IsString({ each: true })
   @MaxLength(31, { each: true })
   usernames: string[];

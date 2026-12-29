@@ -2330,4 +2330,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get privateGroupHint =>
       'Criptografado. Você adiciona apenas seus contatos.';
+
+  @override
+  String get channelLimit =>
+      'Sem assinatura você pode criar no máximo 20 canais.';
+
+  @override
+  String get groupLimit =>
+      'Sem assinatura você pode criar no máximo 20 grupos.';
 }

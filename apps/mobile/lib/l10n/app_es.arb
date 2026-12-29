@@ -734,5 +734,7 @@
   "closeComments": "Cerrar los comentarios",
   "groupPrivate": "Privado",
   "groupPublic": "Público",
-  "privateGroupHint": "Cifrado. Solo añades a tus contactos."
+  "privateGroupHint": "Cifrado. Solo añades a tus contactos.",
+  "channelLimit": "Sin suscripción puedes crear 20 canales como máximo.",
+  "groupLimit": "Sin suscripción puedes crear 20 grupos como máximo."
 }

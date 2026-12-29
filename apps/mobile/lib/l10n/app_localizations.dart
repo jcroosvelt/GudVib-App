@@ -4340,6 +4340,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Chiffré. Vous n’ajoutez que vos contacts.'**
   String get privateGroupHint;
+
+  /// No description provided for @channelLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans abonnement, vous pouvez créer 20 canaux au plus.'**
+  String get channelLimit;
+
+  /// No description provided for @groupLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans abonnement, vous pouvez créer 20 groupes au plus.'**
+  String get groupLimit;
 }
 
 class _AppLocalizationsDelegate

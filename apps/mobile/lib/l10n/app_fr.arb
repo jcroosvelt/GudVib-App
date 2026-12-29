@@ -947,5 +947,7 @@
   "closeComments": "Fermer les commentaires",
   "groupPrivate": "Privé",
   "groupPublic": "Public",
-  "privateGroupHint": "Chiffré. Vous n’ajoutez que vos contacts."
+  "privateGroupHint": "Chiffré. Vous n’ajoutez que vos contacts.",
+  "channelLimit": "Sans abonnement, vous pouvez créer 20 canaux au plus.",
+  "groupLimit": "Sans abonnement, vous pouvez créer 20 groupes au plus."
 }

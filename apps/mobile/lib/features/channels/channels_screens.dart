@@ -291,9 +291,11 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = error.status == 409
-            ? l10n.channelHandleTaken
-            : failureMessage(l10n, error.reason);
+        _error = switch (error.status) {
+          409 => l10n.channelHandleTaken,
+          402 => widget.group ? l10n.groupLimit : l10n.channelLimit,
+          _ => failureMessage(l10n, error.reason),
+        };
       });
     }
   }

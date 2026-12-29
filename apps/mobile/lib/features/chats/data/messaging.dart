@@ -25,6 +25,9 @@ part 'messaging_statuses.dart';
 /// One year: longer values from the other side are ignored.
 const _longestTimer = 31536000;
 
+/// Devices added to a group in one change, as the server accepts.
+const _batch = 250;
+
 /// Characters of a group picture once encoded: a small square.
 const maxGroupPhoto = 120000;
 
@@ -1019,37 +1022,41 @@ class Messaging {
       });
     }
 
-    final missing = devices.keys.toSet().difference(members);
+    final missing = devices.keys.toSet().difference(members).toList();
     if (missing.isEmpty) return epoch;
-    final claimed = await _post('chats/$chatId/key-packages', {
-      'deviceIds': [for (final identity in missing) devices[identity]],
-    });
-    final contacts = [
-      for (final item in claimed['items']! as List)
-        item as Map<String, Object?>,
-    ];
-    // The server must not slip anyone else in.
-    final added = [
-      for (final contact in contacts)
-        if (missing.contains(contact['identity'])) contact,
-    ];
-    if (added.isEmpty) {
+    // A large group grows by batches: one change could not carry them all.
+    var joined = epoch;
+    var anyone = false;
+    for (var i = 0; i < missing.length; i += _batch) {
+      final batch = missing.skip(i).take(_batch).toSet();
+      final claimed = await _post('chats/$chatId/key-packages', {
+        'deviceIds': [for (final identity in batch) devices[identity]],
+      });
+      // The server must not slip anyone else in.
+      final added = [
+        for (final item in claimed['items']! as List)
+          if (batch.contains((item as Map<String, Object?>)['identity'])) item,
+      ];
+      if (added.isEmpty) continue;
+      final change = await mls.run({
+        'op': 'add',
+        'groupId': _group(chatId),
+        'contacts': added,
+      });
+      joined = await _publish(chatId, {
+        'epoch': joined,
+        'commit': change['commit'],
+        'welcome': change['welcome'],
+        'welcomeDeviceIds': [
+          for (final contact in added) devices[contact['identity']],
+        ],
+      });
+      anyone = true;
+    }
+    if (!anyone) {
       if (epoch == 0) throw ChatFailure(ChatProblem.peerNotReady);
       return epoch;
     }
-    final change = await mls.run({
-      'op': 'add',
-      'groupId': _group(chatId),
-      'contacts': added,
-    });
-    final joined = await _publish(chatId, {
-      'epoch': epoch,
-      'commit': change['commit'],
-      'welcome': change['welcome'],
-      'welcomeDeviceIds': [
-        for (final contact in added) devices[contact['identity']],
-      ],
-    });
     // The newcomers cannot read what was sent before: tell them the name.
     final known = (await _load())[chatId];
     if (known != null && known.isGroup && known.name.isNotEmpty) {

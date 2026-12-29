@@ -10,6 +10,7 @@ import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { normalizeUsername } from '../auth/username.js';
+import { withinLimit } from '../chats/limits.js';
 import type {
   Channel,
   ChannelComment,
@@ -23,8 +24,6 @@ import type {
   UpdateChannelBody,
 } from './dto.js';
 
-/** How many channels and public groups one account may own. */
-export const MAX_OWNED = 20;
 export const MAX_GROUP_MEMBERS = 5000;
 const PAGE = 30;
 
@@ -104,11 +103,7 @@ export class ChannelsService {
   async create(userId: string, body: CreateChannelBody): Promise<Channel> {
     const name = body.name.trim();
     if (!name) throw new BadRequestException();
-    const owned = await this.pool.query<{ n: number }>(
-      'SELECT count(*)::int AS n FROM channels WHERE owner_id = $1',
-      [userId],
-    );
-    if (owned.rows[0]!.n >= MAX_OWNED) throw new ConflictException('too_many_channels');
+    await withinLimit(this.pool, userId, body.kind ?? 'channel');
     const client = await this.pool.connect();
     let id: string;
     try {

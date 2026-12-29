@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-60 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+61 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -33,6 +33,7 @@ erDiagram
   chats ||--o{ message_envelopes : chat_id
   user_devices ||--o{ message_envelopes : sender_device_id
   user_devices ||--o{ message_envelopes : recipient_device_id
+  envelope_payloads ||--o{ message_envelopes : payload_id
   message_envelopes ||--o{ message_delivery_receipts : envelope_id
   user_devices ||--o{ message_delivery_receipts : device_id
   message_envelopes ||--o{ message_read_receipts : envelope_id
@@ -306,11 +307,12 @@ erDiagram
 | recipient_device_id | uuid | oui |  | user_devices (CASCADE) |
 | client_message_id | uuid | non |  |  |
 | protocol_version | smallint | non |  |  |
-| ciphertext | bytea | non |  |  |
+| ciphertext | bytea | oui |  |  |
 | expires_at | timestamp with time zone | non | `(now() + '30 days'::interval)` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | kind | text | non | `'message'::text` |  |
 | seq | bigint | non |  |  |
+| payload_id | uuid | oui |  | envelope_payloads (CASCADE) |
 
 ### message_delivery_receipts
 
@@ -821,4 +823,13 @@ erDiagram
 | post_id | uuid | oui |  | channel_posts (SET NULL) |
 | reporter_id | uuid | non |  | users (CASCADE) |
 | reason_code | text | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### envelope_payloads
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| ciphertext | bytea | non |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '30 days'::interval)` |  |
 | created_at | timestamp with time zone | non | `now()` |  |

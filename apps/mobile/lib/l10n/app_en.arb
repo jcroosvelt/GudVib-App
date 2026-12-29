@@ -846,5 +846,7 @@
   "closeComments": "Close comments",
   "groupPrivate": "Private",
   "groupPublic": "Public",
-  "privateGroupHint": "Encrypted. You add only your contacts."
+  "privateGroupHint": "Encrypted. You add only your contacts.",
+  "channelLimit": "Without a subscription you can create at most 20 channels.",
+  "groupLimit": "Without a subscription you can create at most 20 groups."
 }

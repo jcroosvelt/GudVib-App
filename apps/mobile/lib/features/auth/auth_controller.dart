@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/crypto/crypto_engine.dart';
 import '../../core/network/api_client.dart';
+import '../../core/storage/blob_store.dart';
 import '../../demo/demo_mode.dart';
 import '../account/account_repository.dart';
 import '../keys/device_keys.dart';
@@ -93,6 +94,7 @@ final deviceKeysProvider = FutureProvider<DeviceKeys?>((ref) async {
           session: session,
           engine: engine,
           store: const SecureSessionStore(),
+          blobs: deviceBlobs(const SecureSessionStore()),
         );
 });
 

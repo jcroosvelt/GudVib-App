@@ -27,6 +27,8 @@ export function configureApp(app: NestExpressApplication): void {
   // first, so the general limit below does not apply to them.
   app.use(/^\/v1\/me\/backup$/, json({ limit: '1450kb' }));
   app.use(/^\/v1\/chats\/[^/]+\/messages$/, json({ limit: '720kb' }));
+  // A change to a large group; the platform accepts 4.5 MB at most.
+  app.use(/^\/v1\/chats\/[^/]+\/commits$/, json({ limit: '4mb' }));
   app.use(/^\/v1\/me\/avatar$/, json({ limit: '140kb' }));
   app.useBodyParser('json', { limit: '100kb' });
   app.enableCors({

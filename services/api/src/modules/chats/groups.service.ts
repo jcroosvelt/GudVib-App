@@ -12,11 +12,12 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import { KeysService } from '../keys/keys.service.js';
 import { CONNECTED } from '../profile/connections.js';
 import { Arrivals } from './arrivals.js';
+import { withinLimit } from './limits.js';
 import { ChatsService, groupSettings } from './chats.service.js';
 import type { Chat, GroupSettings, Invitation, Peer } from './dto.js';
 
-/** Enough for this first version: each member may have several devices. */
-export const MAX_MEMBERS = 32;
+/** People in a private group; each may have several devices. */
+export const MAX_MEMBERS = 5000;
 
 type Role = 'owner' | 'admin' | 'member';
 
@@ -35,6 +36,7 @@ export class GroupsService {
 
   /** Adds those who allow it, and invites those who only accept invitations. */
   async create(userId: string, usernames: string[]): Promise<Chat> {
+    await withinLimit(this.pool, userId, 'group');
     const others = new Map<string, boolean>();
     for (const username of usernames) {
       const found = await this.keys.reach(userId, username);

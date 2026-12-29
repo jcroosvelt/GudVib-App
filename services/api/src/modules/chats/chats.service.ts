@@ -24,6 +24,11 @@ import type {
 } from './dto.js';
 
 const PAGE = 20;
+/** The platform answers 4.5 MB at most: a page stops before, in bytes. */
+const PAGE_BYTES = 2_500_000;
+/** Above this, one content for several devices is kept once. */
+const SHARED_ABOVE = 1_000_000;
+const INLINE_MAX = 65_536;
 
 /** Devices signed in with published keys, of the members of chat `$1`. */
 const DEVICES = `
@@ -288,10 +293,20 @@ export class ChatsService {
       ciphertext: Buffer;
       sentAt: Date;
     }>(
-      `SELECT id, chat_id AS "chatId", kind, ciphertext, created_at AS "sentAt"
-         FROM message_envelopes
-        WHERE recipient_device_id = $1 AND expires_at > now()
-        ORDER BY seq LIMIT ${PAGE}`,
+      // At least one, then as many as the answer can carry.
+      `SELECT id, "chatId", kind, ciphertext, "sentAt" FROM (
+         SELECT e.id, e.chat_id AS "chatId", e.kind, e.seq,
+                coalesce(e.ciphertext, p.ciphertext) AS ciphertext,
+                e.created_at AS "sentAt",
+                sum(octet_length(coalesce(e.ciphertext, p.ciphertext)))
+                  OVER (ORDER BY e.seq)
+                  - octet_length(coalesce(e.ciphertext, p.ciphertext)) AS before
+           FROM (SELECT * FROM message_envelopes
+                  WHERE recipient_device_id = $1 AND expires_at > now()
+                  ORDER BY seq LIMIT ${PAGE}) e
+           LEFT JOIN envelope_payloads p ON p.id = e.payload_id) page
+        WHERE before < ${PAGE_BYTES}
+        ORDER BY seq`,
       [deviceId],
     );
     return rows.map((row) => ({
@@ -303,9 +318,18 @@ export class ChatsService {
 
   /** Delivered envelopes are deleted: the history lives on the devices. */
   async acknowledge(deviceId: string, ids: string[]): Promise<void> {
-    await this.pool.query(
-      'DELETE FROM message_envelopes WHERE recipient_device_id = $1 AND id = ANY($2)',
+    const { rows } = await this.pool.query<{ payload: string }>(
+      `DELETE FROM message_envelopes WHERE recipient_device_id = $1 AND id = ANY($2)
+       RETURNING payload_id AS payload`,
       [deviceId, ids],
+    );
+    // A shared content goes with its last reader.
+    const shared = rows.map((row) => row.payload).filter(Boolean);
+    if (!shared.length) return;
+    await this.pool.query(
+      `DELETE FROM envelope_payloads p WHERE p.id = ANY($1)
+          AND NOT EXISTS (SELECT 1 FROM message_envelopes e WHERE e.payload_id = p.id)`,
+      [shared],
     );
   }
 
@@ -318,13 +342,24 @@ export class ChatsService {
     messageId: string,
     ciphertext: Buffer,
   ) {
+    const shared =
+      ciphertext.length > INLINE_MAX * 8 ||
+      (recipients.length > 1 && ciphertext.length * recipients.length > SHARED_ABOVE);
+    let payload: string | null = null;
+    if (shared && recipients.length) {
+      const { rows } = await db.query<{ id: string }>(
+        'INSERT INTO envelope_payloads (ciphertext) VALUES ($1) RETURNING id',
+        [ciphertext],
+      );
+      payload = rows[0]!.id;
+    }
     await db.query(
       `INSERT INTO message_envelopes
          (chat_id, sender_device_id, recipient_device_id, client_message_id,
-          protocol_version, kind, ciphertext)
-       SELECT $1, $2, recipient, $3, 1, $4, $5 FROM unnest($6::uuid[]) AS recipient
+          protocol_version, kind, ciphertext, payload_id)
+       SELECT $1, $2, recipient, $3, 1, $4, $5, $7 FROM unnest($6::uuid[]) AS recipient
        ON CONFLICT (sender_device_id, client_message_id, recipient_device_id) DO NOTHING`,
-      [chatId, sender, messageId, kind, ciphertext, recipients],
+      [chatId, sender, messageId, kind, payload ? null : ciphertext, recipients, payload],
     );
   }
 

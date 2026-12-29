@@ -734,5 +734,7 @@
   "closeComments": "Fechar os comentários",
   "groupPrivate": "Privado",
   "groupPublic": "Público",
-  "privateGroupHint": "Criptografado. Você adiciona apenas seus contatos."
+  "privateGroupHint": "Criptografado. Você adiciona apenas seus contatos.",
+  "channelLimit": "Sem assinatura você pode criar no máximo 20 canais.",
+  "groupLimit": "Sem assinatura você pode criar no máximo 20 grupos."
 }

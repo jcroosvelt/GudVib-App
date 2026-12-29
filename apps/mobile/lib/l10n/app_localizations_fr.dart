@@ -2340,4 +2340,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privateGroupHint => 'Chiffré. Vous n’ajoutez que vos contacts.';
+
+  @override
+  String get channelLimit =>
+      'Sans abonnement, vous pouvez créer 20 canaux au plus.';
+
+  @override
+  String get groupLimit =>
+      'Sans abonnement, vous pouvez créer 20 groupes au plus.';
 }

@@ -107,7 +107,13 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
       router.pushReplacement(Routes.chat(id));
     } on AuthFailure catch (error) {
       messenger.showSnackBar(
-        SnackBar(content: Text(failureMessage(l10n, error.reason))),
+        SnackBar(
+          content: Text(
+            error.status == 402
+                ? l10n.groupLimit
+                : failureMessage(l10n, error.reason),
+          ),
+        ),
       );
       if (mounted) setState(() => _creating = false);
     }

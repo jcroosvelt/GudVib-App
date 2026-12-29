@@ -97,5 +97,8 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Canaux ouverts à tous, abonnés illimités ; les noms des administrateurs ne se voient qu'entre eux
 - [x] Groupes privés : on n'ajoute que ses contacts
 - [x] Groupes publics, non chiffrés : « Rejoindre » est immédiat, 5 000 membres au plus, exclusion par les administrateurs (texte seulement)
-- [ ] Groupes privés jusqu'à 5 000 personnes (aujourd'hui 32)
+- [ ] Groupes privés jusqu'à 5 000 personnes (codé et testé sur le serveur ; à essayer à grande échelle avec de vrais téléphones)
+- [x] Sans abonnement : 20 canaux et 20 groupes créés au plus
+- [ ] Onglet unique : groupes et canaux ensemble, petite icône pour les distinguer
+- [ ] Envoi de médias dans tous les groupes et canaux
 - [x] Canaux : les abonnés ne publient pas ; commentaires fermés par défaut, ouverts publication par publication
