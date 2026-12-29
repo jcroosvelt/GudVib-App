@@ -2327,4 +2327,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get groupLimit =>
       'Without a subscription you can create at most 20 groups.';
+
+  @override
+  String get discover => 'Discover';
+
+  @override
+  String get nothingFound => 'No results';
+
+  @override
+  String get newSpace => 'Create';
+
+  @override
+  String get kindGroup => 'Group';
+
+  @override
+  String get kindChannel => 'Channel';
 }

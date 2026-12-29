@@ -17,12 +17,16 @@ import '../auth/data/auth_repository.dart';
 import '../browser/link_card.dart';
 import '../browser/link_preview.dart';
 import '../browser/link_text.dart';
+import '../chats/data/voice_recorder.dart';
+import '../media/data/media_models.dart';
+import '../media/presentation/pick_media.dart';
 import '../groups/presentation/group_kind_choice.dart';
 import '../groups/presentation/new_group_screen.dart';
 import '../chats/presentation/bubble_shapes.dart';
 import '../chats/presentation/chat_options.dart';
 import '../settings/preferences.dart';
 import 'channels_repository.dart';
+import 'post_media.dart';
 
 Future<void> _push(BuildContext context, Widget screen) => Navigator.of(
   context,
@@ -60,8 +64,8 @@ String _count(AppLocalizations l10n, Channel channel) => channel.group
     : l10n.subscriberCount(channel.subscribers);
 
 /// A row drawn as a group's: picture, name, latest publication, time, count.
-class _ChannelTile extends StatelessWidget {
-  const _ChannelTile(this.channel, this.onTap);
+class ChannelTile extends StatelessWidget {
+  const ChannelTile(this.channel, this.onTap, {super.key});
 
   final Channel channel;
   final VoidCallback onTap;
@@ -81,6 +85,13 @@ class _ChannelTile extends StatelessWidget {
       title: Row(
         spacing: 4,
         children: [
+          // A channel or a group, at a glance.
+          Icon(
+            channel.group ? Icons.group_outlined : Icons.campaign_outlined,
+            size: 15,
+            color: scheme.onSurfaceVariant,
+            semanticLabel: channel.group ? l10n.kindGroup : l10n.kindChannel,
+          ),
           Flexible(
             child: Text(
               channel.name,
@@ -129,112 +140,14 @@ class _ChannelTile extends StatelessWidget {
   }
 }
 
-/// The channels one runs or follows, or with [groups] the public groups one is
-/// in, laid out as the list of groups.
-class ChannelsList extends ConsumerWidget {
-  const ChannelsList({this.groups = false, super.key});
-
-  final bool groups;
-
-  Future<void> _open(BuildContext context, WidgetRef ref, Widget screen) async {
-    await _push(context, screen);
-    ref.invalidate(myChannelsProvider);
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final channels = ref
-        .watch(myChannelsProvider)
-        .whenData(
-          (list) => [
-            for (final channel in list)
-              if (channel.group == groups) channel,
-          ],
-        );
-    final find = ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.m),
-      horizontalTitleGap: 12,
-      leading: CircleAvatar(
-        radius: 28,
-        backgroundColor: scheme.surfaceContainerHigh,
-        child: Icon(Icons.travel_explore, color: scheme.primary),
-      ),
-      title: Text(
-        groups ? l10n.findGroups : l10n.findChannels,
-        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-      ),
-      onTap: () => _open(context, ref, DiscoverScreen(groups: groups)),
-    );
-    return Stack(
-      children: [
-        channels.when(
-          skipLoadingOnReload: true,
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => Column(
-            children: [
-              Expanded(
-                child: EmptyState(
-                  icon: groups ? Icons.public : Icons.campaign_outlined,
-                  title: l10n.channelsFailed,
-                  body: error is AuthFailure
-                      ? failureMessage(l10n, error.reason)
-                      : '',
-                ),
-              ),
-              TextButton(
-                onPressed: () => ref.invalidate(myChannelsProvider),
-                child: Text(l10n.retry),
-              ),
-            ],
-          ),
-          data: (list) => list.isEmpty
-              ? Column(
-                  children: [
-                    find,
-                    Expanded(
-                      child: EmptyState(
-                        icon: groups ? Icons.public : Icons.campaign_outlined,
-                        title: groups
-                            ? l10n.publicGroupsEmptyTitle
-                            : l10n.channelsEmptyTitle,
-                        body: groups ? l10n.noPublicGroups : l10n.noChannels,
-                      ),
-                    ),
-                  ],
-                )
-              : RefreshIndicator(
-                  onRefresh: () => ref.refresh(myChannelsProvider.future),
-                  child: ListView(
-                    padding: const EdgeInsets.only(bottom: 88),
-                    children: [
-                      find,
-                      for (final channel in list)
-                        _ChannelTile(
-                          channel,
-                          () => _open(context, ref, ChannelScreen(channel.id)),
-                        ),
-                    ],
-                  ),
-                ),
-        ),
-        Positioned(
-          right: Spacing.m,
-          bottom: Spacing.m,
-          child: FloatingActionButton(
-            tooltip: groups ? l10n.createPublicGroup : l10n.createChannel,
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
-            shape: const CircleBorder(),
-            onPressed: () =>
-                _open(context, ref, NewChannelScreen(group: groups)),
-            child: Icon(groups ? Icons.group_add : Icons.campaign),
-          ),
-        ),
-      ],
-    );
-  }
+/// Opens a screen over the list, then reads the list again.
+Future<void> openFromSpaces(
+  BuildContext context,
+  WidgetRef ref,
+  Widget screen,
+) async {
+  await _push(context, screen);
+  ref.invalidate(myChannelsProvider);
 }
 
 class NewChannelScreen extends ConsumerStatefulWidget {
@@ -375,10 +288,10 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
 
 /// Channels by name: anyone may follow any of them.
 class DiscoverScreen extends ConsumerStatefulWidget {
-  const DiscoverScreen({this.groups = false, super.key});
+  const DiscoverScreen({this.groups, super.key});
 
-  /// Looks for public groups instead.
-  final bool groups;
+  /// Public groups only, channels only, or both.
+  final bool? groups;
 
   @override
   ConsumerState<DiscoverScreen> createState() => _DiscoverState();
@@ -419,7 +332,11 @@ class _DiscoverState extends ConsumerState<DiscoverScreen> {
     final l10n = AppLocalizations.of(context);
     return BrandScaffold(
       leading: const BackButton(),
-      title: Text(widget.groups ? l10n.findGroups : l10n.findChannels),
+      title: Text(switch (widget.groups) {
+        null => l10n.discover,
+        true => l10n.findGroups,
+        false => l10n.findChannels,
+      }),
       body: ListView(
         padding: const EdgeInsets.all(Spacing.m),
         children: [
@@ -438,13 +355,14 @@ class _DiscoverState extends ConsumerState<DiscoverScreen> {
           if (_found != null && _found!.isEmpty)
             Padding(
               padding: const EdgeInsets.all(Spacing.l),
-              child: Text(
-                widget.groups ? l10n.noPublicGroupFound : l10n.noChannelFound,
-                textAlign: TextAlign.center,
-              ),
+              child: Text(switch (widget.groups) {
+                null => l10n.nothingFound,
+                true => l10n.noPublicGroupFound,
+                false => l10n.noChannelFound,
+              }, textAlign: TextAlign.center),
             ),
           for (final channel in _found ?? const <Channel>[])
-            _ChannelTile(
+            ChannelTile(
               channel,
               () => _push(context, ChannelScreen(channel.id)),
             ),
@@ -482,6 +400,12 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
 
   Timer? _fresh;
 
+  VoiceRecorder? _recorder;
+  Timer? _tick;
+
+  /// Seconds recorded, while recording.
+  int? _recording;
+
   @override
   void initState() {
     super.initState();
@@ -515,6 +439,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
   @override
   void dispose() {
     _fresh?.cancel();
+    _tick?.cancel();
+    _recorder?.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -605,6 +531,96 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
       _at = null;
     }
     setState(() => _busy = false);
+  }
+
+  /// Uploads the file, then publishes it with what is written as its caption.
+  Future<bool> _publishFile(MediaDraft draft, String caption) async {
+    if (_busy) return false;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    var done = false;
+    try {
+      final media = await _repository.upload(draft);
+      await _repository.publish(
+        widget.id,
+        caption,
+        signed: _signed,
+        comments: _comments,
+        at: _at,
+        media: media,
+      );
+      done = true;
+    } on AuthFailure catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(switch (error.status) {
+            413 => l10n.mediaTooLarge,
+            503 => l10n.mediaOff,
+            _ => failureMessage(l10n, error.reason),
+          }),
+        ),
+      );
+    }
+    if (!mounted) return done;
+    if (done) {
+      _at = null;
+      await _load();
+    }
+    if (mounted) setState(() => _busy = false);
+    return done;
+  }
+
+  Future<void> _attach() async {
+    final picked = await composeMedia(context);
+    if (picked == null || !mounted) return;
+    final caption = picked.caption.isNotEmpty
+        ? picked.caption
+        : _text.text.trim();
+    if (await _publishFile(picked.draft, caption) && picked.caption.isEmpty) {
+      _text.clear();
+    }
+  }
+
+  Future<void> _record() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final recorder = _recorder ??= VoiceRecorder();
+    var started = false;
+    try {
+      started = await recorder.start();
+    } on Exception {
+      started = false;
+    }
+    if (!mounted) return;
+    if (!started) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.microphoneRefused)));
+      return;
+    }
+    setState(() => _recording = 0);
+    _tick = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      if (mounted) setState(() => _recording = recorder.seconds);
+    });
+  }
+
+  Future<void> _stopRecording({required bool send}) async {
+    _tick?.cancel();
+    setState(() => _recording = null);
+    if (!send) return _recorder?.cancel();
+    final voice = await _recorder?.stop();
+    if (voice == null || !mounted) return;
+    // Its length is kept in its name.
+    final end = voice.mime == 'audio/webm' ? 'webm' : 'm4a';
+    await _publishFile(
+      MediaDraft(
+        bytes: Uint8List.fromList(voice.bytes),
+        mime: voice.mime,
+        width: 0,
+        height: 0,
+        name: 'vocal-${voice.seconds}.$end',
+      ),
+      '',
+    );
   }
 
   Future<void> _schedule() async {
@@ -836,7 +852,9 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  LinkText(post.text),
+                  if (post.media case final media?)
+                    PostFile(media, () => _repository.mediaBytes(media)),
+                  if (post.text.isNotEmpty) LinkText(post.text),
                   if (post.preview case final preview?) LinkCard(preview),
                 ],
               ),
@@ -926,42 +944,106 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                   ),
                 ],
               ),
-            Row(
-              spacing: Spacing.s,
-              children: [
-                Expanded(
-                  child: Material(
-                    color: Theme.of(context).colorScheme.surfaceContainerLowest,
-                    elevation: 1,
-                    borderRadius: BorderRadius.circular(28),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      child: TextField(
-                        controller: _text,
-                        minLines: 1,
-                        maxLines: 5,
-                        maxLength: 4000,
-                        decoration: InputDecoration(
-                          hintText: _channel!.group
-                              ? l10n.groupWrite
-                              : l10n.channelWrite,
-                          border: InputBorder.none,
-                          counterText: '',
+            if (_recording case final seconds?)
+              Row(
+                spacing: Spacing.s,
+                children: [
+                  IconButton(
+                    tooltip: l10n.cancel,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _stopRecording(send: false),
+                  ),
+                  Icon(
+                    Icons.fiber_manual_record,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  Expanded(
+                    child: Text(
+                      '${l10n.recording} ${seconds ~/ 60}:'
+                      '${(seconds % 60).toString().padLeft(2, '0')}',
+                    ),
+                  ),
+                  IconButton.filled(
+                    style: IconButton.styleFrom(fixedSize: const Size(52, 52)),
+                    tooltip: l10n.send,
+                    icon: const Icon(Icons.send),
+                    onPressed: () => _stopRecording(send: true),
+                  ),
+                ],
+              )
+            else
+              Row(
+                spacing: Spacing.s,
+                children: [
+                  Expanded(
+                    child: Material(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerLowest,
+                      elevation: 1,
+                      borderRadius: BorderRadius.circular(28),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 18, right: 4),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _text,
+                                minLines: 1,
+                                maxLines: 5,
+                                maxLength: 4000,
+                                decoration: InputDecoration(
+                                  hintText: _channel!.group
+                                      ? l10n.groupWrite
+                                      : l10n.channelWrite,
+                                  border: InputBorder.none,
+                                  counterText: '',
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: l10n.attach,
+                              icon: const Icon(
+                                Icons.add_photo_alternate_outlined,
+                              ),
+                              onPressed: _busy ? null : _attach,
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                ),
-                IconButton.filled(
-                  style: IconButton.styleFrom(fixedSize: const Size(52, 52)),
-                  tooltip: _channel!.group
-                      ? l10n.groupSend
-                      : l10n.channelPublish,
-                  icon: const Icon(Icons.send),
-                  onPressed: _busy ? null : _publish,
-                ),
-              ],
-            ),
+                  ValueListenableBuilder(
+                    valueListenable: _text,
+                    builder: (context, value, _) {
+                      final empty = value.text.trim().isEmpty;
+                      return IconButton.filled(
+                        style: IconButton.styleFrom(
+                          fixedSize: const Size(52, 52),
+                        ),
+                        tooltip: empty
+                            ? l10n.voiceMessage
+                            : _channel!.group
+                            ? l10n.groupSend
+                            : l10n.channelPublish,
+                        icon: _busy
+                            ? const SizedBox.square(
+                                dimension: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Icon(empty ? Icons.mic : Icons.send),
+                        onPressed: _busy
+                            ? null
+                            : empty
+                            ? _record
+                            : _publish,
+                      );
+                    },
+                  ),
+                ],
+              ),
           ],
         ),
       ),

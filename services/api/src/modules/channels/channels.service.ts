@@ -38,7 +38,12 @@ const CHANNEL = `
          (SELECT count(*)::int FROM channel_members s
            WHERE s.channel_id = c.id AND s.role <> 'banned') AS subscribers,
          nullif(m.role, 'banned') AS role, coalesce(m.muted, false) AS muted,
-         (SELECT p.public_text FROM channel_posts p
+         (SELECT coalesce(nullif(p.public_text, ''),
+                   CASE WHEN p.media->>'name' LIKE 'vocal-%' THEN '🎤'
+                        WHEN p.media->>'name' IS NOT NULL THEN '📄 ' || (p.media->>'name')
+                        WHEN p.media->>'seconds' IS NOT NULL THEN '🎬'
+                        ELSE '📷' END)
+            FROM channel_posts p
            WHERE p.channel_id = c.id AND p.publish_at <= now()
            ORDER BY p.publish_at DESC LIMIT 1) AS "lastText",
          (SELECT max(p.publish_at) FROM channel_posts p
@@ -284,11 +289,13 @@ export class ChannelsService {
     // In a group every member writes, under their own name and at once.
     if (!(group ? channel.role : staff(channel))) throw new ForbiddenException();
     const text = body.text.trim();
-    if (!text) throw new BadRequestException();
+    if (!text && !body.media) throw new BadRequestException();
+    if (body.media) await this.keep(userId, body.media.id);
     const { rows } = await this.pool.query<{ id: string }>(
       `INSERT INTO channel_posts
-         (channel_id, author_id, public_text, signed, comments_enabled, publish_at, link_preview)
-       VALUES ($1, $2, $3, $4, $5, greatest(coalesce($6::timestamptz, now()), now()), $7)
+         (channel_id, author_id, public_text, signed, comments_enabled, publish_at, link_preview,
+          media, media_id)
+       VALUES ($1, $2, $3, $4, $5, greatest(coalesce($6::timestamptz, now()), now()), $7, $8, $9)
        RETURNING id`,
       [
         channelId,
@@ -298,9 +305,22 @@ export class ChannelsService {
         !group && (body.commentsEnabled ?? true),
         group && !staff(channel) ? null : (body.publishAt ?? null),
         body.preview ? JSON.stringify(body.preview) : null,
+        body.media ? JSON.stringify(body.media) : null,
+        body.media?.id ?? null,
       ],
     );
     return this.post(userId, channelId, rows[0]!.id);
+  }
+
+  /** The file, one's own and not yet published, now lasts as long as the post. */
+  private async keep(userId: string, uploadId: string): Promise<void> {
+    const { rowCount } = await this.pool.query(
+      `UPDATE attachment_uploads SET expires_at = 'infinity'
+        WHERE id = $1 AND user_id = $2 AND status = 'completed'
+          AND expires_at > now() AND expires_at <> 'infinity'`,
+      [uploadId, userId],
+    );
+    if (!rowCount) throw new BadRequestException('no_such_file');
   }
 
   async edit(
@@ -459,7 +479,7 @@ export class ChannelsService {
               CASE WHEN $5 THEN a.username_normalized END AS "authorUsername",
               p.author_id IS NOT DISTINCT FROM $2 AS mine,
               p.publish_at AS "publishAt", p.publish_at > now() AS scheduled,
-              p.edited_at IS NOT NULL AS edited, p.pinned, p.link_preview AS preview, p.view_count AS views,
+              p.edited_at IS NOT NULL AS edited, p.pinned, p.link_preview AS preview, p.media, p.view_count AS views,
               (SELECT count(*)::int FROM channel_comments k WHERE k.post_id = p.id) AS comments,
               p.comments_enabled AND $3 AS "commentsEnabled",
               coalesce((SELECT json_agg(json_build_object('emoji', r.emoji, 'count', r.n)

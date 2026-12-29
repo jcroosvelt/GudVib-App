@@ -2348,4 +2348,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get groupLimit =>
       'Sans abonnement, vous pouvez créer 20 groupes au plus.';
+
+  @override
+  String get discover => 'Découvrir';
+
+  @override
+  String get nothingFound => 'Aucun résultat';
+
+  @override
+  String get newSpace => 'Créer';
+
+  @override
+  String get kindGroup => 'Groupe';
+
+  @override
+  String get kindChannel => 'Canal';
 }

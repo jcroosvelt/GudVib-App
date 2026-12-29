@@ -4489,6 +4489,46 @@
           "title"
         ]
       },
+      "PostMedia": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "seconds": {
+            "type": "number"
+          },
+          "thumb": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "mime",
+          "size",
+          "width",
+          "height"
+        ]
+      },
       "ChannelPost": {
         "type": "object",
         "properties": {
@@ -4547,6 +4587,15 @@
                 "$ref": "#/components/schemas/PostPreview"
               }
             ]
+          },
+          "media": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostMedia"
+              }
+            ]
           }
         },
         "required": [
@@ -4564,7 +4613,8 @@
           "commentsEnabled",
           "reactions",
           "myReaction",
-          "preview"
+          "preview",
+          "media"
         ]
       },
       "ChannelPosts": {
@@ -4590,6 +4640,9 @@
         "properties": {
           "text": {
             "type": "string"
+          },
+          "media": {
+            "$ref": "#/components/schemas/PostMedia"
           },
           "signed": {
             "type": "boolean"
@@ -4858,7 +4911,8 @@
             "type": "string",
             "enum": [
               "message",
-              "status"
+              "status",
+              "post"
             ]
           }
         },

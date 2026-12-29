@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
-  ArrayMinSize,
   IsArray,
   IsBase64,
   IsIn,
@@ -18,15 +17,14 @@ export class CreateUploadBody {
   @Min(1)
   byteSize: number;
 
-  @ApiProperty({ enum: ['message', 'status'] })
-  @IsIn(['message', 'status'])
-  purpose: 'message' | 'status';
+  @ApiProperty({ enum: ['message', 'status', 'post'] })
+  @IsIn(['message', 'status', 'post'])
+  purpose: 'message' | 'status' | 'post';
 }
 
 export class CompleteUploadBody {
   @ApiProperty({ type: [String], description: 'Conversations that may fetch it.' })
   @IsArray()
-  @ArrayMinSize(1)
   @ArrayMaxSize(200)
   @IsUUID('all', { each: true })
   chatIds: string[];

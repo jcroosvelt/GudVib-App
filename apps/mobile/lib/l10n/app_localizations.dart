@@ -4352,6 +4352,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sans abonnement, vous pouvez créer 20 groupes au plus.'**
   String get groupLimit;
+
+  /// No description provided for @discover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrir'**
+  String get discover;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat'**
+  String get nothingFound;
+
+  /// No description provided for @newSpace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get newSpace;
+
+  /// No description provided for @kindGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Groupe'**
+  String get kindGroup;
+
+  /// No description provided for @kindChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canal'**
+  String get kindChannel;
 }
 
 class _AppLocalizationsDelegate

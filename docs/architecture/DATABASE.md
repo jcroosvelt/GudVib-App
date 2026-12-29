@@ -783,6 +783,8 @@ erDiagram
 | view_count | integer | non | `0` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | link_preview | jsonb | oui |  |  |
+| media | jsonb | oui |  |  |
+| media_id | uuid | oui |  |  |
 
 ### channel_post_views
 

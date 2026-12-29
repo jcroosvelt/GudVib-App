@@ -736,5 +736,10 @@
   "groupPublic": "Público",
   "privateGroupHint": "Criptografado. Você adiciona apenas seus contatos.",
   "channelLimit": "Sem assinatura você pode criar no máximo 20 canais.",
-  "groupLimit": "Sem assinatura você pode criar no máximo 20 grupos."
+  "groupLimit": "Sem assinatura você pode criar no máximo 20 grupos.",
+  "discover": "Descobrir",
+  "nothingFound": "Nenhum resultado",
+  "newSpace": "Criar",
+  "kindGroup": "Grupo",
+  "kindChannel": "Canal"
 }

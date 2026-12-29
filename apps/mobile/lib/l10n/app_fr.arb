@@ -949,5 +949,10 @@
   "groupPublic": "Public",
   "privateGroupHint": "Chiffré. Vous n’ajoutez que vos contacts.",
   "channelLimit": "Sans abonnement, vous pouvez créer 20 canaux au plus.",
-  "groupLimit": "Sans abonnement, vous pouvez créer 20 groupes au plus."
+  "groupLimit": "Sans abonnement, vous pouvez créer 20 groupes au plus.",
+  "discover": "Découvrir",
+  "nothingFound": "Aucun résultat",
+  "newSpace": "Créer",
+  "kindGroup": "Groupe",
+  "kindChannel": "Canal"
 }

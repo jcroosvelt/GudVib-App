@@ -18,7 +18,8 @@ import type { CompleteUploadBody, CreateUploadBody, Download, Upload } from './d
 import { MEDIA_STORE, type MediaStore } from './media-store.js';
 
 /** A status lives one day, a file of a conversation at most thirty. */
-const KEEP_SECONDS = { status: 86_400, message: 2_592_000 };
+// A file for a publication waits one day to be published, then stays with it.
+const KEEP_SECONDS = { status: 86_400, message: 2_592_000, post: 86_400 };
 
 /** Encryption adds a tag of 16 bytes to each block of 1 MiB. */
 const sealedSize = (bytes: number) => bytes + Math.ceil(bytes / 1_048_576) * 16;
@@ -86,6 +87,7 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
       throw new BadRequestException({ reason: 'incomplete' });
     }
     const chatIds = [...new Set(body.chatIds)];
+    // Without a conversation, only a publication can make it readable.
     const { rowCount } = await this.pool.query(
       'SELECT 1 FROM chat_members WHERE user_id = $1 AND chat_id = ANY($2) AND left_at IS NULL',
       [userId, chatIds],
@@ -123,7 +125,15 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
           AND (u.user_id = $2 OR EXISTS (
                 SELECT 1 FROM message_attachments a
                   JOIN chat_members m ON m.chat_id = a.chat_id AND m.left_at IS NULL
-                 WHERE a.object_key = u.object_key AND a.expires_at > now() AND m.user_id = $2))`,
+                 WHERE a.object_key = u.object_key AND a.expires_at > now() AND m.user_id = $2)
+            OR EXISTS (
+                SELECT 1 FROM channel_posts p
+                  JOIN channels c ON c.id = p.channel_id AND NOT c.suspended
+                 WHERE p.media_id = u.id
+                   AND (p.publish_at <= now() OR EXISTS (
+                         SELECT 1 FROM channel_members s
+                          WHERE s.channel_id = c.id AND s.user_id = $2
+                            AND s.role IN ('owner', 'admin')))))`,
       [id, userId],
     );
     if (!rows[0]) throw new NotFoundException();
@@ -157,7 +167,12 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
   /** Erases the files whose time is over, then their trace. */
   async sweep(): Promise<number> {
     const { rows } = await this.pool.query<{ object_key: string }>(
-      'SELECT object_key FROM attachment_uploads WHERE expires_at <= now() LIMIT 500',
+      // And the files whose publication was deleted.
+      `SELECT object_key FROM attachment_uploads u
+        WHERE expires_at <= now()
+           OR (expires_at = 'infinity'
+               AND NOT EXISTS (SELECT 1 FROM channel_posts p WHERE p.media_id = u.id))
+        LIMIT 500`,
     );
     for (const { object_key: key } of rows) {
       // Without a storage there is no file to erase.

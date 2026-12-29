@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import 'reflect-metadata';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
@@ -9,6 +12,7 @@ import { AppModule } from '../src/app.module.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
 import { ChannelsService } from '../src/modules/channels/channels.service.js';
 import { configureApp } from '../src/setup.js';
+import { MediaService } from '../src/modules/media/media.service.js';
 
 const CLIENT_ID = 'test-client.apps.googleusercontent.com';
 const run = `t${randomBytes(4).toString('hex')}`;
@@ -57,6 +61,8 @@ describe('Channels (real PostgreSQL)', () => {
     Object.assign(process.env, {
       NODE_ENV: 'test',
       PURGE_INTERVAL_SECONDS: '0',
+      MEDIA_STORE: 'local',
+      MEDIA_DIR: mkdtempSync(join(tmpdir(), 'gudvib-media-')),
       RATE_LIMIT_PER_MINUTE: '1000',
       AUTH_TOKEN_SECRET: randomBytes(32).toString('hex'),
       GOOGLE_CLIENT_IDS: CLIENT_ID,
@@ -71,6 +77,7 @@ describe('Channels (real PostgreSQL)', () => {
   });
 
   afterAll(async () => {
+    delete process.env.MEDIA_STORE;
     await db.query(
       `DELETE FROM users WHERE id IN
          (SELECT user_id FROM auth_identities WHERE provider_subject = ANY($1))`,
@@ -227,5 +234,59 @@ describe('Channels (real PostgreSQL)', () => {
     await expect(make(0, 'channel')).rejects.toMatchObject({ status: 402 });
     await make(1, 'group');
     await expect(make(2, 'group')).rejects.toMatchObject({ status: 402 });
+  });
+
+  it('publishes a file that whoever reads the channel may fetch, until it is deleted', async () => {
+    const owner = await account('filer');
+    const reader = await account('looker');
+    // Made by the service: creations are limited per minute.
+    const make = async (username: string, name: string, kind: 'channel' | 'group') => {
+      const { rows } = await db.query<{ id: string }>(
+        'SELECT user_id AS id FROM user_profiles WHERE username_normalized = $1',
+        [username],
+      );
+      const made = await app
+        .get(ChannelsService)
+        .create(rows[0]!.id, { name, handle: `${kind[0]}f${run.slice(-10)}`, kind });
+      return made.id;
+    };
+    const id = await make(owner.username, 'Photos', 'channel');
+    const sealed = Buffer.from('sealed bytes');
+    const upload = await owner
+      .post('/v1/media')
+      .send({ byteSize: sealed.length, purpose: 'post' })
+      .expect(201);
+    const file = (upload.body as { id: string; url: string }).id;
+    await request(app.getHttpServer())
+      .put(`/v1/${(upload.body as { url: string }).url}`)
+      .set('content-type', 'application/octet-stream')
+      .send(sealed)
+      .expect(200);
+    await owner
+      .post(`/v1/media/${file}/complete`)
+      .send({ chatIds: [], digest: Buffer.alloc(32).toString('base64') })
+      .expect(204);
+    // Not published yet: only its sender may fetch it.
+    await reader.get(`/v1/media/${file}`).expect(404);
+    const media = {
+      id: file,
+      key: Buffer.alloc(32).toString('base64'),
+      mime: 'image/jpeg',
+      size: 3,
+      width: 1,
+      height: 1,
+    };
+    // Nobody publishes the file of another.
+    const other = await make(reader.username, 'x', 'group');
+    await reader.post(`/v1/channels/${other}/posts`).send({ text: '', media }).expect(400);
+    const post = await owner.post(`/v1/channels/${id}/posts`).send({ text: '', media }).expect(200);
+    await reader.get(`/v1/media/${file}`).expect(200);
+    const listed = await reader.get('/v1/channels/discover?q=Photos').expect(200);
+    expect((listed.body as { channels: { lastText: string }[] }).channels[0]!.lastText).toBe('📷');
+    await owner.delete(`/v1/channels/${id}/posts/${(post.body as { id: string }).id}`).expect(204);
+    await reader.get(`/v1/media/${file}`).expect(404);
+    expect(await app.get(MediaService).sweep()).toBeGreaterThanOrEqual(1);
+    const left = await db.query('SELECT 1 FROM attachment_uploads WHERE id = $1', [file]);
+    expect(left.rowCount).toBe(0);
   });
 });

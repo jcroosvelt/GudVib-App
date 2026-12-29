@@ -11,6 +11,7 @@ import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../channels/channels_repository.dart';
 import '../../channels/channels_screens.dart';
 import '../../chats/chats_controller.dart';
 import '../../chats/data/chat_models.dart';
@@ -103,9 +104,6 @@ class _Groups extends ConsumerStatefulWidget {
 }
 
 class _GroupsState extends ConsumerState<_Groups> {
-  /// 0: private groups, 1: public groups, 2: channels.
-  var _shown = 0;
-
   @override
   void initState() {
     super.initState();
@@ -171,33 +169,100 @@ class _GroupsState extends ConsumerState<_Groups> {
               ),
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.m,
-            Spacing.s,
-            Spacing.m,
-            0,
-          ),
-          child: SegmentedButton<int>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: 0, label: Text(l10n.segmentPrivate)),
-              ButtonSegment(value: 1, label: Text(l10n.segmentPublic)),
-              ButtonSegment(value: 2, label: Text(l10n.channels)),
-            ],
-            selected: {_shown},
-            onSelectionChanged: (chosen) =>
-                setState(() => _shown = chosen.first),
-          ),
-        ),
-        Expanded(
-          child: switch (_shown) {
-            1 => const ChannelsList(groups: true),
-            2 => const ChannelsList(),
-            _ => const ConversationList(groups: true),
-          },
-        ),
+        const Expanded(child: _Spaces()),
       ],
+    );
+  }
+}
+
+/// Private groups, public groups and channels, in one list.
+class _Spaces extends ConsumerWidget {
+  const _Spaces();
+
+  Future<void> _new(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final group = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.group_add),
+              title: Text(l10n.createGroup),
+              onTap: () => Navigator.pop(sheet, true),
+            ),
+            ListTile(
+              leading: const Icon(Icons.campaign),
+              title: Text(l10n.createChannel),
+              onTap: () => Navigator.pop(sheet, false),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (group == null || !context.mounted) return;
+    // A group chooses private or public on its own screen.
+    if (group) {
+      await context.push(Routes.newGroup);
+      ref.invalidate(myChannelsProvider);
+    } else {
+      await openFromSpaces(context, ref, const NewChannelScreen());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final channels = ref.watch(myChannelsProvider);
+    return ConversationList(
+      groups: true,
+      header: Column(
+        children: [
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.m),
+            horizontalTitleGap: 12,
+            leading: CircleAvatar(
+              radius: 28,
+              backgroundColor: scheme.surfaceContainerHigh,
+              child: Icon(Icons.travel_explore, color: scheme.primary),
+            ),
+            title: Text(
+              l10n.discover,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            ),
+            onTap: () => openFromSpaces(context, ref, const DiscoverScreen()),
+          ),
+          // The private groups stay readable without the server.
+          if (channels.hasError)
+            TextButton.icon(
+              onPressed: () => ref.invalidate(myChannelsProvider),
+              icon: const Icon(Icons.refresh),
+              label: Text(l10n.channelsFailed),
+            ),
+        ],
+      ),
+      others: [
+        for (final channel in channels.value ?? const <Channel>[])
+          (
+            channel.lastAt,
+            ChannelTile(
+              channel,
+              () => openFromSpaces(context, ref, ChannelScreen(channel.id)),
+            ),
+          ),
+      ],
+      button: FloatingActionButton(
+        tooltip: l10n.newSpace,
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        shape: const CircleBorder(),
+        onPressed: () => _new(context, ref),
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }

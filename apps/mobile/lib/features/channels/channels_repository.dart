@@ -1,9 +1,16 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../demo/demo_mode.dart';
 import '../auth/auth_controller.dart';
+import '../auth/data/auth_repository.dart';
 import '../auth/data/remote_auth_repository.dart';
 import '../browser/link_preview.dart';
+import '../media/data/media_cipher.dart';
+import '../media/data/media_models.dart';
 
 /// A public broadcast. Not encrypted end to end: the server reads it.
 class Channel {
@@ -69,7 +76,8 @@ class ChannelPost {
           ((r as Map)['emoji'] as String, r['count'] as int),
       ],
       myReaction = json['myReaction'] as String? ?? '',
-      preview = LinkPreview.fromJson(json['preview']);
+      preview = LinkPreview.fromJson(json['preview']),
+      media = MediaRef.fromJson(json['media']);
 
   final String id;
   final String text;
@@ -92,6 +100,9 @@ class ChannelPost {
 
   /// Made by the publisher's device.
   final LinkPreview? preview;
+
+  /// A photo, a video, a voice note or a document.
+  final MediaRef? media;
 }
 
 /// Comments carry no name: readers never learn who else follows a channel.
@@ -256,13 +267,73 @@ class ChannelsRepository {
     required bool comments,
     DateTime? at,
     LinkPreview? preview,
+    MediaRef? media,
   }) => _post('channels/$id/posts', {
     'text': text,
+    'media': ?media?.toJson(),
     'signed': signed,
     'commentsEnabled': comments,
     'publishAt': ?at?.toUtc().toIso8601String(),
     'preview': ?preview?.toJson(),
   });
+
+  /// Files already read, while the application runs.
+  final _files = <String, Uint8List>{};
+
+  /// Stores a file to publish. What opens it goes with the publication: anyone
+  /// who may read the channel may read it.
+  Future<MediaRef> upload(MediaDraft draft) async {
+    if (draft.bytes.length > maxMediaBytes) {
+      throw AuthFailure(AuthFailureReason.server, 413);
+    }
+    final (:sealed, :key) = await sealMedia(draft.bytes);
+    final digest = await Sha256().hash(sealed);
+    final answer = await _post('media', {
+      'byteSize': sealed.length,
+      'purpose': 'post',
+    });
+    final id = answer['id']! as String;
+    await _session.authorised((_) async {
+      await _session.client.putBytes(answer['url']! as String, sealed);
+      return const {};
+    });
+    await _post('media/$id/complete', {
+      'chatIds': const <String>[],
+      'digest': base64.encode(digest.bytes),
+    });
+    _files[id] = draft.bytes;
+    return MediaRef(
+      id: id,
+      key: base64.encode(key),
+      mime: draft.mime,
+      size: draft.bytes.length,
+      width: draft.width,
+      height: draft.height,
+      seconds: draft.seconds,
+      thumb: draft.thumb == null ? null : base64.encode(draft.thumb!),
+      name: draft.name,
+    );
+  }
+
+  /// Null when the file is gone or does not match its key.
+  Future<Uint8List?> mediaBytes(MediaRef ref) async {
+    final kept = _files[ref.id];
+    if (kept != null) return kept;
+    try {
+      final link = await _get('media/${ref.id}');
+      late Uint8List sealed;
+      await _session.authorised((_) async {
+        sealed = await _session.client.getBytes(link['url']! as String);
+        return const {};
+      });
+      final clear = await openMedia(sealed, base64.decode(ref.key), ref.size);
+      if (clear != null) _files[ref.id] = clear;
+      return clear;
+    } on AuthFailure catch (error) {
+      if (error.status == 404) return null;
+      rethrow;
+    }
+  }
 
   Future<void> edit(
     String id,

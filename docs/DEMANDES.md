@@ -77,7 +77,7 @@ Reporté par le propriétaire : « Vibes ».
 - [x] Inviter une personne : carte avec QR code
 - [x] Aide & Support
 - [x] Canaux : créer (public ou privé par code), trouver, suivre, publier (signer, programmer, modifier, épingler, supprimer), vues, réactions, commentaires avec réponses, sourdine, administrateurs, signalement
-- [ ] Canaux : photos, vidéos, fichiers, vocaux et sondages (les fichiers attendent l’activation de R2)
+- [ ] Canaux : sondages (photos, vidéos, fichiers et vocaux sont codés et attendent R2)
 - [ ] Canaux : approbation des entrées dans un canal privé, publier sans notification, statistiques détaillées
 
 ## Recherche et contacts (29/12/2026)
@@ -99,6 +99,6 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Groupes publics, non chiffrés : « Rejoindre » est immédiat, 5 000 membres au plus, exclusion par les administrateurs (texte seulement)
 - [ ] Groupes privés jusqu'à 5 000 personnes (codé et testé sur le serveur ; à essayer à grande échelle avec de vrais téléphones)
 - [x] Sans abonnement : 20 canaux et 20 groupes créés au plus
-- [ ] Onglet unique : groupes et canaux ensemble, petite icône pour les distinguer
-- [ ] Envoi de médias dans tous les groupes et canaux
+- [x] Onglet unique : groupes et canaux ensemble, petite icône pour les distinguer
+- [x] Envoi de photos, vidéos, documents et vocaux dans tous les groupes et canaux (en ligne dès que Cloudflare R2 sera activé)
 - [x] Canaux : les abonnés ne publient pas ; commentaires fermés par défaut, ouverts publication par publication

@@ -848,5 +848,10 @@
   "groupPublic": "Public",
   "privateGroupHint": "Encrypted. You add only your contacts.",
   "channelLimit": "Without a subscription you can create at most 20 channels.",
-  "groupLimit": "Without a subscription you can create at most 20 groups."
+  "groupLimit": "Without a subscription you can create at most 20 groups.",
+  "discover": "Discover",
+  "nothingFound": "No results",
+  "newSpace": "Create",
+  "kindGroup": "Group",
+  "kindChannel": "Channel"
 }

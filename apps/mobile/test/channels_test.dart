@@ -1,3 +1,5 @@
+import 'package:gudvib/features/groups/presentation/groups_screen.dart';
+
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -158,6 +160,81 @@ void main() {
     });
   }
 
+  testWidgets('groups and channels share one list, told apart by an icon', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final client = MockClient((request) async {
+      final body = request.url.path.endsWith('/auth/google')
+          ? {'accessToken': 'a', 'refreshToken': 'r', 'deviceId': 'd'}
+          : {
+              'channels': [
+                {
+                  'id': 'c1',
+                  'kind': 'channel',
+                  'name': 'Radio Kiskeya',
+                  'role': 'subscriber',
+                  'lastText': 'Les nouvelles',
+                  'lastAt': '2026-12-29T10:00:00Z',
+                },
+                {
+                  'id': 'g1',
+                  'kind': 'group',
+                  'name': 'Quartier',
+                  'role': 'owner',
+                  'lastText': 'Réunion samedi',
+                  'lastAt': '2026-12-29T11:00:00Z',
+                },
+              ],
+            };
+      return http.Response.bytes(
+        utf8.encode(jsonEncode(body)),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+    final session = RemoteAuthRepository(
+      api: ApiClient(client, Uri.parse('https://api.example')),
+      google: FakeGoogle(),
+      store: MemoryStore(),
+      platform: 'android',
+    );
+    await session.signInWithGoogle();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(session)],
+        child: const MaterialApp(
+          locale: Locale('fr'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: Scaffold(body: GroupsScreen()),
+        ),
+      ),
+    );
+    // Without this device's encryption, private groups cannot be listed here:
+    // the loading of conversations may still be turning.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(SegmentedButton<int>), findsNothing);
+    expect(find.text('Découvrir'), findsOneWidget);
+    expect(find.text('Radio Kiskeya'), findsOneWidget);
+    expect(find.text('Quartier'), findsOneWidget);
+    expect(find.byIcon(Icons.campaign_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.group_outlined), findsOneWidget);
+    // The latest news first.
+    expect(
+      tester.getTopLeft(find.text('Quartier')).dy,
+      lessThan(tester.getTopLeft(find.text('Radio Kiskeya')).dy),
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('anyone joins a public group at once, then writes', (
     tester,
   ) async {
@@ -223,6 +300,11 @@ void main() {
     expect(find.byTooltip('Envoyer'), findsNothing);
     await tester.tap(find.text('Rejoindre'));
     await tester.pumpAndSettle();
+    // The microphone until something is written; a file can be attached.
+    expect(find.byIcon(Icons.mic), findsOneWidget);
+    expect(find.byIcon(Icons.add_photo_alternate_outlined), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Bonjour');
+    await tester.pump();
     expect(find.byTooltip('Envoyer'), findsOneWidget);
     expect(find.text('42 membres'), findsOneWidget);
     // Members are named; publishing options belong to channels only.

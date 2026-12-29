@@ -4,6 +4,9 @@ import {
   IsBoolean,
   IsDateString,
   IsIn,
+  IsInt,
+  Max,
+  Min,
   IsOptional,
   IsString,
   IsUUID,
@@ -99,12 +102,73 @@ export class PostPreview {
   image?: string;
 }
 
+/** A sealed file and what opens it, as the publisher's device describes it. */
+export class PostMedia {
+  @ApiProperty()
+  @IsUUID()
+  id: string;
+
+  @ApiProperty()
+  @IsBase64()
+  @MaxLength(44)
+  key: string;
+
+  @ApiProperty()
+  @Matches(/^[a-z]+\/[A-Za-z0-9.+-]{1,100}$/)
+  mime: string;
+
+  @ApiProperty()
+  @IsInt()
+  @Min(1)
+  @Max(262_144_000)
+  size: number;
+
+  @ApiProperty()
+  @IsInt()
+  @Min(0)
+  @Max(20000)
+  width: number;
+
+  @ApiProperty()
+  @IsInt()
+  @Min(0)
+  @Max(20000)
+  height: number;
+
+  /** For a video. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  seconds?: number;
+
+  /** A small JPEG in base64. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBase64()
+  @MaxLength(24000)
+  thumb?: string;
+
+  /** For a file sent as it is. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  name?: string;
+}
+
 export class PostBody {
+  /** May be empty when a file is attached. */
   @ApiProperty()
   @IsString()
-  @MinLength(1)
   @MaxLength(4000)
   text: string;
+
+  @ApiPropertyOptional({ type: PostMedia })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PostMedia)
+  media?: PostMedia;
 
   /** Show who wrote it. */
   @ApiPropertyOptional()
@@ -241,6 +305,7 @@ export class ChannelPost {
   @ApiProperty({ type: [Reaction] }) reactions: Reaction[];
   @ApiProperty() myReaction: string;
   @ApiProperty({ type: PostPreview, nullable: true }) preview: PostPreview | null;
+  @ApiProperty({ type: PostMedia, nullable: true }) media: PostMedia | null;
 }
 
 export class ChannelPosts {
