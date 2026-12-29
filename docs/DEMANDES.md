@@ -133,7 +133,7 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Menu des discussions, groupes et canaux : étroit et compact
 - [x] Galerie intégrée : mode album (à essayer sur le téléphone)
 - [x] Fond blanc par défaut pour les nouvelles discussions
-- [x] Destinataire déconnecté : le message attend et part à son retour
+- [ ] Destinataire déconnecté : le message part quand même, tout de suite (codé et testé ; attend la mise en ligne du serveur)
 - [x] Envoi d'une photo prise avec l'appareil photo (à essayer sur le téléphone)
 - [x] Bulle des publications à la taille du texte
 - [x] Aucune réponse ni réaction sur les comptes officiels
