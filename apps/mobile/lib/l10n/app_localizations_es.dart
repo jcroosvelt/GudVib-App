@@ -2327,6 +2327,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get closeComments => 'Cerrar los comentarios';
 
   @override
+  String get groupPrivate => 'Privado';
+
+  @override
+  String get groupPublic => 'Público';
+
+  @override
+  String get privateGroupHint => 'Cifrado. Solo añades a tus contactos.';
+
+  @override
   String get accountSuspended => 'Esta cuenta está suspendida.';
 
   @override
