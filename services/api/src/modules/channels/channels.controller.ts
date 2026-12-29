@@ -52,8 +52,13 @@ export class ChannelsController {
   @Get('discover')
   @Throttle({ default: { limit: 40, ttl: 60_000 } })
   @ApiOkResponse({ type: ChannelList })
-  async discover(@Auth() auth: AccessClaims, @Query('q') q?: string): Promise<ChannelList> {
-    return { channels: await this.channels.discover(auth.userId, typeof q === 'string' ? q : '') };
+  async discover(
+    @Auth() auth: AccessClaims,
+    @Query('q') q?: string,
+    @Query('kind') kind?: string,
+  ): Promise<ChannelList> {
+    const query = typeof q === 'string' ? q : '';
+    return { channels: await this.channels.discover(auth.userId, query, kind) };
   }
 
   @Post()
@@ -123,6 +128,17 @@ export class ChannelsController {
     @Body() body: ChannelRoleBody,
   ): Promise<void> {
     return this.channels.setRole(auth.userId, id, username, body.role);
+  }
+
+  @Delete(':id/members/:username')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  expel(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('username') username: string,
+  ): Promise<void> {
+    return this.channels.expel(auth.userId, id, username);
   }
 
   @Get(':id/posts')

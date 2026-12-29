@@ -23,26 +23,28 @@ import type {
   UpdateChannelBody,
 } from './dto.js';
 
-/** How many channels one account may own. */
+/** How many channels and public groups one account may own. */
 export const MAX_OWNED = 20;
+export const MAX_GROUP_MEMBERS = 5000;
 const PAGE = 30;
 
 type Role = 'owner' | 'admin' | 'subscriber' | null;
 
 /** $1 is the reader. */
 const CHANNEL = `
-  SELECT c.id, c.handle, c.name, c.description, c.verified,
+  SELECT c.id, c.kind, c.handle, c.name, c.description, c.verified,
          c.comments_enabled AS "commentsEnabled",
          c.reactions_enabled AS "reactionsEnabled",
          c.forwarding_allowed AS "forwardingAllowed",
-         (SELECT count(*)::int FROM channel_members s WHERE s.channel_id = c.id) AS subscribers,
-         m.role, coalesce(m.muted, false) AS muted,
+         (SELECT count(*)::int FROM channel_members s
+           WHERE s.channel_id = c.id AND s.role <> 'banned') AS subscribers,
+         nullif(m.role, 'banned') AS role, coalesce(m.muted, false) AS muted,
          (SELECT p.public_text FROM channel_posts p
            WHERE p.channel_id = c.id AND p.publish_at <= now()
            ORDER BY p.publish_at DESC LIMIT 1) AS "lastText",
          (SELECT max(p.publish_at) FROM channel_posts p
            WHERE p.channel_id = c.id AND p.publish_at <= now()) AS "lastAt",
-         CASE WHEN m.id IS NULL THEN 0 ELSE
+         CASE WHEN m.id IS NULL OR m.role = 'banned' THEN 0 ELSE
            (SELECT count(*)::int FROM channel_posts p
              WHERE p.channel_id = c.id AND p.publish_at > m.read_at AND p.publish_at <= now()
                AND p.author_id IS DISTINCT FROM $1) END AS unread
@@ -62,7 +64,7 @@ export class ChannelsService {
 
   async mine(userId: string): Promise<Channel[]> {
     const { rows } = await this.pool.query<Channel>(
-      `${CHANNEL} WHERE m.id IS NOT NULL AND NOT c.suspended
+      `${CHANNEL} WHERE m.role <> 'banned' AND NOT c.suspended
         ORDER BY (SELECT max(p.publish_at) FROM channel_posts p
                    WHERE p.channel_id = c.id AND p.publish_at <= now()) DESC NULLS LAST,
                  c.created_at DESC`,
@@ -71,8 +73,8 @@ export class ChannelsService {
     return rows;
   }
 
-  /** Public channels whose name or handle starts like [query]. */
-  async discover(userId: string, query: string): Promise<Channel[]> {
+  /** Channels and public groups whose name or handle starts like [query]. */
+  async discover(userId: string, query: string, kind?: string): Promise<Channel[]> {
     const like = `${query
       .trim()
       .replace(/^@/, '')
@@ -81,8 +83,9 @@ export class ChannelsService {
     const { rows } = await this.pool.query<Channel>(
       `${CHANNEL} WHERE c.handle IS NOT NULL AND NOT c.suspended
           AND (c.handle LIKE lower($2) OR c.name ILIKE $2)
+          AND ($3::text IS NULL OR c.kind = $3)
         ORDER BY c.verified DESC, subscribers DESC, c.name LIMIT 30`,
-      [userId, like],
+      [userId, like, kind === 'channel' || kind === 'group' ? kind : null],
     );
     return rows;
   }
@@ -111,9 +114,9 @@ export class ChannelsService {
     try {
       await client.query('BEGIN');
       const { rows } = await client.query<{ id: string }>(
-        `INSERT INTO channels (owner_id, handle, invite_code, name, description)
-         VALUES ($1, $2, $3, $4, $5) ON CONFLICT (handle) DO NOTHING RETURNING id`,
-        [userId, body.handle, code(), name, body.description?.trim() ?? ''],
+        `INSERT INTO channels (owner_id, handle, invite_code, name, description, kind)
+         VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (handle) DO NOTHING RETURNING id`,
+        [userId, body.handle, code(), name, body.description?.trim() ?? '', body.kind ?? 'channel'],
       );
       if (!rows[0]) throw new ConflictException('handle_taken');
       id = rows[0].id;
@@ -157,17 +160,64 @@ export class ChannelsService {
     await this.pool.query('DELETE FROM channels WHERE id = $1', [channelId]);
   }
 
-  /** Anyone may follow any channel. */
+  /** Anyone may follow any channel, and join any public group with room left. */
   async subscribe(userId: string, channelId: string): Promise<Channel> {
     await this.read(userId, channelId);
-    await this.enter(userId, channelId);
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      // Those joining at once wait here, so the limit cannot be passed.
+      const { rows } = await client.query<{ kind: string }>(
+        'SELECT kind FROM channels WHERE id = $1 FOR UPDATE',
+        [channelId],
+      );
+      const mine = await client.query<{ role: string }>(
+        'SELECT role FROM channel_members WHERE channel_id = $1 AND user_id = $2',
+        [channelId, userId],
+      );
+      if (mine.rows[0]?.role === 'banned') throw new ForbiddenException('removed');
+      if (!mine.rows[0]) {
+        if (rows[0]?.kind === 'group') {
+          const count = await client.query<{ n: number }>(
+            `SELECT count(*)::int AS n FROM channel_members
+              WHERE channel_id = $1 AND role <> 'banned'`,
+            [channelId],
+          );
+          if (count.rows[0]!.n >= MAX_GROUP_MEMBERS) throw new ConflictException('group_full');
+        }
+        await client.query(
+          `INSERT INTO channel_members (channel_id, user_id) VALUES ($1, $2)
+           ON CONFLICT (channel_id, user_id) DO NOTHING`,
+          [channelId, userId],
+        );
+      }
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
     return this.read(userId, channelId);
+  }
+
+  /** Those who run a public group put a member out of it for good. */
+  async expel(userId: string, channelId: string, username: string): Promise<void> {
+    await this.require(userId, channelId, ['owner', 'admin']);
+    const { rowCount } = await this.pool.query(
+      `UPDATE channel_members m SET role = 'banned' FROM user_profiles p, channels c
+        WHERE m.channel_id = $1 AND c.id = m.channel_id AND c.kind = 'group'
+          AND p.user_id = m.user_id AND p.username_normalized = $2
+          AND m.role = 'subscriber'`,
+      [channelId, normalizeUsername(username)],
+    );
+    if (!rowCount) throw new NotFoundException();
   }
 
   async unsubscribe(userId: string, channelId: string): Promise<void> {
     // The owner deletes the channel instead of leaving it to nobody.
     const { rowCount } = await this.pool.query(
-      `DELETE FROM channel_members WHERE channel_id = $1 AND user_id = $2 AND role <> 'owner'`,
+      `DELETE FROM channel_members WHERE channel_id = $1 AND user_id = $2 AND role NOT IN ('owner', 'banned')`,
       [channelId, userId],
     );
     if (!rowCount) throw new ForbiddenException();
@@ -191,7 +241,7 @@ export class ChannelsService {
     const { rowCount } = await this.pool.query(
       `UPDATE channel_members m SET role = $3 FROM user_profiles p
         WHERE m.channel_id = $1 AND p.user_id = m.user_id AND p.username_normalized = $2
-          AND m.role <> 'owner'`,
+          AND m.role NOT IN ('owner', 'banned')`,
       [channelId, normalizeUsername(username), role],
     );
     if (!rowCount) throw new NotFoundException();
@@ -234,7 +284,10 @@ export class ChannelsService {
   }
 
   async publish(userId: string, channelId: string, body: PostBody): Promise<ChannelPost> {
-    await this.require(userId, channelId, ['owner', 'admin']);
+    const channel = await this.read(userId, channelId);
+    const group = channel.kind === 'group';
+    // In a group every member writes, under their own name and at once.
+    if (!(group ? channel.role : staff(channel))) throw new ForbiddenException();
     const text = body.text.trim();
     if (!text) throw new BadRequestException();
     const { rows } = await this.pool.query<{ id: string }>(
@@ -246,9 +299,9 @@ export class ChannelsService {
         channelId,
         userId,
         text,
-        body.signed ?? false,
-        body.commentsEnabled ?? true,
-        body.publishAt ?? null,
+        group || (body.signed ?? false),
+        !group && (body.commentsEnabled ?? true),
+        group && !staff(channel) ? null : (body.publishAt ?? null),
         body.preview ? JSON.stringify(body.preview) : null,
       ],
     );
@@ -261,22 +314,33 @@ export class ChannelsService {
     postId: string,
     body: EditPostBody,
   ): Promise<ChannelPost> {
-    await this.require(userId, channelId, ['owner', 'admin']);
+    const channel = await this.read(userId, channelId);
+    const settings = body.pinned !== undefined || body.commentsEnabled !== undefined;
+    if (settings && !staff(channel)) throw new ForbiddenException();
+    await this.allowedOn(userId, channel, postId, body.text !== undefined);
     const { rowCount } = await this.pool.query(
       `UPDATE channel_posts SET
          public_text = coalesce($3, public_text),
          edited_at = CASE WHEN $3::text IS NULL THEN edited_at ELSE now() END,
          pinned = coalesce($4, pinned),
+         comments_enabled = coalesce($5, comments_enabled),
          link_preview = CASE WHEN $3::text IS NULL THEN link_preview END
        WHERE id = $2 AND channel_id = $1`,
-      [channelId, postId, body.text?.trim() || null, body.pinned ?? null],
+      [
+        channelId,
+        postId,
+        body.text?.trim() || null,
+        body.pinned ?? null,
+        channel.kind === 'group' ? null : (body.commentsEnabled ?? null),
+      ],
     );
     if (!rowCount) throw new NotFoundException();
     return this.post(userId, channelId, postId);
   }
 
   async deletePost(userId: string, channelId: string, postId: string): Promise<void> {
-    await this.require(userId, channelId, ['owner', 'admin']);
+    const channel = await this.read(userId, channelId);
+    await this.allowedOn(userId, channel, postId, false);
     await this.pool.query('DELETE FROM channel_posts WHERE id = $2 AND channel_id = $1', [
       channelId,
       postId,
@@ -396,7 +460,9 @@ export class ChannelsService {
   private async list(userId: string, ids: string[], channel: Channel): Promise<ChannelPost[]> {
     const { rows } = await this.pool.query<ChannelPost>(
       `SELECT p.id, p.public_text AS text,
-              CASE WHEN p.signed AND $4 THEN a.display_name END AS author,
+              CASE WHEN p.signed AND ($4 OR $5) THEN a.display_name END AS author,
+              CASE WHEN $5 THEN a.username_normalized END AS "authorUsername",
+              p.author_id IS NOT DISTINCT FROM $2 AS mine,
               p.publish_at AS "publishAt", p.publish_at > now() AS scheduled,
               p.edited_at IS NOT NULL AS edited, p.pinned, p.link_preview AS preview, p.view_count AS views,
               (SELECT count(*)::int FROM channel_comments k WHERE k.post_id = p.id) AS comments,
@@ -410,10 +476,35 @@ export class ChannelsService {
          FROM channel_posts p
          LEFT JOIN user_profiles a ON a.user_id = p.author_id
         WHERE p.id = ANY($1)
+          AND NOT EXISTS (SELECT 1 FROM user_blocks b
+                           WHERE b.blocker_id = $2 AND b.blocked_id = p.author_id)
         ORDER BY p.publish_at DESC`,
-      [ids, userId, channel.commentsEnabled, staff(channel)],
+      [ids, userId, channel.commentsEnabled, staff(channel), channel.kind === 'group'],
     );
     return rows;
+  }
+
+  /**
+   * A channel is run by its staff. In a group each also deletes or rewrites what
+   * they wrote themselves, and nobody rewrites the words of another.
+   */
+  private async allowedOn(
+    userId: string,
+    channel: Channel,
+    postId: string,
+    rewriting: boolean,
+  ): Promise<void> {
+    if (channel.kind !== 'group') {
+      if (!staff(channel)) throw new ForbiddenException();
+      return;
+    }
+    const { rows } = await this.pool.query<{ author_id: string | null }>(
+      'SELECT author_id FROM channel_posts WHERE id = $1 AND channel_id = $2',
+      [postId, channel.id],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    const mine = rows[0].author_id === userId && channel.role !== null;
+    if (!mine && (rewriting || !staff(channel))) throw new ForbiddenException();
   }
 
   /** A publication of this channel that subscribers can already see. */
@@ -430,14 +521,6 @@ export class ChannelsService {
   private async require(userId: string, channelId: string, roles: Role[]): Promise<void> {
     const channel = await this.read(userId, channelId);
     if (!roles.includes(channel.role)) throw new ForbiddenException();
-  }
-
-  private async enter(userId: string, channelId: string): Promise<void> {
-    await this.pool.query(
-      `INSERT INTO channel_members (channel_id, user_id) VALUES ($1, $2)
-       ON CONFLICT (channel_id, user_id) DO NOTHING`,
-      [channelId, userId],
-    );
   }
 }
 

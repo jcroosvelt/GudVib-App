@@ -914,5 +914,35 @@
   "requestAccept": "Accepter",
   "requestRefuse": "Refuser",
   "requestAccepted": "Connexion acceptée : vous pouvez communiquer.",
-  "requestsTitle": "Demandes de connexion"
+  "requestsTitle": "Demandes de connexion",
+  "segmentPrivate": "Privés",
+  "segmentPublic": "Publics",
+  "findGroups": "Trouver un groupe public",
+  "createPublicGroup": "Créer un groupe public",
+  "publicGroupsEmptyTitle": "Aucun groupe public",
+  "noPublicGroups": "Créez-en un, ou rejoignez-en un.",
+  "noPublicGroupFound": "Aucun groupe public trouvé.",
+  "publicGroupHandle": "Identifiant du groupe",
+  "publicGroupHint": "Tout le monde peut le trouver et le rejoindre.",
+  "publicGroupNotEncrypted": "Un groupe public n’est pas chiffré de bout en bout : tout le monde peut y entrer, et GudVib peut le lire et le modérer. Vos discussions et groupes privés restent chiffrés.",
+  "groupJoin": "Rejoindre",
+  "groupRemoved": "Vous avez été retiré de ce groupe.",
+  "groupFull": "Ce groupe est complet (5 000 membres).",
+  "groupExpel": "Retirer du groupe",
+  "groupExpelQuestion": "Retirer {name} ? Cette personne ne pourra plus revenir.",
+  "@groupExpelQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupWrite": "Écrire un message",
+  "groupSend": "Envoyer",
+  "groupNoMessage": "Aucun message pour le moment.",
+  "groupDelete": "Supprimer le groupe",
+  "groupDeleteQuestion": "Le groupe et tous ses messages seront supprimés pour tout le monde.",
+  "groupLeave": "Quitter le groupe",
+  "openComments": "Autoriser les commentaires",
+  "closeComments": "Fermer les commentaires"
 }

@@ -4184,6 +4184,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Demandes de connexion'**
   String get requestsTitle;
+
+  /// No description provided for @segmentPrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Privés'**
+  String get segmentPrivate;
+
+  /// No description provided for @segmentPublic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publics'**
+  String get segmentPublic;
+
+  /// No description provided for @findGroups.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouver un groupe public'**
+  String get findGroups;
+
+  /// No description provided for @createPublicGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un groupe public'**
+  String get createPublicGroup;
+
+  /// No description provided for @publicGroupsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun groupe public'**
+  String get publicGroupsEmptyTitle;
+
+  /// No description provided for @noPublicGroups.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez-en un, ou rejoignez-en un.'**
+  String get noPublicGroups;
+
+  /// No description provided for @noPublicGroupFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun groupe public trouvé.'**
+  String get noPublicGroupFound;
+
+  /// No description provided for @publicGroupHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant du groupe'**
+  String get publicGroupHandle;
+
+  /// No description provided for @publicGroupHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le monde peut le trouver et le rejoindre.'**
+  String get publicGroupHint;
+
+  /// No description provided for @publicGroupNotEncrypted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un groupe public n’est pas chiffré de bout en bout : tout le monde peut y entrer, et GudVib peut le lire et le modérer. Vos discussions et groupes privés restent chiffrés.'**
+  String get publicGroupNotEncrypted;
+
+  /// No description provided for @groupJoin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre'**
+  String get groupJoin;
+
+  /// No description provided for @groupRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez été retiré de ce groupe.'**
+  String get groupRemoved;
+
+  /// No description provided for @groupFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce groupe est complet (5 000 membres).'**
+  String get groupFull;
+
+  /// No description provided for @groupExpel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer du groupe'**
+  String get groupExpel;
+
+  /// No description provided for @groupExpelQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} ? Cette personne ne pourra plus revenir.'**
+  String groupExpelQuestion(String name);
+
+  /// No description provided for @groupWrite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire un message'**
+  String get groupWrite;
+
+  /// No description provided for @groupSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get groupSend;
+
+  /// No description provided for @groupNoMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message pour le moment.'**
+  String get groupNoMessage;
+
+  /// No description provided for @groupDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le groupe'**
+  String get groupDelete;
+
+  /// No description provided for @groupDeleteQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le groupe et tous ses messages seront supprimés pour tout le monde.'**
+  String get groupDeleteQuestion;
+
+  /// No description provided for @groupLeave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter le groupe'**
+  String get groupLeave;
+
+  /// No description provided for @openComments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser les commentaires'**
+  String get openComments;
+
+  /// No description provided for @closeComments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer les commentaires'**
+  String get closeComments;
 }
 
 class _AppLocalizationsDelegate

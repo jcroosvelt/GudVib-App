@@ -103,7 +103,8 @@ class _Groups extends ConsumerStatefulWidget {
 }
 
 class _GroupsState extends ConsumerState<_Groups> {
-  var _channels = false;
+  /// 0: private groups, 1: public groups, 2: channels.
+  var _shown = 0;
 
   @override
   void initState() {
@@ -177,21 +178,24 @@ class _GroupsState extends ConsumerState<_Groups> {
             Spacing.m,
             0,
           ),
-          child: SegmentedButton<bool>(
+          child: SegmentedButton<int>(
             showSelectedIcon: false,
             segments: [
-              ButtonSegment(value: false, label: Text(l10n.tabGroups)),
-              ButtonSegment(value: true, label: Text(l10n.channels)),
+              ButtonSegment(value: 0, label: Text(l10n.segmentPrivate)),
+              ButtonSegment(value: 1, label: Text(l10n.segmentPublic)),
+              ButtonSegment(value: 2, label: Text(l10n.channels)),
             ],
-            selected: {_channels},
+            selected: {_shown},
             onSelectionChanged: (chosen) =>
-                setState(() => _channels = chosen.first),
+                setState(() => _shown = chosen.first),
           ),
         ),
         Expanded(
-          child: _channels
-              ? const ChannelsList()
-              : const ConversationList(groups: true),
+          child: switch (_shown) {
+            1 => const ChannelsList(groups: true),
+            2 => const ChannelsList(),
+            _ => const ConversationList(groups: true),
+          },
         ),
       ],
     );

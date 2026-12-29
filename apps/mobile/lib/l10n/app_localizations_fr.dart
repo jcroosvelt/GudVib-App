@@ -2257,4 +2257,78 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get requestsTitle => 'Demandes de connexion';
+
+  @override
+  String get segmentPrivate => 'Privés';
+
+  @override
+  String get segmentPublic => 'Publics';
+
+  @override
+  String get findGroups => 'Trouver un groupe public';
+
+  @override
+  String get createPublicGroup => 'Créer un groupe public';
+
+  @override
+  String get publicGroupsEmptyTitle => 'Aucun groupe public';
+
+  @override
+  String get noPublicGroups => 'Créez-en un, ou rejoignez-en un.';
+
+  @override
+  String get noPublicGroupFound => 'Aucun groupe public trouvé.';
+
+  @override
+  String get publicGroupHandle => 'Identifiant du groupe';
+
+  @override
+  String get publicGroupHint =>
+      'Tout le monde peut le trouver et le rejoindre.';
+
+  @override
+  String get publicGroupNotEncrypted =>
+      'Un groupe public n’est pas chiffré de bout en bout : tout le monde peut y entrer, et GudVib peut le lire et le modérer. Vos discussions et groupes privés restent chiffrés.';
+
+  @override
+  String get groupJoin => 'Rejoindre';
+
+  @override
+  String get groupRemoved => 'Vous avez été retiré de ce groupe.';
+
+  @override
+  String get groupFull => 'Ce groupe est complet (5 000 membres).';
+
+  @override
+  String get groupExpel => 'Retirer du groupe';
+
+  @override
+  String groupExpelQuestion(String name) {
+    return 'Retirer $name ? Cette personne ne pourra plus revenir.';
+  }
+
+  @override
+  String get groupWrite => 'Écrire un message';
+
+  @override
+  String get groupSend => 'Envoyer';
+
+  @override
+  String get groupNoMessage => 'Aucun message pour le moment.';
+
+  @override
+  String get groupDelete => 'Supprimer le groupe';
+
+  @override
+  String get groupDeleteQuestion =>
+      'Le groupe et tous ses messages seront supprimés pour tout le monde.';
+
+  @override
+  String get groupLeave => 'Quitter le groupe';
+
+  @override
+  String get openComments => 'Autoriser les commentaires';
+
+  @override
+  String get closeComments => 'Fermer les commentaires';
 }

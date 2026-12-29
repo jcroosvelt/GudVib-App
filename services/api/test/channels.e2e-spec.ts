@@ -136,6 +136,11 @@ describe('Channels (real PostgreSQL)', () => {
       { role: 'owner' },
     ]);
     await owner.delete(`/v1/channels/${id}/comments/${comment.id}`).expect(204);
+    // Those who run the channel close and reopen the comments of one post.
+    await reader.patch(post).send({ commentsEnabled: true }).expect(403);
+    await owner.patch(post).send({ commentsEnabled: false }).expect(200);
+    await reader.post(`${post}/comments`).send({ text: 'fermé' }).expect(403);
+    await owner.patch(post).send({ commentsEnabled: true }).expect(200);
     await owner.patch(`/v1/channels/${id}`).send({ commentsEnabled: false }).expect(200);
     await reader.post(`${post}/comments`).send({ text: 'encore' }).expect(403);
     await reader.post(`/v1/channels/${id}/reports`).send({ reason: 'spam' }).expect(204);
@@ -161,5 +166,40 @@ describe('Channels (real PostgreSQL)', () => {
       .send({ role: 'admin' })
       .expect(204);
     await guest.post(`/v1/channels/${id}/posts`).send({ text: 'Salut' }).expect(200);
+  });
+
+  it('lets anyone into a public group, where every member writes', async () => {
+    const owner = await account('gowner');
+    const ana = await account('gana');
+    const bob = await account('gbob');
+    const made = await owner
+      .post('/v1/channels')
+      .send({ name: 'Quartier', handle: `bloc${run.slice(-8)}`, kind: 'group' })
+      .expect(200);
+    const { id } = made.body as { id: string };
+    expect(made.body).toMatchObject({ kind: 'group', role: 'owner' });
+    // Nobody writes before joining.
+    await ana.post(`/v1/channels/${id}/posts`).send({ text: 'non' }).expect(403);
+    await ana.post(`/v1/channels/${id}/subscription`).expect(200);
+    await bob.post(`/v1/channels/${id}/subscription`).expect(200);
+    const sent = await ana.post(`/v1/channels/${id}/posts`).send({ text: 'Bonjour' }).expect(200);
+    expect(sent.body).toMatchObject({ authorUsername: ana.username, mine: true });
+    const post = `/v1/channels/${id}/posts/${(sent.body as { id: string }).id}`;
+    // Each rewrites and deletes only their own; only staff pins or expels.
+    await bob.patch(post).send({ text: 'faux' }).expect(403);
+    await bob.delete(post).expect(403);
+    await ana.patch(post).send({ pinned: true }).expect(403);
+    await ana.patch(post).send({ text: 'Bonjour à tous' }).expect(200);
+    await owner.patch(post).send({ text: 'autre' }).expect(403);
+    await bob.delete(`/v1/channels/${id}/members/${ana.username}`).expect(403);
+    await owner.delete(`/v1/channels/${id}/members/${ana.username}`).expect(204);
+    // Put out for good.
+    await ana.delete(`/v1/channels/${id}/subscription`).expect(403);
+    await ana.post(`/v1/channels/${id}/subscription`).expect(403);
+    await ana.post(`/v1/channels/${id}/posts`).send({ text: 'encore' }).expect(403);
+    const seen = await bob.get(`/v1/channels/${id}`).expect(200);
+    expect(seen.body).toMatchObject({ subscribers: 2 });
+    await owner.delete(post).expect(204);
+    await owner.delete(`/v1/channels/${id}`).expect(204);
   });
 });

@@ -2252,4 +2252,77 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get requestsTitle => 'Solicitudes de conexión';
+
+  @override
+  String get segmentPrivate => 'Privados';
+
+  @override
+  String get segmentPublic => 'Públicos';
+
+  @override
+  String get findGroups => 'Buscar un grupo público';
+
+  @override
+  String get createPublicGroup => 'Crear un grupo público';
+
+  @override
+  String get publicGroupsEmptyTitle => 'Ningún grupo público';
+
+  @override
+  String get noPublicGroups => 'Crea uno o únete a uno.';
+
+  @override
+  String get noPublicGroupFound => 'No se encontró ningún grupo público.';
+
+  @override
+  String get publicGroupHandle => 'Identificador del grupo';
+
+  @override
+  String get publicGroupHint => 'Cualquiera puede encontrarlo y unirse.';
+
+  @override
+  String get publicGroupNotEncrypted =>
+      'Un grupo público no está cifrado de extremo a extremo: cualquiera puede entrar y GudVib puede leerlo y moderarlo. Tus chats y grupos privados siguen cifrados.';
+
+  @override
+  String get groupJoin => 'Unirse';
+
+  @override
+  String get groupRemoved => 'Te han sacado de este grupo.';
+
+  @override
+  String get groupFull => 'Este grupo está completo (5000 miembros).';
+
+  @override
+  String get groupExpel => 'Sacar del grupo';
+
+  @override
+  String groupExpelQuestion(String name) {
+    return '¿Sacar a $name? No podrá volver.';
+  }
+
+  @override
+  String get groupWrite => 'Escribe un mensaje';
+
+  @override
+  String get groupSend => 'Enviar';
+
+  @override
+  String get groupNoMessage => 'Todavía no hay mensajes.';
+
+  @override
+  String get groupDelete => 'Eliminar el grupo';
+
+  @override
+  String get groupDeleteQuestion =>
+      'El grupo y todos sus mensajes se eliminarán para todos.';
+
+  @override
+  String get groupLeave => 'Salir del grupo';
+
+  @override
+  String get openComments => 'Permitir comentarios';
+
+  @override
+  String get closeComments => 'Cerrar los comentarios';
 }
