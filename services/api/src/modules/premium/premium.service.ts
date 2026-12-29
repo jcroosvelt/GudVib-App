@@ -1,9 +1,16 @@
 import { randomBytes } from 'node:crypto';
-import { Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import type { PremiumOrder, PremiumOrderBody, PremiumPlan, PremiumState } from './dto.js';
 import { PAYMENT_GATEWAY, PAYMENT_METHODS, type PaymentGateway } from './payment-gateway.js';
+import { platformSettings } from '../admin/platform.js';
 
 /** A payment not confirmed after this long is no longer asked about on its own. */
 const WAIT = "interval '2 days'";
@@ -48,8 +55,9 @@ export class PremiumService {
           AND u.premium_until > now()`,
       [userId],
     );
+    const { paymentsOpen } = await platformSettings(this.pool);
     return {
-      available: Boolean(this.gateway) && plans.length > 0,
+      available: paymentsOpen && Boolean(this.gateway) && plans.length > 0,
       methods: [...PAYMENT_METHODS],
       plans,
       until: rows[0]?.until?.toISOString() ?? null,
@@ -61,7 +69,9 @@ export class PremiumService {
   /** The price is the server's: the application only names a plan and a means. */
   async order(userId: string, body: PremiumOrderBody): Promise<PremiumOrder> {
     const gateway = this.gateway;
-    if (!gateway) throw new ServiceUnavailableException({ reason: 'payments_off' });
+    if (!gateway || !(await platformSettings(this.pool)).paymentsOpen) {
+      throw new ServiceUnavailableException({ reason: 'payments_off' });
+    }
     const { rows: plans } = await this.pool.query<{ months: number; amount: number }>(
       'SELECT months, amount_htg AS amount FROM premium_plans WHERE code = $1 AND active',
       [body.plan],
@@ -81,6 +91,42 @@ export class PremiumService {
       await this.pool.query('DELETE FROM premium_orders WHERE id = $1', [id]);
       throw error;
     }
+  }
+
+  /** A code the operator gave away: its months, once per account. */
+  async redeem(userId: string, code: string): Promise<PremiumState> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      // The row is held, so that the last use is not given twice.
+      const { rows } = await client.query<{ id: string; months: number }>(
+        `SELECT id, months FROM gift_codes
+          WHERE code = $1 AND active AND used < uses FOR UPDATE`,
+        [code],
+      );
+      const gift = rows[0];
+      if (!gift) throw new NotFoundException();
+      const taken = await client.query(
+        `INSERT INTO gift_redemptions (gift_id, user_id) VALUES ($1, $2)
+         ON CONFLICT DO NOTHING`,
+        [gift.id, userId],
+      );
+      if (!taken.rowCount) throw new ConflictException({ reason: 'already_used' });
+      await client.query('UPDATE gift_codes SET used = used + 1 WHERE id = $1', [gift.id]);
+      await client.query(
+        `UPDATE users SET premium_until =
+           greatest(coalesce(premium_until, now()), now()) + make_interval(months => $2)
+          WHERE id = $1`,
+        [userId, gift.months],
+      );
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+    return this.state(userId);
   }
 
   /** Asks the provider about one order of mine, whenever it was made. */

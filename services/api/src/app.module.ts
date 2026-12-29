@@ -59,6 +59,9 @@ import { ProfileController } from './modules/profile/profile.controller.js';
 import { PAYMENT_GATEWAY, paymentGateway } from './modules/premium/payment-gateway.js';
 import { PremiumController } from './modules/premium/premium.controller.js';
 import { PremiumService } from './modules/premium/premium.service.js';
+import { AdminController, AnnouncementsController } from './modules/admin/admin.controller.js';
+import { AdminGuard, AdminService } from './modules/admin/admin.guard.js';
+import { AdminToolsService } from './modules/admin/admin.service.js';
 
 @Module({
   imports: [ConfigModule, DatabaseModule],
@@ -85,8 +88,13 @@ import { PremiumService } from './modules/premium/premium.service.js';
     MaintenanceController,
     PushController,
     PremiumController,
+    AnnouncementsController,
+    AdminController,
   ],
   providers: [
+    AdminService,
+    AdminGuard,
+    AdminToolsService,
     AccountDataService,
     {
       provide: PUSH_GATEWAY,

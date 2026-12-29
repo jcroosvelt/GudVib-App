@@ -46,6 +46,8 @@ const EXPORT: Record<string, string> = {
   channelComments: `SELECT public_text, created_at FROM channel_comments
                      WHERE author_id = $1 ORDER BY created_at`,
   channelReactions: `SELECT emoji, created_at FROM channel_post_reactions WHERE user_id = $1`,
+  giftCodes: `SELECT g.code, g.months, r.created_at FROM gift_redemptions r
+                JOIN gift_codes g ON g.id = r.gift_id WHERE r.user_id = $1`,
   channelReports: `SELECT reason_code, created_at FROM channel_reports WHERE reporter_id = $1`,
   blocked: `SELECT p.username_normalized AS username, b.created_at
               FROM user_blocks b JOIN user_profiles p ON p.user_id = b.blocked_id

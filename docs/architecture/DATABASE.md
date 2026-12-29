@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-65 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+70 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -103,6 +103,8 @@ erDiagram
   users ||--o{ lives : host_id
   user_devices ||--o{ lives : device_id
   users ||--o{ premium_orders : user_id
+  gift_codes ||--o{ gift_redemptions : gift_id
+  users ||--o{ gift_redemptions : user_id
 ```
 
 ## Dictionnaire des données
@@ -117,6 +119,7 @@ erDiagram
 | created_at | timestamp with time zone | non | `now()` |  |
 | updated_at | timestamp with time zone | non | `now()` |  |
 | premium_until | timestamp with time zone | oui |  |  |
+| is_admin | boolean | non | `false` |  |
 
 ### auth_identities
 
@@ -837,6 +840,7 @@ erDiagram
 | reporter_id | uuid | non |  | users (CASCADE) |
 | reason_code | text | non |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| status | text | non | `'open'::text` |  |
 
 ### envelope_payloads
 
@@ -893,4 +897,56 @@ erDiagram
 | status | text | non | `'pending'::text` |  |
 | checked_at | timestamp with time zone | oui |  |  |
 | paid_at | timestamp with time zone | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### platform_admins
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| digest | text | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### platform_settings
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| registrations_open | boolean | non | `true` |  |
+| lives_enabled | boolean | non | `true` |  |
+| meetings_enabled | boolean | non | `true` |  |
+| payments_open | boolean | non | `true` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| updated_at | timestamp with time zone | non | `now()` |  |
+
+### announcements
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| title | text | non |  |  |
+| notice | text | non |  |  |
+| ends_at | timestamp with time zone | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### gift_codes
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| code | text | non |  |  |
+| months | integer | non |  |  |
+| uses | integer | non |  |  |
+| used | integer | non | `0` |  |
+| note | text | non | `''::text` |  |
+| active | boolean | non | `true` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### gift_redemptions
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| gift_id | uuid | non |  | gift_codes (CASCADE) |
+| user_id | uuid | non |  | users (CASCADE) |
 | created_at | timestamp with time zone | non | `now()` |  |

@@ -7,6 +7,7 @@ import { GOOGLE_VERIFIER, type GoogleVerifier } from './google-verifier.js';
 import { PinService } from './pin.service.js';
 import { ProfileService } from './profile.service.js';
 import { ACCESS_TOKEN_SECONDS, TokenService } from './token.service.js';
+import { adminDigest, platformSettings } from '../admin/platform.js';
 
 const SESSION_DAYS = 30;
 
@@ -40,6 +41,11 @@ export class AuthService {
             `UPDATE auth_identities SET email_hash = $2
               WHERE provider = 'google' AND provider_subject = $1`,
             [identity.subject, this.tokens.fingerprint('email', identity.email)],
+          );
+          await db.query(
+            `UPDATE users SET is_admin = true
+              WHERE id = $1 AND EXISTS (SELECT 1 FROM platform_admins WHERE digest = $2)`,
+            [account.id, adminDigest(identity.email)],
           );
         }
         const deviceId = await this.device(db, account.id, body);
@@ -149,6 +155,9 @@ export class AuthService {
       [subject],
     );
     if (existing.rows[0]) return existing.rows[0];
+    if (!(await platformSettings(db)).registrationsOpen) {
+      throw new ForbiddenException({ reason: 'registrations_closed' });
+    }
     const { rows } = await db.query<Account>(
       'INSERT INTO users DEFAULT VALUES RETURNING id, status, security_version',
     );

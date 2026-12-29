@@ -7,6 +7,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import type { AccessClaims } from '../auth/token.service.js';
 import type { Meeting, MeetingAccess } from './dto.js';
 import { MEDIA_ROOMS, type MediaRooms } from './media-rooms.js';
+import { platformSettings } from '../admin/platform.js';
 
 /** Time to connect with a token; the media server renews it afterwards. */
 const TOKEN_TTL = '10m';
@@ -34,6 +35,9 @@ export class MeetingsService {
 
   async create(userId: string): Promise<Meeting> {
     this.server();
+    if (!(await platformSettings(this.pool)).meetingsEnabled) {
+      throw new ServiceUnavailableException({ reason: 'meetings_off' });
+    }
     // 26^10 codes: a collision is not worth a retry.
     const code = `${letters(3)}-${letters(4)}-${letters(3)}`;
     await this.pool.query('INSERT INTO meetings (code, host_id) VALUES ($1, $2)', [code, userId]);

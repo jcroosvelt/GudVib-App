@@ -35,3 +35,9 @@ export class PremiumOrder {
   /** The provider's page where the person pays. */
   @ApiProperty() url: string;
 }
+
+export class RedeemBody {
+  @ApiProperty()
+  @Matches(/^[A-Z0-9]{8,16}$/)
+  code: string;
+}
