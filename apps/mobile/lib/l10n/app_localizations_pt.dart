@@ -2320,4 +2320,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get closeComments => 'Fechar os comentários';
+
+  @override
+  String get groupPrivate => 'Privado';
+
+  @override
+  String get groupPublic => 'Público';
+
+  @override
+  String get privateGroupHint =>
+      'Criptografado. Você adiciona apenas seus contatos.';
 }

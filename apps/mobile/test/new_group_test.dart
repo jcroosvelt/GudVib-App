@@ -37,6 +37,9 @@ void main() {
       ),
     );
     expect(find.byType(FloatingActionButton), findsNothing);
+    // Private or public is chosen while creating.
+    expect(find.text('Privé'), findsOneWidget);
+    expect(find.text('Public'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Aucun contact trouvé.'), findsOneWidget);

@@ -2331,4 +2331,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get closeComments => 'Fermer les commentaires';
+
+  @override
+  String get groupPrivate => 'Privé';
+
+  @override
+  String get groupPublic => 'Public';
+
+  @override
+  String get privateGroupHint => 'Chiffré. Vous n’ajoutez que vos contacts.';
 }

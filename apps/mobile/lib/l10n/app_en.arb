@@ -843,5 +843,8 @@
   "groupDeleteQuestion": "The group and all its messages will be deleted for everyone.",
   "groupLeave": "Leave the group",
   "openComments": "Allow comments",
-  "closeComments": "Close comments"
+  "closeComments": "Close comments",
+  "groupPrivate": "Private",
+  "groupPublic": "Public",
+  "privateGroupHint": "Encrypted. You add only your contacts."
 }

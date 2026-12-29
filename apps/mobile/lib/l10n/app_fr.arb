@@ -944,5 +944,8 @@
   "groupDeleteQuestion": "Le groupe et tous ses messages seront supprimés pour tout le monde.",
   "groupLeave": "Quitter le groupe",
   "openComments": "Autoriser les commentaires",
-  "closeComments": "Fermer les commentaires"
+  "closeComments": "Fermer les commentaires",
+  "groupPrivate": "Privé",
+  "groupPublic": "Public",
+  "privateGroupHint": "Chiffré. Vous n’ajoutez que vos contacts."
 }

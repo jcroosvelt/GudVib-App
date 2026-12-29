@@ -731,5 +731,8 @@
   "groupDeleteQuestion": "O grupo e todas as mensagens serão excluídos para todos.",
   "groupLeave": "Sair do grupo",
   "openComments": "Permitir comentários",
-  "closeComments": "Fechar os comentários"
+  "closeComments": "Fechar os comentários",
+  "groupPrivate": "Privado",
+  "groupPublic": "Público",
+  "privateGroupHint": "Criptografado. Você adiciona apenas seus contatos."
 }

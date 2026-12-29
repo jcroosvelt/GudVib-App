@@ -4322,6 +4322,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fermer les commentaires'**
   String get closeComments;
+
+  /// No description provided for @groupPrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Privé'**
+  String get groupPrivate;
+
+  /// No description provided for @groupPublic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Public'**
+  String get groupPublic;
+
+  /// No description provided for @privateGroupHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffré. Vous n’ajoutez que vos contacts.'**
+  String get privateGroupHint;
 }
 
 class _AppLocalizationsDelegate

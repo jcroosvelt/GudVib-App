@@ -2310,4 +2310,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeComments => 'Close comments';
+
+  @override
+  String get groupPrivate => 'Private';
+
+  @override
+  String get groupPublic => 'Public';
+
+  @override
+  String get privateGroupHint => 'Encrypted. You add only your contacts.';
 }

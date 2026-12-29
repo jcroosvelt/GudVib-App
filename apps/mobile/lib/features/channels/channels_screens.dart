@@ -17,6 +17,8 @@ import '../auth/data/auth_repository.dart';
 import '../browser/link_card.dart';
 import '../browser/link_preview.dart';
 import '../browser/link_text.dart';
+import '../groups/presentation/group_kind_choice.dart';
+import '../groups/presentation/new_group_screen.dart';
 import '../chats/presentation/bubble_shapes.dart';
 import '../chats/presentation/chat_options.dart';
 import '../settings/preferences.dart';
@@ -305,6 +307,13 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
       body: ListView(
         padding: const EdgeInsets.all(Spacing.l),
         children: [
+          if (widget.group)
+            GroupKindChoice(
+              public: true,
+              onChanged: (_) => Navigator.of(context).pushReplacement(
+                MaterialPageRoute<void>(builder: (_) => const NewGroupScreen()),
+              ),
+            ),
           TextField(
             controller: _name,
             maxLength: 60,
@@ -326,9 +335,7 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
               labelText: widget.group
                   ? l10n.publicGroupHandle
                   : l10n.channelHandle,
-              helperText: widget.group
-                  ? l10n.publicGroupHint
-                  : l10n.channelPublicHint,
+              helperText: widget.group ? null : l10n.channelPublicHint,
               helperMaxLines: 2,
               prefixText: '@',
             ),
