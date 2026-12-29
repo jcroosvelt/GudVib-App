@@ -2728,4 +2728,43 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get payGourdesNote =>
       'MonCash, NatCash e Kashpaw cobram em gourdes, à taxa do dia.';
+
+  @override
+  String get emojiSearch => 'Pesquisar emoji';
+
+  @override
+  String get emojiNone => 'Nenhum emoji encontrado';
+
+  @override
+  String get emojiRecent => 'Recentes';
+
+  @override
+  String get emojiSmileys => 'Rostos';
+
+  @override
+  String get emojiPeople => 'Pessoas';
+
+  @override
+  String get emojiAnimals => 'Animais e natureza';
+
+  @override
+  String get emojiFood => 'Comida';
+
+  @override
+  String get emojiTravel => 'Viagens';
+
+  @override
+  String get emojiActivities => 'Atividades';
+
+  @override
+  String get emojiObjects => 'Objetos';
+
+  @override
+  String get emojiSymbols => 'Símbolos';
+
+  @override
+  String get emojiFlags => 'Bandeiras';
+
+  @override
+  String get emojiMore => 'Outro emoji';
 }

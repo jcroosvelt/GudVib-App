@@ -952,5 +952,18 @@
   "preparingPhoto": "Preparing the photo…",
   "cameraDenied": "Allow the camera for GudVib in the phone settings.",
   "galleryAlbums": "Albums",
-  "payGourdesNote": "MonCash, NatCash and Kashpaw charge in gourdes, at today's rate."
+  "payGourdesNote": "MonCash, NatCash and Kashpaw charge in gourdes, at today's rate.",
+  "emojiSearch": "Search emoji",
+  "emojiNone": "No emoji found",
+  "emojiRecent": "Recent",
+  "emojiSmileys": "Faces",
+  "emojiPeople": "People",
+  "emojiAnimals": "Animals and nature",
+  "emojiFood": "Food",
+  "emojiTravel": "Travel",
+  "emojiActivities": "Activities",
+  "emojiObjects": "Objects",
+  "emojiSymbols": "Symbols",
+  "emojiFlags": "Flags",
+  "emojiMore": "Another emoji"
 }

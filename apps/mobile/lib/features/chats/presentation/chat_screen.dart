@@ -9,6 +9,7 @@ import '../../../demo/demo_data.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../preview/preview_screens.dart';
 import 'conversation_parts.dart';
+import 'emoji_panel.dart';
 
 /// A conversation in demo mode. Typed messages stay in memory and are lost
 /// when the screen closes.
@@ -27,6 +28,7 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   late final _messages = <DemoMessage>[if (!widget.isNew) ...Demo.messages];
   final _input = TextEditingController();
+  var _emoji = false;
 
   @override
   void dispose() {
@@ -127,7 +129,10 @@ class _ChatScreenState extends State<ChatScreen> {
                             IconButton(
                               tooltip: l10n.emoji,
                               icon: const Icon(Icons.sentiment_satisfied_alt),
-                              onPressed: () => comingSoon(context),
+                              onPressed: () {
+                                FocusScope.of(context).unfocus();
+                                setState(() => _emoji = !_emoji);
+                              },
                             ),
                             Expanded(
                               child: TextField(
@@ -175,6 +180,11 @@ class _ChatScreenState extends State<ChatScreen> {
                   ],
                 ),
               ),
+              if (_emoji)
+                SizedBox(
+                  height: 300,
+                  child: EmojiPanel(onPick: (emoji) => _input.text += emoji),
+                ),
             ],
           ),
         ),

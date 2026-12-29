@@ -8,7 +8,13 @@ import 'features/delivery/delivery.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // The open licences of the status fonts travel with the application.
+  // The open licences of the status fonts and of the emoji list travel with
+  // the application.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'emojibase-data',
+    ], await rootBundle.loadString('assets/emoji/LICENSE'));
+  });
   LicenseRegistry.addLicense(() async* {
     for (final font in const [
       'abrilfatface',

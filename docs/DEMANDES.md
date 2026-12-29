@@ -138,7 +138,7 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Bulle des publications à la taille du texte
 - [x] Aucune réponse ni réaction sur les comptes officiels
 - [x] Prix affichés en dollars, taux en gourdes réglé dans l'administration
-- [ ] Bibliothèque d'émojis complète
+- [x] Bibliothèque d'émojis complète (familles, récents, teintes, recherche en 4 langues)
 
 ## Hors ligne et doublons (29/12/2026)
 

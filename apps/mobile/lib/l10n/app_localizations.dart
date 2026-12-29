@@ -4976,6 +4976,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'MonCash, NatCash et Kashpaw débitent en gourdes, au taux du jour.'**
   String get payGourdesNote;
+
+  /// No description provided for @emojiSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un émoji'**
+  String get emojiSearch;
+
+  /// No description provided for @emojiNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun émoji trouvé'**
+  String get emojiNone;
+
+  /// No description provided for @emojiRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récents'**
+  String get emojiRecent;
+
+  /// No description provided for @emojiSmileys.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visages'**
+  String get emojiSmileys;
+
+  /// No description provided for @emojiPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes'**
+  String get emojiPeople;
+
+  /// No description provided for @emojiAnimals.
+  ///
+  /// In fr, this message translates to:
+  /// **'Animaux et nature'**
+  String get emojiAnimals;
+
+  /// No description provided for @emojiFood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nourriture'**
+  String get emojiFood;
+
+  /// No description provided for @emojiTravel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyages'**
+  String get emojiTravel;
+
+  /// No description provided for @emojiActivities.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activités'**
+  String get emojiActivities;
+
+  /// No description provided for @emojiObjects.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objets'**
+  String get emojiObjects;
+
+  /// No description provided for @emojiSymbols.
+  ///
+  /// In fr, this message translates to:
+  /// **'Symboles'**
+  String get emojiSymbols;
+
+  /// No description provided for @emojiFlags.
+  ///
+  /// In fr, this message translates to:
+  /// **'Drapeaux'**
+  String get emojiFlags;
+
+  /// No description provided for @emojiMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre émoji'**
+  String get emojiMore;
 }
 
 class _AppLocalizationsDelegate

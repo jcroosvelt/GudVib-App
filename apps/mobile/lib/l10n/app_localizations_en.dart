@@ -2716,4 +2716,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get payGourdesNote =>
       'MonCash, NatCash and Kashpaw charge in gourdes, at today\'s rate.';
+
+  @override
+  String get emojiSearch => 'Search emoji';
+
+  @override
+  String get emojiNone => 'No emoji found';
+
+  @override
+  String get emojiRecent => 'Recent';
+
+  @override
+  String get emojiSmileys => 'Faces';
+
+  @override
+  String get emojiPeople => 'People';
+
+  @override
+  String get emojiAnimals => 'Animals and nature';
+
+  @override
+  String get emojiFood => 'Food';
+
+  @override
+  String get emojiTravel => 'Travel';
+
+  @override
+  String get emojiActivities => 'Activities';
+
+  @override
+  String get emojiObjects => 'Objects';
+
+  @override
+  String get emojiSymbols => 'Symbols';
+
+  @override
+  String get emojiFlags => 'Flags';
+
+  @override
+  String get emojiMore => 'Another emoji';
 }

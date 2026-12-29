@@ -25,12 +25,6 @@ String timerLabel(AppLocalizations l10n, int seconds) => switch (seconds) {
   _ => l10n.timerQuarter,
 };
 
-const emojis =
-    '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😜 🤪 🤗 🤭 🤔 '
-    '🤫 😐 😏 😒 🙄 😬 😌 😴 😷 🤒 🥵 🥶 🥳 😎 🤓 😕 😮 😲 🥺 😢 😭 😱 '
-    '😤 😡 🤯 😳 👍 👎 👌 ✌️ 🤞 🤝 👏 🙌 🙏 💪 👋 🤙 ❤️ 🧡 💛 💚 💙 💜 '
-    '🖤 💔 💯 🔥 ✨ 🎉 🎂 🎁 ⭐ ☀️ 🌙 🌧️ ⚽ 🎵 📷 📞 ✅ ❌ ❓ ❗';
-
 Future<bool> confirm(
   BuildContext context,
   String title,

@@ -4,6 +4,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.graphics.Paint
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
@@ -38,6 +39,17 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         // Which of the aliases of the manifest is on the home screen.
+        // Which emojis this version of Android can draw.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/emoji")
+            .setMethodCallHandler { call, result ->
+                val asked = call.arguments as? List<*>
+                if (call.method != "supported" || asked == null) {
+                    result.notImplemented()
+                } else {
+                    val paint = Paint()
+                    result.success(asked.map { it is String && paint.hasGlyph(it) })
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/icon")
             .setMethodCallHandler { call, result ->
                 val wanted = call.arguments as? String

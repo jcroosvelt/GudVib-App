@@ -32,6 +32,7 @@ import '../../calls/data/calls_repository.dart';
 import '../../calls/presentation/call_screen.dart';
 import '../../media/presentation/media_views.dart';
 import '../../media/presentation/pick_media.dart';
+import 'emoji_panel.dart';
 import 'voice_player.dart';
 
 /// A real, end-to-end encrypted conversation.
@@ -237,7 +238,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       title: Text(label),
       onTap: () => Navigator.pop(context, value),
     );
-    final action = await showModalBottomSheet<String>(
+    var action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -269,6 +270,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                               : null,
                         ),
                       ),
+                    IconButton(
+                      tooltip: l10n.emojiMore,
+                      onPressed: () => Navigator.pop(context, 'more'),
+                      icon: const Icon(Icons.add),
+                    ),
                   ],
                 ),
               ),
@@ -303,6 +309,24 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       final found = chat.message(message.id);
       if (found != null) change(found);
     });
+    if (action == 'more') {
+      final emoji = await showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (context) => Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: SizedBox(
+            height: 330,
+            child: EmojiPanel(onPick: (emoji) => Navigator.pop(context, emoji)),
+          ),
+        ),
+      );
+      if (emoji == null || !mounted) return;
+      action = 'react:$emoji';
+    }
     if (action.startsWith('react:')) {
       // The same emoji again takes it back.
       final emoji = action.substring(6);
@@ -440,6 +464,35 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           });
         }
     }
+  }
+
+  /// Writes an emoji where the cursor is.
+  void _insert(String emoji) {
+    final value = _input.value;
+    final at = value.selection.isValid
+        ? value.selection
+        : TextSelection.collapsed(offset: value.text.length);
+    _input.value = TextEditingValue(
+      text: value.text.replaceRange(at.start, at.end, emoji),
+      selection: TextSelection.collapsed(offset: at.start + emoji.length),
+    );
+  }
+
+  /// Takes away the character before the cursor, a whole emoji at once.
+  void _backspace() {
+    final value = _input.value;
+    final at = value.selection.isValid
+        ? value.selection
+        : TextSelection.collapsed(offset: value.text.length);
+    var start = at.start;
+    if (at.isCollapsed) {
+      final before = value.text.substring(0, at.start);
+      start = before.characters.skipLast(1).toString().length;
+    }
+    _input.value = TextEditingValue(
+      text: value.text.replaceRange(start, at.end, ''),
+      selection: TextSelection.collapsed(offset: start),
+    );
   }
 
   @override
@@ -817,12 +870,21 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                         icon: const Icon(
                                           Icons.emoji_emotions_outlined,
                                         ),
-                                        onPressed: () =>
-                                            setState(() => _emoji = !_emoji),
+                                        onPressed: () {
+                                          FocusScope.of(context).unfocus();
+                                          setState(() => _emoji = !_emoji);
+                                        },
                                       ),
                                       Expanded(
                                         child: TextField(
                                           controller: _input,
+                                          // The keyboard takes the place of
+                                          // the emojis.
+                                          onTap: () {
+                                            if (_emoji) {
+                                              setState(() => _emoji = false);
+                                            }
+                                          },
                                           onChanged: (value) {
                                             if (value.trim().isNotEmpty) {
                                               ref
@@ -888,22 +950,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 ),
               if (_emoji)
                 SizedBox(
-                  height: 220,
-                  child: GridView.extent(
-                    maxCrossAxisExtent: 46,
-                    children: [
-                      for (final emoji in emojis.split(' '))
-                        InkWell(
-                          onTap: () => _input.text += emoji,
-                          child: Center(
-                            child: Text(
-                              emoji,
-                              style: const TextStyle(fontSize: 24),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                  // Smaller while the keyboard is up for the search.
+                  height: MediaQuery.viewInsetsOf(context).bottom > 0
+                      ? 200
+                      : 300,
+                  child: EmojiPanel(onPick: _insert, onBackspace: _backspace),
                 ),
             ],
           ),
