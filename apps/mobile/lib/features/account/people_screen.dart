@@ -300,7 +300,11 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
             ListTile(
               leading: Avatar(channel.name, photo: false, group: true),
               title: Text(channel.name),
-              subtitle: Text(l10n.subscriberCount(channel.subscribers)),
+              subtitle: Text(
+                channel.group
+                    ? l10n.memberCount(channel.subscribers)
+                    : l10n.subscriberCount(channel.subscribers),
+              ),
               onTap: () => Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute<void>(
                   builder: (_) => ChannelScreen(channel.id),

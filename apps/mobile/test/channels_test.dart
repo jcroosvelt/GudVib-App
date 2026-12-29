@@ -157,4 +157,78 @@ void main() {
       }
     });
   }
+
+  testWidgets('anyone joins a public group at once, then writes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var joined = false;
+    final client = MockClient((request) async {
+      final path = request.url.path;
+      if (path.endsWith('/subscription')) joined = true;
+      final body = path.endsWith('/auth/google')
+          ? {'accessToken': 'a', 'refreshToken': 'r', 'deviceId': 'd'}
+          : path.endsWith('/posts')
+          ? {
+              'posts': [
+                {
+                  'id': 'p1',
+                  'text': 'Réunion samedi',
+                  'author': 'Nadia Dorvil',
+                  'authorUsername': 'nadia',
+                  'publishAt': '2026-12-29T10:00:00Z',
+                  'reactions': <Object>[],
+                },
+              ],
+              'more': false,
+            }
+          : {
+              'id': 'g1',
+              'kind': 'group',
+              'handle': 'quartier',
+              'name': 'Quartier',
+              'subscribers': joined ? 42 : 41,
+              'role': joined ? 'subscriber' : null,
+            };
+      return http.Response.bytes(
+        utf8.encode(jsonEncode(body)),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+    final session = RemoteAuthRepository(
+      api: ApiClient(client, Uri.parse('https://api.example')),
+      google: FakeGoogle(),
+      store: MemoryStore(),
+      platform: 'android',
+    );
+    await session.signInWithGoogle();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(session)],
+        child: const MaterialApp(
+          locale: Locale('fr'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: ChannelScreen('g1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Envoyer'), findsNothing);
+    await tester.tap(find.text('Rejoindre'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Envoyer'), findsOneWidget);
+    expect(find.text('42 membres'), findsOneWidget);
+    // Members are named; publishing options belong to channels only.
+    expect(find.textContaining('Nadia Dorvil'), findsOneWidget);
+    expect(find.text('Signer'), findsNothing);
+    // Ends the refresh timer with the screen.
+    await tester.pumpWidget(const SizedBox());
+  });
 }

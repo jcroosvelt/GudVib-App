@@ -53,6 +53,10 @@ String _reason(AppLocalizations l10n, String code) => switch (code) {
   _ => l10n.reasonOther,
 };
 
+String _count(AppLocalizations l10n, Channel channel) => channel.group
+    ? l10n.memberCount(channel.subscribers)
+    : l10n.subscriberCount(channel.subscribers);
+
 /// A row drawn as a group's: picture, name, latest publication, time, count.
 class _ChannelTile extends StatelessWidget {
   const _ChannelTile(this.channel, this.onTap);
@@ -89,7 +93,7 @@ class _ChannelTile extends StatelessWidget {
         ],
       ),
       subtitle: Text(
-        channel.lastText ?? l10n.subscriberCount(channel.subscribers),
+        channel.lastText ?? _count(l10n, channel),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(color: scheme.onSurfaceVariant),
@@ -123,9 +127,12 @@ class _ChannelTile extends StatelessWidget {
   }
 }
 
-/// The channels one runs or follows, laid out as the list of groups.
+/// The channels one runs or follows, or with [groups] the public groups one is
+/// in, laid out as the list of groups.
 class ChannelsList extends ConsumerWidget {
-  const ChannelsList({super.key});
+  const ChannelsList({this.groups = false, super.key});
+
+  final bool groups;
 
   Future<void> _open(BuildContext context, WidgetRef ref, Widget screen) async {
     await _push(context, screen);
@@ -136,7 +143,14 @@ class ChannelsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final channels = ref.watch(myChannelsProvider);
+    final channels = ref
+        .watch(myChannelsProvider)
+        .whenData(
+          (list) => [
+            for (final channel in list)
+              if (channel.group == groups) channel,
+          ],
+        );
     final find = ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.m),
       horizontalTitleGap: 12,
@@ -146,10 +160,10 @@ class ChannelsList extends ConsumerWidget {
         child: Icon(Icons.travel_explore, color: scheme.primary),
       ),
       title: Text(
-        l10n.findChannels,
+        groups ? l10n.findGroups : l10n.findChannels,
         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
       ),
-      onTap: () => _open(context, ref, const DiscoverScreen()),
+      onTap: () => _open(context, ref, DiscoverScreen(groups: groups)),
     );
     return Stack(
       children: [
@@ -160,7 +174,7 @@ class ChannelsList extends ConsumerWidget {
             children: [
               Expanded(
                 child: EmptyState(
-                  icon: Icons.campaign_outlined,
+                  icon: groups ? Icons.public : Icons.campaign_outlined,
                   title: l10n.channelsFailed,
                   body: error is AuthFailure
                       ? failureMessage(l10n, error.reason)
@@ -179,9 +193,11 @@ class ChannelsList extends ConsumerWidget {
                     find,
                     Expanded(
                       child: EmptyState(
-                        icon: Icons.campaign_outlined,
-                        title: l10n.channelsEmptyTitle,
-                        body: l10n.noChannels,
+                        icon: groups ? Icons.public : Icons.campaign_outlined,
+                        title: groups
+                            ? l10n.publicGroupsEmptyTitle
+                            : l10n.channelsEmptyTitle,
+                        body: groups ? l10n.noPublicGroups : l10n.noChannels,
                       ),
                     ),
                   ],
@@ -205,12 +221,13 @@ class ChannelsList extends ConsumerWidget {
           right: Spacing.m,
           bottom: Spacing.m,
           child: FloatingActionButton(
-            tooltip: l10n.createChannel,
+            tooltip: groups ? l10n.createPublicGroup : l10n.createChannel,
             backgroundColor: scheme.primary,
             foregroundColor: scheme.onPrimary,
             shape: const CircleBorder(),
-            onPressed: () => _open(context, ref, const NewChannelScreen()),
-            child: const Icon(Icons.campaign),
+            onPressed: () =>
+                _open(context, ref, NewChannelScreen(group: groups)),
+            child: Icon(groups ? Icons.group_add : Icons.campaign),
           ),
         ),
       ],
@@ -219,7 +236,10 @@ class ChannelsList extends ConsumerWidget {
 }
 
 class NewChannelScreen extends ConsumerStatefulWidget {
-  const NewChannelScreen({super.key});
+  const NewChannelScreen({this.group = false, super.key});
+
+  /// Makes a public group instead.
+  final bool group;
 
   @override
   ConsumerState<NewChannelScreen> createState() => _NewChannelState();
@@ -255,7 +275,12 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
       _error = null;
     });
     try {
-      final channel = await repository.create(name, _about.text.trim(), handle);
+      final channel = await repository.create(
+        name,
+        _about.text.trim(),
+        handle,
+        group: widget.group,
+      );
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(builder: (_) => ChannelScreen(channel.id)),
@@ -276,14 +301,16 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
     final l10n = AppLocalizations.of(context);
     return BrandScaffold(
       leading: const BackButton(),
-      title: Text(l10n.createChannel),
+      title: Text(widget.group ? l10n.createPublicGroup : l10n.createChannel),
       body: ListView(
         padding: const EdgeInsets.all(Spacing.l),
         children: [
           TextField(
             controller: _name,
             maxLength: 60,
-            decoration: InputDecoration(labelText: l10n.channelName),
+            decoration: InputDecoration(
+              labelText: widget.group ? l10n.groupName : l10n.channelName,
+            ),
           ),
           TextField(
             controller: _about,
@@ -296,8 +323,12 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
             maxLength: 30,
             autocorrect: false,
             decoration: InputDecoration(
-              labelText: l10n.channelHandle,
-              helperText: l10n.channelPublicHint,
+              labelText: widget.group
+                  ? l10n.publicGroupHandle
+                  : l10n.channelHandle,
+              helperText: widget.group
+                  ? l10n.publicGroupHint
+                  : l10n.channelPublicHint,
               helperMaxLines: 2,
               prefixText: '@',
             ),
@@ -305,7 +336,11 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(Spacing.m),
-              child: Text(l10n.channelNotEncrypted),
+              child: Text(
+                widget.group
+                    ? l10n.publicGroupNotEncrypted
+                    : l10n.channelNotEncrypted,
+              ),
             ),
           ),
           if (_error != null)
@@ -319,7 +354,9 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
           const SizedBox(height: Spacing.m),
           FilledButton(
             onPressed: _busy ? null : _create,
-            child: Text(l10n.createChannel),
+            child: Text(
+              widget.group ? l10n.createPublicGroup : l10n.createChannel,
+            ),
           ),
         ],
       ),
@@ -329,7 +366,10 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
 
 /// Channels by name: anyone may follow any of them.
 class DiscoverScreen extends ConsumerStatefulWidget {
-  const DiscoverScreen({super.key});
+  const DiscoverScreen({this.groups = false, super.key});
+
+  /// Looks for public groups instead.
+  final bool groups;
 
   @override
   ConsumerState<DiscoverScreen> createState() => _DiscoverState();
@@ -357,7 +397,9 @@ class _DiscoverState extends ConsumerState<DiscoverScreen> {
     final asked = _query.text;
     await _try(context, () async {
       final found =
-          await ref.read(channelsRepositoryProvider)?.discover(asked) ??
+          await ref
+              .read(channelsRepositoryProvider)
+              ?.discover(asked, group: widget.groups) ??
           const <Channel>[];
       if (mounted && asked == _query.text) setState(() => _found = found);
     });
@@ -368,7 +410,7 @@ class _DiscoverState extends ConsumerState<DiscoverScreen> {
     final l10n = AppLocalizations.of(context);
     return BrandScaffold(
       leading: const BackButton(),
-      title: Text(l10n.findChannels),
+      title: Text(widget.groups ? l10n.findGroups : l10n.findChannels),
       body: ListView(
         padding: const EdgeInsets.all(Spacing.m),
         children: [
@@ -387,7 +429,10 @@ class _DiscoverState extends ConsumerState<DiscoverScreen> {
           if (_found != null && _found!.isEmpty)
             Padding(
               padding: const EdgeInsets.all(Spacing.l),
-              child: Text(l10n.noChannelFound, textAlign: TextAlign.center),
+              child: Text(
+                widget.groups ? l10n.noPublicGroupFound : l10n.noChannelFound,
+                textAlign: TextAlign.center,
+              ),
             ),
           for (final channel in _found ?? const <Channel>[])
             _ChannelTile(
@@ -418,20 +463,49 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
   var _more = false;
   var _busy = false;
   var _signed = false;
-  var _comments = true;
+
+  /// Followers comment only where those who run the channel allow it.
+  var _comments = false;
   DateTime? _at;
   String? _failed;
 
   ChannelsRepository get _repository => ref.read(channelsRepositoryProvider)!;
 
+  Timer? _fresh;
+
   @override
   void initState() {
     super.initState();
     _load();
+    // A group is a conversation: what others write appears by itself.
+    _fresh = Timer.periodic(const Duration(seconds: 5), (_) => _refresh());
+  }
+
+  Future<void> _refresh() async {
+    if (_channel?.group != true || ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    try {
+      final (latest, more) = await _repository.posts(widget.id);
+      if (!mounted) return;
+      setState(() {
+        // Earlier pages already read stay below the latest one.
+        final older = [
+          if (more && latest.isNotEmpty)
+            for (final post in _posts)
+              if (post.publishAt.isBefore(latest.last.publishAt)) post,
+        ];
+        if (older.isEmpty) _more = more;
+        _posts = [...latest, ...older];
+      });
+    } on AuthFailure {
+      // The next round, or pulling down, will say.
+    }
   }
 
   @override
   void dispose() {
+    _fresh?.cancel();
     _text.dispose();
     super.dispose();
   }
@@ -476,6 +550,25 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final done = await _try(context, call);
     if (done && mounted) await _load();
     return done;
+  }
+
+  Future<void> _join() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _repository.subscribe(widget.id);
+      if (mounted) await _load();
+    } on AuthFailure catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(switch (error.status) {
+            403 => l10n.groupRemoved,
+            409 => l10n.groupFull,
+            _ => failureMessage(l10n, error.reason),
+          }),
+        ),
+      );
+    }
   }
 
   Future<void> _publish() async {
@@ -602,15 +695,26 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 item('copy', Icons.copy, l10n.copy),
                 item('share', Icons.ios_share, l10n.share),
               ],
-              if (channel.runs) ...[
+              // In a group, each rewrites only their own words.
+              if (channel.group ? post.mine : channel.runs)
                 item('edit', Icons.edit_outlined, l10n.channelEdit),
+              if (channel.runs)
                 item(
                   'pin',
                   Icons.push_pin_outlined,
                   post.pinned ? l10n.unpin : l10n.pin,
                 ),
+              if (channel.runs && !channel.group && channel.commentsEnabled)
+                item(
+                  'comments',
+                  Icons.mode_comment_outlined,
+                  post.commentsEnabled ? l10n.closeComments : l10n.openComments,
+                ),
+              if (channel.runs || (channel.group && post.mine))
                 item('delete', Icons.delete_outline, l10n.delete),
-              ] else
+              if (channel.group && channel.runs && !post.mine)
+                item('expel', Icons.person_remove_outlined, l10n.groupExpel),
+              if (!channel.runs && !post.mine)
                 item('report', Icons.flag_outlined, l10n.channelReport),
             ],
           ),
@@ -636,6 +740,14 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         await _do(
           () => _repository.edit(widget.id, post.id, pinned: !post.pinned),
         );
+      case 'comments':
+        await _do(
+          () => _repository.edit(
+            widget.id,
+            post.id,
+            comments: !post.commentsEnabled,
+          ),
+        );
       case 'delete':
         if (await confirm(
           context,
@@ -644,6 +756,16 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
           l10n.delete,
         )) {
           await _do(() => _repository.deletePost(widget.id, post.id));
+        }
+      case 'expel':
+        if (post.authorUsername case final username?
+            when await confirm(
+              context,
+              l10n.groupExpel,
+              l10n.groupExpelQuestion(post.author ?? '@$username'),
+              l10n.groupExpel,
+            )) {
+          await _do(() => _repository.expel(widget.id, username));
         }
       case 'report':
         await _report(post.id);
@@ -657,16 +779,17 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final small = TextStyle(fontSize: 12, color: scheme.onSurfaceVariant);
     final time = MaterialLocalizations.of(context);
     final style = ref.watch(preferencesProvider).bubbleStyle;
+    final mine = channel.group && post.mine;
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(14, 6, 40, 6),
+        margin: EdgeInsets.fromLTRB(mine ? 40 : 14, 6, mine ? 14 : 40, 6),
         padding: const EdgeInsets.fromLTRB(14, 4, 4, 6) + bubbleInsets(style),
         decoration: bubbleDecoration(
           style,
-          mine: false,
+          mine: mine,
           edge: scheme.outline,
-          fill: scheme.surfaceContainerHigh,
+          fill: mine ? scheme.primaryContainer : scheme.surfaceContainerHigh,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -678,12 +801,14 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 Expanded(
                   child: Text(
                     [
-                      channel.name,
+                      channel.group
+                          ? post.author ?? l10n.channelFollower
+                          : channel.name,
                       time.formatShortDate(post.publishAt),
                       time.formatTimeOfDay(
                         TimeOfDay.fromDateTime(post.publishAt),
                       ),
-                      ?post.author,
+                      if (!channel.group) ?post.author,
                       if (post.edited) l10n.channelEdited,
                       if (post.scheduled) l10n.channelScheduled,
                     ].join(' · '),
@@ -729,23 +854,24 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                   ),
                 ],
               ),
-            Row(
-              spacing: 6,
-              children: [
-                Icon(Icons.visibility_outlined, size: 14, color: small.color),
-                Text('${post.views}', style: small),
-                const Spacer(),
-                if (post.commentsEnabled && !post.scheduled)
-                  TextButton.icon(
-                    icon: const Icon(Icons.mode_comment_outlined, size: 16),
-                    label: Text(l10n.channelCommentCount(post.comments)),
-                    onPressed: () async {
-                      await _push(context, CommentsScreen(channel, post));
-                      if (mounted) await _load();
-                    },
-                  ),
-              ],
-            ),
+            if (!channel.group)
+              Row(
+                spacing: 6,
+                children: [
+                  Icon(Icons.visibility_outlined, size: 14, color: small.color),
+                  Text('${post.views}', style: small),
+                  const Spacer(),
+                  if (post.commentsEnabled && !post.scheduled)
+                    TextButton.icon(
+                      icon: const Icon(Icons.mode_comment_outlined, size: 16),
+                      label: Text(l10n.channelCommentCount(post.comments)),
+                      onPressed: () async {
+                        await _push(context, CommentsScreen(channel, post));
+                        if (mounted) await _load();
+                      },
+                    ),
+                ],
+              ),
           ],
         ),
       ),
@@ -761,35 +887,36 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Wrap(
-              spacing: 6,
-              children: [
-                FilterChip(
-                  label: Text(l10n.channelSign),
-                  selected: _signed,
-                  onSelected: (on) => setState(() => _signed = on),
-                ),
-                if (_channel!.commentsEnabled)
+            if (!_channel!.group)
+              Wrap(
+                spacing: 6,
+                children: [
                   FilterChip(
-                    label: Text(l10n.channelAllowComments),
-                    selected: _comments,
-                    onSelected: (on) => setState(() => _comments = on),
+                    label: Text(l10n.channelSign),
+                    selected: _signed,
+                    onSelected: (on) => setState(() => _signed = on),
                   ),
-                InputChip(
-                  avatar: const Icon(Icons.schedule, size: 16),
-                  label: Text(
-                    _at == null
-                        ? l10n.channelSchedule
-                        : '${MaterialLocalizations.of(context).formatShortDate(_at!)} '
-                              '${TimeOfDay.fromDateTime(_at!).format(context)}',
+                  if (_channel!.commentsEnabled)
+                    FilterChip(
+                      label: Text(l10n.channelAllowComments),
+                      selected: _comments,
+                      onSelected: (on) => setState(() => _comments = on),
+                    ),
+                  InputChip(
+                    avatar: const Icon(Icons.schedule, size: 16),
+                    label: Text(
+                      _at == null
+                          ? l10n.channelSchedule
+                          : '${MaterialLocalizations.of(context).formatShortDate(_at!)} '
+                                '${TimeOfDay.fromDateTime(_at!).format(context)}',
+                    ),
+                    onPressed: _schedule,
+                    onDeleted: _at == null
+                        ? null
+                        : () => setState(() => _at = null),
                   ),
-                  onPressed: _schedule,
-                  onDeleted: _at == null
-                      ? null
-                      : () => setState(() => _at = null),
-                ),
-              ],
-            ),
+                ],
+              ),
             Row(
               spacing: Spacing.s,
               children: [
@@ -806,7 +933,9 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                         maxLines: 5,
                         maxLength: 4000,
                         decoration: InputDecoration(
-                          hintText: l10n.channelWrite,
+                          hintText: _channel!.group
+                              ? l10n.groupWrite
+                              : l10n.channelWrite,
                           border: InputBorder.none,
                           counterText: '',
                         ),
@@ -816,7 +945,9 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 ),
                 IconButton.filled(
                   style: IconButton.styleFrom(fixedSize: const Size(52, 52)),
-                  tooltip: l10n.channelPublish,
+                  tooltip: _channel!.group
+                      ? l10n.groupSend
+                      : l10n.channelPublish,
                   icon: const Icon(Icons.send),
                   onPressed: _busy ? null : _publish,
                 ),
@@ -861,7 +992,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                             ),
                           ),
                           Text(
-                            l10n.subscriberCount(channel.subscribers),
+                            _count(l10n, channel),
                             style: TextStyle(
                               fontSize: 12,
                               color: scheme.onSurfaceVariant,
@@ -876,7 +1007,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         actions: [
           if (channel != null)
             IconButton(
-              tooltip: l10n.channelInfo,
+              tooltip: channel.group ? l10n.groupInfo : l10n.channelInfo,
               icon: const Icon(Icons.info_outline),
               onPressed: _info,
             ),
@@ -915,12 +1046,17 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                     child: RefreshIndicator(
                       onRefresh: _load,
                       child: ListView(
+                        // A group reads as a discussion: the latest at the
+                        // bottom.
+                        reverse: channel.group,
                         children: [
                           if (_posts.isEmpty)
                             Padding(
                               padding: const EdgeInsets.all(Spacing.xl),
                               child: Text(
-                                l10n.channelNoPost,
+                                channel.group
+                                    ? l10n.groupNoMessage
+                                    : l10n.channelNoPost,
                                 textAlign: TextAlign.center,
                               ),
                             ),
@@ -934,7 +1070,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                       ),
                     ),
                   ),
-                  if (channel.runs)
+                  if (channel.runs || (channel.group && channel.role != null))
                     _composer()
                   else if (channel.role == null)
                     SafeArea(
@@ -944,9 +1080,12 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                         child: SizedBox(
                           width: double.infinity,
                           child: FilledButton(
-                            onPressed: () =>
-                                _do(() => _repository.subscribe(widget.id)),
-                            child: Text(l10n.channelSubscribe),
+                            onPressed: _join,
+                            child: Text(
+                              channel.group
+                                  ? l10n.groupJoin
+                                  : l10n.channelSubscribe,
+                            ),
                           ),
                         ),
                       ),
@@ -1075,7 +1214,7 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
       ShareParams(text: '${channel.name} (@${channel.handle}) — GudVib'),
     );
     return BrandScaffold(
-      title: Text(l10n.channelInfo),
+      title: Text(channel?.group == true ? l10n.groupInfo : l10n.channelInfo),
       body: channel == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -1102,7 +1241,7 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                 Text(
                   [
                     if (channel.handle != null) '@${channel.handle}',
-                    l10n.subscriberCount(channel.subscribers),
+                    _count(l10n, channel),
                   ].join(' · '),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: scheme.onSurfaceVariant),
@@ -1148,7 +1287,9 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                     ListTile(
                       leading: Icon(Icons.public, color: scheme.primary),
                       title: Text(
-                        l10n.channelNotEncrypted,
+                        channel.group
+                            ? l10n.publicGroupNotEncrypted
+                            : l10n.channelNotEncrypted,
                         style: const TextStyle(fontSize: 14),
                       ),
                     ),
@@ -1186,11 +1327,12 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                 if (owner)
                   InfoCard(
                     children: [
-                      option(
-                        l10n.channelAllowComments,
-                        channel.commentsEnabled,
-                        'commentsEnabled',
-                      ),
+                      if (!channel.group)
+                        option(
+                          l10n.channelAllowComments,
+                          channel.commentsEnabled,
+                          'commentsEnabled',
+                        ),
                       option(
                         l10n.channelAllowReactions,
                         channel.reactionsEnabled,
@@ -1209,12 +1351,16 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                       if (owner)
                         danger(
                           Icons.delete_forever_outlined,
-                          l10n.channelDelete,
+                          channel.group ? l10n.groupDelete : l10n.channelDelete,
                           () async {
                             if (await confirm(
                               context,
-                              l10n.channelDelete,
-                              l10n.channelDeleteQuestion,
+                              channel.group
+                                  ? l10n.groupDelete
+                                  : l10n.channelDelete,
+                              channel.group
+                                  ? l10n.groupDeleteQuestion
+                                  : l10n.channelDeleteQuestion,
                               l10n.delete,
                             )) {
                               await _leave(() => _repository.remove(widget.id));
@@ -1224,7 +1370,9 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                       else
                         danger(
                           Icons.logout,
-                          l10n.channelUnsubscribe,
+                          channel.group
+                              ? l10n.groupLeave
+                              : l10n.channelUnsubscribe,
                           () =>
                               _leave(() => _repository.unsubscribe(widget.id)),
                         ),

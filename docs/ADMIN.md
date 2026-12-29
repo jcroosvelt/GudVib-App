@@ -17,16 +17,16 @@ suivante si l'adresse sort de la liste. Le serveur le vérifie à chaque appel.
 | Comptes | Chercher, suspendre, réactiver, déconnecter les appareils, retirer la photo |
 | Signalements | Classer, suspendre le compte ou le canal, retirer une publication |
 | Demandes d'aide | Répondre (lu dans Aide, « Mes demandes »), marquer traitée |
-| Canaux | Certifier, suspendre, rétablir |
+| Canaux et groupes publics | Certifier, suspendre, rétablir |
 | Annonces | Bannière chez tous les comptes (info, fête, alerte ; 1 à 30 jours) |
-| Interrupteurs et versions | Fermer les inscriptions, suspendre la création de canaux, versions minimale et dernière |
+| Interrupteurs et versions | Fermer les inscriptions, suspendre la création de canaux et groupes publics, versions minimale et dernière |
 | Journal | Chaque action, gardée un an |
 
-L'administration ne lit aucun message, fichier ni statut privé : ils sont chiffrés sur
-les appareils. Un administrateur ne peut pas en suspendre un autre.
+L'administration ne lit aucune discussion, aucun groupe privé, fichier ni statut : ils
+sont chiffrés sur les appareils. Les canaux et groupes publics ne le sont pas. Un administrateur ne peut pas en suspendre un autre.
 
 ## Mise en ligne
-1. Migration `0019_admin.sql` sur la base (`pnpm migrate:up`) **avant** le nouveau serveur.
+1. Migration `0020_admin.sql` sur la base (`pnpm migrate:up`) **avant** le nouveau serveur.
 2. Déployer le serveur (branche `main`).
 3. Compiler et signer un nouvel APK ([runbook](runbooks/apk.md)).
 4. Se déconnecter puis se reconnecter avec le compte du propriétaire.

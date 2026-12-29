@@ -35,6 +35,12 @@ export class CreateChannelBody {
   @ApiProperty()
   @Matches(/^[a-z][a-z0-9_.]{2,29}$/)
   handle: string;
+
+  /** In a group every member writes; in a channel only those who run it. */
+  @ApiPropertyOptional({ enum: ['channel', 'group'] })
+  @IsOptional()
+  @IsIn(['channel', 'group'])
+  kind?: 'channel' | 'group';
 }
 
 export class UpdateChannelBody {
@@ -137,6 +143,12 @@ export class EditPostBody {
   @IsOptional()
   @IsBoolean()
   pinned?: boolean;
+
+  /** Opens or closes the comments of one publication of a channel. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  commentsEnabled?: boolean;
 }
 
 export class ReactionBody {
@@ -184,6 +196,7 @@ export class ChannelReportBody {
 
 export class Channel {
   @ApiProperty() id: string;
+  @ApiProperty({ enum: ['channel', 'group'] }) kind: 'channel' | 'group';
   @ApiProperty({ type: String, nullable: true }) handle: string | null;
   @ApiProperty() name: string;
   @ApiProperty() description: string;
@@ -215,6 +228,9 @@ export class ChannelPost {
   @ApiProperty() text: string;
   /** Display name of who wrote it, when signed. */
   @ApiProperty({ type: String, nullable: true }) author: string | null;
+  /** Their pseudo, in a group only: a channel names nobody by it. */
+  @ApiProperty({ type: String, nullable: true }) authorUsername: string | null;
+  @ApiProperty() mine: boolean;
   @ApiProperty() publishAt: string;
   @ApiProperty() scheduled: boolean;
   @ApiProperty() edited: boolean;

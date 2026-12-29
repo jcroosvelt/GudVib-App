@@ -1834,6 +1834,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2092,6 +2100,42 @@
             }
           }
         },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "channels"
+        ]
+      }
+    },
+    "/v1/channels/{id}/members/{username}": {
+      "delete": {
+        "operationId": "ChannelsController_expel_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": ""
@@ -4944,6 +4988,13 @@
           "id": {
             "type": "string"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "channel",
+              "group"
+            ]
+          },
           "handle": {
             "type": "string",
             "nullable": true
@@ -4995,6 +5046,7 @@
         },
         "required": [
           "id",
+          "kind",
           "handle",
           "name",
           "description",
@@ -5035,6 +5087,13 @@
           },
           "handle": {
             "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "channel",
+              "group"
+            ]
           }
         },
         "required": [
@@ -5137,6 +5196,13 @@
             "type": "string",
             "nullable": true
           },
+          "authorUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "mine": {
+            "type": "boolean"
+          },
           "publishAt": {
             "type": "string"
           },
@@ -5181,6 +5247,8 @@
           "id",
           "text",
           "author",
+          "authorUsername",
+          "mine",
           "publishAt",
           "scheduled",
           "edited",
@@ -5241,6 +5309,9 @@
             "type": "string"
           },
           "pinned": {
+            "type": "boolean"
+          },
+          "commentsEnabled": {
             "type": "boolean"
           }
         }

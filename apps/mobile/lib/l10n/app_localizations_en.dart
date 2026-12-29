@@ -2218,10 +2218,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'At least 3 characters: full name, username, email or number (+…).';
 
   @override
-  String get requestSend => 'Send a request';
+  String get requestSend => 'Send a connection request';
 
   @override
-  String get requestSent => 'Request sent';
+  String get requestSent => 'Connection request sent';
 
   @override
   String get requestCancel => 'Cancel the request';
@@ -2233,10 +2233,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestRefuse => 'Refuse';
 
   @override
-  String get requestAccepted => 'Accepted: you can now communicate.';
+  String get requestAccepted => 'Connection accepted: you can now communicate.';
 
   @override
-  String get requestsTitle => 'Requests received';
+  String get requestsTitle => 'Connection requests';
+
+  @override
+  String get segmentPrivate => 'Private';
+
+  @override
+  String get segmentPublic => 'Public';
+
+  @override
+  String get findGroups => 'Find a public group';
+
+  @override
+  String get createPublicGroup => 'Create a public group';
+
+  @override
+  String get publicGroupsEmptyTitle => 'No public group';
+
+  @override
+  String get noPublicGroups => 'Create one, or join one.';
+
+  @override
+  String get noPublicGroupFound => 'No public group found.';
+
+  @override
+  String get publicGroupHandle => 'Group handle';
+
+  @override
+  String get publicGroupHint => 'Anyone can find and join it.';
+
+  @override
+  String get publicGroupNotEncrypted =>
+      'A public group is not end-to-end encrypted: anyone can join, and GudVib can read and moderate it. Your chats and private groups remain encrypted.';
+
+  @override
+  String get groupJoin => 'Join';
+
+  @override
+  String get groupRemoved => 'You were removed from this group.';
+
+  @override
+  String get groupFull => 'This group is full (5,000 members).';
+
+  @override
+  String get groupExpel => 'Remove from the group';
+
+  @override
+  String groupExpelQuestion(String name) {
+    return 'Remove $name? They will not be able to come back.';
+  }
+
+  @override
+  String get groupWrite => 'Write a message';
+
+  @override
+  String get groupSend => 'Send';
+
+  @override
+  String get groupNoMessage => 'No message yet.';
+
+  @override
+  String get groupDelete => 'Delete the group';
+
+  @override
+  String get groupDeleteQuestion =>
+      'The group and all its messages will be deleted for everyone.';
+
+  @override
+  String get groupLeave => 'Leave the group';
+
+  @override
+  String get openComments => 'Allow comments';
+
+  @override
+  String get closeComments => 'Close comments';
 
   @override
   String get accountSuspended => 'This account is suspended.';

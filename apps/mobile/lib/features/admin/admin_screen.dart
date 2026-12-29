@@ -97,6 +97,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               _Stat('Discussions', '${n('chats')}', Icons.chat_bubble_outline),
               _Stat('Groupes', '${n('groups')}', Icons.groups),
               _Stat('Canaux', '${n('channels')}', Icons.campaign),
+              _Stat('Groupes publics', '${n('publicGroups')}', Icons.public),
               _Stat('Publications', '${n('posts')}', Icons.article_outlined),
               _Stat('En attente d’envoi', '${n('waiting')}', Icons.schedule),
               _Stat('Fichiers', _size(data['fileBytes']), Icons.attach_file),
@@ -140,7 +141,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         ),
         entry(
           Icons.campaign_outlined,
-          'Canaux',
+          'Canaux et groupes publics',
           'Certifier ou suspendre',
           const AdminChannelsPage(),
         ),
@@ -165,8 +166,8 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         const Padding(
           padding: EdgeInsets.all(26),
           child: Text(
-            'Les messages, fichiers et statuts privés sont chiffrés sur les '
-            'appareils : personne ne peut les lire ici, pas même '
+            'Les discussions, groupes privés, fichiers et statuts sont chiffrés '
+            'sur les appareils : personne ne peut les lire ici, pas même '
             'l’administration.',
             textAlign: TextAlign.center,
           ),

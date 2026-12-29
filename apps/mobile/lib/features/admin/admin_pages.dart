@@ -458,14 +458,14 @@ class _ChannelsState extends _PageState<AdminChannelsPage, List<Json>> {
   var _query = '';
 
   @override
-  String get title => 'Canaux';
+  String get title => 'Canaux et groupes publics';
 
   @override
   Future<List<Json>> load() => admin.list('admin/channels', {'q': _query});
 
   @override
   List<Widget> header(BuildContext context) => [
-    _Search('Nom ou adresse du canal', (value) {
+    _Search('Nom ou adresse', (value) {
       _query = value;
       body.currentState?.load();
     }),
@@ -473,7 +473,7 @@ class _ChannelsState extends _PageState<AdminChannelsPage, List<Json>> {
 
   @override
   Widget content(BuildContext context, List<Json> data) => data.isEmpty
-      ? _empty('Aucun canal.')
+      ? _empty('Aucun résultat.')
       : Column(children: [for (final channel in data) _channel(channel)]);
 
   Widget _channel(Json channel) {
@@ -483,13 +483,15 @@ class _ChannelsState extends _PageState<AdminChannelsPage, List<Json>> {
     final handle = channel['handle'];
     return _card([
       Text(
+        '${channel['kind'] == 'group' ? '👥 ' : '📣 '}'
         '${channel['name']}${verified ? '  ✅' : ''}'
         '${suspended ? '  · suspendu' : ''}',
         style: _bold,
       ),
       Text(
         '${handle == null ? 'Privé' : '@$handle'} · '
-        '${channel['subscribers']} abonné(s) · '
+        '${channel['subscribers']} '
+        '${channel['kind'] == 'group' ? 'membre(s)' : 'abonné(s)'} · '
         '${channel['posts']} publication(s)',
       ),
       _actions([
@@ -501,10 +503,7 @@ class _ChannelsState extends _PageState<AdminChannelsPage, List<Json>> {
         TextButton(
           onPressed: () async {
             if (!suspended &&
-                !await confirm(
-                  'Suspendre le canal ${channel['name']} ?',
-                  'Suspendre',
-                )) {
+                !await confirm('Suspendre ${channel['name']} ?', 'Suspendre')) {
               return;
             }
             await run(() => admin.patch(path, {'suspended': !suspended}));
@@ -645,8 +644,8 @@ const _switches = {
     'Les comptes existants se connectent toujours.',
   ),
   'channels.creation_paused': (
-    'Suspendre la création de canaux',
-    'Les canaux existants continuent.',
+    'Suspendre la création de canaux et groupes publics',
+    'Ceux qui existent continuent.',
   ),
 };
 

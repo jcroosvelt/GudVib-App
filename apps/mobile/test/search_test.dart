@@ -94,7 +94,7 @@ void main() {
       await tester.pumpAndSettle();
       // A stranger cannot be written to: only asked.
       expect(find.text('Écrire'), findsNothing);
-      await tester.tap(find.text('Envoyer une demande'));
+      await tester.tap(find.text('Envoyer une demande de connexion'));
       await tester.pumpAndSettle();
       expect(
         asked,

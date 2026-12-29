@@ -2227,10 +2227,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pelo menos 3 caracteres: nome completo, usuário, e-mail ou número (+…).';
 
   @override
-  String get requestSend => 'Enviar pedido';
+  String get requestSend => 'Enviar pedido de conexão';
 
   @override
-  String get requestSent => 'Pedido enviado';
+  String get requestSent => 'Pedido de conexão enviado';
 
   @override
   String get requestCancel => 'Cancelar o pedido';
@@ -2242,10 +2242,84 @@ class AppLocalizationsPt extends AppLocalizations {
   String get requestRefuse => 'Recusar';
 
   @override
-  String get requestAccepted => 'Aceito: agora vocês podem se comunicar.';
+  String get requestAccepted =>
+      'Conexão aceita: agora vocês podem se comunicar.';
 
   @override
-  String get requestsTitle => 'Pedidos recebidos';
+  String get requestsTitle => 'Pedidos de conexão';
+
+  @override
+  String get segmentPrivate => 'Privados';
+
+  @override
+  String get segmentPublic => 'Públicos';
+
+  @override
+  String get findGroups => 'Encontrar um grupo público';
+
+  @override
+  String get createPublicGroup => 'Criar um grupo público';
+
+  @override
+  String get publicGroupsEmptyTitle => 'Nenhum grupo público';
+
+  @override
+  String get noPublicGroups => 'Crie um ou entre em um.';
+
+  @override
+  String get noPublicGroupFound => 'Nenhum grupo público encontrado.';
+
+  @override
+  String get publicGroupHandle => 'Identificador do grupo';
+
+  @override
+  String get publicGroupHint => 'Qualquer pessoa pode encontrar e entrar.';
+
+  @override
+  String get publicGroupNotEncrypted =>
+      'Um grupo público não é criptografado de ponta a ponta: qualquer pessoa pode entrar e o GudVib pode ler e moderar. Suas conversas e grupos privados continuam criptografados.';
+
+  @override
+  String get groupJoin => 'Entrar';
+
+  @override
+  String get groupRemoved => 'Você foi removido deste grupo.';
+
+  @override
+  String get groupFull => 'Este grupo está cheio (5.000 membros).';
+
+  @override
+  String get groupExpel => 'Remover do grupo';
+
+  @override
+  String groupExpelQuestion(String name) {
+    return 'Remover $name? A pessoa não poderá voltar.';
+  }
+
+  @override
+  String get groupWrite => 'Escreva uma mensagem';
+
+  @override
+  String get groupSend => 'Enviar';
+
+  @override
+  String get groupNoMessage => 'Nenhuma mensagem ainda.';
+
+  @override
+  String get groupDelete => 'Excluir o grupo';
+
+  @override
+  String get groupDeleteQuestion =>
+      'O grupo e todas as mensagens serão excluídos para todos.';
+
+  @override
+  String get groupLeave => 'Sair do grupo';
+
+  @override
+  String get openComments => 'Permitir comentários';
+
+  @override
+  String get closeComments => 'Fechar os comentários';
 
   @override
   String get accountSuspended => 'Esta conta está suspensa.';

@@ -14,6 +14,7 @@ import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
 import '../../account/failure_message.dart';
+import '../../channels/channels_screens.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../chats/chats_controller.dart';
 import 'group_photo.dart';
@@ -140,7 +141,29 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
         ),
         body: Stack(
           children: [
-            if (_naming) _nameStep(l10n, scheme) else _membersStep(l10n),
+            if (_naming)
+              _nameStep(l10n, scheme)
+            else
+              Column(
+                children: [
+                  // A group is private, or public for anyone to join.
+                  if (_chosen.isEmpty)
+                    ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: scheme.surfaceContainerHigh,
+                        child: Icon(Icons.public, color: scheme.primary),
+                      ),
+                      title: Text(l10n.createPublicGroup),
+                      subtitle: Text(l10n.publicGroupHint),
+                      onTap: () => Navigator.of(context).pushReplacement(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NewChannelScreen(group: true),
+                        ),
+                      ),
+                    ),
+                  Expanded(child: _membersStep(l10n)),
+                ],
+              ),
             if (_chosen.isNotEmpty)
               Positioned(
                 right: Spacing.m,

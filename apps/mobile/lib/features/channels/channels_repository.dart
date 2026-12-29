@@ -9,6 +9,7 @@ import '../browser/link_preview.dart';
 class Channel {
   Channel.fromJson(Map<String, Object?> json)
     : id = json['id']! as String,
+      group = json['kind'] == 'group',
       handle = json['handle'] as String?,
       name = json['name']! as String,
       description = json['description'] as String? ?? '',
@@ -24,6 +25,9 @@ class Channel {
       lastAt = DateTime.tryParse(json['lastAt'] as String? ?? '')?.toLocal();
 
   final String id;
+
+  /// A public group: every member writes, and is named.
+  final bool group;
 
   final String? handle;
   final String name;
@@ -51,6 +55,8 @@ class ChannelPost {
     : id = json['id']! as String,
       text = json['text']! as String,
       author = json['author'] as String?,
+      authorUsername = json['authorUsername'] as String?,
+      mine = json['mine'] == true,
       publishAt = DateTime.parse(json['publishAt']! as String).toLocal(),
       scheduled = json['scheduled'] == true,
       edited = json['edited'] == true,
@@ -70,6 +76,10 @@ class ChannelPost {
 
   /// Who signed it, if it is signed.
   final String? author;
+
+  /// Their pseudo, in a group only.
+  final String? authorUsername;
+  final bool mine;
   final DateTime publishAt;
   final bool scheduled;
   final bool edited;
@@ -170,8 +180,14 @@ class ChannelsRepository {
 
   Future<List<Channel>> mine() async => _channels(await _get('channels'));
 
-  Future<List<Channel>> discover(String query) async =>
-      _channels(await _get('channels/discover', {'q': query}));
+  /// [group] narrows to public groups or to channels.
+  Future<List<Channel>> discover(String query, {bool? group}) async =>
+      _channels(
+        await _get('channels/discover', {
+          'q': query,
+          if (group != null) 'kind': group ? 'group' : 'channel',
+        }),
+      );
 
   Future<List<ChannelAdmin>> admins(String id) async => [
     for (final a
@@ -185,9 +201,11 @@ class ChannelsRepository {
   Future<Channel> create(
     String name,
     String description,
-    String handle,
-  ) async => Channel.fromJson(
+    String handle, {
+    bool group = false,
+  }) async => Channel.fromJson(
     await _post('channels', {
+      if (group) 'kind': 'group',
       'name': name,
       'description': description,
       'handle': handle,
@@ -211,6 +229,10 @@ class ChannelsRepository {
     'channels/$id/members/${Uri.encodeComponent(username)}/role',
     {'role': role},
   );
+
+  /// Puts a member out of a public group for good.
+  Future<void> expel(String id, String username) =>
+      _delete('channels/$id/members/${Uri.encodeComponent(username)}');
 
   /// The newest first; [before] asks for older ones.
   Future<(List<ChannelPost>, bool)> posts(String id, [DateTime? before]) async {
@@ -242,8 +264,17 @@ class ChannelsRepository {
     'preview': ?preview?.toJson(),
   });
 
-  Future<void> edit(String id, String post, {String? text, bool? pinned}) =>
-      _patch('channels/$id/posts/$post', {'text': ?text, 'pinned': ?pinned});
+  Future<void> edit(
+    String id,
+    String post, {
+    String? text,
+    bool? pinned,
+    bool? comments,
+  }) => _patch('channels/$id/posts/$post', {
+    'text': ?text,
+    'pinned': ?pinned,
+    'commentsEnabled': ?comments,
+  });
 
   Future<void> deletePost(String id, String post) =>
       _delete('channels/$id/posts/$post');

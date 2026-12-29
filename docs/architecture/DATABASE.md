@@ -755,6 +755,7 @@ erDiagram
 | verified | boolean | non | `false` |  |
 | suspended | boolean | non | `false` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| kind | text | non | `'channel'::text` |  |
 
 ### channel_members
 

@@ -50,7 +50,8 @@ export class AdminService {
            WHERE last_active_on > current_date - 7 AND status <> 'revoked') AS "activeWeek",
          (SELECT count(*)::int FROM chats WHERE kind = 'direct') AS chats,
          (SELECT count(*)::int FROM chats WHERE kind = 'group') AS groups,
-         (SELECT count(*)::int FROM channels) AS channels,
+         (SELECT count(*)::int FROM channels WHERE kind = 'channel') AS channels,
+         (SELECT count(*)::int FROM channels WHERE kind = 'group') AS "publicGroups",
          (SELECT count(*)::int FROM channel_posts WHERE publish_at <= now()) AS posts,
          (SELECT count(*)::int FROM message_envelopes) AS waiting,
          (SELECT coalesce(sum(byte_size), 0)::float8 FROM attachment_uploads) AS "fileBytes",
@@ -214,9 +215,10 @@ export class AdminService {
       .replace(/[\\%_]/g, '\\$&');
     // A private channel is listed by name only: its invitation code never is.
     const { rows } = await this.pool.query<Record<string, unknown>>(
-      `SELECT c.id, c.handle, c.name, c.description, c.verified, c.suspended,
+      `SELECT c.id, c.kind, c.handle, c.name, c.description, c.verified, c.suspended,
               c.created_at AS "createdAt",
-              (SELECT count(*)::int FROM channel_members m WHERE m.channel_id = c.id) AS subscribers,
+              (SELECT count(*)::int FROM channel_members m
+                WHERE m.channel_id = c.id AND m.role <> 'banned') AS subscribers,
               (SELECT count(*)::int FROM channel_posts p WHERE p.channel_id = c.id) AS posts
          FROM channels c
         WHERE $1 = '' OR c.handle LIKE lower($1) || '%' OR c.name ILIKE '%' || $1 || '%'
