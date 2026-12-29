@@ -4964,6 +4964,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autorisez l’appareil photo pour GudVib dans les réglages du téléphone.'**
   String get cameraDenied;
+
+  /// No description provided for @galleryAlbums.
+  ///
+  /// In fr, this message translates to:
+  /// **'Albums'**
+  String get galleryAlbums;
 }
 
 class _AppLocalizationsDelegate

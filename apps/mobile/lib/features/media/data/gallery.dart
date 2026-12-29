@@ -20,12 +20,37 @@ abstract class GalleryItem {
   Future<XFile?> picture(int maxSide, {int quality = 90});
 }
 
+/// One folder of pictures, as the phone names it.
+class GalleryAlbum {
+  const GalleryAlbum({
+    required this.id,
+    required this.name,
+    required this.count,
+    this.cover,
+  });
+
+  final String id;
+  final String name;
+  final int count;
+
+  /// Its newest picture.
+  final GalleryItem? cover;
+}
+
 abstract class GallerySource {
   /// Asks for access; false when refused.
   Future<bool> allow();
 
-  /// The newest first; an empty page ends the list.
-  Future<List<GalleryItem>> page(int page, {bool photosOnly = false});
+  /// The newest first, of the whole phone or of one [album]; an empty page
+  /// ends the list.
+  Future<List<GalleryItem>> page(
+    int page, {
+    bool photosOnly = false,
+    String? album,
+  });
+
+  /// The folders that hold something.
+  Future<List<GalleryAlbum>> albums({bool photosOnly = false});
 
   /// To change a refusal, or which photos were shared.
   Future<void> openSettings();
@@ -81,24 +106,61 @@ class _Asset implements GalleryItem {
 }
 
 class _PhoneGallery implements GallerySource {
-  AssetPathEntity? _all;
+  /// The lists already asked for, by album; '' is the whole phone.
+  final _paths = <String, AssetPathEntity>{};
 
   @override
   Future<bool> allow() async =>
       (await PhotoManager.requestPermissionExtend()).hasAccess;
 
+  Future<List<AssetPathEntity>> _list({
+    required bool photosOnly,
+    bool onlyAll = false,
+  }) => PhotoManager.getAssetPathList(
+    type: photosOnly ? RequestType.image : RequestType.common,
+    onlyAll: onlyAll,
+    filterOption: FilterOptionGroup(orders: [const OrderOption()]),
+  );
+
   @override
-  Future<List<GalleryItem>> page(int page, {bool photosOnly = false}) async {
-    if (page == 0 || _all == null) {
-      final albums = await PhotoManager.getAssetPathList(
-        type: photosOnly ? RequestType.image : RequestType.common,
+  Future<List<GalleryItem>> page(
+    int page, {
+    bool photosOnly = false,
+    String? album,
+  }) async {
+    final key = album ?? '';
+    if (album == null && (page == 0 || !_paths.containsKey(key))) {
+      final all = (await _list(
+        photosOnly: photosOnly,
         onlyAll: true,
-        filterOption: FilterOptionGroup(orders: [const OrderOption()]),
-      );
-      _all = albums.firstOrNull;
+      )).firstOrNull;
+      if (all != null) _paths[key] = all;
     }
-    final assets = await _all?.getAssetListPaged(page: page, size: 90);
+    final assets = await _paths[key]?.getAssetListPaged(page: page, size: 90);
     return [for (final asset in assets ?? <AssetEntity>[]) _Asset(asset)];
+  }
+
+  @override
+  Future<List<GalleryAlbum>> albums({bool photosOnly = false}) async {
+    final found = <GalleryAlbum>[];
+    for (final path in await _list(photosOnly: photosOnly)) {
+      // « All » is the other tab.
+      if (path.isAll) continue;
+      final count = await path.assetCountAsync;
+      if (count == 0) continue;
+      final first = await path.getAssetListRange(start: 0, end: 1);
+      _paths[path.id] = path;
+      found.add(
+        GalleryAlbum(
+          id: path.id,
+          name: path.name,
+          count: count,
+          cover: first.isEmpty ? null : _Asset(first.first),
+        ),
+      );
+    }
+    // The fullest first: the camera and the folders of messengers.
+    return found..sort((a, b) => b.count.compareTo(a.count));
   }
 
   @override

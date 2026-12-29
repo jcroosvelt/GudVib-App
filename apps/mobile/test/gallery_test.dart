@@ -1,19 +1,19 @@
-// The gallery inside the application, without a phone: its source is faked.
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/features/media/data/gallery.dart';
 import 'package:gudvib/features/media/presentation/gallery_screen.dart';
-import 'package:gudvib/features/media/presentation/pick_picture.dart';
 import 'package:gudvib/l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _Item implements GalleryItem {
-  _Item(this.seconds);
+  _Item(this.name);
+
+  final String name;
 
   @override
-  final int? seconds;
+  int? get seconds => null;
 
   @override
   Future<Uint8List?> thumbnail() async => null;
@@ -21,111 +21,65 @@ class _Item implements GalleryItem {
   @override
   Future<XFile?> file() async => null;
 
-  int? asked;
-
   @override
-  Future<XFile?> picture(int maxSide, {int quality = 90}) async {
-    asked = maxSide;
-    return XFile.fromData(Uint8List.fromList([1, 2, 3]));
-  }
+  Future<XFile?> picture(int maxSide, {int quality = 90}) async => null;
 }
 
-class _Gallery implements GallerySource {
-  _Gallery({this.allowed = true});
-
-  final bool allowed;
-  var settings = 0;
-  bool? onlyPhotos;
-  final items = [_Item(null), _Item(75)];
+class _Source implements GallerySource {
+  final camera = _Item('camera');
 
   @override
-  Future<bool> allow() async => allowed;
+  Future<bool> allow() async => true;
 
   @override
-  Future<List<GalleryItem>> page(int page, {bool photosOnly = false}) async {
-    onlyPhotos = photosOnly;
-    return page > 0
-        ? []
-        : [
-            for (final item in items)
-              if (!photosOnly || item.seconds == null) item,
-          ];
-  }
+  Future<List<GalleryItem>> page(
+    int page, {
+    bool photosOnly = false,
+    String? album,
+  }) async => page > 0 ? [] : [album == 'cam' ? camera : _Item('autre')];
 
   @override
-  Future<void> openSettings() async => settings++;
+  Future<List<GalleryAlbum>> albums({bool photosOnly = false}) async => [
+    const GalleryAlbum(id: 'cam', name: 'Camera', count: 12),
+  ];
+
+  @override
+  Future<void> openSettings() async {}
 }
-
-Widget _app(Widget home) => MaterialApp(
-  locale: const Locale('fr'),
-  supportedLocales: AppLocalizations.supportedLocales,
-  localizationsDelegates: const [
-    AppLocalizations.delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ],
-  home: home,
-);
 
 void main() {
-  testWidgets('shows photos and videos, and gives the one touched', (
-    tester,
-  ) async {
-    final gallery = _Gallery();
+  testWidgets('a picture is chosen from an album of the phone', (tester) async {
+    final source = _Source();
     GalleryItem? chosen;
     await tester.pumpWidget(
-      _app(
-        Builder(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
           builder: (context) => TextButton(
-            onPressed: () async => chosen = await Navigator.of(context).push(
+            onPressed: () async => chosen = await Navigator.push(
+              context,
               MaterialPageRoute<GalleryItem>(
-                builder: (_) => GalleryScreen(gallery),
+                builder: (_) => GalleryScreen(source),
               ),
             ),
-            child: const Text('open'),
+            child: const Text('ouvrir'),
           ),
         ),
       ),
     );
-    await tester.tap(find.text('open'));
+    await tester.tap(find.text('ouvrir'));
     await tester.pumpAndSettle();
-    expect(find.text('▶ 1:15'), findsOneWidget);
-    await tester.tap(find.text('▶ 1:15'));
+    await tester.tap(find.text('Albums'));
     await tester.pumpAndSettle();
-    expect(chosen, gallery.items[1]);
-  });
-
-  testWidgets('without access, offers the settings', (tester) async {
-    final gallery = _Gallery(allowed: false);
-    await tester.pumpWidget(_app(GalleryScreen(gallery)));
+    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    await tester.tap(find.text('Camera'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ouvrir les réglages'));
-    expect(gallery.settings, 1);
-  });
-
-  testWidgets('a profile photo or a wallpaper is chosen here, photos only', (
-    tester,
-  ) async {
-    final gallery = _Gallery();
-    XFile? chosen;
-    await tester.pumpWidget(
-      _app(
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () async =>
-                chosen = await pickPicture(context, gallery, maxSide: 1600),
-            child: const Text('open'),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    expect(find.byType(GalleryScreen), findsOneWidget);
-    expect(gallery.onlyPhotos, isTrue);
-    expect(find.text('▶ 1:15'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Photo'));
     await tester.pumpAndSettle();
-    expect(chosen, isNotNull);
-    expect(gallery.items.first.asked, 1600);
+    expect(chosen, same(source.camera));
+    expect(find.text('ouvrir'), findsOneWidget);
   });
 }

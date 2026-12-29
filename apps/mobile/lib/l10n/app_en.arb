@@ -950,5 +950,6 @@
   "awayPeer": "{name} is not signed in to GudVib. Your messages will leave once they are back.",
   "awayGroup": "No other member is signed in. Your messages will leave as soon as possible.",
   "preparingPhoto": "Preparing the photo…",
-  "cameraDenied": "Allow the camera for GudVib in the phone settings."
+  "cameraDenied": "Allow the camera for GudVib in the phone settings.",
+  "galleryAlbums": "Albums"
 }

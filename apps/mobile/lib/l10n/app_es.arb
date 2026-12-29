@@ -838,5 +838,6 @@
   "awayPeer": "{name} no tiene la sesión abierta en GudVib. Tus mensajes saldrán cuando vuelva.",
   "awayGroup": "Ningún otro miembro está conectado. Tus mensajes saldrán en cuanto sea posible.",
   "preparingPhoto": "Preparando la foto…",
-  "cameraDenied": "Permite la cámara a GudVib en los ajustes del teléfono."
+  "cameraDenied": "Permite la cámara a GudVib en los ajustes del teléfono.",
+  "galleryAlbums": "Álbumes"
 }

@@ -131,7 +131,7 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Demande de connexion : arrive dans les discussions comme un message, avec notification
 - [x] Toucher le nom d'un contact dans une discussion : ouvrir son profil
 - [x] Menu des discussions, groupes et canaux : étroit et compact
-- [ ] Galerie intégrée : mode album
+- [x] Galerie intégrée : mode album (à essayer sur le téléphone)
 - [x] Fond blanc par défaut pour les nouvelles discussions
 - [x] Destinataire déconnecté : le message attend et part à son retour
 - [x] Envoi d'une photo prise avec l'appareil photo (à essayer sur le téléphone)

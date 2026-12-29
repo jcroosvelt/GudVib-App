@@ -2729,4 +2729,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get cameraDenied =>
       'Autorisez l’appareil photo pour GudVib dans les réglages du téléphone.';
+
+  @override
+  String get galleryAlbums => 'Albums';
 }
