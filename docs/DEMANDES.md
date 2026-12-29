@@ -58,8 +58,9 @@ Faisables sans rien attendre :
 
 En attente du propriétaire :
 - [ ] Notifications application fermée (compte Firebase)
-- [ ] Photos, vidéos et fichiers en ligne (activation de Cloudflare R2)
-- [ ] Appels et réunions en ligne, directs audio et vidéo (clés LiveKit)
+- [ ] Photos, vidéos et fichiers en ligne (R2 branché le 29/12 ; à essayer sur un téléphone)
+- [ ] Appels à deux et réunions (LiveKit branché le 29/12 ; à essayer sur un téléphone)
+- [ ] Directs audio et vidéo (écran de démonstration seulement, à coder)
 - [ ] Paiement Premium (Google Play)
 - [ ] Sauvegarde Google Drive / iCloud (autorisations Google, application iOS)
 - [ ] Essais sur de vrais téléphones, testeurs, revue de sécurité indépendante
