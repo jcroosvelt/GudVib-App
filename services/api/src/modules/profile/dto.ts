@@ -1,5 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export const AUDIENCES = ['everyone', 'contacts', 'nobody'] as const;
 export type Audience = (typeof AUDIENCES)[number];
@@ -133,4 +142,36 @@ export class LookupBody {
   @MinLength(1)
   @MaxLength(254)
   query: string;
+}
+
+export class PresenceBody {
+  /** False when the application leaves the screen. */
+  @ApiProperty()
+  @IsBoolean()
+  active: boolean;
+
+  /** The usernames whose presence is wanted back. */
+  @ApiPropertyOptional({ type: [String], maxItems: 200 })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsString({ each: true })
+  @MaxLength(30, { each: true })
+  watch?: string[];
+}
+
+export class Presence {
+  @ApiProperty()
+  username: string;
+
+  @ApiProperty()
+  online: boolean;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  lastSeenAt: Date | null;
+}
+
+export class PresenceList {
+  @ApiProperty({ type: [Presence] })
+  items: Presence[];
 }

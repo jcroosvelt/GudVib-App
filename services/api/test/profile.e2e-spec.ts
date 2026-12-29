@@ -118,7 +118,7 @@ describe('Profile, privacy and directory (real PostgreSQL)', () => {
     expect(settings.body).toMatchObject({
       discoverableBy: 'everyone',
       bioVisibility: 'contacts',
-      presenceVisibility: 'nobody',
+      presenceVisibility: 'contacts',
       // On unless turned off, as the owner asked.
       readReceipts: true,
       typingIndicator: true,

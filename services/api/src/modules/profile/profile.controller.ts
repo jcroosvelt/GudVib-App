@@ -26,7 +26,10 @@ import {
   PublicProfileList,
   UpdatePrivacyBody,
   UpdateProfileBody,
+  PresenceBody,
+  PresenceList,
 } from './dto.js';
+import { PresenceService } from './presence.service.js';
 import { PrivacyService } from './privacy.service.js';
 
 /** Looking people up is limited, to make harvesting accounts slow. */
@@ -41,6 +44,7 @@ export class ProfileController {
     @Inject(ProfileService) private readonly profiles: ProfileService,
     @Inject(PrivacyService) private readonly privacy: PrivacyService,
     @Inject(DirectoryService) private readonly directory: DirectoryService,
+    @Inject(PresenceService) private readonly presence: PresenceService,
   ) {}
 
   @Patch('me/profile')
@@ -48,6 +52,17 @@ export class ProfileController {
   @ApiOkResponse({ type: Profile })
   update(@Auth() auth: AccessClaims, @Body() body: UpdateProfileBody): Promise<Profile> {
     return this.profiles.update(auth.userId, body);
+  }
+
+  /** Says whether this device is in use, and asks about other people. */
+  @Post('me/presence')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  @HttpCode(200)
+  @ApiOkResponse({ type: PresenceList })
+  async beat(@Auth() auth: AccessClaims, @Body() body: PresenceBody): Promise<PresenceList> {
+    return {
+      items: await this.presence.beat(auth.userId, auth.deviceId, body.active, body.watch ?? []),
+    };
   }
 
   @Get('me/privacy')

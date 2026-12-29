@@ -33,6 +33,7 @@ const EXPORT: Record<string, string> = {
                    presence_visibility, story_visibility, read_receipts_enabled, typing_enabled,
                    profile_capture_enabled
               FROM user_privacy_settings WHERE user_id = $1`,
+  presence: `SELECT last_seen_at FROM users WHERE id = $1`,
   devices: `SELECT platform, status, last_active_on, created_at
               FROM user_devices WHERE user_id = $1 ORDER BY created_at`,
   chats: `SELECT c.kind, m.role, m.joined_at, m.left_at

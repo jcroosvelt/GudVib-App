@@ -2643,4 +2643,23 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get giftUsed => 'Já usou este código.';
+
+  @override
+  String lastSeenToday(String time) {
+    return 'Visto hoje às $time';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'Visto ontem às $time';
+  }
+
+  @override
+  String lastSeenOn(String date) {
+    return 'Visto em $date';
+  }
+
+  @override
+  String get presenceHint =>
+      '“Contatos” são as suas conexões. Se ocultar de todos, deixará de ver a dos outros.';
 }

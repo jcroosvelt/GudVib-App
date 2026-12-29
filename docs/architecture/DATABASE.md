@@ -120,6 +120,7 @@ erDiagram
 | updated_at | timestamp with time zone | non | `now()` |  |
 | premium_until | timestamp with time zone | oui |  |  |
 | is_admin | boolean | non | `false` |  |
+| last_seen_at | timestamp with time zone | oui |  |  |
 
 ### auth_identities
 
@@ -165,7 +166,7 @@ erDiagram
 | invitable_by | text | non | `'everyone'::text` |  |
 | avatar_visibility | text | non | `'everyone'::text` |  |
 | bio_visibility | text | non | `'contacts'::text` |  |
-| presence_visibility | text | non | `'nobody'::text` |  |
+| presence_visibility | text | non | `'contacts'::text` |  |
 | story_visibility | text | non | `'contacts'::text` |  |
 | read_receipts_enabled | boolean | non | `true` |  |
 | typing_enabled | boolean | non | `true` |  |
@@ -212,6 +213,7 @@ erDiagram
 | created_at | timestamp with time zone | non | `now()` |  |
 | updated_at | timestamp with time zone | non | `now()` |  |
 | secret_hash | bytea | oui |  |  |
+| online_until | timestamp with time zone | oui |  |  |
 
 ### device_sessions
 

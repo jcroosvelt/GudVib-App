@@ -428,6 +428,42 @@
         ]
       }
     },
+    "/v1/me/presence": {
+      "post": {
+        "operationId": "ProfileController_beat_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresenceBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresenceList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
     "/v1/me/privacy": {
       "get": {
         "operationId": "ProfileController_settings_v1",
@@ -4487,6 +4523,59 @@
             "type": "string"
           }
         }
+      },
+      "PresenceBody": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "watch": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "active"
+        ]
+      },
+      "Presence": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "username",
+          "online",
+          "lastSeenAt"
+        ]
+      },
+      "PresenceList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Presence"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
       },
       "PrivacySettings": {
         "type": "object",

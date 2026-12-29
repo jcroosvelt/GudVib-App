@@ -51,7 +51,7 @@ Faisables sans rien attendre :
 - [ ] Contrôle parental et contenu 18+ (démo seulement)
 - [ ] « Qui peut m’appeler » (démo seulement)
 - [ ] Suppression du compte après inactivité (démo seulement)
-- [ ] Présence en ligne (le réglage sans effet a été retiré)
+- [x] En ligne, dernière connexion et point vert (29/12/2026 ; visible après la mise à jour du serveur et un nouvel APK)
 - [x] Archiver une discussion
 - [ ] Numéro de sécurité d’un contact à comparer (cahier des charges)
 - [ ] Synchroniser les contacts du téléphone (démo seulement ; à confirmer, le cahier des charges ne l’exige pas)

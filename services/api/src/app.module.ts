@@ -52,6 +52,7 @@ import { MeetingsController } from './modules/meetings/meetings.controller.js';
 import { MeetingsService } from './modules/meetings/meetings.service.js';
 import { MetaController } from './modules/meta/meta.controller.js';
 import { DirectoryService } from './modules/profile/directory.service.js';
+import { PresenceService } from './modules/profile/presence.service.js';
 import { PrivacyService } from './modules/profile/privacy.service.js';
 import { PeopleController } from './modules/profile/people.controller.js';
 import { PeopleService } from './modules/profile/people.service.js';
@@ -127,6 +128,7 @@ import { AdminToolsService } from './modules/admin/admin.service.js';
     ProfileService,
     PinService,
     PrivacyService,
+    PresenceService,
     DirectoryService,
     PeopleService,
     DevicesService,

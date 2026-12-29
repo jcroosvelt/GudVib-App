@@ -104,7 +104,10 @@ class Avatar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: const Color(0xFF21B45A),
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.surface,
+                  width: 2,
+                ),
               ),
             ),
           ),

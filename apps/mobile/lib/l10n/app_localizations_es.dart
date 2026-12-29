@@ -2646,4 +2646,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get giftUsed => 'Ya ha usado este código.';
+
+  @override
+  String lastSeenToday(String time) {
+    return 'Visto hoy a las $time';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'Visto ayer a las $time';
+  }
+
+  @override
+  String lastSeenOn(String date) {
+    return 'Visto el $date';
+  }
+
+  @override
+  String get presenceHint =>
+      '“Contactos” son sus conexiones. Si la oculta a todos, dejará de ver la de los demás.';
 }

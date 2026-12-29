@@ -2652,4 +2652,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get giftUsed => 'Vous avez déjà utilisé ce code.';
+
+  @override
+  String lastSeenToday(String time) {
+    return 'Vu aujourd’hui à $time';
+  }
+
+  @override
+  String lastSeenYesterday(String time) {
+    return 'Vu hier à $time';
+  }
+
+  @override
+  String lastSeenOn(String date) {
+    return 'Vu le $date';
+  }
+
+  @override
+  String get presenceHint =>
+      '« Contacts » désigne vos connexions. Si vous la masquez à tous, vous ne verrez plus celle des autres.';
 }

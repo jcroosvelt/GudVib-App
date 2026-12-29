@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/widgets/wallpaper.dart';
 import '../demo/demo_data.dart';
 import '../demo/demo_mode.dart';
+import '../features/presence/presence.dart';
 import '../features/account/devices_screen.dart';
 import '../features/account/my_data_screen.dart';
 import '../features/account/new_device_watch.dart';
@@ -129,8 +130,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.pin, builder: (context, state) => const PinScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            NewDeviceWatch(child: HomeShell(navigationShell: navigationShell)),
+        builder: (context, state, navigationShell) => NewDeviceWatch(
+          child: PresenceBeat(
+            child: HomeShell(navigationShell: navigationShell),
+          ),
+        ),
         // Order matters: it is the order of the bottom navigation tabs.
         branches: [
           _branch(Routes.chats, const ChatsScreen()),

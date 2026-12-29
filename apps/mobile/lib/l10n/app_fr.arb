@@ -1110,5 +1110,12 @@
   "giftUse": "Activer",
   "giftDone": "Code accepté, Premium est activé.",
   "giftInvalid": "Ce code n’existe pas ou n’est plus valable.",
-  "giftUsed": "Vous avez déjà utilisé ce code."
+  "giftUsed": "Vous avez déjà utilisé ce code.",
+  "lastSeenToday": "Vu aujourd’hui à {time}",
+  "lastSeenYesterday": "Vu hier à {time}",
+  "lastSeenOn": "Vu le {date}",
+  "presenceHint": "« Contacts » désigne vos connexions. Si vous la masquez à tous, vous ne verrez plus celle des autres.",
+  "@lastSeenToday": {"placeholders": {"time": {"type": "String"}}},
+  "@lastSeenYesterday": {"placeholders": {"time": {"type": "String"}}},
+  "@lastSeenOn": {"placeholders": {"date": {"type": "String"}}}
 }

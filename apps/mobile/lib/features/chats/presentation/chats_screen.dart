@@ -16,6 +16,7 @@ import '../../account/avatars.dart';
 import '../../settings/preferences.dart';
 import '../../lock/app_lock.dart';
 import '../../lock/lock_screen.dart';
+import '../../presence/presence.dart';
 import '../chats_controller.dart';
 import 'encryption_repair.dart';
 import '../data/chat_models.dart';
@@ -308,6 +309,7 @@ class ConversationList extends ConsumerWidget {
     }
 
     final ready = state.messaging != null;
+    final presence = ref.watch(presenceProvider);
     final stories = {for (final s in sortStories(state).others) s.key: s};
     String when(DateTime at) => DateUtils.isSameDay(at, DateTime.now())
         ? dates.formatTimeOfDay(TimeOfDay.fromDateTime(at))
@@ -360,7 +362,11 @@ class ConversationList extends ConsumerWidget {
                       leading: Semantics(
                         container: true,
                         button: true,
-                        label: groups ? l10n.groupInfo : '@${chat.username}',
+                        label: groups
+                            ? l10n.groupInfo
+                            : presence[chat.username]?.online ?? false
+                            ? '@${chat.username}, ${l10n.online}'
+                            : '@${chat.username}',
                         child: InkWell(
                           customBorder: const CircleBorder(),
                           onTap: () => groups
@@ -375,6 +381,9 @@ class ConversationList extends ConsumerWidget {
                                   false,
                               photo: false,
                               group: groups,
+                              online:
+                                  !groups &&
+                                  (presence[chat.username]?.online ?? false),
                               image: groups
                                   ? chat.photoBytes
                                   : ref

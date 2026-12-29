@@ -4856,6 +4856,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous avez déjà utilisé ce code.'**
   String get giftUsed;
+
+  /// No description provided for @lastSeenToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vu aujourd’hui à {time}'**
+  String lastSeenToday(String time);
+
+  /// No description provided for @lastSeenYesterday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vu hier à {time}'**
+  String lastSeenYesterday(String time);
+
+  /// No description provided for @lastSeenOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vu le {date}'**
+  String lastSeenOn(String date);
+
+  /// No description provided for @presenceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'« Contacts » désigne vos connexions. Si vous la masquez à tous, vous ne verrez plus celle des autres.'**
+  String get presenceHint;
 }
 
 class _AppLocalizationsDelegate

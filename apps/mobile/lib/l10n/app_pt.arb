@@ -820,5 +820,9 @@
   "giftUse": "Ativar",
   "giftDone": "Código aceite, o Premium está ativo.",
   "giftInvalid": "Este código não existe ou já não é válido.",
-  "giftUsed": "Já usou este código."
+  "giftUsed": "Já usou este código.",
+  "lastSeenToday": "Visto hoje às {time}",
+  "lastSeenYesterday": "Visto ontem às {time}",
+  "lastSeenOn": "Visto em {date}",
+  "presenceHint": "“Contatos” são as suas conexões. Se ocultar de todos, deixará de ver a dos outros."
 }

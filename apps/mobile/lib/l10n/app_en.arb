@@ -932,5 +932,9 @@
   "giftUse": "Activate",
   "giftDone": "Code accepted, Premium is active.",
   "giftInvalid": "This code does not exist or is no longer valid.",
-  "giftUsed": "You have already used this code."
+  "giftUsed": "You have already used this code.",
+  "lastSeenToday": "Last seen today at {time}",
+  "lastSeenYesterday": "Last seen yesterday at {time}",
+  "lastSeenOn": "Last seen {date}",
+  "presenceHint": "“Contacts” means your connections. If you hide it from everyone, you no longer see other people’s."
 }

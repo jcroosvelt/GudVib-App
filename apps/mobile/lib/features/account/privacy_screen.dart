@@ -83,6 +83,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
       'invitableBy': l10n.privacyInvitable,
       'avatarVisibility': l10n.privacyAvatar,
       'bioVisibility': l10n.privacyBio,
+      'presenceVisibility': l10n.privacyPresence,
       'storyVisibility': l10n.privacyStories,
       'readReceipts': l10n.privacyReadReceipts,
       'typingIndicator': l10n.privacyTyping,
@@ -117,13 +118,22 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
               padding: const EdgeInsets.symmetric(vertical: Spacing.m),
               children: [
                 for (final key in Privacy.audienceKeys)
-                  if (key != 'invitableBy' && key != 'storyVisibility')
+                  if (key != 'invitableBy' && key != 'storyVisibility') ...[
                     _AudienceTile(
                       label: labels[key]!,
                       value: privacy.audience(key),
                       audiences: audiences,
                       onChanged: (value) => _set(key, value.name),
                     ),
+                    if (key == 'presenceVisibility')
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        child: Text(
+                          l10n.presenceHint,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                  ],
                 // Statuses go from this device to chosen contacts.
                 ListTile(
                   title: Text(l10n.privacyStories),

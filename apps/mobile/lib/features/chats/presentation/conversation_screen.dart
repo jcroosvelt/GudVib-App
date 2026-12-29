@@ -18,6 +18,7 @@ import '../../account/account_repository.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../settings/preferences.dart';
+import '../../presence/presence.dart';
 import '../chats_controller.dart';
 import '../data/chat_models.dart';
 import '../data/messaging.dart';
@@ -569,9 +570,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final writing = ref.watch(chatsProvider).typing.contains(chat.id);
     final group = chat.isGroup;
     final calls = !group && ref.watch(callsRepositoryProvider) != null;
+    final presence = group ? null : ref.watch(presenceProvider)[chat.username];
     final handle = group
         ? chat.members.values.map((m) => m.displayName).join(', ')
-        : '@${chat.username}';
+        : presenceText(context, presence, DateTime.now()) ??
+              '@${chat.username}';
     String shownText(ChatMessage m) => m.deleted ? l10n.messageDeleted : m.text;
     final prefs = ref.watch(preferencesProvider);
     // A conversation's own theme wins over the general one.
@@ -621,6 +624,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       radius: 22,
                       photo: false,
                       group: group,
+                      online: presence?.online ?? false,
                       image: group
                           ? chat.photoBytes
                           : ref.watch(avatarProvider(chat.username)).value,

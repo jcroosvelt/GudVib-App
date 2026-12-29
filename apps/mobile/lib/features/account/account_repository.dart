@@ -22,7 +22,7 @@ class Privacy {
     'invitableBy',
     'avatarVisibility',
     'bioVisibility',
-    // No presence is shown yet: its setting would have no effect.
+    'presenceVisibility',
     'storyVisibility',
   ];
   static const switchKeys = [
@@ -37,7 +37,7 @@ class Privacy {
     'invitableBy': 'everyone',
     'avatarVisibility': 'everyone',
     'bioVisibility': 'contacts',
-    'presenceVisibility': 'nobody',
+    'presenceVisibility': 'contacts',
     'storyVisibility': 'contacts',
     'readReceipts': true,
     'typingIndicator': true,
