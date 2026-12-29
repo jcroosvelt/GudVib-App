@@ -10,6 +10,7 @@ import '../../core/widgets/menu_font.dart';
 import '../../demo/demo_mode.dart';
 import '../../features/account/avatars.dart';
 import '../../features/contacts/presentation/invite_sheet.dart';
+import '../../features/settings/presentation/accounts_sheet.dart';
 import '../../features/settings/presentation/section_screens.dart';
 import '../../features/settings/presentation/settings_widgets.dart';
 import '../../features/auth/auth_controller.dart';
@@ -33,7 +34,6 @@ class AppMenu extends ConsumerWidget {
     final theme = Theme.of(context);
     final auth = ref.watch(authProvider);
     final account = auth is SignedIn ? auth.account : null;
-    final danger = theme.colorScheme.error;
 
     void open(String route) {
       Scaffold.of(context).closeDrawer();
@@ -171,11 +171,11 @@ class AppMenu extends ConsumerWidget {
                   () => open(Routes.about),
                 ),
                 const Divider(height: 8, indent: 22, endIndent: 22),
+                // Signing out is under « Compte ».
                 tile(
-                  Icons.logout,
-                  l10n.menuSignOut,
-                  ref.read(authProvider.notifier).signOut,
-                  danger,
+                  Icons.switch_account,
+                  l10n.switchAccount,
+                  () => showAccounts(context, ref),
                 ),
               ],
             ),

@@ -56,7 +56,7 @@ void main() {
       'Abonnement',
       'Aide & Support',
       'À propos de GudVib',
-      'Se déconnecter',
+      'Changer de compte',
     ]);
     expect(tiles.every((tile) => tile.onTap != null), isTrue);
   });

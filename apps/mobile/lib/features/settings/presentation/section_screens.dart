@@ -10,6 +10,7 @@ import '../../../demo/demo_mode.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/personal_details.dart';
+import '../../auth/auth_controller.dart';
 import '../../auth/presentation/pin_screen.dart';
 import '../../chats/presentation/chat_options.dart';
 import '../../lock/app_lock.dart';
@@ -18,7 +19,6 @@ import '../../lock/lock_screen.dart';
 import '../../preview/preview_screens.dart';
 import '../language.dart';
 import '../preferences.dart';
-import 'accounts_sheet.dart';
 import '../../chats/presentation/conversation_parts.dart';
 import '../app_icon.dart';
 import 'history_screen.dart';
@@ -36,20 +36,14 @@ class AccountSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final demo = ref.watch(demoModeProvider);
     // The private details are typed here and only here; the public profile
-    // (name shown, pseudo, biography) from « Mon profil »; signing out is at
-    // the foot of the menu.
+    // (name shown, pseudo, biography) from « Mon profil »; changing account is
+    // at the foot of the menu.
     return SectionPage(
       title: l10n.account,
       children: [
         const PersonalDetailsRows(),
         if (!demo) ...[
           const Divider(),
-          SettingsRow(
-            icon: Icons.switch_account,
-            label: l10n.switchAccount,
-            value: l10n.addAccount,
-            onTap: () => showAccounts(context, ref),
-          ),
           SettingsRow(
             icon: Icons.password,
             label: l10n.accountPin,
@@ -74,6 +68,23 @@ class AccountSection extends ConsumerWidget {
             ),
           ),
         ],
+        const Divider(),
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          horizontalTitleGap: 22,
+          leading: Icon(
+            Icons.logout,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          title: Text(
+            l10n.menuSignOut,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          onTap: () {
+            Navigator.of(context, rootNavigator: true).pop();
+            ref.read(authProvider.notifier).signOut();
+          },
+        ),
       ],
     );
   }

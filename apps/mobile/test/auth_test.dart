@@ -217,13 +217,13 @@ void main() {
     await tester.tap(find.byTooltip('Ouvrir le menu'));
     await tester.pumpAndSettle();
     expect(find.text('@nouveau.pseudo'), findsOneWidget);
+    // Signing out is under « Compte », at its foot.
+    await tester.tap(find.widgetWithText(ListTile, 'Compte'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Se déconnecter'),
       200,
-      scrollable: find.descendant(
-        of: find.byType(Drawer),
-        matching: find.byType(Scrollable),
-      ),
+      scrollable: find.byType(Scrollable).last,
     );
     await tester.ensureVisible(find.text('Se déconnecter'));
     await tester.pumpAndSettle();
