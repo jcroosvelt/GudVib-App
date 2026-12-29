@@ -1766,7 +1766,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subscription => 'Subscription';
 
   @override
-  String get premiumSoon => 'Coming soon. No payment is asked today.';
+  String get premiumSoon => 'Payment is not open yet.';
 
   @override
   String get planFree => 'Free';
@@ -1790,7 +1790,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumVideo => 'Videos up to 250 MB';
 
   @override
-  String get premiumBroadcast => 'Unlimited broadcast, even to non-contacts';
+  String get premiumBroadcast => 'Broadcast with no limit of people';
 
   @override
   String get premiumStatus => 'Statuses up to 7 days';
@@ -2527,4 +2527,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveStepDown => 'Leave the stage';
+
+  @override
+  String premiumActiveUntil(String date) {
+    return 'Premium active until $date';
+  }
+
+  @override
+  String premiumMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String payAmount(String amount) {
+    return 'Pay $amount HTG';
+  }
+
+  @override
+  String get payMethod => 'Payment method';
+
+  @override
+  String get payCard => 'Bank card';
+
+  @override
+  String get payNote =>
+      'You pay on the Plop Plop page: GudVib never sees your card or account number.';
+
+  @override
+  String get payCardNote =>
+      'The card is charged in US dollars, at the Plop Plop rate.';
+
+  @override
+  String get payPending => 'Payment pending';
+
+  @override
+  String get payCheck => 'Check';
+
+  @override
+  String get payConfirmed => 'Payment confirmed. Thank you.';
+
+  @override
+  String get payNotYet => 'The payment is not confirmed yet.';
+
+  @override
+  String get payFailed => 'The payment could not be opened. Try again.';
+
+  @override
+  String statusDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '24 h',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get premiumYear => '1 year';
 }

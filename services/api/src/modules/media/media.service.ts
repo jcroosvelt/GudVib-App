@@ -17,6 +17,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import type { CompleteUploadBody, CreateUploadBody, Download, Upload } from './dto.js';
 import { RECEIVING_DEVICES } from '../chats/devices.sql.js';
 import { MEDIA_STORE, type MediaStore } from './media-store.js';
+import { isPremium } from '../premium/premium.sql.js';
 
 /**
  * A status lives one day. A file of a conversation goes as soon as every device
@@ -24,6 +25,10 @@ import { MEDIA_STORE, type MediaStore } from './media-store.js';
  * be published.
  */
 const KEEP_SECONDS = { status: 86_400, message: 1_209_600, post: 86_400 };
+
+/** A Premium status may stay a week, and its largest file is larger. */
+const PREMIUM_STATUS_SECONDS = 604_800;
+const PREMIUM_MAX_BYTES = 262_144_000;
 
 /** How long the file of a publication stays; devices that opened it keep it. */
 export const PUBLISHED_SECONDS = 3_888_000;
@@ -67,7 +72,11 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
 
   async create(userId: string, body: CreateUploadBody): Promise<Upload> {
     const storage = this.storage;
-    if (body.byteSize > sealedSize(this.env.MEDIA_MAX_BYTES)) throw new PayloadTooLargeException();
+    const premium = await isPremium(this.pool, userId);
+    const max = premium ? PREMIUM_MAX_BYTES : this.env.MEDIA_MAX_BYTES;
+    if (body.byteSize > sealedSize(max)) throw new PayloadTooLargeException();
+    const keep =
+      premium && body.purpose === 'status' ? PREMIUM_STATUS_SECONDS : KEEP_SECONDS[body.purpose];
     const { rows: pending } = await this.pool.query<{ n: number }>(
       `SELECT count(*)::int AS n FROM attachment_uploads
         WHERE user_id = $1 AND status = 'pending' AND expires_at > now()`,
@@ -78,7 +87,7 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
     await this.pool.query(
       `INSERT INTO attachment_uploads (id, user_id, object_key, byte_size, keep_seconds)
        VALUES ($1, $2, $3, $4, $5)`,
-      [id, userId, id, body.byteSize, KEEP_SECONDS[body.purpose]],
+      [id, userId, id, body.byteSize, keep],
     );
     return { id, url: await storage.uploadUrl(id, body.byteSize) };
   }

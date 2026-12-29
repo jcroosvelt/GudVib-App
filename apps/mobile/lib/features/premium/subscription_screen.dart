@@ -1,48 +1,164 @@
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../core/widgets/menu_font.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/data/auth_repository.dart';
+import '../browser/browser_screen.dart';
+import 'premium.dart';
 
-/// What Premium will bring. Nothing can be bought yet, so there is no button
-/// that pretends otherwise.
-class SubscriptionScreen extends StatelessWidget {
+/// What Premium brings, and its payment: the card first. The money is typed on
+/// the provider's page; GudVib only hears from its own server whether it came.
+class SubscriptionScreen extends ConsumerStatefulWidget {
   const SubscriptionScreen({super.key});
+
+  @override
+  ConsumerState<SubscriptionScreen> createState() => _SubscriptionScreenState();
+}
+
+class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
+  late final AppLifecycleListener _lifecycle;
+  String? _plan;
+  var _method = paymentMethods.first;
+  var _busy = false;
+
+  /// The order opened from this screen.
+  String? _order;
+
+  @override
+  void initState() {
+    super.initState();
+    // Back from the phone's browser or the wallet application.
+    _lifecycle = AppLifecycleListener(onResume: _verify);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _say(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _pay(PremiumPlan plan) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      final page = await ref
+          .read(premiumRepositoryProvider)!
+          .order(plan.code, _method);
+      _order = page.order;
+      if (!mounted) return;
+      await openLink(context, page.url);
+      await _verify(quiet: true);
+    } on AuthFailure {
+      if (mounted) _say(l10n.payFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Asks the server. [quiet] says nothing while the payment has not come.
+  Future<void> _verify({bool quiet = true}) async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final before = ref.read(premiumProvider).value?.until;
+    try {
+      final order = _order;
+      final PremiumState value;
+      if (order == null) {
+        value = await ref.refresh(premiumProvider.future);
+      } else {
+        value = await ref.read(premiumProvider.notifier).check(order);
+      }
+      if (!mounted) return;
+      final until = value.until;
+      if (until != null && until != before) {
+        _order = null;
+        _say(l10n.payConfirmed);
+      } else if (!quiet) {
+        _say(l10n.payNotYet);
+      }
+    } on AuthFailure {
+      if (mounted && !quiet) _say(l10n.payNotYet);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    const white = TextStyle(color: Colors.white);
-    Widget plan(String title, List<(IconData, String)> lines) => Card(
-      margin: const EdgeInsets.fromLTRB(14, Spacing.m, 14, 0),
-      child: Padding(
-        padding: const EdgeInsets.all(Spacing.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            for (final (icon, text) in lines)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Row(
-                  spacing: 12,
-                  children: [
-                    Icon(icon, size: 20, color: scheme.primary),
-                    Expanded(child: Text(text)),
-                  ],
-                ),
-              ),
-          ],
+    final premium = ref.watch(premiumProvider).value ?? const PremiumState();
+    final until = premium.until;
+    final plan =
+        premium.plans.where((p) => p.code == _plan).firstOrNull ??
+        premium.plans.firstOrNull;
+    String gourdes(int amount) =>
+        NumberFormat.decimalPattern(Localizations.localeOf(context).toString())
+            .format(amount);
+
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, Spacing.l, 20, Spacing.s),
+      child: Text(
+        text,
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w700,
         ),
       ),
+    );
+
+    Widget choice({
+      required bool chosen,
+      required VoidCallback onTap,
+      required Widget title,
+      Widget? leading,
+      Widget? trailing,
+    }) => Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, Spacing.s),
+      child: Material(
+        color: scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: chosen ? scheme.primary : scheme.outlineVariant,
+            width: chosen ? 2 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          selected: chosen,
+          onTap: onTap,
+          leading: leading,
+          title: title,
+          trailing:
+              trailing ??
+              (chosen ? Icon(Icons.check_circle, color: scheme.primary) : null),
+        ),
+      ),
+    );
+
+    Widget included(String title, List<String> lines) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        heading(title),
+        for (final line in lines)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                Icon(Icons.check, size: 20, color: scheme.primary),
+                Expanded(child: Text(line)),
+              ],
+            ),
+          ),
+      ],
     );
 
     return BrandScaffold(
@@ -52,48 +168,109 @@ class SubscriptionScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.only(bottom: Spacing.l),
           children: [
-            Container(
-              margin: const EdgeInsets.fromLTRB(14, Spacing.m, 14, 0),
-              padding: const EdgeInsets.all(Spacing.l),
-              decoration: BoxDecoration(
-                gradient: brandGradient(Brightness.light),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Column(
-                spacing: 8,
-                children: [
-                  const Icon(
-                    Icons.workspace_premium,
-                    color: Color(0xFFFFD45C),
-                    size: 56,
+            if (until != null)
+              ListTile(
+                contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                leading: const Icon(Icons.verified, color: Color(0xFF1D9BF0)),
+                title: Text(
+                  l10n.premiumActiveUntil(
+                    MaterialLocalizations.of(context).formatShortDate(until),
                   ),
-                  Text(
-                    'GudVib Premium',
-                    style: white.copyWith(
-                      fontSize: 22,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            if (premium.pending)
+              ListTile(
+                contentPadding: const EdgeInsets.fromLTRB(20, 8, 14, 0),
+                leading: const Icon(Icons.hourglass_empty),
+                title: Text(l10n.payPending),
+                trailing: TextButton(
+                  onPressed: () => _verify(quiet: false),
+                  child: Text(l10n.payCheck),
+                ),
+              ),
+            if (!premium.available)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, Spacing.l, 20, 0),
+                child: Text(l10n.premiumSoon),
+              )
+            else if (plan != null) ...[
+              heading('GudVib Premium'),
+              for (final each in premium.plans)
+                choice(
+                  chosen: each.code == plan.code,
+                  onTap: () => setState(() => _plan = each.code),
+                  title: Text(
+                    each.months == 12
+                        ? l10n.premiumYear
+                        : l10n.premiumMonths(each.months),
+                  ),
+                  trailing: Text(
+                    '${gourdes(each.amountHtg)} HTG',
+                    style: const TextStyle(
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  Text(
-                    l10n.premiumSoon,
-                    textAlign: TextAlign.center,
-                    style: white,
+                ),
+              heading(l10n.payMethod),
+              for (final method in paymentMethods)
+                choice(
+                  chosen: method == _method,
+                  onTap: () => setState(() => _method = method),
+                  leading: Icon(
+                    method == 'carte'
+                        ? Icons.credit_card
+                        : Icons.account_balance_wallet_outlined,
                   ),
-                ],
+                  title: Text(switch (method) {
+                    'carte' => l10n.payCard,
+                    'moncash' => 'MonCash',
+                    'natcash' => 'NatCash',
+                    _ => 'Kashpaw',
+                  }),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, Spacing.s, 14, 0),
+                child: FilledButton(
+                  onPressed: _busy ? null : () => _pay(plan),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  child: _busy
+                      ? const SizedBox.square(
+                          dimension: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.payAmount(gourdes(plan.amountHtg))),
+                ),
               ),
-            ),
-            plan(l10n.planFree, [
-              (Icons.lock_outline, l10n.freeEncrypted),
-              (Icons.videocam_outlined, l10n.freeVideo),
-              (Icons.campaign_outlined, l10n.freeBroadcast),
-              (Icons.timelapse, l10n.freeStatus),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, Spacing.s, 20, 0),
+                child: Text(
+                  [
+                    if (_method == 'carte') l10n.payCardNote,
+                    l10n.payNote,
+                  ].join(' '),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+            included('Premium', [
+              l10n.premiumBadge,
+              l10n.premiumVideo,
+              l10n.premiumBroadcast,
+              l10n.premiumStatus,
+              l10n.premiumStyles,
             ]),
-            plan('Premium', [
-              (Icons.verified_outlined, l10n.premiumBadge),
-              (Icons.videocam_outlined, l10n.premiumVideo),
-              (Icons.campaign_outlined, l10n.premiumBroadcast),
-              (Icons.timelapse, l10n.premiumStatus),
-              (Icons.text_fields, l10n.premiumStyles),
+            included(l10n.planFree, [
+              l10n.freeEncrypted,
+              l10n.freeVideo,
+              l10n.freeBroadcast,
+              l10n.freeStatus,
             ]),
           ],
         ),

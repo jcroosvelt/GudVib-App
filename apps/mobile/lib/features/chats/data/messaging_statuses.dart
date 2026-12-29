@@ -122,6 +122,7 @@ extension MessagingStatuses on Messaging {
     Voice? voice,
     MediaDraft? media,
     bool downloadable = false,
+    int days = 1,
     List<String> chatIds = const [],
     String? group,
   }) async {
@@ -140,6 +141,7 @@ extension MessagingStatuses on Messaging {
         ? await _keepLocally(media)
         : await _upload(media, recipients, status: true);
     final post = StatusPost(
+      days: days,
       noCapture: allowsStatusCapture?.call() == false,
       preview: preview,
       id: newId(),
@@ -347,6 +349,7 @@ extension MessagingStatuses on Messaging {
         final post = StatusPost(
           preview: LinkPreview.fromJson(content['preview']),
           noCapture: content['noCapture'] == true,
+          days: statusDays(content['days']),
           id: id,
           author: sender,
           at: published,

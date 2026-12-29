@@ -1781,8 +1781,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get subscription => 'Abonnement';
 
   @override
-  String get premiumSoon =>
-      'Bientôt disponible. Aucun paiement n’est demandé aujourd’hui.';
+  String get premiumSoon => 'Le paiement n’est pas encore ouvert.';
 
   @override
   String get planFree => 'Gratuit';
@@ -1806,8 +1805,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get premiumVideo => 'Vidéos jusqu’à 250 Mo';
 
   @override
-  String get premiumBroadcast =>
-      'Broadcast illimité, même sans être dans les contacts';
+  String get premiumBroadcast => 'Broadcast sans limite de personnes';
 
   @override
   String get premiumStatus => 'Statuts jusqu’à 7 jours';
@@ -2549,4 +2547,68 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get liveStepDown => 'Quitter la scène';
+
+  @override
+  String premiumActiveUntil(String date) {
+    return 'Premium actif jusqu’au $date';
+  }
+
+  @override
+  String premiumMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mois',
+      one: '1 mois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String payAmount(String amount) {
+    return 'Payer $amount HTG';
+  }
+
+  @override
+  String get payMethod => 'Moyen de paiement';
+
+  @override
+  String get payCard => 'Carte bancaire';
+
+  @override
+  String get payNote =>
+      'Le paiement se fait sur la page de Plop Plop : GudVib ne voit jamais votre numéro de carte ou de compte.';
+
+  @override
+  String get payCardNote =>
+      'La carte est débitée en dollars américains, au taux de Plop Plop.';
+
+  @override
+  String get payPending => 'Paiement en attente';
+
+  @override
+  String get payCheck => 'Vérifier';
+
+  @override
+  String get payConfirmed => 'Paiement confirmé. Merci.';
+
+  @override
+  String get payNotYet => 'Le paiement n’est pas encore confirmé.';
+
+  @override
+  String get payFailed => 'Le paiement n’a pas pu être ouvert. Réessayez.';
+
+  @override
+  String statusDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '24 h',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get premiumYear => '1 an';
 }

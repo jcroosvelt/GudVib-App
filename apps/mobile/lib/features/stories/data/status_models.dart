@@ -19,6 +19,7 @@ class StatusPost {
     this.preview,
     this.downloadable = false,
     this.noCapture = false,
+    this.days = 1,
     this.repostedFrom,
     this.mine = false,
     this.seen = false,
@@ -60,6 +61,9 @@ class StatusPost {
   /// The author lets others save the file.
   final bool downloadable;
 
+  /// How long it stays: one day, up to seven with Premium.
+  final int days;
+
   /// Name of whoever wrote what is shared again.
   final String? repostedFrom;
 
@@ -73,7 +77,7 @@ class StatusPost {
   /// Of mine: who saw it, and whether they liked it.
   final Map<String, bool> viewers;
 
-  bool get expired => DateTime.now().difference(at) >= statusLife;
+  bool get expired => DateTime.now().difference(at) >= statusLife * days;
 
   /// What quotes and lists show.
   String get excerpt {
@@ -100,6 +104,7 @@ class StatusPost {
     'preview': ?preview?.toJson(),
     if (downloadable) 'download': true,
     if (noCapture) 'noCapture': true,
+    if (days > 1) 'days': days,
   };
 
   Map<String, Object?> toJson() => {
@@ -130,6 +135,7 @@ class StatusPost {
     preview: LinkPreview.fromJson(json['preview']),
     downloadable: json['download'] == true,
     noCapture: json['noCapture'] == true,
+    days: statusDays(json['days']),
     mine: json['mine'] == true,
     seen: json['seen'] == true,
     liked: json['liked'] == true,
@@ -139,6 +145,12 @@ class StatusPost {
 }
 
 const statusLife = Duration(hours: 24);
+
+const maxStatusDays = 7;
+
+/// What travels, held within what Premium allows.
+int statusDays(Object? value) =>
+    value is int ? value.clamp(1, maxStatusDays) : 1;
 
 /// Longest voice status, in seconds: it travels in one encrypted part.
 const maxStatusVoiceSeconds = 60;

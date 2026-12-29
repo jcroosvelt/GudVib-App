@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-63 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+65 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -102,6 +102,7 @@ erDiagram
   user_devices ||--o{ attachment_deliveries : device_id
   users ||--o{ lives : host_id
   user_devices ||--o{ lives : device_id
+  users ||--o{ premium_orders : user_id
 ```
 
 ## Dictionnaire des données
@@ -115,6 +116,7 @@ erDiagram
 | security_version | integer | non | `1` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | updated_at | timestamp with time zone | non | `now()` |  |
+| premium_until | timestamp with time zone | oui |  |  |
 
 ### auth_identities
 
@@ -865,4 +867,30 @@ erDiagram
 | audience | uuid[] | non | `'{}'::uuid[]` |  |
 | seen_at | timestamp with time zone | non | `now()` |  |
 | expires_at | timestamp with time zone | non | `(now() + '06:00:00'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### premium_plans
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| code | text | non |  |  |
+| months | integer | non |  |  |
+| amount_htg | integer | non |  |  |
+| active | boolean | non | `true` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### premium_orders
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| reference | text | non |  |  |
+| months | integer | non |  |  |
+| amount_htg | integer | non |  |  |
+| method | text | non |  |  |
+| status | text | non | `'pending'::text` |  |
+| checked_at | timestamp with time zone | oui |  |  |
+| paid_at | timestamp with time zone | oui |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |

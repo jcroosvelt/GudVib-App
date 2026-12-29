@@ -1,0 +1,131 @@
+import { randomBytes } from 'node:crypto';
+import { Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import type pg from 'pg';
+import { PG_POOL } from '../../database/pg-pool.token.js';
+import type { PremiumOrder, PremiumOrderBody, PremiumPlan, PremiumState } from './dto.js';
+import { PAYMENT_GATEWAY, PAYMENT_METHODS, type PaymentGateway } from './payment-gateway.js';
+
+/** A payment not confirmed after this long is no longer asked about on its own. */
+const WAIT = "interval '2 days'";
+
+interface Order {
+  id: string;
+  reference: string;
+  months: number;
+  amount: number;
+  method: string;
+}
+
+const ORDER = 'id, reference, months, amount_htg AS amount, method';
+
+@Injectable()
+export class PremiumService {
+  constructor(
+    @Inject(PG_POOL) private readonly pool: pg.Pool,
+    @Inject(PAYMENT_GATEWAY) private readonly gateway: PaymentGateway | null,
+  ) {}
+
+  async state(userId: string): Promise<PremiumState> {
+    await this.settlePending(userId);
+    const { rows: plans } = await this.pool.query<PremiumPlan>(
+      `SELECT code, months, amount_htg AS "amountHtg" FROM premium_plans
+        WHERE active ORDER BY months, amount_htg`,
+    );
+    const { rows } = await this.pool.query<{ until: Date | null; pending: boolean }>(
+      `SELECT CASE WHEN premium_until > now() THEN premium_until END AS until,
+              EXISTS (SELECT 1 FROM premium_orders o
+                       WHERE o.user_id = u.id AND o.status = 'pending'
+                         AND o.created_at > now() - ${WAIT}) AS pending
+         FROM users u WHERE u.id = $1`,
+      [userId],
+    );
+    const { rows: contacts } = await this.pool.query<{ username: string }>(
+      `SELECT p.username_normalized AS username
+         FROM user_contacts c
+         JOIN users u ON u.id = CASE WHEN c.owner_id = $1 THEN c.contact_id ELSE c.owner_id END
+         JOIN user_profiles p ON p.user_id = u.id
+        WHERE $1 IN (c.owner_id, c.contact_id) AND c.accepted_at IS NOT NULL
+          AND u.premium_until > now()`,
+      [userId],
+    );
+    return {
+      available: Boolean(this.gateway) && plans.length > 0,
+      methods: [...PAYMENT_METHODS],
+      plans,
+      until: rows[0]?.until?.toISOString() ?? null,
+      pending: rows[0]?.pending ?? false,
+      contacts: contacts.map((row) => row.username),
+    };
+  }
+
+  /** The price is the server's: the application only names a plan and a means. */
+  async order(userId: string, body: PremiumOrderBody): Promise<PremiumOrder> {
+    const gateway = this.gateway;
+    if (!gateway) throw new ServiceUnavailableException({ reason: 'payments_off' });
+    const { rows: plans } = await this.pool.query<{ months: number; amount: number }>(
+      'SELECT months, amount_htg AS amount FROM premium_plans WHERE code = $1 AND active',
+      [body.plan],
+    );
+    const plan = plans[0];
+    if (!plan) throw new NotFoundException();
+    const reference = `GV${randomBytes(12).toString('hex')}`;
+    const { rows } = await this.pool.query<{ id: string }>(
+      `INSERT INTO premium_orders (user_id, reference, months, amount_htg, method)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [userId, reference, plan.months, plan.amount, body.method],
+    );
+    const id = rows[0]!.id;
+    try {
+      return { id, url: await gateway.create(reference, plan.amount, body.method) };
+    } catch (error) {
+      await this.pool.query('DELETE FROM premium_orders WHERE id = $1', [id]);
+      throw error;
+    }
+  }
+
+  /** Asks the provider about one order of mine, whenever it was made. */
+  async check(userId: string, id: string): Promise<PremiumState> {
+    const { rows } = await this.pool.query<Order>(
+      `SELECT ${ORDER} FROM premium_orders WHERE id = $1 AND user_id = $2`,
+      [id, userId],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    await this.settle(userId, rows[0]);
+    return this.state(userId);
+  }
+
+  /** Catches a payment made after the application was closed. */
+  private async settlePending(userId: string): Promise<void> {
+    if (!this.gateway) return;
+    // At most once in ten seconds per order, however often the screen asks.
+    const { rows } = await this.pool.query<Order>(
+      `UPDATE premium_orders SET checked_at = now()
+        WHERE id IN (SELECT id FROM premium_orders
+                      WHERE user_id = $1 AND status = 'pending'
+                        AND created_at > now() - ${WAIT}
+                        AND (checked_at IS NULL OR checked_at < now() - interval '10 seconds')
+                      ORDER BY created_at DESC LIMIT 3)
+        RETURNING ${ORDER}`,
+      [userId],
+    );
+    for (const order of rows) await this.settle(userId, order);
+  }
+
+  /** Premium is given on the provider's word alone, and once per order. */
+  private async settle(userId: string, order: Order): Promise<void> {
+    const state = await this.gateway?.verify(order.reference);
+    if (!state?.paid) return;
+    // A card is charged in US dollars: only the other means report gourdes.
+    if (order.method !== 'carte' && !(state.amount >= order.amount)) return;
+    await this.pool.query(
+      `WITH paid AS (
+         UPDATE premium_orders SET status = 'paid', paid_at = now()
+          WHERE id = $1 AND status = 'pending' RETURNING months)
+       UPDATE users u
+          SET premium_until = greatest(coalesce(u.premium_until, now()), now())
+                              + make_interval(months => paid.months)
+         FROM paid WHERE u.id = $2`,
+      [order.id, userId],
+    );
+  }
+}

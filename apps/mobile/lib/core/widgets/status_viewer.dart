@@ -135,12 +135,16 @@ class Reel {
     required this.name,
     required this.parts,
     this.group = false,
+    this.username = '',
     this.mine = false,
     this.image,
     this.photo = true,
     this.avatar,
     this.first = 0,
   });
+
+  /// Of the person shown, for their badge.
+  final String username;
 
   /// Where to start: the first one not seen yet.
   final int first;
@@ -649,6 +653,7 @@ class _StatusViewerState extends State<_StatusViewer>
                                       children: [
                                         PremiumName(
                                           reel.name,
+                                          username: reel.username,
                                           style: const TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.w800,

@@ -5,8 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/auth_controller.dart';
 import '../auth/data/session_store.dart';
 
-/// Most people one broadcast can reach.
-const maxBroadcast = 200;
+const freeBroadcast = 200;
+
+/// Premium has no limit in practice.
+const premiumBroadcast = 100000;
+
+/// Most people one broadcast of this account can reach.
+int maxBroadcast = freeBroadcast;
 
 /// A list of people who each receive, in their own conversation with me, what
 /// I write once. The list stays on this device; nobody sees who else is in it.

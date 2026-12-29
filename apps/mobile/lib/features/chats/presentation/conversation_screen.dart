@@ -11,6 +11,7 @@ import '../../../core/widgets/wallpaper.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../demo/demo_data.dart';
+import '../../../core/widgets/premium_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/avatars.dart';
 import '../../account/account_repository.dart';
@@ -629,9 +630,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          PremiumName(
                             chat.displayName,
-                            overflow: TextOverflow.ellipsis,
+                            username: chat.isGroup ? '' : chat.username,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,

@@ -56,6 +56,9 @@ import { PrivacyService } from './modules/profile/privacy.service.js';
 import { PeopleController } from './modules/profile/people.controller.js';
 import { PeopleService } from './modules/profile/people.service.js';
 import { ProfileController } from './modules/profile/profile.controller.js';
+import { PAYMENT_GATEWAY, paymentGateway } from './modules/premium/payment-gateway.js';
+import { PremiumController } from './modules/premium/premium.controller.js';
+import { PremiumService } from './modules/premium/premium.service.js';
 
 @Module({
   imports: [ConfigModule, DatabaseModule],
@@ -81,6 +84,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     MediaController,
     MaintenanceController,
     PushController,
+    PremiumController,
   ],
   providers: [
     AccountDataService,
@@ -128,6 +132,8 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     MeetingsService,
     CallsService,
     LivesService,
+    { provide: PAYMENT_GATEWAY, inject: [ENV], useFactory: paymentGateway },
+    PremiumService,
     { provide: MEDIA_STORE, inject: [ENV], useFactory: mediaStore },
     MediaService,
     MaintenanceService,

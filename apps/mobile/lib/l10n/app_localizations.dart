@@ -3324,7 +3324,7 @@ abstract class AppLocalizations {
   /// No description provided for @premiumSoon.
   ///
   /// In fr, this message translates to:
-  /// **'Bientôt disponible. Aucun paiement n’est demandé aujourd’hui.'**
+  /// **'Le paiement n’est pas encore ouvert.'**
   String get premiumSoon;
 
   /// No description provided for @planFree.
@@ -3372,7 +3372,7 @@ abstract class AppLocalizations {
   /// No description provided for @premiumBroadcast.
   ///
   /// In fr, this message translates to:
-  /// **'Broadcast illimité, même sans être dans les contacts'**
+  /// **'Broadcast sans limite de personnes'**
   String get premiumBroadcast;
 
   /// No description provided for @premiumStatus.
@@ -4694,6 +4694,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Quitter la scène'**
   String get liveStepDown;
+
+  /// No description provided for @premiumActiveUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Premium actif jusqu’au {date}'**
+  String premiumActiveUntil(String date);
+
+  /// No description provided for @premiumMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 mois} other{{count} mois}}'**
+  String premiumMonths(int count);
+
+  /// No description provided for @payAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer {amount} HTG'**
+  String payAmount(String amount);
+
+  /// No description provided for @payMethod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyen de paiement'**
+  String get payMethod;
+
+  /// No description provided for @payCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte bancaire'**
+  String get payCard;
+
+  /// No description provided for @payNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement se fait sur la page de Plop Plop : GudVib ne voit jamais votre numéro de carte ou de compte.'**
+  String get payNote;
+
+  /// No description provided for @payCardNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'La carte est débitée en dollars américains, au taux de Plop Plop.'**
+  String get payCardNote;
+
+  /// No description provided for @payPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en attente'**
+  String get payPending;
+
+  /// No description provided for @payCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier'**
+  String get payCheck;
+
+  /// No description provided for @payConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement confirmé. Merci.'**
+  String get payConfirmed;
+
+  /// No description provided for @payNotYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement n’est pas encore confirmé.'**
+  String get payNotYet;
+
+  /// No description provided for @payFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement n’a pas pu être ouvert. Réessayez.'**
+  String get payFailed;
+
+  /// No description provided for @statusDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{24 h} other{{count} jours}}'**
+  String statusDays(int count);
+
+  /// No description provided for @premiumYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 an'**
+  String get premiumYear;
 }
 
 class _AppLocalizationsDelegate

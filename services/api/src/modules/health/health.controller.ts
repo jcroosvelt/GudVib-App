@@ -50,6 +50,19 @@ export class HealthController {
     return { calls: await this.calls_.answer, modules: this.env.COMMUNICATION_MODULES };
   }
 
+  /** Whether Premium can be paid; if not, what to look at. No value is shown. */
+  @Get('payments')
+  @ApiOkResponse()
+  async payments() {
+    const { rows } = await this.pool.query<{ n: number }>(
+      'SELECT count(*)::int AS n FROM premium_plans WHERE active',
+    );
+    return {
+      payments: this.env.PLOPPLOP_CLIENT_ID ? 'ok' : (this.env.PAYMENT_PROBLEM ?? 'off'),
+      plans: rows[0]!.n,
+    };
+  }
+
   /** Whether notifications can be sent; if not, what to look at. */
   @Get('push')
   @ApiOkResponse()

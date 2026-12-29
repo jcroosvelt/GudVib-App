@@ -79,6 +79,8 @@ const settings = z.object({
     .string()
     .optional()
     .transform((value) => value || 'gudvib-media'),
+  /** Merchant number of PlopPlop: Premium can be paid, or cannot. */
+  PLOPPLOP_CLIENT_ID: z.string().optional(),
   /** The service account key file of Firebase, whole: notifications, or none. */
   FIREBASE_SERVICE_ACCOUNT: z.string().optional(),
   /**
@@ -187,8 +189,14 @@ const schema = settings
         ? 'LIVEKIT_URL must start with wss'
         : null);
     const talking = Boolean(url || env.LIVEKIT_API_KEY || env.LIVEKIT_API_SECRET);
+    // A label pasted with the value is not part of it.
+    const merchant = env.PLOPPLOP_CLIENT_ID?.replace(/^client_id\s*[:=]\s*/i, '') || undefined;
+    const merchantOk = merchant !== undefined && /^[\w-]{4,128}$/.test(merchant);
     return {
       ...env,
+      PLOPPLOP_CLIENT_ID: merchantOk ? merchant : undefined,
+      /** Why payments stay off although a merchant number was entered. */
+      PAYMENT_PROBLEM: merchant && !merchantOk ? 'PLOPPLOP_CLIENT_ID malformed' : null,
       LIVEKIT_URL: talk ? undefined : url,
       COMMUNICATION_MODULES:
         env.COMMUNICATION_MODULES ??

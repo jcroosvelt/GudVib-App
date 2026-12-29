@@ -10,6 +10,7 @@ import '../../../core/widgets/status_preview.dart';
 import '../../../core/widgets/status_style.dart';
 import '../../../core/widgets/status_viewer.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../premium/premium.dart';
 import '../../account/failure_message.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/data/auth_repository.dart';
@@ -248,6 +249,7 @@ void viewStories(
         Reel(
           key: entry.key,
           name: entry.name,
+          username: entry.chat?.username ?? '',
           group: entry.group,
           mine: entry.posts.every((p) => p.mine),
           image: entry.chat?.photoBytes,
@@ -319,6 +321,8 @@ Future<void> addStatus(
   final chats = ref.read(chatsProvider.notifier);
   final prefs = ref.read(preferencesProvider);
   final reachable = group != null ? 1 : chats.statusTargets().length;
+  // With Premium, a status may stay longer than a day.
+  var days = 1;
   final kind = await showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,
@@ -340,6 +344,24 @@ Future<void> addStatus(
                   : l10n.audienceCount(reachable),
             ),
           ),
+          if (premiumActive)
+            StatefulBuilder(
+              builder: (context, update) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SegmentedButton<int>(
+                  segments: [
+                    for (final value in const [1, 3, maxStatusDays])
+                      ButtonSegment(
+                        value: value,
+                        label: Text(l10n.statusDays(value)),
+                      ),
+                  ],
+                  selected: {days},
+                  onSelectionChanged: (chosen) =>
+                      update(() => days = chosen.first),
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
             child: Row(
@@ -411,6 +433,7 @@ Future<void> addStatus(
     if (picked == null) return;
     await publish(
       () => chats.publishStatus(
+        days: days,
         media: picked.draft,
         text: picked.caption,
         downloadable: picked.download,
@@ -428,6 +451,7 @@ Future<void> addStatus(
     if (recorded == null) return;
     await publish(
       () => chats.publishStatus(
+        days: days,
         voice: recorded.$1,
         background: recorded.$2,
         group: group?.id,
@@ -439,6 +463,7 @@ Future<void> addStatus(
         builder: (_) => TextStatusEditor(
           onPublish: (draft) => publish(
             () => chats.publishStatus(
+              days: days,
               text: draft.text,
               background: draft.background,
               font: draft.font,

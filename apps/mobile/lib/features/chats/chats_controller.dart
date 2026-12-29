@@ -503,10 +503,12 @@ class ChatsController extends Notifier<ChatsState> {
     Voice? voice,
     MediaDraft? media,
     bool downloadable = false,
+    int days = 1,
     String? group,
   }) async {
     try {
       final result = await state.messaging!.publishStatus(
+        days: days,
         preview: media == null && voice == null ? await _preview(text) : null,
         text: text,
         background: background,

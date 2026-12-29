@@ -4,6 +4,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/status_animation.dart';
 import '../../../core/widgets/status_style.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../premium/premium.dart';
 
 /// What the editor hands over to be published.
 typedef StatusDraft = ({
@@ -36,9 +37,11 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
 
   /// What this status uses that a free account may only try.
   List<String> _premium(AppLocalizations l10n) => [
-    if (_background.length > 1) l10n.premiumGradient,
-    if (_fontIndex >= freeFonts) l10n.premiumFont,
-    if (_motion.premium) l10n.premiumMotion,
+    if (!premiumActive) ...[
+      if (_background.length > 1) l10n.premiumGradient,
+      if (_fontIndex >= freeFonts) l10n.premiumFont,
+      if (_motion.premium) l10n.premiumMotion,
+    ],
   ];
 
   int get _fontIndex => statusFonts.indexWhere((f) => f.$2 == _font);
@@ -121,7 +124,7 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
         ),
         child: chosen
             ? Icon(Icons.check, size: 18, color: inkOn(colors))
-            : premium
+            : premium && !premiumActive
             ? Icon(
                 Icons.lock,
                 size: 14,
@@ -142,7 +145,7 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
   }) => Padding(
     padding: const EdgeInsets.only(right: Spacing.s),
     child: ChoiceChip(
-      avatar: premium && !chosen
+      avatar: premium && !premiumActive && !chosen
           ? const Icon(Icons.lock, size: 14, semanticLabel: 'Premium')
           : null,
       label: Text(label, style: TextStyle(fontFamily: font)),

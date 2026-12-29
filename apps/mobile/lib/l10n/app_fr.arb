@@ -743,7 +743,7 @@
     }
   },
   "subscription": "Abonnement",
-  "premiumSoon": "Bientôt disponible. Aucun paiement n’est demandé aujourd’hui.",
+  "premiumSoon": "Le paiement n’est pas encore ouvert.",
   "planFree": "Gratuit",
   "freeEncrypted": "Messages et appels chiffrés",
   "freeVideo": "Vidéos jusqu’à 100 Mo",
@@ -751,7 +751,7 @@
   "freeStatus": "Statuts visibles 24 heures",
   "premiumBadge": "Badge de vérification",
   "premiumVideo": "Vidéos jusqu’à 250 Mo",
-  "premiumBroadcast": "Broadcast illimité, même sans être dans les contacts",
+  "premiumBroadcast": "Broadcast sans limite de personnes",
   "premiumStatus": "Statuts jusqu’à 7 jours",
   "premiumStyles": "Plus de polices, de dégradés et d’animations",
   "notSecure": "Non protégé",
@@ -1055,5 +1055,47 @@
         "type": "String"
       }
     }
-  }
+  },
+  "premiumActiveUntil": "Premium actif jusqu’au {date}",
+  "@premiumActiveUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumMonths": "{count, plural, =1{1 mois} other{{count} mois}}",
+  "@premiumMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "payAmount": "Payer {amount} HTG",
+  "@payAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payMethod": "Moyen de paiement",
+  "payCard": "Carte bancaire",
+  "payNote": "Le paiement se fait sur la page de Plop Plop : GudVib ne voit jamais votre numéro de carte ou de compte.",
+  "payCardNote": "La carte est débitée en dollars américains, au taux de Plop Plop.",
+  "payPending": "Paiement en attente",
+  "payCheck": "Vérifier",
+  "payConfirmed": "Paiement confirmé. Merci.",
+  "payNotYet": "Le paiement n’est pas encore confirmé.",
+  "payFailed": "Le paiement n’a pas pu être ouvert. Réessayez.",
+  "statusDays": "{count, plural, =1{24 h} other{{count} jours}}",
+  "@statusDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumYear": "1 an"
 }

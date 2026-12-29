@@ -29,6 +29,20 @@
         ]
       }
     },
+    "/v1/health/payments": {
+      "get": {
+        "operationId": "HealthController_payments_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
     "/v1/health/push": {
       "get": {
         "operationId": "HealthController_push_v1",
@@ -3459,6 +3473,103 @@
           "notifications"
         ]
       }
+    },
+    "/v1/premium": {
+      "get": {
+        "operationId": "PremiumController_state_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiumState"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "premium"
+        ]
+      }
+    },
+    "/v1/premium/orders": {
+      "post": {
+        "operationId": "PremiumController_order_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PremiumOrderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiumOrder"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "premium"
+        ]
+      }
+    },
+    "/v1/premium/orders/{id}/check": {
+      "post": {
+        "operationId": "PremiumController_check_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiumState"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "premium"
+        ]
+      }
     }
   },
   "info": {
@@ -5393,6 +5504,109 @@
           "direct",
           "groups",
           "muted"
+        ]
+      },
+      "PremiumPlan": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "months": {
+            "type": "number"
+          },
+          "amountHtg": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "months",
+          "amountHtg"
+        ]
+      },
+      "PremiumState": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "carte",
+                "moncash",
+                "natcash",
+                "kashpaw"
+              ]
+            }
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PremiumPlan"
+            }
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pending": {
+            "type": "boolean"
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "available",
+          "methods",
+          "plans",
+          "until",
+          "pending",
+          "contacts"
+        ]
+      },
+      "PremiumOrderBody": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "carte",
+              "moncash",
+              "natcash",
+              "kashpaw"
+            ]
+          }
+        },
+        "required": [
+          "plan",
+          "method"
+        ]
+      },
+      "PremiumOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url"
         ]
       }
     }

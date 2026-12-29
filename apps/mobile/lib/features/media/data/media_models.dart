@@ -5,7 +5,11 @@ import 'dart:typed_data';
 const autoFetchBytes = 16 * 1024 * 1024;
 
 /// Largest file without Premium, and longest video in a status.
-const maxMediaBytes = 100 * 1024 * 1024;
+const freeMediaBytes = 100 * 1024 * 1024;
+const premiumMediaBytes = 250 * 1024 * 1024;
+
+/// Largest file this account may send; the server checks it again.
+int maxMediaBytes = freeMediaBytes;
 const maxStatusVideoSeconds = 5 * 60;
 
 const photoTypes = ['image/jpeg'];

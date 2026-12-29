@@ -377,10 +377,9 @@ class ConversationList extends ConsumerWidget {
                               semanticLabel: l10n.kindGroup,
                             ),
                           Flexible(
-                            child: Text(
+                            child: PremiumName(
                               chat.displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              username: chat.isGroup ? '' : chat.username,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,

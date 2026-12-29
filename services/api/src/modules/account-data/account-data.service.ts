@@ -14,7 +14,9 @@ const RESERVED_DAYS = 30;
  * secret, no hash and no message: the server cannot read those.
  */
 const EXPORT: Record<string, string> = {
-  account: 'SELECT status, created_at FROM users WHERE id = $1',
+  account: 'SELECT status, premium_until, created_at FROM users WHERE id = $1',
+  premiumOrders: `SELECT reference, months, amount_htg, method, status, created_at, paid_at
+                    FROM premium_orders WHERE user_id = $1 ORDER BY created_at`,
   signIn: 'SELECT provider, created_at FROM auth_identities WHERE user_id = $1',
   profile: `SELECT username_normalized AS username, display_name, bio, created_at
               FROM user_profiles WHERE user_id = $1`,

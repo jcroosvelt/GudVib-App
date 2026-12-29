@@ -99,6 +99,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
               leading: Avatar(contact.name),
               title: PremiumName(
                 contact.name,
+                username: contact.username,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               subtitle: Text('@${contact.username}'),

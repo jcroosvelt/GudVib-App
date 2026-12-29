@@ -1,0 +1,188 @@
+// Premium: what the server says this account and its connections have, and how
+// it is paid. The price and the confirmation come from the server alone.
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/network/api_client.dart';
+import '../../demo/demo_mode.dart';
+import '../auth/auth_controller.dart';
+import '../auth/data/auth_repository.dart';
+import '../auth/data/remote_auth_repository.dart';
+import '../broadcast/broadcasts.dart';
+import '../media/data/media_models.dart';
+
+/// The means of payment, the card first.
+const paymentMethods = ['carte', 'moncash', 'natcash', 'kashpaw'];
+
+class PremiumPlan {
+  const PremiumPlan(this.code, this.months, this.amountHtg);
+
+  final String code;
+  final int months;
+
+  /// In gourdes.
+  final int amountHtg;
+
+  static PremiumPlan? fromJson(Object? json) {
+    if (json case {
+      'code': final String code,
+      'months': final int months,
+      'amountHtg': final int amount,
+    }) {
+      return PremiumPlan(code, months, amount);
+    }
+    return null;
+  }
+}
+
+class PremiumState {
+  const PremiumState({
+    this.available = false,
+    this.plans = const [],
+    this.until,
+    this.pending = false,
+    this.contacts = const {},
+  });
+
+  factory PremiumState.fromJson(Map<String, Object?> json) => PremiumState(
+    available: json['available'] == true,
+    plans: [
+      for (final plan in json['plans'] as List? ?? const [])
+        ?PremiumPlan.fromJson(plan),
+    ],
+    until: DateTime.tryParse('${json['until']}')?.toLocal(),
+    pending: json['pending'] == true,
+    contacts: {...(json['contacts'] as List? ?? const []).whereType<String>()},
+  );
+
+  /// Whether a payment can be started.
+  final bool available;
+  final List<PremiumPlan> plans;
+  final DateTime? until;
+
+  /// A payment was opened and is not confirmed yet.
+  final bool pending;
+
+  /// Usernames of my connections who are Premium.
+  final Set<String> contacts;
+
+  bool get active => until?.isAfter(DateTime.now()) ?? false;
+}
+
+/// A payment opened at the provider.
+typedef PaymentPage = ({String order, Uri url});
+
+abstract interface class PremiumRepository {
+  Future<PremiumState> state();
+
+  Future<PaymentPage> order(String plan, String method);
+
+  /// Asks the server to confirm an order with the provider.
+  Future<PremiumState> check(String order);
+}
+
+class RemotePremiumRepository implements PremiumRepository {
+  RemotePremiumRepository(this._session);
+
+  final RemoteAuthRepository _session;
+
+  ApiClient get _api => _session.client;
+
+  @override
+  Future<PremiumState> state() async => PremiumState.fromJson(
+    await _session.authorised((token) => _api.getJson('premium', token: token)),
+  );
+
+  @override
+  Future<PaymentPage> order(String plan, String method) async {
+    final body = await _session.authorised(
+      (token) => _api.postJson(
+        'premium/orders',
+        token: token,
+        body: {'plan': plan, 'method': method},
+        // The provider may take a while to open its page.
+        timeout: const Duration(seconds: 25),
+      ),
+    );
+    final url = Uri.tryParse('${body['url']}');
+    final id = body['id'];
+    // Money is only ever typed on a protected page.
+    if (url == null || url.scheme != 'https' || id is! String) {
+      throw AuthFailure(AuthFailureReason.server);
+    }
+    return (order: id, url: url);
+  }
+
+  @override
+  Future<PremiumState> check(String order) async => PremiumState.fromJson(
+    await _session.authorised(
+      (token) => _api.postJson(
+        'premium/orders/$order/check',
+        token: token,
+        timeout: const Duration(seconds: 25),
+      ),
+    ),
+  );
+}
+
+/// The demo shows the screen; nothing can be paid in it.
+class DemoPremiumRepository implements PremiumRepository {
+  static const shown = PremiumState(
+    available: true,
+    plans: [PremiumPlan('mois', 1, 500), PremiumPlan('an', 12, 5000)],
+    contacts: {'mariederilus', 'jeanbaptiste'},
+  );
+
+  @override
+  Future<PremiumState> state() async => shown;
+
+  @override
+  Future<PaymentPage> order(String plan, String method) async =>
+      throw AuthFailure(AuthFailureReason.notConfigured);
+
+  @override
+  Future<PremiumState> check(String order) async => shown;
+}
+
+/// Null without a signed-in account on a server.
+final premiumRepositoryProvider = Provider<PremiumRepository?>((ref) {
+  if (ref.watch(demoModeProvider)) return DemoPremiumRepository();
+  final session = ref.watch(authRepositoryProvider);
+  return session is RemoteAuthRepository
+      ? RemotePremiumRepository(session)
+      : null;
+});
+
+/// For screens that only need to know whether to open something.
+var premiumActive = false;
+
+class PremiumController extends AsyncNotifier<PremiumState> {
+  @override
+  Future<PremiumState> build() async {
+    final repository = ref.watch(premiumRepositoryProvider);
+    return _apply(
+      repository == null ? const PremiumState() : await repository.state(),
+    );
+  }
+
+  /// Opens the limits this account has. The server checks them again.
+  PremiumState _apply(PremiumState value) {
+    premiumActive = value.active;
+    maxMediaBytes = value.active ? premiumMediaBytes : freeMediaBytes;
+    maxBroadcast = value.active ? premiumBroadcast : freeBroadcast;
+    return value;
+  }
+
+  Future<PremiumState> check(String order) async {
+    final value = _apply(
+      await ref.read(premiumRepositoryProvider)!.check(order),
+    );
+    state = AsyncData(value);
+    return value;
+  }
+}
+
+final premiumProvider = AsyncNotifierProvider<PremiumController, PremiumState>(
+  PremiumController.new,
+  retry: (_, _) => null,
+);
