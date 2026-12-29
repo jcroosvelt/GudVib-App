@@ -12,6 +12,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import type { AccessClaims } from '../auth/token.service.js';
 import { MEDIA_ROOMS, type MediaRooms } from '../meetings/media-rooms.js';
 import type { CallAccess, CallList, CallSummary, StartCallBody } from './dto.js';
+import { PushService } from '../push/push.service.js';
 import { CONNECTED } from '../profile/connections.js';
 
 const TOKEN_TTL = '10m';
@@ -27,6 +28,7 @@ export class CallsService {
     @Inject(PG_POOL) private readonly pool: pg.Pool,
     @Inject(ENV) private readonly env: Env,
     @Inject(MEDIA_ROOMS) private readonly rooms: MediaRooms,
+    @Inject(PushService) private readonly push: PushService,
   ) {}
 
   private server() {
@@ -82,6 +84,12 @@ export class CallsService {
        RETURNING call_id AS id`,
       [body.chatId, auth.userId, auth.deviceId, rows[0].peer, body.media],
     );
+    this.push.later({
+      kind: 'call',
+      chatId: body.chatId,
+      from: auth.userId,
+      users: [rows[0].peer],
+    });
     return this.access(auth, created.rows[0]!.id);
   }
 
@@ -125,18 +133,33 @@ export class CallsService {
   /** Hangs up, from a device that is in the call. */
   async end(auth: AccessClaims, id: string): Promise<void> {
     this.server();
-    const { rowCount } = await this.pool.query(
+    const { rowCount, rows } = await this.pool.query<{ state: string; chatId: string }>(
       `UPDATE call_sessions c
           SET state = CASE WHEN c.state = 'ongoing' THEN 'ended' ELSE 'missed' END,
               ended_at = now()
         WHERE c.id = $1 AND c.state IN ('ringing', 'ongoing')
           AND EXISTS (SELECT 1 FROM call_participants p
                        WHERE p.call_id = c.id AND p.user_id = $2 AND p.device_id = $3
-                         AND p.state = 'joined')`,
+                         AND p.state = 'joined')
+      RETURNING c.state, c.chat_id AS "chatId"`,
       [id, auth.userId, auth.deviceId],
     );
     if (rowCount) await this.rooms.close(id);
     else await this.get(auth.userId, id);
+    // Given up before an answer: the ringing notification becomes a missed call.
+    const call = rows[0];
+    if (call?.state === 'missed') {
+      const { rows: others } = await this.pool.query<{ id: string }>(
+        `SELECT user_id AS id FROM call_participants WHERE call_id = $1 AND role = 'callee'`,
+        [id],
+      );
+      this.push.later({
+        kind: 'missed',
+        chatId: call.chatId,
+        from: auth.userId,
+        users: others.map((other) => other.id),
+      });
+    }
   }
 
   private async summaries(userId: string, id: string | null): Promise<CallSummary[]> {

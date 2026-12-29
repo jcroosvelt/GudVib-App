@@ -182,6 +182,15 @@ export class SendBody {
   @IsBase64()
   @MaxLength(MAX_MESSAGE)
   ciphertext: string;
+
+  /**
+   * A message to be read, so the others may be told of it. Left out for what is
+   * only housekeeping: receipts, reactions, corrections.
+   */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  notify?: boolean;
 }
 
 export class Epoch {

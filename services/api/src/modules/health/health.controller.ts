@@ -6,6 +6,7 @@ import { ENV, type Env } from '../../config/env.js';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { MEDIA_STORE, R2Store, type MediaStore } from '../media/media-store.js';
 import { checkLiveKit } from '../meetings/media-rooms.js';
+import { PUSH_GATEWAY, type PushGateway } from '../push/push-gateway.js';
 
 @ApiTags('health')
 @SkipThrottle()
@@ -13,11 +14,13 @@ import { checkLiveKit } from '../meetings/media-rooms.js';
 export class HealthController {
   private media_?: { at: number; answer: Promise<string> };
   private calls_?: { at: number; answer: Promise<string> };
+  private push_?: { at: number; answer: Promise<string> };
 
   constructor(
     @Inject(PG_POOL) private readonly pool: pg.Pool,
     @Inject(ENV) private readonly env: Env,
     @Inject(MEDIA_STORE) private readonly store: MediaStore | null,
+    @Inject(PUSH_GATEWAY) private readonly gateway: PushGateway | null,
   ) {}
 
   /** Whether files can be stored; if not, which setting to look at. No value is shown. */
@@ -44,6 +47,18 @@ export class HealthController {
       this.calls_ = { at: Date.now(), answer: checkLiveKit(this.env) };
     }
     return { calls: await this.calls_.answer };
+  }
+
+  /** Whether notifications can be sent; if not, what to look at. */
+  @Get('push')
+  @ApiOkResponse()
+  async push() {
+    const gateway = this.gateway;
+    if (!gateway) return { push: this.env.PUSH_PROBLEM ?? 'off' };
+    if (!this.push_ || Date.now() - this.push_.at > 30_000) {
+      this.push_ = { at: Date.now(), answer: gateway.check() };
+    }
+    return { push: await this.push_.answer };
   }
 
   /** The process is up. Does not touch the database. */

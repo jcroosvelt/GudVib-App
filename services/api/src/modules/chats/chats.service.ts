@@ -12,6 +12,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import { KeysService } from '../keys/keys.service.js';
 import { CONNECTED } from '../profile/connections.js';
 import { Arrivals } from './arrivals.js';
+import { PushService } from '../push/push.service.js';
 import type {
   Chat,
   GroupSettings,
@@ -66,6 +67,7 @@ export class ChatsService {
     @Inject(PG_POOL) private readonly pool: pg.Pool,
     @Inject(KeysService) private readonly keys: KeysService,
     @Inject(Arrivals) private readonly arrivals: Arrivals,
+    @Inject(PushService) private readonly push: PushService,
   ) {}
 
   async openDirect(userId: string, username: string): Promise<Chat> {
@@ -229,6 +231,9 @@ export class ChatsService {
       return devices;
     });
     await this.arrivals.wake(recipients);
+    if (body.notify) {
+      this.push.later({ kind: 'message', chatId, from: userId, devices: recipients });
+    }
   }
 
   /** Answers as soon as there is news for the device, or after `seconds`. */

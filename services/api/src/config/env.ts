@@ -79,6 +79,8 @@ const settings = z.object({
     .string()
     .optional()
     .transform((value) => value || 'gudvib-media'),
+  /** The service account key file of Firebase, whole: notifications, or none. */
+  FIREBASE_SERVICE_ACCOUNT: z.string().optional(),
   /**
    * Communication modules switched on, comma separated. Absent: all of them as
    * soon as the LiveKit values are there and well formed.
@@ -133,8 +135,41 @@ function liveKitProblem(url?: string, key?: string, secret?: string): string | n
   return wrong.length ? wrong.join(', ') : null;
 }
 
+/**
+ * Reads the service account key, pasted as it is or in base64. The problem names
+ * what to do, never a value.
+ */
+function firebaseAccount(raw: string | undefined) {
+  if (!raw) return { account: undefined, problem: null };
+  const wrong = (problem: string) => ({
+    account: undefined,
+    problem: `FIREBASE_SERVICE_ACCOUNT ${problem}`,
+  });
+  const text = raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
+  let file: Record<string, unknown>;
+  try {
+    file = JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    return wrong('is not the whole JSON file');
+  }
+  if (file.project_info) {
+    return wrong('is google-services.json, the file of the app, not the service account key');
+  }
+  const { project_id: projectId, client_email: clientEmail, private_key: privateKey } = file;
+  if (
+    typeof projectId !== 'string' ||
+    typeof clientEmail !== 'string' ||
+    typeof privateKey !== 'string' ||
+    !privateKey.includes('PRIVATE KEY')
+  ) {
+    return wrong('has no project_id, client_email or private_key');
+  }
+  return { account: { projectId, clientEmail, privateKey }, problem: null };
+}
+
 const schema = settings
-  .transform(({ VERCEL, SHARED_STATE, ...env }) => {
+  .transform(({ VERCEL, SHARED_STATE, FIREBASE_SERVICE_ACCOUNT, ...env }) => {
+    const firebase = firebaseAccount(FIREBASE_SERVICE_ACCOUNT);
     const shared = SHARED_STATE ? SHARED_STATE === 'true' : VERCEL === '1';
     // The address of the storage may be pasted instead of the account number.
     const account = env.R2_ACCOUNT_ID?.replace(
@@ -157,6 +192,9 @@ const schema = settings
       LIVEKIT_URL: talk ? undefined : url,
       COMMUNICATION_MODULES:
         env.COMMUNICATION_MODULES ?? (talk ? [] : (['meetings', 'calls'] as const).slice()),
+      FIREBASE: firebase.account,
+      /** Why notifications stay off although a key was entered. */
+      PUSH_PROBLEM: firebase.problem,
       /** Why calls stay off although LiveKit values were entered. */
       LIVEKIT_PROBLEM: talking ? talk : null,
       R2_ACCOUNT_ID: account,

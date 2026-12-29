@@ -42,6 +42,9 @@ import { ChatsService } from './modules/chats/chats.service.js';
 import { MediaContentController, MediaController } from './modules/media/media.controller.js';
 import { MediaService } from './modules/media/media.service.js';
 import { MEDIA_STORE, mediaStore } from './modules/media/media-store.js';
+import { FcmGateway, PUSH_GATEWAY } from './modules/push/push-gateway.js';
+import { PushController } from './modules/push/push.controller.js';
+import { PushService } from './modules/push/push.service.js';
 import { liveKitRooms, MEDIA_ROOMS } from './modules/meetings/media-rooms.js';
 import { MeetingsController } from './modules/meetings/meetings.controller.js';
 import { MeetingsService } from './modules/meetings/meetings.service.js';
@@ -74,9 +77,16 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     MediaContentController,
     MediaController,
     MaintenanceController,
+    PushController,
   ],
   providers: [
     AccountDataService,
+    {
+      provide: PUSH_GATEWAY,
+      inject: [ENV],
+      useFactory: (env: Env) => (env.FIREBASE ? new FcmGateway(env.FIREBASE) : null),
+    },
+    PushService,
     // Counted in memory for one server, in the database for several. See ADR 0004.
     {
       provide: RateLimitStore,

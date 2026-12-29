@@ -97,3 +97,28 @@ describe('the LiveKit values', () => {
     expect(loadEnv(base).COMMUNICATION_MODULES).toEqual([]);
   });
 });
+
+describe('the Firebase key', () => {
+  const base = { DATABASE_URL: 'postgres://u:p@localhost:5432/db' };
+  const file = JSON.stringify({
+    project_id: 'demo',
+    client_email: 'push@demo.iam.gserviceaccount.com',
+    private_key: '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----\n',
+  });
+
+  it('is read whole, quoted or in base64', () => {
+    for (const value of [file, ` '${file}' `, Buffer.from(file).toString('base64')]) {
+      const env = loadEnv({ ...base, FIREBASE_SERVICE_ACCOUNT: value });
+      expect(env.FIREBASE?.projectId).toBe('demo');
+      expect(env.PUSH_PROBLEM).toBeNull();
+    }
+  });
+
+  it('says what was pasted by mistake, and keeps the server up', () => {
+    const app = loadEnv({ ...base, FIREBASE_SERVICE_ACCOUNT: '{"project_info":{}}' });
+    expect(app.FIREBASE).toBeUndefined();
+    expect(app.PUSH_PROBLEM).toContain('google-services.json');
+    const cut = loadEnv({ ...base, FIREBASE_SERVICE_ACCOUNT: file.slice(0, 40) });
+    expect(cut.PUSH_PROBLEM).toBe('FIREBASE_SERVICE_ACCOUNT is not the whole JSON file');
+  });
+});

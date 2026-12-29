@@ -111,6 +111,7 @@ describe('Every route against strangers and junk (real PostgreSQL)', () => {
     // Says which setting is wrong, never a value.
     'get /v1/health/media',
     'get /v1/health/calls',
+    'get /v1/health/push',
     'get /v1/meta/compatibility',
     'post /v1/auth/google',
     'post /v1/auth/refresh',
