@@ -262,7 +262,12 @@ class RemoteAuthRepository implements AuthRepository {
     if (token == null) return null;
     try {
       return await _keep(
-        await client.postJson('auth/refresh', body: {'refreshToken': token}),
+        await client.postJson(
+          'auth/refresh',
+          body: {'refreshToken': token},
+          // A slow answer given up on is an answer lost.
+          timeout: const Duration(seconds: 30),
+        ),
       );
     } on ApiUnreachable {
       throw AuthFailure(AuthFailureReason.offline);

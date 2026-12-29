@@ -147,3 +147,5 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Messages écrits sans réseau mis en file d'envoi, puis envoyés dans l'ordre au retour de la connexion, tant que l'application est ouverte
 - [x] Envoi et réception quand l'application est complètement fermée (Android ; pas après « Forcer l'arrêt »)
 - [x] Une même fonction à un seul endroit : doublons retirés des réglages, du profil, de la sécurité, des appareils, de l'aide et des statuts
+- [ ] L'application ne déconnecte plus quand la connexion est mauvaise (codé et testé ; attend la mise en ligne du serveur)
+- [ ] Icône de notification : la bulle et la vague du logo, en une seule couleur (dans le prochain APK)

@@ -70,7 +70,12 @@ export class AuthService {
     }
   }
 
-  /** Rotates the refresh token. Replaying an old one ends the whole session. */
+  /**
+   * Rotates the refresh token. On a bad network the answer is often lost and the
+   * phone comes back with the token it still has: that is accepted as long as
+   * nothing newer of this sign-in was used. After that, an old token means two
+   * holders, and the whole sign-in ends.
+   */
   async refresh(refreshToken: string): Promise<SessionResponse> {
     this.tokens.assertConfigured();
     const result = await this.transaction(async (db) => {
@@ -80,13 +85,21 @@ export class AuthService {
           family_id: string;
           device_id: string;
           rotated: boolean;
+          replaced: boolean;
+          followed: boolean;
           dead: boolean;
         }
       >(
         `SELECT u.id, u.status, u.security_version, s.id AS session_id, s.family_id,
                 s.device_id, s.rotated_at IS NOT NULL AS rotated,
-                (s.revoked_at IS NOT NULL OR s.expires_at <= now()
-                 OR d.status = 'revoked') AS dead
+                s.revoked_at IS NOT NULL AS replaced,
+                EXISTS (SELECT 1 FROM device_sessions n
+                         WHERE n.family_id = s.family_id AND n.created_at > s.created_at
+                           AND n.rotated_at IS NOT NULL) AS followed,
+                (s.expires_at <= now() OR d.status = 'revoked'
+                 OR NOT EXISTS (SELECT 1 FROM device_sessions o
+                                 WHERE o.family_id = s.family_id
+                                   AND o.revoked_at IS NULL)) AS dead
            FROM device_sessions s
            JOIN users u ON u.id = s.user_id
            JOIN user_devices d ON d.id = s.device_id
@@ -96,7 +109,9 @@ export class AuthService {
       );
       const row = rows[0];
       if (!row || row.dead || row.status !== 'active') return null;
-      if (row.rotated) {
+      // Set aside when another token of the same sign-in was used, or older
+      // than one that was: someone else holds the newer one.
+      if (row.replaced || (row.rotated && row.followed)) {
         // Committed before the caller is rejected.
         await this.revoke(db, row.family_id);
         await db.query(
@@ -105,9 +120,17 @@ export class AuthService {
         );
         return null;
       }
-      await db.query('UPDATE device_sessions SET rotated_at = now() WHERE id = $1', [
-        row.session_id,
-      ]);
+      if (!row.rotated) {
+        await db.query('UPDATE device_sessions SET rotated_at = now() WHERE id = $1', [
+          row.session_id,
+        ]);
+        // The answers that were lost: their tokens are no longer good.
+        await db.query(
+          `UPDATE device_sessions SET revoked_at = now()
+            WHERE family_id = $1 AND rotated_at IS NULL AND revoked_at IS NULL`,
+          [row.family_id],
+        );
+      }
       await this.pins.cancelReset(row.id, db);
       return this.openSession(db, row, row.device_id, row.family_id);
     });

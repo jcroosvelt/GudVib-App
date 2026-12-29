@@ -141,18 +141,50 @@ describe('Sign-in and username (real PostgreSQL, locally signed Google tokens)',
     expect(me.body.profile.username).toBe(username);
   });
 
-  it('rotates refresh tokens and ends the session when one is replayed', async () => {
+  const refresh = (refreshToken: string) => http().post('/v1/auth/refresh').send({ refreshToken });
+
+  const closed = async (accessToken: string) =>
+    http()
+      .get('/v1/me')
+      .set(...bearer(accessToken))
+      .expect(401);
+
+  it('rotates refresh tokens and ends the session when a used one comes back', async () => {
     const session = await signIn();
-    const refresh = (refreshToken: string) =>
-      http().post('/v1/auth/refresh').send({ refreshToken });
     const next = await refresh(session.refreshToken).expect(200);
     expect(next.body.refreshToken).not.toBe(session.refreshToken);
+    const third = await refresh(next.body.refreshToken).expect(200);
     await refresh(session.refreshToken).expect(401);
-    await refresh(next.body.refreshToken).expect(401);
-    await http()
-      .get('/v1/me')
-      .set(...bearer(next.body.accessToken))
-      .expect(401);
+    await refresh(third.body.refreshToken).expect(401);
+    await closed(third.body.accessToken);
+  });
+
+  it('keeps the session when an answer was lost on a bad network', async () => {
+    const session = await signIn();
+    // Two answers never reach the phone: it comes back with what it has.
+    await refresh(session.refreshToken).expect(200);
+    await refresh(session.refreshToken).expect(200);
+    const received = await refresh(session.refreshToken).expect(200);
+    const next = await refresh(received.body.refreshToken).expect(200);
+    await refresh(next.body.refreshToken).expect(200);
+  });
+
+  it('keeps the session when two renewals cross', async () => {
+    const session = await signIn();
+    const both = await Promise.all([refresh(session.refreshToken), refresh(session.refreshToken)]);
+    expect(both.map((r) => r.status)).toEqual([200, 200]);
+    await refresh(both[1]!.body.refreshToken).expect(200);
+  });
+
+  it('ends the session when two holders go on with the same token', async () => {
+    const session = await signIn();
+    const phone = await refresh(session.refreshToken).expect(200);
+    // Someone else presents the old token before the phone uses the new one.
+    const other = await refresh(session.refreshToken).expect(200);
+    const moved = await refresh(phone.body.refreshToken).expect(200);
+    await refresh(other.body.refreshToken).expect(401);
+    await refresh(moved.body.refreshToken).expect(401);
+    await closed(moved.body.accessToken);
   });
 
   it('refuses a session past its end date', async () => {
