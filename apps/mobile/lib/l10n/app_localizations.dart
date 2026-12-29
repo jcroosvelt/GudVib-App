@@ -5048,6 +5048,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autre émoji'**
   String get emojiMore;
+
+  /// No description provided for @livePremium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuls les abonnés GudVib Premium peuvent lancer un direct. Tout le monde peut les regarder.'**
+  String get livePremium;
 }
 
 class _AppLocalizationsDelegate

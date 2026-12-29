@@ -205,6 +205,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       _leave(switch (error) {
         AuthFailure(reason: AuthFailureReason.notConfigured) => l10n.liveOff,
         AuthFailure(reason: AuthFailureReason.offline) => l10n.serverOffline,
+        // The subscription ended meanwhile.
+        AuthFailure(status: 403) when _hosting => l10n.livePremium,
         // Over, or no longer open to me.
         AuthFailure(status: 404) => l10n.liveEnded,
         LiveKitE2EEException() => l10n.liveUnreadable,

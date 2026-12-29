@@ -1,4 +1,10 @@
-import { Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { AccessToken } from 'livekit-server-sdk';
 import type pg from 'pg';
 import { ENV, type Env } from '../../config/env.js';
@@ -9,6 +15,7 @@ import { CONNECTED } from '../profile/connections.js';
 import { PushService } from '../push/push.service.js';
 import type { LiveAccess, LiveList, LiveSummary } from './dto.js';
 import { platformSettings } from '../admin/platform.js';
+import { isPremium } from '../premium/premium.sql.js';
 
 const TOKEN_TTL = '10m';
 /** A broadcasting device silent for this long is gone. */
@@ -64,11 +71,15 @@ export class LivesService {
     return { id, url: server.url, token: await token.toJwt() };
   }
 
-  /** One broadcast per account: a new one ends the previous. */
+  /** One broadcast per account: a new one ends the previous. Going on air is
+   * for subscribers; watching and being invited up are for everyone. */
   async start(auth: AccessClaims, video: boolean): Promise<LiveAccess> {
     this.server();
     if (!(await platformSettings(this.pool)).livesEnabled) {
       throw new ServiceUnavailableException({ reason: 'lives_off' });
+    }
+    if (!(await isPremium(this.pool, auth.userId))) {
+      throw new ForbiddenException({ reason: 'premium_required' });
     }
     const previous = await this.pool.query<{ id: string }>(
       'DELETE FROM lives WHERE host_id = $1 RETURNING id',

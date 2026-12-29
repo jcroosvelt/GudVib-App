@@ -62,6 +62,7 @@ En attente du propriétaire :
 - [ ] Photos, vidéos et fichiers en ligne (R2 branché le 29/12 ; à essayer sur un téléphone)
 - [ ] Appels à deux et réunions (LiveKit branché le 29/12 ; à essayer sur un téléphone)
 - [ ] Directs audio et vidéo, avec demande pour rejoindre (codés, essayés sur le Web ; à essayer sur un téléphone, avec une nouvelle APK)
+- [x] Lancer un direct est réservé aux abonnés Premium (les regarder et monter sur scène reste libre)
 - [ ] Paiement Premium (Google Play)
 - [ ] Sauvegarde Google Drive / iCloud (autorisations Google, application iOS)
 - [ ] Essais sur de vrais téléphones, testeurs, revue de sécurité indépendante
@@ -133,7 +134,7 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Menu des discussions, groupes et canaux : étroit et compact
 - [x] Galerie intégrée : mode album (à essayer sur le téléphone)
 - [x] Fond blanc par défaut pour les nouvelles discussions
-- [ ] Destinataire déconnecté : le message part quand même, tout de suite (codé et testé ; attend la mise en ligne du serveur)
+- [x] Destinataire déconnecté : le message part quand même, tout de suite (en ligne ; à essayer sur le téléphone)
 - [x] Envoi d'une photo prise avec l'appareil photo (à essayer sur le téléphone)
 - [x] Bulle des publications à la taille du texte
 - [x] Aucune réponse ni réaction sur les comptes officiels

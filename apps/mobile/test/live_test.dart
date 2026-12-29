@@ -1,14 +1,17 @@
 // Live broadcasts: the key between devices, and the screens.
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/core/crypto/crypto_engine.dart';
 import 'package:gudvib/core/network/api_client.dart';
 import 'package:gudvib/core/storage/blob_store.dart';
+import 'package:gudvib/demo/demo_mode.dart';
 import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
 import 'package:gudvib/features/calls/data/calls_repository.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
 import 'package:gudvib/features/keys/device_keys.dart';
+import 'package:gudvib/features/lives/presentation/live_section.dart';
 import 'package:gudvib/features/lives/presentation/live_stage.dart';
 import 'package:gudvib/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +23,32 @@ import 'support/pump.dart';
 const _library = '../../packages/crypto/target/release/libgudvib_crypto.so';
 
 void main() {
+  testWidgets('going on air is offered to subscribers only', (tester) async {
+    bool? may;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [demoModeProvider.overrideWithValue(true)],
+        child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Consumer(
+            builder: (context, ref, _) => TextButton(
+              onPressed: () async => may = await mayGoLive(context, ref),
+              child: const Text('direct'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('direct'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Seuls les abonnés'), findsOneWidget);
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(may, isFalse);
+  });
+
   group('between devices', () {
     late CryptoEngine engine;
 

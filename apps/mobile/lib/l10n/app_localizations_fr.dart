@@ -2770,4 +2770,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get emojiMore => 'Autre émoji';
+
+  @override
+  String get livePremium =>
+      'Seuls les abonnés GudVib Premium peuvent lancer un direct. Tout le monde peut les regarder.';
 }

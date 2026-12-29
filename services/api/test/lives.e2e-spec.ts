@@ -170,10 +170,26 @@ describe('Live broadcasts (real PostgreSQL)', () => {
       'SELECT user_id FROM user_profiles WHERE username_normalized = $1',
       [session.username],
     );
+    await subscribe(rows[0]!.user_id);
     return { ...session, userId: rows[0]!.user_id };
   }
 
+  const subscribe = (userId: string, until = '1 day') =>
+    db.query('UPDATE users SET premium_until = now() + $2::interval WHERE id = $1', [
+      userId,
+      until,
+    ]);
+
   const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
+
+  it('lets only subscribers go on air', async () => {
+    const gil = await person('gil');
+    await subscribe(gil.userId, '-1 day');
+    const refused = await call(gil.accessToken).post('/v1/lives').send({ video: true }).expect(403);
+    expect(JSON.stringify(refused.body)).toContain('premium_required');
+    await subscribe(gil.userId);
+    await start(gil);
+  });
 
   it('lets in only the connections that were told, without the right to broadcast', async () => {
     const ana = await person('ana');

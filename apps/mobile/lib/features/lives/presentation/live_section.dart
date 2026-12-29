@@ -1,8 +1,11 @@
 // The "live now" part of the status tab.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../premium/premium.dart';
 import '../../account/avatars.dart';
 import '../../chats/chats_controller.dart';
 import '../data/lives_repository.dart';
@@ -137,6 +140,40 @@ class LiveStrip extends StatelessWidget {
   }
 }
 
+/// Going on air is for subscribers; watching is for everyone. Says so to
+/// those without a subscription, and offers it.
+Future<bool> mayGoLive(BuildContext context, WidgetRef ref) async {
+  try {
+    // Asked again: a subscription may have just begun or ended.
+    if ((await ref.refresh(premiumProvider.future)).active) return true;
+  } on Exception {
+    // Not known here: the server decides.
+    return true;
+  }
+  if (!context.mounted) return false;
+  final l10n = AppLocalizations.of(context);
+  final see = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      icon: const Icon(Icons.workspace_premium),
+      title: const Text('GudVib Premium'),
+      content: Text(l10n.livePremium),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.subscription),
+        ),
+      ],
+    ),
+  );
+  if (see == true && context.mounted) context.push(Routes.subscription);
+  return false;
+}
+
 class LiveSection extends ConsumerWidget {
   const LiveSection({super.key});
 
@@ -145,18 +182,23 @@ class LiveSection extends ConsumerWidget {
     final chats = ref.watch(chatsProvider);
     final onAir = ref.watch(liveNowProvider).value ?? const [];
     return LiveStrip(
-      onStart: () => Navigator.of(context, rootNavigator: true).push(
-        MaterialPageRoute<void>(
-          builder: (_) => LiveSetupScreen(
-            audience: ref.read(chatsProvider.notifier).statusTargets().length,
-            onStart: (setup, video, title) {
-              final chatIds = ref.read(chatsProvider.notifier).statusTargets();
-              Navigator.of(setup).pop();
-              hostLive(context, video: video, title: title, chatIds: chatIds);
-            },
+      onStart: () async {
+        if (!await mayGoLive(context, ref) || !context.mounted) return;
+        await Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute<void>(
+            builder: (_) => LiveSetupScreen(
+              audience: ref.read(chatsProvider.notifier).statusTargets().length,
+              onStart: (setup, video, title) {
+                final chatIds = ref
+                    .read(chatsProvider.notifier)
+                    .statusTargets();
+                Navigator.of(setup).pop();
+                hostLive(context, video: video, title: title, chatIds: chatIds);
+              },
+            ),
           ),
-        ),
-      ),
+        );
+      },
       cards: [
         for (final (:invite, startedAt: _) in onAir)
           if (chats.byId(invite.chatId) case final chat?)

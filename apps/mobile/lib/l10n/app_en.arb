@@ -964,5 +964,6 @@
   "emojiObjects": "Objects",
   "emojiSymbols": "Symbols",
   "emojiFlags": "Flags",
-  "emojiMore": "Another emoji"
+  "emojiMore": "Another emoji",
+  "livePremium": "Only GudVib Premium subscribers can go live. Everyone can watch."
 }
