@@ -226,6 +226,8 @@ class AppearanceSection extends ConsumerWidget {
     return SectionPage(
       title: l10n.appearance,
       children: [
+        SectionTitle(l10n.wallpaperTitle),
+        const WallpaperPicker(),
         SectionTitle(l10n.chatTheme),
         dots(
           [for (final color in chatThemes) color ?? primary],
@@ -320,8 +322,8 @@ class AppearanceSection extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 26),
           child: Wrap(
-            spacing: 12,
-            runSpacing: 12,
+            spacing: 18,
+            runSpacing: 20,
             children: [
               for (var index = 0; index < bubbleStyles; index++)
                 Semantics(
@@ -332,7 +334,7 @@ class AppearanceSection extends ConsumerWidget {
                     onTap: () => set(prefs.copyWith(bubbleStyle: index)),
                     child: Container(
                       width: 92,
-                      height: 44,
+                      height: 46,
                       alignment: Alignment.center,
                       decoration: bubbleDecoration(
                         index,
@@ -352,8 +354,6 @@ class AppearanceSection extends ConsumerWidget {
             ],
           ),
         ),
-        SectionTitle(l10n.wallpaperTitle),
-        const WallpaperPicker(),
         SectionTitle(l10n.nightMode),
         RadioGroup<ThemeMode>(
           groupValue: prefs.themeMode,

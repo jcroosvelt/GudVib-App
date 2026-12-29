@@ -54,7 +54,7 @@ class WallpaperPicker extends ConsumerWidget {
         : prefs.chatWallpapers[chat] ?? '';
     final photo = ref.watch(wallpaperPhotoProvider(chat)).value;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
+    final tiles = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
       child: Row(
         spacing: 8,
@@ -112,6 +112,39 @@ class WallpaperPicker extends ConsumerWidget {
             ),
         ],
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        tiles,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Wrap(
+            children: [
+              for (final (index, (day, night)) in wallpaperColors.indexed)
+                IconButton(
+                  tooltip: '${l10n.color} ${index + 1}',
+                  isSelected: chosen == 'c$index',
+                  onPressed: () => _choose(context, ref, 'c$index'),
+                  icon: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: dark ? night : day,
+                      border: Border.all(
+                        width: chosen == 'c$index' ? 3 : 1,
+                        color: chosen == 'c$index'
+                            ? scheme.primary
+                            : scheme.outlineVariant,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
