@@ -801,126 +801,165 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     }
   }
 
+  /// A publication, no larger than what it says: its words, then one small
+  /// line with the date, how many saw it, and what can be done with it.
   Widget _post(ChannelPost post) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final channel = _channel!;
-    final small = TextStyle(fontSize: 12, color: scheme.onSurfaceVariant);
-    final time = MaterialLocalizations.of(context);
+    final small = TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant);
     final style = ref.watch(preferencesProvider).bubbleStyle;
     final mine = channel.group && post.mine;
+    // Nobody answers an official account.
+    final reacts =
+        channel.reactionsEnabled && channel.official == null && !post.scheduled;
+    final comments = post.commentsEnabled && !post.scheduled;
+    final choices = _choices(post);
+    // Who wrote it, where the name of the page does not already say it.
+    final author = channel.group
+        ? (post.mine ? null : post.author ?? l10n.channelFollower)
+        : post.author;
+    final wide = post.media != null || post.preview != null;
+    final width = MediaQuery.sizeOf(context).width * 0.8;
+
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (author != null)
+          Text(
+            author,
+            style: TextStyle(
+              color: scheme.primary,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        if (post.media case final media?)
+          PostFile(
+            media,
+            () => _repository.mediaBytes(media),
+            keep: () => _repository.keepFile(media),
+          ),
+        if (post.text.isNotEmpty) LinkText(post.text),
+        if (post.preview case final preview?) LinkCard(preview),
+        if (reacts && post.reactions.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (final (emoji, count) in post.reactions)
+                  ChoiceChip(
+                    label: Text('$emoji $count', style: small),
+                    selected: post.myReaction == emoji,
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    onSelected: (_) => _react(post, emoji),
+                  ),
+              ],
+            ),
+          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          spacing: 4,
+          children: [
+            if (reacts)
+              PopupMenuButton<String>(
+                tooltip: l10n.channelAddReaction,
+                padding: EdgeInsets.zero,
+                onSelected: (emoji) => _react(post, emoji),
+                itemBuilder: (context) => [
+                  for (final emoji in channelReactions)
+                    PopupMenuItem(value: emoji, child: Text(emoji)),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Icon(
+                    Icons.add_reaction_outlined,
+                    size: 17,
+                    color: small.color,
+                  ),
+                ),
+              ),
+            const SizedBox(width: 2),
+            if (post.pinned) Icon(Icons.push_pin, size: 13, color: small.color),
+            // How many saw an official word is for its authors.
+            if (!channel.group &&
+                (channel.official == null || channel.runs)) ...[
+              Icon(Icons.visibility_outlined, size: 13, color: small.color),
+              Text('${post.views}', style: small),
+            ],
+            Text(_when(post), style: small),
+            if (choices.isNotEmpty)
+              PopupMenuButton<String>(
+                tooltip: l10n.channelPostMenu,
+                padding: EdgeInsets.zero,
+                constraints: menuWidth,
+                onSelected: (choice) => _act(post, choice),
+                itemBuilder: (context) => choices,
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Icon(Icons.more_vert, size: 16, color: small.color),
+                ),
+              ),
+          ],
+        ),
+        if (comments)
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              alignment: Alignment.centerLeft,
+              padding: EdgeInsets.zero,
+            ),
+            icon: const Icon(Icons.mode_comment_outlined, size: 15),
+            label: Text(l10n.channelCommentCount(post.comments)),
+            onPressed: () async {
+              await _push(context, CommentsScreen(channel, post));
+              if (mounted) await _load();
+            },
+          ),
+      ],
+    );
+
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin: EdgeInsets.fromLTRB(mine ? 40 : 14, 6, mine ? 14 : 40, 6),
-        padding: const EdgeInsets.fromLTRB(14, 4, 4, 6) + bubbleInsets(style),
+        margin: EdgeInsets.fromLTRB(mine ? 40 : 14, 3, mine ? 14 : 40, 3),
+        padding: const EdgeInsets.fromLTRB(12, 7, 8, 4) + bubbleInsets(style),
+        constraints: BoxConstraints(maxWidth: width),
         decoration: bubbleDecoration(
           style,
           mine: mine,
           edge: scheme.outline,
           fill: mine ? scheme.primaryContainer : scheme.surfaceContainerHigh,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              spacing: 6,
-              children: [
-                if (post.pinned) const Icon(Icons.push_pin, size: 14),
-                Expanded(
-                  child: Text(
-                    [
-                      channel.group
-                          ? post.author ?? l10n.channelFollower
-                          : channel.name,
-                      if (channel.official == officialAds) 'Publicité',
-                      time.formatShortDate(post.publishAt),
-                      time.formatTimeOfDay(
-                        TimeOfDay.fromDateTime(post.publishAt),
-                      ),
-                      if (!channel.group) ?post.author,
-                      if (post.edited) l10n.channelEdited,
-                      if (post.scheduled) l10n.channelScheduled,
-                    ].join(' · '),
-                    style: small,
-                  ),
-                ),
-                PopupMenuButton<String>(
-                  tooltip: l10n.channelPostMenu,
-                  icon: const Icon(Icons.more_vert, size: 18),
-                  constraints: menuWidth,
-                  onSelected: (choice) => _act(post, choice),
-                  itemBuilder: (context) => _choices(post),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (post.media case final media?)
-                    PostFile(
-                      media,
-                      () => _repository.mediaBytes(media),
-                      keep: () => _repository.keepFile(media),
-                    ),
-                  if (post.text.isNotEmpty) LinkText(post.text),
-                  if (post.preview case final preview?) LinkCard(preview),
-                ],
-              ),
-            ),
-            if (channel.reactionsEnabled && !post.scheduled)
-              Wrap(
-                spacing: 4,
-                children: [
-                  for (final (emoji, count) in post.reactions)
-                    ChoiceChip(
-                      label: Text('$emoji $count'),
-                      selected: post.myReaction == emoji,
-                      showCheckmark: false,
-                      onSelected: (_) => _react(post, emoji),
-                    ),
-                  PopupMenuButton<String>(
-                    tooltip: l10n.channelAddReaction,
-                    icon: const Icon(Icons.add_reaction_outlined, size: 20),
-                    onSelected: (emoji) => _react(post, emoji),
-                    itemBuilder: (context) => [
-                      for (final emoji in channelReactions)
-                        PopupMenuItem(value: emoji, child: Text(emoji)),
-                    ],
-                  ),
-                ],
-              ),
-            if (!channel.group)
-              Row(
-                spacing: 6,
-                children: [
-                  // How many saw an official word is for its authors.
-                  if (channel.official == null || channel.runs) ...[
-                    Icon(
-                      Icons.visibility_outlined,
-                      size: 14,
-                      color: small.color,
-                    ),
-                    Text('${post.views}', style: small),
-                  ],
-                  const Spacer(),
-                  if (post.commentsEnabled && !post.scheduled)
-                    TextButton.icon(
-                      icon: const Icon(Icons.mode_comment_outlined, size: 16),
-                      label: Text(l10n.channelCommentCount(post.comments)),
-                      onPressed: () async {
-                        await _push(context, CommentsScreen(channel, post));
-                        if (mounted) await _load();
-                      },
-                    ),
-                ],
-              ),
-          ],
-        ),
+        // A file or a link card takes the room; words take only theirs.
+        child: wide ? content : IntrinsicWidth(child: content),
       ),
     );
+  }
+
+  /// The hour today, else the day as well.
+  String _when(ChannelPost post) {
+    final l10n = AppLocalizations.of(context);
+    final dates = MaterialLocalizations.of(context);
+    final at = post.publishAt;
+    final now = DateTime.now();
+    final hour = dates.formatTimeOfDay(TimeOfDay.fromDateTime(at));
+    return [
+      if (post.edited) l10n.channelEdited,
+      if (post.scheduled) l10n.channelScheduled,
+      if (!DateUtils.isSameDay(at, now))
+        at.year == now.year
+            ? dates.formatShortMonthDay(at)
+            : dates.formatShortDate(at),
+      hour,
+    ].join(' · ');
   }
 
   Widget _composer() {

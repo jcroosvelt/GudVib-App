@@ -12,6 +12,27 @@ const _deviceKey = 'gudvib.device';
 const _secretKey = 'gudvib.device_secret';
 const _profileKey = 'gudvib.profile';
 
+/// The registration this phone has for each Google account seen on it, kept
+/// through sign-outs: what was sent meanwhile is encrypted for that one.
+const _knownKey = 'gudvib.devices';
+
+/// Which Google account a token is for. Only read to find this phone's own
+/// records: the server is the one that checks the token.
+String? _subject(String idToken) {
+  final parts = idToken.split('.');
+  if (parts.length != 3) return null;
+  try {
+    final claims = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+    );
+    return claims is Map && claims['sub'] is String
+        ? claims['sub'] as String
+        : null;
+  } on FormatException {
+    return null;
+  }
+}
+
 /// Sign-in against the GudVib API.
 class RemoteAuthRepository implements AuthRepository {
   RemoteAuthRepository({
@@ -126,8 +147,10 @@ class RemoteAuthRepository implements AuthRepository {
         ? _idToken!
         : await google.idToken();
     _idToken = idToken;
-    final deviceId = await store.read(_deviceKey);
-    final secret = await store.read(_secretKey);
+    final subject = _subject(idToken);
+    final mine = (await _known())[subject];
+    final deviceId = mine?['id'] as String? ?? await store.read(_deviceKey);
+    final secret = mine?['secret'] as String? ?? await store.read(_secretKey);
     final body = await _guard(
       () => client.postJson(
         'auth/google',
@@ -142,7 +165,31 @@ class RemoteAuthRepository implements AuthRepository {
       ),
     );
     _idToken = null;
-    return _keep(body);
+    final opened = await _keep(body);
+    if (subject != null) await _noteDevice(subject);
+    return opened;
+  }
+
+  Future<Map<String, Map<String, Object?>>> _known() async {
+    final raw = await store.read(_knownKey);
+    if (raw == null) return {};
+    return {
+      for (final entry in (jsonDecode(raw) as Map<String, Object?>).entries)
+        entry.key: entry.value! as Map<String, Object?>,
+    };
+  }
+
+  Future<void> _noteDevice(String subject) async {
+    final id = await store.read(_deviceKey);
+    final secret = await store.read(_secretKey);
+    if (id == null || secret == null) return;
+    await store.write(
+      _knownKey,
+      jsonEncode({
+        ...await _known(),
+        subject: {'id': id, 'secret': secret},
+      }),
+    );
   }
 
   @override
@@ -185,6 +232,10 @@ class RemoteAuthRepository implements AuthRepository {
 
   /// The next sign-in registers this device as a new one.
   Future<void> forgetDevice() async {
+    final gone = await store.read(_deviceKey);
+    final known = await _known();
+    known.removeWhere((_, device) => device['id'] == gone);
+    await store.write(_knownKey, jsonEncode(known));
     await store.delete(_deviceKey);
     await store.delete(_secretKey);
   }

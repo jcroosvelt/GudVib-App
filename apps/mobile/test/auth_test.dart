@@ -25,6 +25,15 @@ Map<String, Object?> _session(int n, {Object? profile}) => {
   'suggestedName': 'Marie',
 };
 
+/// Google, signed in as whoever [current] names.
+class _Accounts extends FakeGoogle {
+  String current = 'marie';
+
+  @override
+  Future<String> idToken() async =>
+      'h.${base64Url.encode(utf8.encode(jsonEncode({'sub': current})))}.s';
+}
+
 RemoteAuthRepository _repository(
   MemoryStore store,
   Future<http.Response> Function(http.Request) handler,
@@ -36,6 +45,44 @@ RemoteAuthRepository _repository(
 );
 
 void main() {
+  test('an account takes its device up again on a shared phone', () async {
+    final store = MemoryStore();
+    final google = _Accounts();
+    final asked = <Object?>[];
+    final repository = RemoteAuthRepository(
+      api: ApiClient(
+        MockClient((request) async {
+          if (request.url.path != '/v1/auth/google') return _json({});
+          final body = jsonDecode(request.body) as Map<String, Object?>;
+          asked.add(body['deviceId']);
+          final who = google.current;
+          return _json({
+            ..._session(1),
+            'deviceId': 'device-$who',
+            'deviceSecret': 'secret-$who',
+            'hasPin': true,
+          });
+        }),
+        Uri.parse('https://api.example.test'),
+      ),
+      google: google,
+      store: store,
+      platform: 'android',
+    );
+    for (final who in ['marie', 'jean', 'marie']) {
+      google.current = who;
+      await repository.signInWithGoogle();
+      await repository.signOut();
+    }
+    // Marie again: her own registration, not the one Jean just used.
+    expect(asked, [null, 'device-marie', 'device-marie']);
+
+    // Keys lost: that registration is not offered any more.
+    await repository.forgetDevice();
+    await repository.signInWithGoogle();
+    expect(asked.last, isNull);
+  });
+
   test('keeps only the refresh token and device id', () async {
     final store = MemoryStore();
     final repository = _repository(store, (request) async {

@@ -10,7 +10,7 @@ Map<String, Object?> _channel(String kind, String text, int unread) => {
   'official': kind,
   'name': kind == 'ads' ? 'Annonces' : 'Équipe GudVib',
   'verified': true,
-  'reactionsEnabled': true,
+  'reactionsEnabled': false,
   'role': 'admin',
   'subscribers': 1284,
   'unread': unread,

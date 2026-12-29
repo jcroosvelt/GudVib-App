@@ -35,8 +35,9 @@ type Role = 'owner' | 'admin' | 'subscriber' | null;
 /** $1 is the reader. */
 const CHANNEL = `
   SELECT c.id, c.kind, c.handle, c.name, c.description, c.photo, c.verified,
-         c.comments_enabled AS "commentsEnabled",
-         c.reactions_enabled AS "reactionsEnabled",
+         -- Nobody answers an official account.
+         c.comments_enabled AND c.official IS NULL AS "commentsEnabled",
+         c.reactions_enabled AND c.official IS NULL AS "reactionsEnabled",
          c.forwarding_allowed AS "forwardingAllowed",
          (SELECT count(*)::int FROM channel_members s
            WHERE s.channel_id = c.id AND s.role <> 'banned') AS subscribers,

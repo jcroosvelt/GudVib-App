@@ -107,6 +107,11 @@ describe('Official accounts (real PostgreSQL)', () => {
     expect(mine.every((c) => c.role === 'admin')).toBe(true);
     const team = mine.find((c) => c.official === 'team')!.id;
     const ads = mine.find((c) => c.official === 'ads')!.id;
+    expect(mine).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ commentsEnabled: false, reactionsEnabled: false }),
+      ]),
+    );
 
     // A reader cannot write there.
     await reader.post(`/v1/channels/${team}/posts`).send({ text: 'moi aussi' }).expect(403);
