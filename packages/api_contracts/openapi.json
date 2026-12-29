@@ -3024,6 +3024,195 @@
         ]
       }
     },
+    "/v1/lives": {
+      "post": {
+        "operationId": "LivesController_start_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartLiveBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveAccess"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "lives"
+        ]
+      },
+      "get": {
+        "operationId": "LivesController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "lives"
+        ]
+      }
+    },
+    "/v1/lives/{id}/announce": {
+      "post": {
+        "operationId": "LivesController_announce_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnounceLiveBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "lives"
+        ]
+      }
+    },
+    "/v1/lives/{id}/ping": {
+      "post": {
+        "operationId": "LivesController_ping_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "lives"
+        ]
+      }
+    },
+    "/v1/lives/{id}/watch": {
+      "post": {
+        "operationId": "LivesController_watch_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveAccess"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "lives"
+        ]
+      }
+    },
+    "/v1/lives/{id}/end": {
+      "post": {
+        "operationId": "LivesController_end_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "lives"
+        ]
+      }
+    },
     "/v1/media": {
       "post": {
         "operationId": "MediaController_create_v1",
@@ -5018,6 +5207,44 @@
         "required": [
           "items"
         ]
+      },
+      "StartLiveBody": {
+        "type": "object",
+        "properties": {}
+      },
+      "LiveAccess": {
+        "type": "object",
+        "properties": {}
+      },
+      "LiveSummary": {
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "startedAt"
+        ]
+      },
+      "LiveList": {
+        "type": "object",
+        "properties": {
+          "lives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LiveSummary"
+            }
+          }
+        },
+        "required": [
+          "lives"
+        ]
+      },
+      "AnnounceLiveBody": {
+        "type": "object",
+        "properties": {}
       },
       "CreateUploadBody": {
         "type": "object",

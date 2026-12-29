@@ -80,7 +80,7 @@ describe('the LiveKit values', () => {
       LIVEKIT_API_SECRET: `'${secret}'`,
     });
     expect(env.LIVEKIT_URL).toBe('wss://gudvib-abc.livekit.cloud');
-    expect(env.COMMUNICATION_MODULES).toEqual(['meetings', 'calls']);
+    expect(env.COMMUNICATION_MODULES).toEqual(['meetings', 'calls', 'lives']);
     expect(env.LIVEKIT_PROBLEM).toBeNull();
   });
 

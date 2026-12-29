@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-62 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+63 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -100,6 +100,8 @@ erDiagram
   users ||--o{ channel_reports : reporter_id
   attachment_uploads ||--o{ attachment_deliveries : object_key
   user_devices ||--o{ attachment_deliveries : device_id
+  users ||--o{ lives : host_id
+  user_devices ||--o{ lives : device_id
 ```
 
 ## Dictionnaire des données
@@ -850,4 +852,17 @@ erDiagram
 | id | uuid | non | `gen_random_uuid()` |  |
 | object_key | text | non |  | attachment_uploads (CASCADE) |
 | device_id | uuid | non |  | user_devices (CASCADE) |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### lives
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| host_id | uuid | non |  | users (CASCADE) |
+| device_id | uuid | non |  | user_devices (CASCADE) |
+| video | boolean | non |  |  |
+| audience | uuid[] | non | `'{}'::uuid[]` |  |
+| seen_at | timestamp with time zone | non | `now()` |  |
+| expires_at | timestamp with time zone | non | `(now() + '06:00:00'::interval)` |  |
 | created_at | timestamp with time zone | non | `now()` |  |

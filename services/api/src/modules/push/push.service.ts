@@ -5,24 +5,50 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import { PUSH_GATEWAY, type PushGateway } from './push-gateway.js';
 import type { PushBody } from './dto.js';
 
-export type PushKind = 'message' | 'call' | 'missed';
+export type PushKind = 'message' | 'call' | 'missed' | 'live';
 
 const TEXT: Record<string, Record<PushKind, string>> = {
-  fr: { message: 'Nouveau message', call: 'Appel entrant', missed: 'Appel manqué' },
-  en: { message: 'New message', call: 'Incoming call', missed: 'Missed call' },
-  es: { message: 'Mensaje nuevo', call: 'Llamada entrante', missed: 'Llamada perdida' },
-  pt: { message: 'Nova mensagem', call: 'Chamada recebida', missed: 'Chamada perdida' },
+  fr: {
+    message: 'Nouveau message',
+    call: 'Appel entrant',
+    missed: 'Appel manqué',
+    live: 'Un direct a commencé',
+  },
+  en: {
+    message: 'New message',
+    call: 'Incoming call',
+    missed: 'Missed call',
+    live: 'A live has started',
+  },
+  es: {
+    message: 'Mensaje nuevo',
+    call: 'Llamada entrante',
+    missed: 'Llamada perdida',
+    live: 'Ha empezado un directo',
+  },
+  pt: {
+    message: 'Nova mensagem',
+    call: 'Chamada recebida',
+    missed: 'Chamada perdida',
+    live: 'Começou um direto',
+  },
 };
 
 /** As long as a message waits on the server; a call, as long as it rings. */
-const SECONDS: Record<PushKind, number> = { message: 1_209_600, call: 60, missed: 86_400 };
+const SECONDS: Record<PushKind, number> = {
+  message: 1_209_600,
+  call: 60,
+  missed: 86_400,
+  live: 600,
+};
 
 /** Sent at once: a group of thousands goes in several rounds. */
 const AT_ONCE = 50;
 
 export interface Alert {
   kind: PushKind;
-  chatId: string;
+  /** Without one, each person is told of their direct chat with [from]. */
+  chatId?: string;
   /** The account that acted: its own devices are not told. */
   from: string;
   /** Who may be told: these devices, or every device of these accounts. */
@@ -31,6 +57,7 @@ export interface Alert {
 }
 
 interface Target {
+  chat: string;
   id: string;
   token: string;
   language: string;
@@ -74,20 +101,27 @@ export class PushService {
 
   private async notify(alert: Alert) {
     const { rows } = await this.pool.query<Target>(
-      `SELECT t.id, t.token, t.language
+      `SELECT t.id, t.token, t.language, c.id AS chat
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
-         JOIN chats c ON c.id = $1
+         JOIN chats c ON c.id = COALESCE($1::uuid, (
+                SELECT k.id FROM chats k
+                  JOIN chat_members a ON a.chat_id = k.id AND a.user_id = d.user_id
+                                     AND a.left_at IS NULL
+                  JOIN chat_members b ON b.chat_id = k.id AND b.user_id = $2
+                                     AND b.left_at IS NULL
+                 WHERE k.kind = 'direct'
+                 LIMIT 1))
         WHERE (t.device_id = ANY($3::uuid[]) OR d.user_id = ANY($4::uuid[]))
           AND d.user_id <> $2
           AND t.revoked_at IS NULL AND t.expires_at > now()
-          AND NOT ($1::uuid = ANY(t.muted_chats))
+          AND NOT (c.id = ANY(t.muted_chats))
           AND CASE WHEN c.kind = 'direct' THEN t.notify_direct ELSE t.notify_groups END
           AND EXISTS (SELECT 1 FROM device_sessions s
                        WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())`,
-      [alert.chatId, alert.from, alert.devices ?? [], alert.users ?? []],
+      [alert.chatId ?? null, alert.from, alert.devices ?? [], alert.users ?? []],
     );
-    const call = alert.kind !== 'message';
+    const call = alert.kind === 'call' || alert.kind === 'missed';
     const gone: string[] = [];
     for (let i = 0; i < rows.length; i += AT_ONCE) {
       await Promise.all(
@@ -96,8 +130,12 @@ export class PushService {
             token: target.token,
             body: (TEXT[target.language] ?? TEXT.fr!)[alert.kind],
             channel: alert.kind === 'call' ? 'calls' : 'messages',
-            tag: call ? `call-${alert.chatId}` : alert.chatId,
-            data: { kind: alert.kind, chat: alert.chatId },
+            tag: call
+              ? `call-${target.chat}`
+              : alert.kind === 'live'
+                ? `live-${target.chat}`
+                : target.chat,
+            data: { kind: alert.kind, chat: target.chat },
             seconds: SECONDS[alert.kind],
           });
           if (sent === 'gone') gone.push(target.id);

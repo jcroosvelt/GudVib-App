@@ -68,7 +68,7 @@ describe('Every route against strangers and junk (real PostgreSQL)', () => {
       RATE_LIMIT_PER_MINUTE: '100000',
       MEDIA_STORE: 'local',
       MEDIA_DIR: '.media/security-test',
-      COMMUNICATION_MODULES: 'meetings,calls',
+      COMMUNICATION_MODULES: 'meetings,calls,lives',
       LIVEKIT_URL: 'ws://127.0.0.1:1',
       LIVEKIT_API_KEY: 'APItest',
       LIVEKIT_API_SECRET: 'x'.repeat(32),

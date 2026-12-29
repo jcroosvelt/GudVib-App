@@ -94,7 +94,7 @@ const settings = z.object({
         .map((name) => name.trim())
         .filter(Boolean),
     )
-    .pipe(z.array(z.enum(['meetings', 'calls'])).optional()),
+    .pipe(z.array(z.enum(['meetings', 'calls', 'lives'])).optional()),
 });
 
 const KNOWN = settings.shape;
@@ -191,7 +191,8 @@ const schema = settings
       ...env,
       LIVEKIT_URL: talk ? undefined : url,
       COMMUNICATION_MODULES:
-        env.COMMUNICATION_MODULES ?? (talk ? [] : (['meetings', 'calls'] as const).slice()),
+        env.COMMUNICATION_MODULES ??
+        (talk ? [] : (['meetings', 'calls', 'lives'] as const).slice()),
       FIREBASE: firebase.account,
       /** Why notifications stay off although a key was entered. */
       PUSH_PROBLEM: firebase.problem,

@@ -46,7 +46,8 @@ export class HealthController {
     if (!this.calls_ || Date.now() - this.calls_.at > 30_000) {
       this.calls_ = { at: Date.now(), answer: checkLiveKit(this.env) };
     }
-    return { calls: await this.calls_.answer };
+    // What is switched on, so that a setting left behind shows.
+    return { calls: await this.calls_.answer, modules: this.env.COMMUNICATION_MODULES };
   }
 
   /** Whether notifications can be sent; if not, what to look at. */

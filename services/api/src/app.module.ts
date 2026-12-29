@@ -16,6 +16,8 @@ import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
 import { CallsController } from './modules/calls/calls.controller.js';
 import { CallsService } from './modules/calls/calls.service.js';
+import { LivesController } from './modules/lives/lives.controller.js';
+import { LivesService } from './modules/lives/lives.service.js';
 import { AccountDataController } from './modules/account-data/account-data.controller.js';
 import { AccountDataService } from './modules/account-data/account-data.service.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -74,6 +76,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     InvitationsController,
     MeetingsController,
     CallsController,
+    LivesController,
     MediaContentController,
     MediaController,
     MaintenanceController,
@@ -124,6 +127,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     { provide: MEDIA_ROOMS, inject: [ENV], useFactory: liveKitRooms },
     MeetingsService,
     CallsService,
+    LivesService,
     { provide: MEDIA_STORE, inject: [ENV], useFactory: mediaStore },
     MediaService,
     MaintenanceService,
