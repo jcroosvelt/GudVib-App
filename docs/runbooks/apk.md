@@ -28,20 +28,21 @@ pousser que les versions à signer.
 ## Version bêta à télécharger
 Lien fixe : https://github.com/jcroosvelt/GudVib-App/raw/main/apk/beta/GudVib.apk
 
-Chaque nouvelle version **remplace** les deux fichiers ci-dessous, aux mêmes liens.
+Chaque nouvelle version **remplace** les trois fichiers ci-dessous, aux mêmes liens.
 Avant de compiler, augmenter le numéro après `+` dans `apps/mobile/pubspec.yaml`, et
 signer avec la même clé : le téléphone met alors l'application à jour sans la désinstaller.
 Les anciennes versions restent dans l'historique Git.
 
-## Deux fichiers : téléphones, et Intel à part
+## Trois fichiers, un par type de processeur
 
-| Fichier dans `apk/beta/` | Processeurs | Pour |
+| Fichier dans `apk/beta/` | Processeur | Pour |
 |---|---|---|
-| `GudVib.apk` (lien principal) | `arm64-v8a`, `armeabi-v7a` | téléphones, tablettes, Chromebook ARM |
+| `GudVib.apk` (lien principal) | `arm64-v8a` | téléphones et tablettes récents (64 bits), Chromebook ARM |
+| `GudVib-ancien.apk` | `armeabi-v7a` | téléphones anciens ou d'entrée de gamme (32 bits) |
 | `GudVib-intel.apk` | `x86_64` | Chromebook et PC à processeur Intel ou AMD |
 
 La compilation produit un APK avec les trois processeurs. Avant de signer : le compresser
-(`zipalign -z -P 16 4`), puis en faire deux copies en retirant `lib/<processeur>/*`
+(`zipalign -z -P 16 4`), puis en faire trois copies en ne gardant qu'un dossier `lib/<processeur>/` dans chacune
 (`zip -qd`), réaligner sans recompresser (`zipalign -f -P 16 4`) et signer chacune.
 
 Sur ChromeOS, la fenêtre s'ouvre agrandie (manifeste). Un APK ne s'installe pas
