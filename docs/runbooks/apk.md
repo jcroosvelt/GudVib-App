@@ -28,17 +28,24 @@ pousser que les versions à signer.
 ## Version bêta à télécharger
 Lien fixe : https://github.com/jcroosvelt/GudVib-App/raw/main/apk/beta/GudVib.apk
 
-Chaque nouvelle version **remplace** `apk/beta/GudVib.apk` (jamais un second fichier).
+Chaque nouvelle version **remplace** les deux fichiers ci-dessous, aux mêmes liens.
 Avant de compiler, augmenter le numéro après `+` dans `apps/mobile/pubspec.yaml`, et
 signer avec la même clé : le téléphone met alors l'application à jour sans la désinstaller.
 Les anciennes versions restent dans l'historique Git.
 
-## Universel : téléphones et Chromebook
+## Deux fichiers : téléphones, et Intel à part
 
-Un seul APK pour les processeurs `arm64-v8a`, `armeabi-v7a` et `x86_64` (Chromebook et
-PC Intel) : ne pas retirer `x86_64`. Avant de signer, `zipalign -z -P 16 4` recompresse
-et aligne le fichier. Sur ChromeOS, la fenêtre s'ouvre agrandie (manifeste). Un APK ne
-s'installe pas directement sous Windows ou macOS.
+| Fichier dans `apk/beta/` | Processeurs | Pour |
+|---|---|---|
+| `GudVib.apk` (lien principal) | `arm64-v8a`, `armeabi-v7a` | téléphones, tablettes, Chromebook ARM |
+| `GudVib-intel.apk` | `x86_64` | Chromebook et PC à processeur Intel ou AMD |
+
+La compilation produit un APK avec les trois processeurs. Avant de signer : le compresser
+(`zipalign -z -P 16 4`), puis en faire deux copies en retirant `lib/<processeur>/*`
+(`zip -qd`), réaligner sans recompresser (`zipalign -f -P 16 4`) et signer chacune.
+
+Sur ChromeOS, la fenêtre s'ouvre agrandie (manifeste). Un APK ne s'installe pas
+directement sous Windows ou macOS.
 
 ## Si Maven Central répond 429
 Copier `infra/build-env/maven-mirror.init.gradle` dans `~/.gradle/init.d/`.
