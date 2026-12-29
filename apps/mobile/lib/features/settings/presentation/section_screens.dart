@@ -282,6 +282,15 @@ class PrivacySection extends ConsumerWidget {
     return SectionPage(
       title: l10n.privacySecurity,
       children: [
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.linkPreviews),
+          subtitle: Text(l10n.linkPreviewsHint),
+          value: ref.watch(preferencesProvider).linkPreviews,
+          onChanged: (on) => ref
+              .read(preferencesProvider.notifier)
+              .change(ref.read(preferencesProvider).copyWith(linkPreviews: on)),
+        ),
         // Who sees the photo, the bio, the presence; who may add to groups;
         // blocked accounts.
         SettingsRow(

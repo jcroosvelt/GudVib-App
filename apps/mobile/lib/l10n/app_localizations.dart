@@ -3392,6 +3392,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Plus de polices, de dégradés et d’animations'**
   String get premiumStyles;
+
+  /// No description provided for @notSecure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non protégé'**
+  String get notSecure;
+
+  /// No description provided for @pageError.
+  ///
+  /// In fr, this message translates to:
+  /// **'La page ne s’est pas chargée.'**
+  String get pageError;
+
+  /// No description provided for @browserForward.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get browserForward;
+
+  /// No description provided for @browserOutside.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir dans le navigateur'**
+  String get browserOutside;
+
+  /// No description provided for @linkPreviews.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu des liens'**
+  String get linkPreviews;
+
+  /// No description provided for @linkPreviewsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre téléphone lit la page avant l’envoi ; le destinataire ne contacte pas le site.'**
+  String get linkPreviewsHint;
 }
 
 class _AppLocalizationsDelegate

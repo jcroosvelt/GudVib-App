@@ -1808,4 +1808,23 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get premiumStyles => 'Mais fontes, gradientes e animações';
+
+  @override
+  String get notSecure => 'Não protegido';
+
+  @override
+  String get pageError => 'A página não carregou.';
+
+  @override
+  String get browserForward => 'Avançar';
+
+  @override
+  String get browserOutside => 'Abrir no navegador';
+
+  @override
+  String get linkPreviews => 'Prévia de links';
+
+  @override
+  String get linkPreviewsHint =>
+      'Seu telefone lê a página antes de enviar; quem recebe não contata o site.';
 }

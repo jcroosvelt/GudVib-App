@@ -11,6 +11,7 @@ import '../../auth/data/auth_repository.dart';
 import '../../auth/data/remote_auth_repository.dart';
 import '../../auth/data/session_store.dart';
 import '../../backup/data/history_merge.dart';
+import '../../browser/link_preview.dart';
 import '../../calls/data/calls_repository.dart';
 import '../../media/data/media_cipher.dart';
 import '../../media/data/media_models.dart';
@@ -719,6 +720,7 @@ class Messaging {
               text.trim().isNotEmpty:
         message
           ..text = text
+          ..preview = null
           ..edited = true;
       case 'delete' when _wrote(message, sender):
         if (message.voiceSeconds != null) {
@@ -728,6 +730,7 @@ class Messaging {
         message
           ..deleted = true
           ..media = null
+          ..preview = null
           ..text = ''
           ..voiceSeconds = null
           ..myReaction = null
@@ -758,7 +761,11 @@ class Messaging {
     String text, {
     String? replyTo,
     StatusPost? about,
-  }) => _locked(() async => _send(chatId, text, replyTo, null, about: about));
+    LinkPreview? preview,
+  }) => _locked(
+    () async =>
+        _send(chatId, text, replyTo, null, about: about, preview: preview),
+  );
 
   Future<void> sendVoice(String chatId, Voice voice, {String? replyTo}) =>
       _locked(() async => _send(chatId, voice.label, replyTo, voice));
@@ -787,6 +794,7 @@ class Messaging {
     StatusPost? about,
     MediaRef? media,
     Map<String, String>? call,
+    LinkPreview? preview,
   }) async {
     final id = newId();
     final sentAt = DateTime.now();
@@ -820,6 +828,7 @@ class Messaging {
             'replyTo': ?replyTo,
             'status': ?about?.id,
             'media': ?media?.toJson(),
+            'preview': ?preview?.toJson(),
             if (voice != null)
               'voice': {
                 'seconds': voice.seconds,
@@ -860,6 +869,7 @@ class Messaging {
         voiceSeconds: voice?.seconds,
         media: media,
         call: call?['media'],
+        preview: preview,
         expiresAt: timer > 0 ? sentAt.add(Duration(seconds: timer)) : null,
       ),
     );
@@ -1262,6 +1272,7 @@ class Messaging {
           : 'audio',
       voiceSeconds: voiceSeconds,
       media: media,
+      preview: LinkPreview.fromJson(content['preview']),
       sentAt: sentAt,
       mine: sender == _userId,
       from: sender,

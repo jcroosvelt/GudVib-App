@@ -32,6 +32,7 @@ class Preferences {
     this.wallpaper = '',
     this.chatWallpapers = const {},
     this.enterSends = true,
+    this.linkPreviews = true,
     this.reduceMotion = false,
     this.boldText = false,
     this.groupReadReceipts = true,
@@ -60,6 +61,9 @@ class Preferences {
   /// Conversations that chose their own.
   final Map<String, String> chatWallpapers;
   final bool enterSends;
+
+  /// Fetch what a link leads to before sending it.
+  final bool linkPreviews;
   final bool reduceMotion;
   final bool boldText;
 
@@ -95,6 +99,7 @@ class Preferences {
     String? wallpaper,
     Map<String, String>? chatWallpapers,
     bool? enterSends,
+    bool? linkPreviews,
     bool? reduceMotion,
     bool? boldText,
     bool? groupReadReceipts,
@@ -116,6 +121,7 @@ class Preferences {
     wallpaper: wallpaper ?? this.wallpaper,
     chatWallpapers: chatWallpapers ?? this.chatWallpapers,
     enterSends: enterSends ?? this.enterSends,
+    linkPreviews: linkPreviews ?? this.linkPreviews,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     boldText: boldText ?? this.boldText,
     groupReadReceipts: groupReadReceipts ?? this.groupReadReceipts,
@@ -139,6 +145,7 @@ class Preferences {
     'wallpaper': wallpaper,
     'chatWallpapers': chatWallpapers,
     'enterSends': enterSends,
+    'linkPreviews': linkPreviews,
     'reduceMotion': reduceMotion,
     'boldText': boldText,
     'groupReadReceipts': groupReadReceipts,
@@ -164,6 +171,7 @@ class Preferences {
     chatWallpapers:
         (json['chatWallpapers'] as Map?)?.cast<String, String>() ?? const {},
     enterSends: json['enterSends'] != false,
+    linkPreviews: json['linkPreviews'] != false,
     reduceMotion: json['reduceMotion'] == true,
     boldText: json['boldText'] == true,
     groupReadReceipts: json['groupReadReceipts'] != false,

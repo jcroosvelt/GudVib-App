@@ -1799,4 +1799,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumStyles => 'More fonts, gradients and animations';
+
+  @override
+  String get notSecure => 'Not secure';
+
+  @override
+  String get pageError => 'The page did not load.';
+
+  @override
+  String get browserForward => 'Forward';
+
+  @override
+  String get browserOutside => 'Open in browser';
+
+  @override
+  String get linkPreviews => 'Link previews';
+
+  @override
+  String get linkPreviewsHint =>
+      'Your phone reads the page before sending; the recipient does not contact the site.';
 }

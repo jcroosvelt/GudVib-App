@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../demo/demo_data.dart';
+import '../../browser/link_card.dart';
+import '../../browser/link_preview.dart';
+import '../../browser/link_text.dart';
 
 class Bubble extends StatelessWidget {
   const Bubble(
@@ -19,9 +22,13 @@ class Bubble extends StatelessWidget {
     this.seen = false,
     this.edited,
     this.faded = false,
+    this.preview,
     this.reactions = '',
     this.author,
   });
+
+  /// What the first link leads to.
+  final LinkPreview? preview;
 
   /// Who wrote it, in a group.
   final String? author;
@@ -123,7 +130,8 @@ class Bubble extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.end,
               spacing: 8,
               children: [
-                Text(
+                if (preview != null) LinkCard(preview!),
+                LinkText(
                   message.text,
                   style: TextStyle(
                     color: foreground,

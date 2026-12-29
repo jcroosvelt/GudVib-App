@@ -3,6 +3,9 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/browser/link_card.dart';
+import '../../features/browser/link_preview.dart';
+
 import '../../app/theme/app_theme.dart';
 import '../../features/chats/data/chat_models.dart';
 import '../../features/chats/presentation/voice_player.dart';
@@ -82,6 +85,7 @@ class ReelPart {
     this.voice,
     this.voiceLabel = '',
     this.note,
+    this.preview,
     this.downloadable = false,
     this.liked = false,
     this.viewers,
@@ -105,6 +109,9 @@ class ReelPart {
   final MediaRef? media;
   final MediaLoader? loadMedia;
   final String voiceLabel;
+
+  /// What the first link of the text leads to.
+  final LinkPreview? preview;
 
   /// Said under the text, for a status shared again.
   final String? note;
@@ -466,6 +473,11 @@ class _StatusViewerState extends State<_StatusViewer>
                   motion: part.motion,
                 ),
               ),
+            ),
+          if (part.preview != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Spacing.m),
+              child: LinkCard(part.preview!),
             ),
           if (part.note != null)
             Padding(

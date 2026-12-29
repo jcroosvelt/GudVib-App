@@ -211,6 +211,7 @@ void viewStories(
           ? '$author · ${ago(l10n, post.at)}'
           : ago(l10n, post.at),
       text: post.text,
+      preview: post.preview,
       media: post.media,
       loadMedia: post.media == null
           ? null

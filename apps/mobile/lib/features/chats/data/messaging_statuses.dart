@@ -118,6 +118,7 @@ extension MessagingStatuses on Messaging {
     String effect = 'none',
     String motion = 'none',
     String? repostedFrom,
+    LinkPreview? preview,
     Voice? voice,
     MediaDraft? media,
     bool downloadable = false,
@@ -139,6 +140,7 @@ extension MessagingStatuses on Messaging {
         ? await _keepLocally(media)
         : await _upload(media, recipients, status: true);
     final post = StatusPost(
+      preview: preview,
       id: newId(),
       author: _userId,
       at: DateTime.now(),
@@ -342,6 +344,7 @@ extension MessagingStatuses on Messaging {
         if ((media?.seconds ?? 0) > maxStatusVideoSeconds) return;
         final reposted = content['repostedFrom'];
         final post = StatusPost(
+          preview: LinkPreview.fromJson(content['preview']),
           id: id,
           author: sender,
           at: published,

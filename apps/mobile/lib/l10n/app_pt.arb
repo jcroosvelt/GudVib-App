@@ -576,5 +576,11 @@
   "premiumVideo": "Vídeos de até 250 MB",
   "premiumBroadcast": "Broadcast ilimitado, mesmo sem ser contato",
   "premiumStatus": "Status de até 7 dias",
-  "premiumStyles": "Mais fontes, gradientes e animações"
+  "premiumStyles": "Mais fontes, gradientes e animações",
+  "notSecure": "Não protegido",
+  "pageError": "A página não carregou.",
+  "browserForward": "Avançar",
+  "browserOutside": "Abrir no navegador",
+  "linkPreviews": "Prévia de links",
+  "linkPreviewsHint": "Seu telefone lê a página antes de enviar; quem recebe não contata o site."
 }

@@ -1,3 +1,4 @@
+import '../../browser/link_preview.dart';
 import '../../media/data/media_models.dart';
 
 /// A status: it travels end to end encrypted like a message and leaves every
@@ -15,6 +16,7 @@ class StatusPost {
     this.motion = 'none',
     this.voiceSeconds,
     this.media,
+    this.preview,
     this.downloadable = false,
     this.repostedFrom,
     this.mine = false,
@@ -44,6 +46,9 @@ class StatusPost {
 
   /// Set on a voice status.
   final int? voiceSeconds;
+
+  /// What the first link of a text status leads to.
+  final LinkPreview? preview;
 
   /// Photo or video; [text] is then its caption.
   final MediaRef? media;
@@ -88,6 +93,7 @@ class StatusPost {
     'motion': motion,
     'repostedFrom': ?repostedFrom,
     'media': ?media?.toJson(),
+    'preview': ?preview?.toJson(),
     if (downloadable) 'download': true,
   };
 
@@ -116,6 +122,7 @@ class StatusPost {
     voiceSeconds: json['voice'] as int?,
     repostedFrom: json['repostedFrom'] as String?,
     media: MediaRef.fromJson(json['media']),
+    preview: LinkPreview.fromJson(json['preview']),
     downloadable: json['download'] == true,
     mine: json['mine'] == true,
     seen: json['seen'] == true,

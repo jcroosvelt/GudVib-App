@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../browser/link_preview.dart';
 import '../../media/data/media_models.dart';
 
 /// A message as kept on this device.
@@ -15,6 +16,7 @@ class ChatMessage {
     this.voiceSeconds,
     this.media,
     this.call,
+    this.preview,
     this.expiresAt,
     this.starred = false,
     this.pinned = false,
@@ -54,6 +56,9 @@ class ChatMessage {
 
   /// Photo or video, gone once deleted for everyone.
   MediaRef? media;
+
+  /// What the first link leads to, as its sender saw it.
+  LinkPreview? preview;
 
   /// 'audio' or 'video' for the trace of a call.
   final String? call;
@@ -118,6 +123,7 @@ class ChatMessage {
     'voice': ?voiceSeconds,
     'media': ?media?.toJson(),
     'call': ?call,
+    'preview': ?preview?.toJson(),
     'expiresAt': ?expiresAt?.toUtc().toIso8601String(),
     if (starred) 'starred': true,
     if (pinned) 'pinned': true,
@@ -141,6 +147,7 @@ class ChatMessage {
     voiceSeconds: json['voice'] as int?,
     media: MediaRef.fromJson(json['media']),
     call: json['call'] as String?,
+    preview: LinkPreview.fromJson(json['preview']),
     expiresAt: DateTime.tryParse('${json['expiresAt']}'),
     starred: json['starred'] == true,
     pinned: json['pinned'] == true,

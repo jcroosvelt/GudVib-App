@@ -723,6 +723,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                             ? l10n.edited
                             : null,
                         faded: message.deleted,
+                        preview: message.preview,
                         reactions: message.reactions,
                         starred: message.starred,
                         color: bubbleColor,

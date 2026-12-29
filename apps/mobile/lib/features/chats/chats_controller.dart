@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../account/account_repository.dart';
 import '../auth/auth_controller.dart';
+import '../browser/link_preview.dart';
 import '../keys/device_keys.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/session_store.dart';
@@ -308,10 +309,18 @@ class ChatsController extends Notifier<ChatsState> {
     return id;
   }
 
+  Future<LinkPreview?> _preview(String text) async =>
+      ref.read(preferencesProvider).linkPreviews ? previewFor(text) : null;
+
   /// Throws [AuthFailure] or [ChatFailure]; nothing is added then.
   Future<void> send(String chatId, String text, {String? replyTo}) async {
     try {
-      await state.messaging!.send(chatId, text, replyTo: replyTo);
+      await state.messaging!.send(
+        chatId,
+        text,
+        replyTo: replyTo,
+        preview: await _preview(text),
+      );
     } finally {
       await _reload();
     }
@@ -446,6 +455,7 @@ class ChatsController extends Notifier<ChatsState> {
   }) async {
     try {
       final result = await state.messaging!.publishStatus(
+        preview: media == null && voice == null ? await _preview(text) : null,
         text: text,
         background: background,
         font: font,

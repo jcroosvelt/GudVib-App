@@ -754,5 +754,11 @@
   "premiumVideo": "Vidéos jusqu’à 250 Mo",
   "premiumBroadcast": "Broadcast illimité, même sans être dans les contacts",
   "premiumStatus": "Statuts jusqu’à 7 jours",
-  "premiumStyles": "Plus de polices, de dégradés et d’animations"
+  "premiumStyles": "Plus de polices, de dégradés et d’animations",
+  "notSecure": "Non protégé",
+  "pageError": "La page ne s’est pas chargée.",
+  "browserForward": "Suivant",
+  "browserOutside": "Ouvrir dans le navigateur",
+  "linkPreviews": "Aperçu des liens",
+  "linkPreviewsHint": "Votre téléphone lit la page avant l’envoi ; le destinataire ne contacte pas le site."
 }
