@@ -25,7 +25,7 @@ const EXPORT: Record<string, string> = {
   contacts: `SELECT p.username_normalized AS username, c.created_at
                FROM user_contacts c JOIN user_profiles p ON p.user_id = c.contact_id
               WHERE c.owner_id = $1`,
-  supportRequests: `SELECT category, details, created_at FROM support_requests WHERE user_id = $1`,
+  supportRequests: `SELECT category, details, reply, created_at FROM support_requests WHERE user_id = $1`,
   reportsMade: 'SELECT reason_code, details, created_at FROM user_reports WHERE reporter_id = $1',
   privacy: `SELECT discoverable_by, invitable_by, avatar_visibility, bio_visibility,
                    presence_visibility, story_visibility, read_receipts_enabled, typing_enabled,

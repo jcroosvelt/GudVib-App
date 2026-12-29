@@ -199,6 +199,14 @@ class RemoteAuthRepository implements AuthRepository {
         _ when error.code == 'pin_locked' => AuthFailureReason.pinLocked,
         _ when error.code == 'pin_reset_pending' =>
           AuthFailureReason.pinResetPending,
+        _ when error.code == 'signups_closed' =>
+          AuthFailureReason.signupsClosed,
+        _ when error.code == 'account_suspended' =>
+          AuthFailureReason.accountSuspended,
+        _
+            when error.code == 'publishing_paused' ||
+                error.code == 'channel_creation_closed' =>
+          AuthFailureReason.closedByTeam,
         409 => AuthFailureReason.usernameTaken,
         429 => AuthFailureReason.tooManyRequests,
         503 => AuthFailureReason.notConfigured,

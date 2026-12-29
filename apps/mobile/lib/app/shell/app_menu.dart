@@ -9,6 +9,8 @@ import '../../demo/demo_data.dart';
 import '../../core/widgets/menu_font.dart';
 import '../../demo/demo_mode.dart';
 import '../../features/account/avatars.dart';
+import '../../features/admin/admin_repository.dart';
+import '../../features/admin/admin_screen.dart';
 import '../../features/contacts/presentation/invite_sheet.dart';
 import '../../features/settings/presentation/section_screens.dart';
 import '../../features/settings/presentation/settings_widgets.dart';
@@ -85,6 +87,14 @@ class AppMenu extends ConsumerWidget {
                   demo: demo,
                   onTap: () => open(Routes.profile),
                 ),
+                // Only for those the server names.
+                if (ref.watch(isAdminProvider).value ?? false)
+                  tile(
+                    Icons.admin_panel_settings,
+                    l10n.adminTitle,
+                    () => section(const AdminScreen()),
+                    theme.colorScheme.primary,
+                  ),
                 tile(
                   Icons.person_outline,
                   l10n.account,

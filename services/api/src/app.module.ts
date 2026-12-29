@@ -8,6 +8,9 @@ import {
   RateLimitStore,
 } from './common/rate-limit.js';
 import { PG_POOL } from './database/pg-pool.token.js';
+import { AdminController } from './modules/admin/admin.controller.js';
+import { AdminService } from './modules/admin/admin.service.js';
+import { AnnouncementsController } from './modules/admin/announcements.controller.js';
 import { MaintenanceController } from './modules/maintenance/maintenance.controller.js';
 import { MaintenanceService } from './modules/maintenance/maintenance.service.js';
 import { ChannelsController } from './modules/channels/channels.controller.js';
@@ -74,6 +77,8 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     MediaContentController,
     MediaController,
     MaintenanceController,
+    AdminController,
+    AnnouncementsController,
   ],
   providers: [
     AccountDataService,
@@ -118,6 +123,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     MediaService,
     MaintenanceService,
     AuthGuard,
+    AdminService,
   ],
 })
 export class AppModule {}

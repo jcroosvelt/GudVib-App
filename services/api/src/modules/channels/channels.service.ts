@@ -9,6 +9,7 @@ import {
 import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
+import { switchedOn } from '../admin/switches.js';
 import { normalizeUsername } from '../auth/username.js';
 import type {
   Channel,
@@ -99,6 +100,9 @@ export class ChannelsService {
   }
 
   async create(userId: string, body: CreateChannelBody): Promise<Channel> {
+    if (await switchedOn(this.pool, 'channelCreationClosed')) {
+      throw new ForbiddenException({ reason: 'channel_creation_closed' });
+    }
     const name = body.name.trim();
     if (!name) throw new BadRequestException();
     const owned = await this.pool.query<{ n: number }>(
@@ -234,6 +238,7 @@ export class ChannelsService {
   }
 
   async publish(userId: string, channelId: string, body: PostBody): Promise<ChannelPost> {
+    await this.notPaused();
     await this.require(userId, channelId, ['owner', 'admin']);
     const text = body.text.trim();
     if (!text) throw new BadRequestException();
@@ -347,6 +352,7 @@ export class ChannelsService {
     postId: string,
     body: CommentBody,
   ): Promise<ChannelComment[]> {
+    await this.notPaused();
     const channel = await this.read(userId, channelId);
     const post = await this.visible(channelId, postId);
     if (!channel.role || !channel.commentsEnabled || !post.commentsEnabled) {
@@ -384,6 +390,12 @@ export class ChannelsService {
        VALUES ($1, $2, $3, $4)`,
       [channelId, body.postId ?? null, userId, body.reason],
     );
+  }
+
+  private async notPaused(): Promise<void> {
+    if (await switchedOn(this.pool, 'publishingPaused')) {
+      throw new ForbiddenException({ reason: 'publishing_paused' });
+    }
   }
 
   private async post(userId: string, channelId: string, postId: string): Promise<ChannelPost> {

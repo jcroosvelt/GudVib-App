@@ -914,5 +914,199 @@
   "requestAccept": "Accepter",
   "requestRefuse": "Refuser",
   "requestAccepted": "Demande acceptée : vous pouvez communiquer.",
-  "requestsTitle": "Demandes reçues"
+  "requestsTitle": "Demandes reçues",
+  "adminTitle": "Administration",
+  "adminConsole": "Salle de contrôle",
+  "adminAccounts": "Comptes",
+  "adminActiveWeek": "Actifs (7 jours)",
+  "adminChannels": "Canaux",
+  "adminWaiting": "Envois en attente",
+  "adminDatabase": "Base de données",
+  "adminReports": "Signalements",
+  "adminSupport": "Demandes d’aide",
+  "adminAnnouncements": "Annonces",
+  "adminSettings": "Réglages du service",
+  "adminJournal": "Journal",
+  "adminCleanUp": "Effacer ce qui a expiré",
+  "adminCleanedUp": "Ménage effectué",
+  "adminPrivacyNote": "Les discussions, les groupes et les statuts restent chiffrés : personne ici ne peut les lire.",
+  "adminAllCalm": "Tout va bien : rien n’attend.",
+  "adminNothing": "Rien à traiter.",
+  "adminConfirm": "Confirmer",
+  "adminSearch": "Nom ou pseudo",
+  "adminNoProfile": "Sans profil",
+  "adminSuspended": "Suspendu",
+  "adminSuspend": "Suspendre",
+  "adminReactivate": "Réactiver",
+  "adminSignOut": "Déconnecter partout",
+  "adminDismiss": "Ignorer",
+  "adminRemovePost": "Retirer la publication",
+  "adminRemovePostAsk": "Retirer définitivement cette publication ?",
+  "adminVerified": "Vérifié",
+  "adminClose": "Classer",
+  "adminClosed": "Classée",
+  "adminReply": "Répondre",
+  "adminReasonAbuse": "Harcèlement ou abus",
+  "adminReasonImpersonation": "Usurpation d’identité",
+  "adminReasonIllegal": "Contenu illégal",
+  "adminReasonSexual": "Contenu sexuel",
+  "adminReasonViolence": "Violence",
+  "adminNewAnnouncement": "Nouvelle annonce",
+  "adminFieldTitle": "Titre",
+  "adminLevelInfo": "Information",
+  "adminLevelWarning": "Alerte",
+  "adminLevelParty": "Fête",
+  "adminPublish": "Publier pour tout le monde",
+  "adminWithdraw": "Retirer",
+  "adminWithdrawAsk": "Retirer cette annonce pour tout le monde ?",
+  "adminCloseSignups": "Fermer les inscriptions",
+  "adminCloseSignupsHint": "Les comptes existants se connectent toujours.",
+  "adminCloseChannels": "Bloquer les nouveaux canaux",
+  "adminCloseChannelsHint": "Les canaux existants continuent.",
+  "adminPausePosts": "Suspendre les publications",
+  "adminPausePostsHint": "Ni publication ni commentaire dans les canaux.",
+  "adminVersions": "Versions acceptées",
+  "adminMinimumVersion": "Version minimale",
+  "adminLatestVersion": "Dernière version",
+  "adminDoneUserSuspended": "Compte suspendu",
+  "adminDoneUserReactivated": "Compte réactivé",
+  "adminDoneUserSignedOut": "Compte déconnecté",
+  "adminDoneReportActioned": "Signalement suivi d’effet",
+  "adminDoneReportDismissed": "Signalement ignoré",
+  "adminDoneChannelVerified": "Canal vérifié",
+  "adminDoneChannelUnverified": "Vérification retirée",
+  "adminDoneChannelSuspended": "Canal suspendu",
+  "adminDoneChannelRestored": "Canal rétabli",
+  "adminDonePostRemoved": "Publication retirée",
+  "adminDoneSupportAnswered": "Demande répondue",
+  "adminDoneSupportClosed": "Demande classée",
+  "adminDoneAnnounced": "Annonce publiée",
+  "adminDoneWithdrawn": "Annonce retirée",
+  "adminDoneSwitchOn": "Restriction activée",
+  "adminDoneSwitchOff": "Restriction levée",
+  "adminDoneVersion": "Versions modifiées",
+  "myRequests": "Mes demandes",
+  "teamReply": "L’équipe :",
+  "awaitingReply": "En attente de réponse",
+  "signupsClosed": "Les inscriptions sont fermées pour le moment.",
+  "accountSuspended": "Ce compte est suspendu.",
+  "closedByTeam": "L’équipe a suspendu cette fonction pour le moment.",
+  "adminAttention": "{count, plural, =1{1 demande vous attend} other{{count} demandes vous attendent}}",
+  "@adminAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminNewToday": "+{count} aujourd’hui",
+  "@adminNewToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDeviceCount": "{count, plural, =1{1 appareil} other{{count} appareils}}",
+  "@adminDeviceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPostCount": "{count, plural, =1{1 publication} other{{count} publications}}",
+  "@adminPostCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminReportCount": "{count, plural, =1{1 signalement} other{{count} signalements}}",
+  "@adminReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDays": "{count, plural, =1{1 jour} other{{count} jours}}",
+  "@adminDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSignups": "Inscriptions sur 14 jours : {count}",
+  "@adminSignups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSince": "depuis le {date}",
+  "@adminSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUntil": "Visible jusqu’au {date}",
+  "@adminUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSuspendAsk": "Suspendre {name} ?",
+  "@adminSuspendAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminReactivateAsk": "Réactiver {name} ?",
+  "@adminReactivateAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSignOutAsk": "Déconnecter {name} de tous ses appareils ?",
+  "@adminSignOutAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminReportedBy": "Signalé par @{name} le {date}",
+  "@adminReportedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminVersionLine": "Minimale {minimum} · dernière {latest}",
+  "@adminVersionLine": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  }
 }

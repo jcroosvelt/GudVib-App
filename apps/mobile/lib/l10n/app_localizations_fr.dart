@@ -2257,4 +2257,336 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get requestsTitle => 'Demandes reçues';
+
+  @override
+  String get adminTitle => 'Administration';
+
+  @override
+  String get adminConsole => 'Salle de contrôle';
+
+  @override
+  String get adminAccounts => 'Comptes';
+
+  @override
+  String get adminActiveWeek => 'Actifs (7 jours)';
+
+  @override
+  String get adminChannels => 'Canaux';
+
+  @override
+  String get adminWaiting => 'Envois en attente';
+
+  @override
+  String get adminDatabase => 'Base de données';
+
+  @override
+  String get adminReports => 'Signalements';
+
+  @override
+  String get adminSupport => 'Demandes d’aide';
+
+  @override
+  String get adminAnnouncements => 'Annonces';
+
+  @override
+  String get adminSettings => 'Réglages du service';
+
+  @override
+  String get adminJournal => 'Journal';
+
+  @override
+  String get adminCleanUp => 'Effacer ce qui a expiré';
+
+  @override
+  String get adminCleanedUp => 'Ménage effectué';
+
+  @override
+  String get adminPrivacyNote =>
+      'Les discussions, les groupes et les statuts restent chiffrés : personne ici ne peut les lire.';
+
+  @override
+  String get adminAllCalm => 'Tout va bien : rien n’attend.';
+
+  @override
+  String get adminNothing => 'Rien à traiter.';
+
+  @override
+  String get adminConfirm => 'Confirmer';
+
+  @override
+  String get adminSearch => 'Nom ou pseudo';
+
+  @override
+  String get adminNoProfile => 'Sans profil';
+
+  @override
+  String get adminSuspended => 'Suspendu';
+
+  @override
+  String get adminSuspend => 'Suspendre';
+
+  @override
+  String get adminReactivate => 'Réactiver';
+
+  @override
+  String get adminSignOut => 'Déconnecter partout';
+
+  @override
+  String get adminDismiss => 'Ignorer';
+
+  @override
+  String get adminRemovePost => 'Retirer la publication';
+
+  @override
+  String get adminRemovePostAsk => 'Retirer définitivement cette publication ?';
+
+  @override
+  String get adminVerified => 'Vérifié';
+
+  @override
+  String get adminClose => 'Classer';
+
+  @override
+  String get adminClosed => 'Classée';
+
+  @override
+  String get adminReply => 'Répondre';
+
+  @override
+  String get adminReasonAbuse => 'Harcèlement ou abus';
+
+  @override
+  String get adminReasonImpersonation => 'Usurpation d’identité';
+
+  @override
+  String get adminReasonIllegal => 'Contenu illégal';
+
+  @override
+  String get adminReasonSexual => 'Contenu sexuel';
+
+  @override
+  String get adminReasonViolence => 'Violence';
+
+  @override
+  String get adminNewAnnouncement => 'Nouvelle annonce';
+
+  @override
+  String get adminFieldTitle => 'Titre';
+
+  @override
+  String get adminLevelInfo => 'Information';
+
+  @override
+  String get adminLevelWarning => 'Alerte';
+
+  @override
+  String get adminLevelParty => 'Fête';
+
+  @override
+  String get adminPublish => 'Publier pour tout le monde';
+
+  @override
+  String get adminWithdraw => 'Retirer';
+
+  @override
+  String get adminWithdrawAsk => 'Retirer cette annonce pour tout le monde ?';
+
+  @override
+  String get adminCloseSignups => 'Fermer les inscriptions';
+
+  @override
+  String get adminCloseSignupsHint =>
+      'Les comptes existants se connectent toujours.';
+
+  @override
+  String get adminCloseChannels => 'Bloquer les nouveaux canaux';
+
+  @override
+  String get adminCloseChannelsHint => 'Les canaux existants continuent.';
+
+  @override
+  String get adminPausePosts => 'Suspendre les publications';
+
+  @override
+  String get adminPausePostsHint =>
+      'Ni publication ni commentaire dans les canaux.';
+
+  @override
+  String get adminVersions => 'Versions acceptées';
+
+  @override
+  String get adminMinimumVersion => 'Version minimale';
+
+  @override
+  String get adminLatestVersion => 'Dernière version';
+
+  @override
+  String get adminDoneUserSuspended => 'Compte suspendu';
+
+  @override
+  String get adminDoneUserReactivated => 'Compte réactivé';
+
+  @override
+  String get adminDoneUserSignedOut => 'Compte déconnecté';
+
+  @override
+  String get adminDoneReportActioned => 'Signalement suivi d’effet';
+
+  @override
+  String get adminDoneReportDismissed => 'Signalement ignoré';
+
+  @override
+  String get adminDoneChannelVerified => 'Canal vérifié';
+
+  @override
+  String get adminDoneChannelUnverified => 'Vérification retirée';
+
+  @override
+  String get adminDoneChannelSuspended => 'Canal suspendu';
+
+  @override
+  String get adminDoneChannelRestored => 'Canal rétabli';
+
+  @override
+  String get adminDonePostRemoved => 'Publication retirée';
+
+  @override
+  String get adminDoneSupportAnswered => 'Demande répondue';
+
+  @override
+  String get adminDoneSupportClosed => 'Demande classée';
+
+  @override
+  String get adminDoneAnnounced => 'Annonce publiée';
+
+  @override
+  String get adminDoneWithdrawn => 'Annonce retirée';
+
+  @override
+  String get adminDoneSwitchOn => 'Restriction activée';
+
+  @override
+  String get adminDoneSwitchOff => 'Restriction levée';
+
+  @override
+  String get adminDoneVersion => 'Versions modifiées';
+
+  @override
+  String get myRequests => 'Mes demandes';
+
+  @override
+  String get teamReply => 'L’équipe :';
+
+  @override
+  String get awaitingReply => 'En attente de réponse';
+
+  @override
+  String get signupsClosed => 'Les inscriptions sont fermées pour le moment.';
+
+  @override
+  String get accountSuspended => 'Ce compte est suspendu.';
+
+  @override
+  String get closedByTeam =>
+      'L’équipe a suspendu cette fonction pour le moment.';
+
+  @override
+  String adminAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count demandes vous attendent',
+      one: '1 demande vous attend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminNewToday(int count) {
+    return '+$count aujourd’hui';
+  }
+
+  @override
+  String adminDeviceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count appareils',
+      one: '1 appareil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminPostCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count publications',
+      one: '1 publication',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count signalements',
+      one: '1 signalement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminSignups(int count) {
+    return 'Inscriptions sur 14 jours : $count';
+  }
+
+  @override
+  String adminSince(String date) {
+    return 'depuis le $date';
+  }
+
+  @override
+  String adminUntil(String date) {
+    return 'Visible jusqu’au $date';
+  }
+
+  @override
+  String adminSuspendAsk(String name) {
+    return 'Suspendre $name ?';
+  }
+
+  @override
+  String adminReactivateAsk(String name) {
+    return 'Réactiver $name ?';
+  }
+
+  @override
+  String adminSignOutAsk(String name) {
+    return 'Déconnecter $name de tous ses appareils ?';
+  }
+
+  @override
+  String adminReportedBy(String name, String date) {
+    return 'Signalé par @$name le $date';
+  }
+
+  @override
+  String adminVersionLine(String minimum, String latest) {
+    return 'Minimale $minimum · dernière $latest';
+  }
 }

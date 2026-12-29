@@ -4,6 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/brand_scaffold.dart';
 import '../../core/widgets/coming_soon.dart';
+import '../../features/admin/admin_repository.dart';
+import '../../features/admin/admin_screen.dart';
+import '../../features/admin/announcements_banner.dart';
+import '../../features/settings/presentation/settings_widgets.dart';
 import '../../demo/demo_mode.dart';
 import '../../l10n/app_localizations.dart';
 import '../router.dart';
@@ -31,9 +35,11 @@ class HomeShell extends ConsumerWidget {
     );
 
     final search = button(Icons.search, l10n.search);
+    final admin = index == 0 && (ref.watch(isAdminProvider).value ?? false);
     // Outside the demo, the one thing that can be searched is people.
     final actions = !demo
         ? [
+            if (admin) _AdminButton(l10n.adminTitle),
             if (index == 0)
               IconButton(
                 icon: const Icon(Icons.person_search, size: 28),
@@ -49,6 +55,7 @@ class HomeShell extends ConsumerWidget {
             const SizedBox(width: Spacing.s),
           ]
         : [
+            if (admin) _AdminButton(l10n.adminTitle),
             switch (index) {
               1 => button(Icons.add, l10n.createGroup),
               2 => button(Icons.photo_camera, l10n.camera),
@@ -90,7 +97,7 @@ class HomeShell extends ConsumerWidget {
           ? const _HomeTitle()
           : Text([l10n.tabSpaces, l10n.tabStories, l10n.tabCalls][index - 1]),
       drawer: const AppMenu(),
-      body: navigationShell,
+      body: AnnouncementsBanner(visible: index == 0, child: navigationShell),
       bottomNavigationBar: BrandNavBar(
         index: index,
         onSelected: (i) =>
@@ -98,6 +105,20 @@ class HomeShell extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The door to the administration, shown to the administrator only.
+class _AdminButton extends StatelessWidget {
+  const _AdminButton(this.tooltip);
+
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    icon: const Icon(Icons.admin_panel_settings, size: 28),
+    tooltip: tooltip,
+    onPressed: () => openSection(context, const AdminScreen()),
+  );
 }
 
 /// The app mark alone, without the name, as the owner asked.

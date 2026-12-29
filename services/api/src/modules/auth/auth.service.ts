@@ -1,7 +1,9 @@
 import { ForbiddenException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type pg from 'pg';
+import { ENV, type Env } from '../../config/env.js';
 import { PG_POOL } from '../../database/pg-pool.token.js';
+import { switchedOn } from '../admin/switches.js';
 import type { GoogleSignInBody, SessionResponse } from './dto.js';
 import { GOOGLE_VERIFIER, type GoogleVerifier } from './google-verifier.js';
 import { PinService } from './pin.service.js';
@@ -24,6 +26,7 @@ export class AuthService {
     @Inject(TokenService) private readonly tokens: TokenService,
     @Inject(ProfileService) private readonly profiles: ProfileService,
     @Inject(PinService) private readonly pins: PinService,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async signInWithGoogle(body: GoogleSignInBody): Promise<SessionResponse> {
@@ -31,10 +34,17 @@ export class AuthService {
     const identity = await this.google.verify(body.idToken);
     // Outside the transaction below: a wrong code must stay counted.
     await this.secondFactor(identity.subject, body);
+    const admin =
+      identity.email !== null &&
+      this.env.ADMIN_EMAIL_SHA256.includes(
+        createHash('sha256').update(identity.email.trim().toLowerCase()).digest('hex'),
+      );
     const signIn = () =>
       this.transaction(async (db) => {
-        const account = await this.findOrCreate(db, identity.subject);
-        if (account.status !== 'active') throw new ForbiddenException();
+        const account = await this.findOrCreate(db, identity.subject, admin);
+        if (account.status !== 'active') {
+          throw new ForbiddenException({ reason: 'account_suspended' });
+        }
         if (identity.email) {
           await db.query(
             `UPDATE auth_identities SET email_hash = $2
@@ -42,6 +52,12 @@ export class AuthService {
             [identity.subject, this.tokens.fingerprint('email', identity.email)],
           );
         }
+        await db.query(
+          admin
+            ? 'INSERT INTO admin_accounts (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING'
+            : 'DELETE FROM admin_accounts WHERE user_id = $1',
+          [account.id],
+        );
         const deviceId = await this.device(db, account.id, body);
         const secret = this.tokens.newRefresh();
         await db.query('UPDATE user_devices SET secret_hash = $2 WHERE id = $1', [
@@ -141,7 +157,7 @@ export class AuthService {
     );
   }
 
-  private async findOrCreate(db: pg.PoolClient, subject: string): Promise<Account> {
+  private async findOrCreate(db: pg.PoolClient, subject: string, admin: boolean): Promise<Account> {
     const existing = await db.query<Account>(
       `SELECT u.id, u.status, u.security_version
          FROM auth_identities a JOIN users u ON u.id = a.user_id
@@ -149,6 +165,9 @@ export class AuthService {
       [subject],
     );
     if (existing.rows[0]) return existing.rows[0];
+    if (!admin && (await switchedOn(db, 'signupsClosed'))) {
+      throw new ForbiddenException({ reason: 'signups_closed' });
+    }
     const { rows } = await db.query<Account>(
       'INSERT INTO users DEFAULT VALUES RETURNING id, status, security_version',
     );

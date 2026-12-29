@@ -4184,6 +4184,546 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Demandes reçues'**
   String get requestsTitle;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administration'**
+  String get adminTitle;
+
+  /// No description provided for @adminConsole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salle de contrôle'**
+  String get adminConsole;
+
+  /// No description provided for @adminAccounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes'**
+  String get adminAccounts;
+
+  /// No description provided for @adminActiveWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actifs (7 jours)'**
+  String get adminActiveWeek;
+
+  /// No description provided for @adminChannels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canaux'**
+  String get adminChannels;
+
+  /// No description provided for @adminWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envois en attente'**
+  String get adminWaiting;
+
+  /// No description provided for @adminDatabase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Base de données'**
+  String get adminDatabase;
+
+  /// No description provided for @adminReports.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalements'**
+  String get adminReports;
+
+  /// No description provided for @adminSupport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes d’aide'**
+  String get adminSupport;
+
+  /// No description provided for @adminAnnouncements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annonces'**
+  String get adminAnnouncements;
+
+  /// No description provided for @adminSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages du service'**
+  String get adminSettings;
+
+  /// No description provided for @adminJournal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal'**
+  String get adminJournal;
+
+  /// No description provided for @adminCleanUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer ce qui a expiré'**
+  String get adminCleanUp;
+
+  /// No description provided for @adminCleanedUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ménage effectué'**
+  String get adminCleanedUp;
+
+  /// No description provided for @adminPrivacyNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les discussions, les groupes et les statuts restent chiffrés : personne ici ne peut les lire.'**
+  String get adminPrivacyNote;
+
+  /// No description provided for @adminAllCalm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout va bien : rien n’attend.'**
+  String get adminAllCalm;
+
+  /// No description provided for @adminNothing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à traiter.'**
+  String get adminNothing;
+
+  /// No description provided for @adminConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get adminConfirm;
+
+  /// No description provided for @adminSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom ou pseudo'**
+  String get adminSearch;
+
+  /// No description provided for @adminNoProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans profil'**
+  String get adminNoProfile;
+
+  /// No description provided for @adminSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendu'**
+  String get adminSuspended;
+
+  /// No description provided for @adminSuspend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendre'**
+  String get adminSuspend;
+
+  /// No description provided for @adminReactivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver'**
+  String get adminReactivate;
+
+  /// No description provided for @adminSignOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déconnecter partout'**
+  String get adminSignOut;
+
+  /// No description provided for @adminDismiss.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ignorer'**
+  String get adminDismiss;
+
+  /// No description provided for @adminRemovePost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la publication'**
+  String get adminRemovePost;
+
+  /// No description provided for @adminRemovePostAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer définitivement cette publication ?'**
+  String get adminRemovePostAsk;
+
+  /// No description provided for @adminVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifié'**
+  String get adminVerified;
+
+  /// No description provided for @adminClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classer'**
+  String get adminClose;
+
+  /// No description provided for @adminClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Classée'**
+  String get adminClosed;
+
+  /// No description provided for @adminReply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get adminReply;
+
+  /// No description provided for @adminReasonAbuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Harcèlement ou abus'**
+  String get adminReasonAbuse;
+
+  /// No description provided for @adminReasonImpersonation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usurpation d’identité'**
+  String get adminReasonImpersonation;
+
+  /// No description provided for @adminReasonIllegal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu illégal'**
+  String get adminReasonIllegal;
+
+  /// No description provided for @adminReasonSexual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu sexuel'**
+  String get adminReasonSexual;
+
+  /// No description provided for @adminReasonViolence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Violence'**
+  String get adminReasonViolence;
+
+  /// No description provided for @adminNewAnnouncement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle annonce'**
+  String get adminNewAnnouncement;
+
+  /// No description provided for @adminFieldTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre'**
+  String get adminFieldTitle;
+
+  /// No description provided for @adminLevelInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Information'**
+  String get adminLevelInfo;
+
+  /// No description provided for @adminLevelWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alerte'**
+  String get adminLevelWarning;
+
+  /// No description provided for @adminLevelParty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fête'**
+  String get adminLevelParty;
+
+  /// No description provided for @adminPublish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier pour tout le monde'**
+  String get adminPublish;
+
+  /// No description provided for @adminWithdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get adminWithdraw;
+
+  /// No description provided for @adminWithdrawAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cette annonce pour tout le monde ?'**
+  String get adminWithdrawAsk;
+
+  /// No description provided for @adminCloseSignups.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer les inscriptions'**
+  String get adminCloseSignups;
+
+  /// No description provided for @adminCloseSignupsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les comptes existants se connectent toujours.'**
+  String get adminCloseSignupsHint;
+
+  /// No description provided for @adminCloseChannels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquer les nouveaux canaux'**
+  String get adminCloseChannels;
+
+  /// No description provided for @adminCloseChannelsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les canaux existants continuent.'**
+  String get adminCloseChannelsHint;
+
+  /// No description provided for @adminPausePosts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendre les publications'**
+  String get adminPausePosts;
+
+  /// No description provided for @adminPausePostsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ni publication ni commentaire dans les canaux.'**
+  String get adminPausePostsHint;
+
+  /// No description provided for @adminVersions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versions acceptées'**
+  String get adminVersions;
+
+  /// No description provided for @adminMinimumVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version minimale'**
+  String get adminMinimumVersion;
+
+  /// No description provided for @adminLatestVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernière version'**
+  String get adminLatestVersion;
+
+  /// No description provided for @adminDoneUserSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte suspendu'**
+  String get adminDoneUserSuspended;
+
+  /// No description provided for @adminDoneUserReactivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte réactivé'**
+  String get adminDoneUserReactivated;
+
+  /// No description provided for @adminDoneUserSignedOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte déconnecté'**
+  String get adminDoneUserSignedOut;
+
+  /// No description provided for @adminDoneReportActioned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement suivi d’effet'**
+  String get adminDoneReportActioned;
+
+  /// No description provided for @adminDoneReportDismissed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement ignoré'**
+  String get adminDoneReportDismissed;
+
+  /// No description provided for @adminDoneChannelVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canal vérifié'**
+  String get adminDoneChannelVerified;
+
+  /// No description provided for @adminDoneChannelUnverified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification retirée'**
+  String get adminDoneChannelUnverified;
+
+  /// No description provided for @adminDoneChannelSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canal suspendu'**
+  String get adminDoneChannelSuspended;
+
+  /// No description provided for @adminDoneChannelRestored.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canal rétabli'**
+  String get adminDoneChannelRestored;
+
+  /// No description provided for @adminDonePostRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publication retirée'**
+  String get adminDonePostRemoved;
+
+  /// No description provided for @adminDoneSupportAnswered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande répondue'**
+  String get adminDoneSupportAnswered;
+
+  /// No description provided for @adminDoneSupportClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande classée'**
+  String get adminDoneSupportClosed;
+
+  /// No description provided for @adminDoneAnnounced.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annonce publiée'**
+  String get adminDoneAnnounced;
+
+  /// No description provided for @adminDoneWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annonce retirée'**
+  String get adminDoneWithdrawn;
+
+  /// No description provided for @adminDoneSwitchOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restriction activée'**
+  String get adminDoneSwitchOn;
+
+  /// No description provided for @adminDoneSwitchOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restriction levée'**
+  String get adminDoneSwitchOff;
+
+  /// No description provided for @adminDoneVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versions modifiées'**
+  String get adminDoneVersion;
+
+  /// No description provided for @myRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes demandes'**
+  String get myRequests;
+
+  /// No description provided for @teamReply.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’équipe :'**
+  String get teamReply;
+
+  /// No description provided for @awaitingReply.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de réponse'**
+  String get awaitingReply;
+
+  /// No description provided for @signupsClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les inscriptions sont fermées pour le moment.'**
+  String get signupsClosed;
+
+  /// No description provided for @accountSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte est suspendu.'**
+  String get accountSuspended;
+
+  /// No description provided for @closedByTeam.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’équipe a suspendu cette fonction pour le moment.'**
+  String get closedByTeam;
+
+  /// No description provided for @adminAttention.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 demande vous attend} other{{count} demandes vous attendent}}'**
+  String adminAttention(int count);
+
+  /// No description provided for @adminNewToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'+{count} aujourd’hui'**
+  String adminNewToday(int count);
+
+  /// No description provided for @adminDeviceCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 appareil} other{{count} appareils}}'**
+  String adminDeviceCount(int count);
+
+  /// No description provided for @adminPostCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 publication} other{{count} publications}}'**
+  String adminPostCount(int count);
+
+  /// No description provided for @adminReportCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 signalement} other{{count} signalements}}'**
+  String adminReportCount(int count);
+
+  /// No description provided for @adminDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 jour} other{{count} jours}}'**
+  String adminDays(int count);
+
+  /// No description provided for @adminSignups.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscriptions sur 14 jours : {count}'**
+  String adminSignups(int count);
+
+  /// No description provided for @adminSince.
+  ///
+  /// In fr, this message translates to:
+  /// **'depuis le {date}'**
+  String adminSince(String date);
+
+  /// No description provided for @adminUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible jusqu’au {date}'**
+  String adminUntil(String date);
+
+  /// No description provided for @adminSuspendAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendre {name} ?'**
+  String adminSuspendAsk(String name);
+
+  /// No description provided for @adminReactivateAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver {name} ?'**
+  String adminReactivateAsk(String name);
+
+  /// No description provided for @adminSignOutAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déconnecter {name} de tous ses appareils ?'**
+  String adminSignOutAsk(String name);
+
+  /// No description provided for @adminReportedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalé par @{name} le {date}'**
+  String adminReportedBy(String name, String date);
+
+  /// No description provided for @adminVersionLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minimale {minimum} · dernière {latest}'**
+  String adminVersionLine(String minimum, String latest);
 }
 
 class _AppLocalizationsDelegate

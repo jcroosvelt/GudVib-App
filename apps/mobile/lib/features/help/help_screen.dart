@@ -9,6 +9,7 @@ import '../../app/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../account/account_repository.dart';
 import '../account/failure_message.dart';
+import '../admin/my_requests_screen.dart';
 import '../auth/data/auth_repository.dart';
 import '../settings/presentation/settings_widgets.dart';
 
@@ -59,6 +60,11 @@ class HelpScreen extends ConsumerWidget {
           Icons.bug_report_outlined,
           l10n.reportProblem,
           () => _openForm(context, 'bug'),
+        ),
+        row(
+          Icons.forum_outlined,
+          l10n.myRequests,
+          () => openSection(context, const MyRequestsScreen()),
         ),
         row(Icons.description_outlined, l10n.privacyPolicy, () async {
           final messenger = ScaffoldMessenger.of(context);

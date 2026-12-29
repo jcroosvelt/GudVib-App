@@ -105,6 +105,11 @@ export class PeopleController {
     return this.people.removeContact(auth.userId, username.slice(0, 40));
   }
 
+  @Get('me/support')
+  async supportHistory(@Auth() auth: AccessClaims) {
+    return { items: await this.people.supportHistory(auth.userId) };
+  }
+
   @Post('support')
   @HttpCode(201)
   @Throttle(MESSAGES)

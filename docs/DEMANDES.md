@@ -66,6 +66,16 @@ En attente du propriétaire :
 
 Reporté par le propriétaire : « Vibes ».
 
+## Administration (28/12/2026)
+
+- [x] Bouton « Administration » (en-tête et menu), pour le compte du propriétaire seulement
+- [x] Tableau de bord, comptes (suspendre, réactiver, déconnecter), signalements, canaux
+  (badge vérifié, suspension), demandes d'aide avec réponse, annonces à tous, fermeture
+  des inscriptions / nouveaux canaux / publications, versions acceptées, journal, ménage
+- [ ] En ligne : appliquer la migration 0019, publier l'API, compiler et signer un nouvel APK
+
+Fonctionnement et limites : [ADMIN.md](ADMIN.md).
+
 ## Autres
 - [x] Broadcast (liste de diffusion, 200 personnes)
 - [x] Page Abonnement

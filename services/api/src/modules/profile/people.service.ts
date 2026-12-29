@@ -188,6 +188,17 @@ export class PeopleService {
     );
   }
 
+  /** One's own messages to the team, with what was answered. */
+  async supportHistory(userId: string): Promise<Record<string, unknown>[]> {
+    const { rows } = await this.pool.query<Record<string, unknown>>(
+      `SELECT category, details AS request, reply, created_at AS "createdAt",
+              closed_at IS NOT NULL AS closed
+         FROM support_requests WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50`,
+      [userId],
+    );
+    return rows;
+  }
+
   async report(userId: string, username: string, body: ReportBody): Promise<void> {
     const reported = await this.visibleId(userId, username);
     await this.pool.query(

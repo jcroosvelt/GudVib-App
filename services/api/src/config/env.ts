@@ -47,6 +47,19 @@ const settings = z.object({
         .map((id) => id.trim())
         .filter(Boolean),
     ),
+  /**
+   * SHA-256 of the Google addresses, in lower case, of the accounts that run the
+   * service; comma separated. Only the fingerprint is kept here, never an address.
+   */
+  ADMIN_EMAIL_SHA256: z
+    .string()
+    .default('2ff32bb00008ea7dfcf30b837d33c889e8eed778f11237c5a0e14c0a82d43413')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((hash) => hash.trim().toLowerCase())
+        .filter(Boolean),
+    ),
   /** Signs access tokens. Absent: sign-in is off. */
   AUTH_TOKEN_SECRET: z
     .string()
