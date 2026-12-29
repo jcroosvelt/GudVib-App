@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-53 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+60 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -82,6 +82,21 @@ erDiagram
   users ||--o{ user_contacts : owner_id
   users ||--o{ user_contacts : contact_id
   users ||--o{ support_requests : user_id
+  users ||--o{ channels : owner_id
+  channels ||--o{ channel_members : channel_id
+  users ||--o{ channel_members : user_id
+  channels ||--o{ channel_posts : channel_id
+  users ||--o{ channel_posts : author_id
+  channel_posts ||--o{ channel_post_views : post_id
+  users ||--o{ channel_post_views : user_id
+  channel_posts ||--o{ channel_post_reactions : post_id
+  users ||--o{ channel_post_reactions : user_id
+  channel_posts ||--o{ channel_comments : post_id
+  users ||--o{ channel_comments : author_id
+  channel_comments ||--o{ channel_comments : reply_to
+  channels ||--o{ channel_reports : channel_id
+  channel_posts ||--o{ channel_reports : post_id
+  users ||--o{ channel_reports : reporter_id
 ```
 
 ## Dictionnaire des données
@@ -714,4 +729,90 @@ erDiagram
 | category | text | non |  |  |
 | details | text | non |  |  |
 | expires_at | timestamp with time zone | non | `(now() + '180 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### channels
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| owner_id | uuid | non |  | users (CASCADE) |
+| handle | text | oui |  |  |
+| invite_code | text | non |  |  |
+| name | text | non |  |  |
+| description | text | non | `''::text` |  |
+| comments_enabled | boolean | non | `true` |  |
+| reactions_enabled | boolean | non | `true` |  |
+| forwarding_allowed | boolean | non | `true` |  |
+| verified | boolean | non | `false` |  |
+| suspended | boolean | non | `false` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### channel_members
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| channel_id | uuid | non |  | channels (CASCADE) |
+| user_id | uuid | non |  | users (CASCADE) |
+| role | text | non | `'subscriber'::text` |  |
+| muted | boolean | non | `false` |  |
+| read_at | timestamp with time zone | non | `now()` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### channel_posts
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| channel_id | uuid | non |  | channels (CASCADE) |
+| author_id | uuid | oui |  | users (SET NULL) |
+| public_text | text | non |  |  |
+| signed | boolean | non | `false` |  |
+| comments_enabled | boolean | non | `true` |  |
+| pinned | boolean | non | `false` |  |
+| publish_at | timestamp with time zone | non | `now()` |  |
+| edited_at | timestamp with time zone | oui |  |  |
+| view_count | integer | non | `0` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### channel_post_views
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| post_id | uuid | non |  | channel_posts (CASCADE) |
+| user_id | uuid | non |  | users (CASCADE) |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### channel_post_reactions
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| post_id | uuid | non |  | channel_posts (CASCADE) |
+| user_id | uuid | non |  | users (CASCADE) |
+| emoji | text | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### channel_comments
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| post_id | uuid | non |  | channel_posts (CASCADE) |
+| author_id | uuid | non |  | users (CASCADE) |
+| reply_to | uuid | oui |  | channel_comments (SET NULL) |
+| public_text | text | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### channel_reports
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| channel_id | uuid | non |  | channels (CASCADE) |
+| post_id | uuid | oui |  | channel_posts (SET NULL) |
+| reporter_id | uuid | non |  | users (CASCADE) |
+| reason_code | text | non |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |

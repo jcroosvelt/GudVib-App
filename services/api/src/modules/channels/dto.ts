@@ -1,0 +1,217 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  IsDateString,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
+
+export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'] as const;
+export const REPORT_REASONS = ['spam', 'abuse', 'illegal', 'sexual', 'violence', 'other'] as const;
+
+export class CreateChannelBody {
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  name: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  description?: string;
+
+  /** Given for a public channel, left out for a private one. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Matches(/^[a-z][a-z0-9_.]{2,29}$/)
+  handle?: string;
+}
+
+export class UpdateChannelBody {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  name?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  description?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  commentsEnabled?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  reactionsEnabled?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  forwardingAllowed?: boolean;
+}
+
+export class JoinChannelBody {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(40)
+  code: string;
+}
+
+export class PostBody {
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(4000)
+  text: string;
+
+  /** Show who wrote it. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  signed?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  commentsEnabled?: boolean;
+
+  /** Publish later. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  publishAt?: string;
+}
+
+export class EditPostBody {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(4000)
+  text?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  pinned?: boolean;
+}
+
+export class ReactionBody {
+  /** Empty takes the reaction back. */
+  @ApiProperty()
+  @IsIn([...REACTIONS, ''])
+  emoji: string;
+}
+
+export class CommentBody {
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(1000)
+  text: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  replyTo?: string;
+}
+
+export class MuteBody {
+  @ApiProperty()
+  @IsBoolean()
+  muted: boolean;
+}
+
+export class ChannelRoleBody {
+  @ApiProperty({ enum: ['admin', 'subscriber'] })
+  @IsIn(['admin', 'subscriber'])
+  role: 'admin' | 'subscriber';
+}
+
+export class ChannelReportBody {
+  @ApiProperty({ enum: REPORT_REASONS })
+  @IsIn(REPORT_REASONS)
+  reason: (typeof REPORT_REASONS)[number];
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  postId?: string;
+}
+
+export class Channel {
+  @ApiProperty() id: string;
+  @ApiProperty({ type: String, nullable: true }) handle: string | null;
+  @ApiProperty() name: string;
+  @ApiProperty() description: string;
+  @ApiProperty() verified: boolean;
+  @ApiProperty() commentsEnabled: boolean;
+  @ApiProperty() reactionsEnabled: boolean;
+  @ApiProperty() forwardingAllowed: boolean;
+  @ApiProperty() subscribers: number;
+  /** Null when the reader has not subscribed. */
+  @ApiProperty({ type: String, nullable: true, enum: ['owner', 'admin', 'subscriber'] })
+  role: 'owner' | 'admin' | 'subscriber' | null;
+  @ApiProperty() muted: boolean;
+  @ApiProperty() unread: number;
+  /** For those who run a private channel: what to share to let people in. */
+  @ApiProperty({ type: String, nullable: true }) inviteCode: string | null;
+}
+
+export class ChannelList {
+  @ApiProperty({ type: [Channel] }) channels: Channel[];
+}
+
+export class Reaction {
+  @ApiProperty() emoji: string;
+  @ApiProperty() count: number;
+}
+
+export class ChannelPost {
+  @ApiProperty() id: string;
+  @ApiProperty() text: string;
+  /** Display name of who wrote it, when signed. */
+  @ApiProperty({ type: String, nullable: true }) author: string | null;
+  @ApiProperty() publishAt: string;
+  @ApiProperty() scheduled: boolean;
+  @ApiProperty() edited: boolean;
+  @ApiProperty() pinned: boolean;
+  @ApiProperty() views: number;
+  @ApiProperty() comments: number;
+  @ApiProperty() commentsEnabled: boolean;
+  @ApiProperty({ type: [Reaction] }) reactions: Reaction[];
+  @ApiProperty() myReaction: string;
+}
+
+export class ChannelPosts {
+  @ApiProperty({ type: [ChannelPost] }) posts: ChannelPost[];
+  @ApiProperty() more: boolean;
+}
+
+export class ChannelComment {
+  @ApiProperty() id: string;
+  @ApiProperty() author: string;
+  @ApiProperty() username: string;
+  @ApiProperty() text: string;
+  @ApiProperty({ type: String, nullable: true }) replyTo: string | null;
+  @ApiProperty() createdAt: string;
+  @ApiProperty() mine: boolean;
+}
+
+export class ChannelComments {
+  @ApiProperty({ type: [ChannelComment] }) comments: ChannelComment[];
+}

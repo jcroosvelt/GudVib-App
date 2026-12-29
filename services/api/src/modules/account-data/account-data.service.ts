@@ -36,6 +36,15 @@ const EXPORT: Record<string, string> = {
   chats: `SELECT c.kind, m.role, m.joined_at, m.left_at
             FROM chat_members m JOIN chats c ON c.id = m.chat_id
            WHERE m.user_id = $1 ORDER BY m.joined_at`,
+  channels: `SELECT c.name, c.handle, m.role, m.muted, m.created_at
+               FROM channel_members m JOIN channels c ON c.id = m.channel_id
+              WHERE m.user_id = $1 ORDER BY m.created_at`,
+  channelPosts: `SELECT public_text, publish_at, edited_at FROM channel_posts
+                  WHERE author_id = $1 ORDER BY publish_at`,
+  channelComments: `SELECT public_text, created_at FROM channel_comments
+                     WHERE author_id = $1 ORDER BY created_at`,
+  channelReactions: `SELECT emoji, created_at FROM channel_post_reactions WHERE user_id = $1`,
+  channelReports: `SELECT reason_code, created_at FROM channel_reports WHERE reporter_id = $1`,
   blocked: `SELECT p.username_normalized AS username, b.created_at
               FROM user_blocks b JOIN user_profiles p ON p.user_id = b.blocked_id
              WHERE b.blocker_id = $1`,

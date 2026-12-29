@@ -1,0 +1,244 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '../../common/rate-limit.js';
+import { Auth, AuthGuard } from '../auth/auth.guard.js';
+import type { AccessClaims } from '../auth/token.service.js';
+import { ChannelsService } from './channels.service.js';
+import {
+  Channel,
+  ChannelComments,
+  ChannelList,
+  ChannelPost,
+  ChannelPosts,
+  ChannelReportBody,
+  ChannelRoleBody,
+  CommentBody,
+  CreateChannelBody,
+  EditPostBody,
+  JoinChannelBody,
+  MuteBody,
+  PostBody,
+  ReactionBody,
+  UpdateChannelBody,
+} from './dto.js';
+
+@ApiTags('channels')
+@ApiBearerAuth()
+@UseGuards(AuthGuard)
+@Controller('channels')
+export class ChannelsController {
+  constructor(@Inject(ChannelsService) private readonly channels: ChannelsService) {}
+
+  @Get()
+  @ApiOkResponse({ type: ChannelList })
+  async mine(@Auth() auth: AccessClaims): Promise<ChannelList> {
+    return { channels: await this.channels.mine(auth.userId) };
+  }
+
+  @Get('discover')
+  @Throttle({ default: { limit: 40, ttl: 60_000 } })
+  @ApiOkResponse({ type: ChannelList })
+  async discover(@Auth() auth: AccessClaims, @Query('q') q?: string): Promise<ChannelList> {
+    return { channels: await this.channels.discover(auth.userId, typeof q === 'string' ? q : '') };
+  }
+
+  @Post()
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOkResponse({ type: Channel })
+  create(@Auth() auth: AccessClaims, @Body() body: CreateChannelBody): Promise<Channel> {
+    return this.channels.create(auth.userId, body);
+  }
+
+  @Post('join')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOkResponse({ type: Channel })
+  join(@Auth() auth: AccessClaims, @Body() body: JoinChannelBody): Promise<Channel> {
+    return this.channels.join(auth.userId, body.code);
+  }
+
+  @Get(':id')
+  @ApiOkResponse({ type: Channel })
+  read(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<Channel> {
+    return this.channels.read(auth.userId, id);
+  }
+
+  @Patch(':id')
+  @ApiOkResponse({ type: Channel })
+  update(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: UpdateChannelBody,
+  ): Promise<Channel> {
+    return this.channels.update(auth.userId, id, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  remove(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.channels.remove(auth.userId, id);
+  }
+
+  @Post(':id/subscription')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ApiOkResponse({ type: Channel })
+  subscribe(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<Channel> {
+    return this.channels.subscribe(auth.userId, id);
+  }
+
+  @Delete(':id/subscription')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  unsubscribe(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.channels.unsubscribe(auth.userId, id);
+  }
+
+  @Put(':id/mute')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  mute(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: MuteBody,
+  ): Promise<void> {
+    return this.channels.mute(auth.userId, id, body.muted);
+  }
+
+  @Put(':id/members/:username/role')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  role(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('username') username: string,
+    @Body() body: ChannelRoleBody,
+  ): Promise<void> {
+    return this.channels.setRole(auth.userId, id, username, body.role);
+  }
+
+  @Post(':id/invite-code')
+  @HttpCode(200)
+  @ApiOkResponse({ type: Channel })
+  renew(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<Channel> {
+    return this.channels.renewCode(auth.userId, id);
+  }
+
+  @Get(':id/posts')
+  @ApiOkResponse({ type: ChannelPosts })
+  posts(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('before') before?: string,
+  ): Promise<ChannelPosts> {
+    return this.channels.posts(auth.userId, id, typeof before === 'string' ? before : undefined);
+  }
+
+  @Post(':id/posts')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ApiOkResponse({ type: ChannelPost })
+  publish(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: PostBody,
+  ): Promise<ChannelPost> {
+    return this.channels.publish(auth.userId, id, body);
+  }
+
+  @Patch(':id/posts/:postId')
+  @ApiOkResponse({ type: ChannelPost })
+  edit(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('postId', ParseUUIDPipe) postId: string,
+    @Body() body: EditPostBody,
+  ): Promise<ChannelPost> {
+    return this.channels.edit(auth.userId, id, postId, body);
+  }
+
+  @Delete(':id/posts/:postId')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  deletePost(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('postId', ParseUUIDPipe) postId: string,
+  ): Promise<void> {
+    return this.channels.deletePost(auth.userId, id, postId);
+  }
+
+  @Put(':id/posts/:postId/reaction')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  @ApiOkResponse({ type: ChannelPost })
+  react(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('postId', ParseUUIDPipe) postId: string,
+    @Body() body: ReactionBody,
+  ): Promise<ChannelPost> {
+    return this.channels.react(auth.userId, id, postId, body.emoji);
+  }
+
+  @Get(':id/posts/:postId/comments')
+  @ApiOkResponse({ type: ChannelComments })
+  async comments(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('postId', ParseUUIDPipe) postId: string,
+  ): Promise<ChannelComments> {
+    return { comments: await this.channels.comments(auth.userId, id, postId) };
+  }
+
+  @Post(':id/posts/:postId/comments')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ApiOkResponse({ type: ChannelComments })
+  async comment(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('postId', ParseUUIDPipe) postId: string,
+    @Body() body: CommentBody,
+  ): Promise<ChannelComments> {
+    return { comments: await this.channels.comment(auth.userId, id, postId, body) };
+  }
+
+  @Delete(':id/comments/:commentId')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  deleteComment(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+  ): Promise<void> {
+    return this.channels.deleteComment(auth.userId, id, commentId);
+  }
+
+  @Post(':id/reports')
+  @HttpCode(204)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiNoContentResponse()
+  report(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: ChannelReportBody,
+  ): Promise<void> {
+    return this.channels.report(auth.userId, id, body);
+  }
+}

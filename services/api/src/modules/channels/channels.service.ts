@@ -1,0 +1,438 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
+import type pg from 'pg';
+import { PG_POOL } from '../../database/pg-pool.token.js';
+import { normalizeUsername } from '../auth/username.js';
+import type {
+  Channel,
+  ChannelComment,
+  ChannelPost,
+  ChannelReportBody,
+  CommentBody,
+  CreateChannelBody,
+  EditPostBody,
+  PostBody,
+  UpdateChannelBody,
+} from './dto.js';
+
+/** How many channels one account may own. */
+export const MAX_OWNED = 20;
+const PAGE = 30;
+
+type Role = 'owner' | 'admin' | 'subscriber' | null;
+
+/** $1 is the reader. */
+const CHANNEL = `
+  SELECT c.id, c.handle, c.name, c.description, c.verified,
+         c.comments_enabled AS "commentsEnabled",
+         c.reactions_enabled AS "reactionsEnabled",
+         c.forwarding_allowed AS "forwardingAllowed",
+         (SELECT count(*)::int FROM channel_members s WHERE s.channel_id = c.id) AS subscribers,
+         m.role, coalesce(m.muted, false) AS muted,
+         CASE WHEN m.id IS NULL THEN 0 ELSE
+           (SELECT count(*)::int FROM channel_posts p
+             WHERE p.channel_id = c.id AND p.publish_at > m.read_at AND p.publish_at <= now()
+               AND p.author_id IS DISTINCT FROM $1) END AS unread,
+         CASE WHEN m.role IN ('owner', 'admin') THEN c.invite_code END AS "inviteCode"
+    FROM channels c
+    LEFT JOIN channel_members m ON m.channel_id = c.id AND m.user_id = $1`;
+
+/**
+ * Channels: published once, read by any number of subscribers. Nothing here is
+ * encrypted end to end, and subscribers are never listed to each other.
+ */
+@Injectable()
+export class ChannelsService {
+  constructor(@Inject(PG_POOL) private readonly pool: pg.Pool) {}
+
+  async mine(userId: string): Promise<Channel[]> {
+    const { rows } = await this.pool.query<Channel>(
+      `${CHANNEL} WHERE m.id IS NOT NULL AND NOT c.suspended
+        ORDER BY (SELECT max(p.publish_at) FROM channel_posts p
+                   WHERE p.channel_id = c.id AND p.publish_at <= now()) DESC NULLS LAST,
+                 c.created_at DESC`,
+      [userId],
+    );
+    return rows;
+  }
+
+  /** Public channels whose name or handle starts like [query]. */
+  async discover(userId: string, query: string): Promise<Channel[]> {
+    const like = `${query
+      .trim()
+      .replace(/^@/, '')
+      .slice(0, 60)
+      .replace(/[\\%_]/g, '\\$&')}%`;
+    const { rows } = await this.pool.query<Channel>(
+      `${CHANNEL} WHERE c.handle IS NOT NULL AND NOT c.suspended
+          AND (c.handle LIKE lower($2) OR c.name ILIKE $2)
+        ORDER BY c.verified DESC, subscribers DESC, c.name LIMIT 30`,
+      [userId, like],
+    );
+    return rows;
+  }
+
+  /** A private channel does not exist for those outside it. */
+  async read(userId: string, channelId: string): Promise<Channel> {
+    const { rows } = await this.pool.query<Channel>(
+      `${CHANNEL} WHERE c.id = $2 AND NOT c.suspended
+          AND (c.handle IS NOT NULL OR m.id IS NOT NULL)`,
+      [userId, channelId],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    return rows[0];
+  }
+
+  async create(userId: string, body: CreateChannelBody): Promise<Channel> {
+    const name = body.name.trim();
+    if (!name) throw new BadRequestException();
+    const owned = await this.pool.query<{ n: number }>(
+      'SELECT count(*)::int AS n FROM channels WHERE owner_id = $1',
+      [userId],
+    );
+    if (owned.rows[0]!.n >= MAX_OWNED) throw new ConflictException('too_many_channels');
+    const client = await this.pool.connect();
+    let id: string;
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query<{ id: string }>(
+        `INSERT INTO channels (owner_id, handle, invite_code, name, description)
+         VALUES ($1, $2, $3, $4, $5) ON CONFLICT (handle) DO NOTHING RETURNING id`,
+        [userId, body.handle ?? null, code(), name, body.description?.trim() ?? ''],
+      );
+      if (!rows[0]) throw new ConflictException('handle_taken');
+      id = rows[0].id;
+      await client.query(
+        `INSERT INTO channel_members (channel_id, user_id, role) VALUES ($1, $2, 'owner')`,
+        [id, userId],
+      );
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+    return this.read(userId, id);
+  }
+
+  async update(userId: string, channelId: string, body: UpdateChannelBody): Promise<Channel> {
+    await this.require(userId, channelId, ['owner']);
+    await this.pool.query(
+      `UPDATE channels SET
+         name = coalesce($2, name), description = coalesce($3, description),
+         comments_enabled = coalesce($4, comments_enabled),
+         reactions_enabled = coalesce($5, reactions_enabled),
+         forwarding_allowed = coalesce($6, forwarding_allowed)
+       WHERE id = $1`,
+      [
+        channelId,
+        body.name?.trim() || null,
+        body.description?.trim() ?? null,
+        body.commentsEnabled ?? null,
+        body.reactionsEnabled ?? null,
+        body.forwardingAllowed ?? null,
+      ],
+    );
+    return this.read(userId, channelId);
+  }
+
+  async remove(userId: string, channelId: string): Promise<void> {
+    await this.require(userId, channelId, ['owner']);
+    await this.pool.query('DELETE FROM channels WHERE id = $1', [channelId]);
+  }
+
+  /** Public channels only: a private one needs its code. */
+  async subscribe(userId: string, channelId: string): Promise<Channel> {
+    await this.read(userId, channelId);
+    await this.enter(userId, channelId);
+    return this.read(userId, channelId);
+  }
+
+  async join(userId: string, invite: string): Promise<Channel> {
+    const { rows } = await this.pool.query<{ id: string }>(
+      'SELECT id FROM channels WHERE invite_code = $1 AND NOT suspended',
+      [invite.trim()],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    await this.enter(userId, rows[0].id);
+    return this.read(userId, rows[0].id);
+  }
+
+  /** The former code stops working. */
+  async renewCode(userId: string, channelId: string): Promise<Channel> {
+    await this.require(userId, channelId, ['owner', 'admin']);
+    await this.pool.query('UPDATE channels SET invite_code = $2 WHERE id = $1', [
+      channelId,
+      code(),
+    ]);
+    return this.read(userId, channelId);
+  }
+
+  async unsubscribe(userId: string, channelId: string): Promise<void> {
+    // The owner deletes the channel instead of leaving it to nobody.
+    const { rowCount } = await this.pool.query(
+      `DELETE FROM channel_members WHERE channel_id = $1 AND user_id = $2 AND role <> 'owner'`,
+      [channelId, userId],
+    );
+    if (!rowCount) throw new ForbiddenException();
+  }
+
+  async mute(userId: string, channelId: string, muted: boolean): Promise<void> {
+    await this.pool.query(
+      'UPDATE channel_members SET muted = $3 WHERE channel_id = $1 AND user_id = $2',
+      [channelId, userId, muted],
+    );
+  }
+
+  /** The owner names administrators among those who subscribed. */
+  async setRole(
+    userId: string,
+    channelId: string,
+    username: string,
+    role: 'admin' | 'subscriber',
+  ): Promise<void> {
+    await this.require(userId, channelId, ['owner']);
+    const { rowCount } = await this.pool.query(
+      `UPDATE channel_members m SET role = $3 FROM user_profiles p
+        WHERE m.channel_id = $1 AND p.user_id = m.user_id AND p.username_normalized = $2
+          AND m.role <> 'owner'`,
+      [channelId, normalizeUsername(username), role],
+    );
+    if (!rowCount) throw new NotFoundException();
+  }
+
+  /** Reading counts a view, once per account, and marks as read. */
+  async posts(
+    userId: string,
+    channelId: string,
+    before?: string,
+  ): Promise<{ posts: ChannelPost[]; more: boolean }> {
+    const channel = await this.read(userId, channelId);
+    const staff = channel.role === 'owner' || channel.role === 'admin';
+    const start = before && !Number.isNaN(Date.parse(before)) ? new Date(before) : null;
+    const { rows } = await this.pool.query<{ id: string }>(
+      `SELECT id FROM channel_posts
+        WHERE channel_id = $1 AND ($2 OR publish_at <= now())
+          AND ($3::timestamptz IS NULL OR publish_at < $3)
+        ORDER BY publish_at DESC LIMIT $4`,
+      [channelId, staff, start, PAGE + 1],
+    );
+    const ids = rows.slice(0, PAGE).map((row) => row.id);
+    await this.pool.query(
+      `WITH seen AS (
+         INSERT INTO channel_post_views (post_id, user_id)
+         SELECT id, $2 FROM channel_posts
+          WHERE id = ANY($1) AND publish_at <= now() AND author_id IS DISTINCT FROM $2
+         ON CONFLICT DO NOTHING RETURNING post_id)
+       UPDATE channel_posts SET view_count = view_count + 1
+        WHERE id IN (SELECT post_id FROM seen)`,
+      [ids, userId],
+    );
+    if (!start) {
+      await this.pool.query(
+        'UPDATE channel_members SET read_at = now() WHERE channel_id = $1 AND user_id = $2',
+        [channelId, userId],
+      );
+    }
+    return { posts: await this.list(userId, ids, channel), more: rows.length > PAGE };
+  }
+
+  async publish(userId: string, channelId: string, body: PostBody): Promise<ChannelPost> {
+    await this.require(userId, channelId, ['owner', 'admin']);
+    const text = body.text.trim();
+    if (!text) throw new BadRequestException();
+    const { rows } = await this.pool.query<{ id: string }>(
+      `INSERT INTO channel_posts
+         (channel_id, author_id, public_text, signed, comments_enabled, publish_at)
+       VALUES ($1, $2, $3, $4, $5, greatest(coalesce($6::timestamptz, now()), now()))
+       RETURNING id`,
+      [
+        channelId,
+        userId,
+        text,
+        body.signed ?? false,
+        body.commentsEnabled ?? true,
+        body.publishAt ?? null,
+      ],
+    );
+    return this.post(userId, channelId, rows[0]!.id);
+  }
+
+  async edit(
+    userId: string,
+    channelId: string,
+    postId: string,
+    body: EditPostBody,
+  ): Promise<ChannelPost> {
+    await this.require(userId, channelId, ['owner', 'admin']);
+    const { rowCount } = await this.pool.query(
+      `UPDATE channel_posts SET
+         public_text = coalesce($3, public_text),
+         edited_at = CASE WHEN $3::text IS NULL THEN edited_at ELSE now() END,
+         pinned = coalesce($4, pinned)
+       WHERE id = $2 AND channel_id = $1`,
+      [channelId, postId, body.text?.trim() || null, body.pinned ?? null],
+    );
+    if (!rowCount) throw new NotFoundException();
+    return this.post(userId, channelId, postId);
+  }
+
+  async deletePost(userId: string, channelId: string, postId: string): Promise<void> {
+    await this.require(userId, channelId, ['owner', 'admin']);
+    await this.pool.query('DELETE FROM channel_posts WHERE id = $2 AND channel_id = $1', [
+      channelId,
+      postId,
+    ]);
+  }
+
+  async react(
+    userId: string,
+    channelId: string,
+    postId: string,
+    emoji: string,
+  ): Promise<ChannelPost> {
+    const channel = await this.read(userId, channelId);
+    if (!channel.reactionsEnabled) throw new ForbiddenException();
+    await this.visible(channelId, postId);
+    if (emoji) {
+      await this.pool.query(
+        `INSERT INTO channel_post_reactions (post_id, user_id, emoji) VALUES ($1, $2, $3)
+         ON CONFLICT (post_id, user_id) DO UPDATE SET emoji = excluded.emoji`,
+        [postId, userId, emoji],
+      );
+    } else {
+      await this.pool.query(
+        'DELETE FROM channel_post_reactions WHERE post_id = $1 AND user_id = $2',
+        [postId, userId],
+      );
+    }
+    return this.post(userId, channelId, postId);
+  }
+
+  async comments(userId: string, channelId: string, postId: string): Promise<ChannelComment[]> {
+    await this.read(userId, channelId);
+    await this.visible(channelId, postId);
+    const { rows } = await this.pool.query<ChannelComment>(
+      `SELECT k.id, p.display_name AS author, p.username_normalized AS username,
+              k.public_text AS text, k.reply_to AS "replyTo", k.created_at AS "createdAt",
+              k.author_id = $1 AS mine
+         FROM channel_comments k JOIN user_profiles p ON p.user_id = k.author_id
+        WHERE k.post_id = $2
+          AND NOT EXISTS (SELECT 1 FROM user_blocks b
+                           WHERE b.blocker_id = $1 AND b.blocked_id = k.author_id)
+        ORDER BY k.created_at LIMIT 500`,
+      [userId, postId],
+    );
+    return rows;
+  }
+
+  async comment(
+    userId: string,
+    channelId: string,
+    postId: string,
+    body: CommentBody,
+  ): Promise<ChannelComment[]> {
+    const channel = await this.read(userId, channelId);
+    const post = await this.visible(channelId, postId);
+    if (!channel.role || !channel.commentsEnabled || !post.commentsEnabled) {
+      throw new ForbiddenException();
+    }
+    const text = body.text.trim();
+    if (!text) throw new BadRequestException();
+    await this.pool.query(
+      `INSERT INTO channel_comments (post_id, author_id, reply_to, public_text)
+       VALUES ($1, $2,
+               (SELECT id FROM channel_comments WHERE id = $3 AND post_id = $1), $4)`,
+      [postId, userId, body.replyTo ?? null, text],
+    );
+    return this.comments(userId, channelId, postId);
+  }
+
+  /** One's own comment, or any for those who run the channel. */
+  async deleteComment(userId: string, channelId: string, commentId: string): Promise<void> {
+    const channel = await this.read(userId, channelId);
+    const staff = channel.role === 'owner' || channel.role === 'admin';
+    const { rowCount } = await this.pool.query(
+      `DELETE FROM channel_comments k USING channel_posts p
+        WHERE k.id = $1 AND p.id = k.post_id AND p.channel_id = $2
+          AND ($3 OR k.author_id = $4)`,
+      [commentId, channelId, staff, userId],
+    );
+    if (!rowCount) throw new NotFoundException();
+  }
+
+  async report(userId: string, channelId: string, body: ChannelReportBody): Promise<void> {
+    await this.read(userId, channelId);
+    if (body.postId) await this.visible(channelId, body.postId);
+    await this.pool.query(
+      `INSERT INTO channel_reports (channel_id, post_id, reporter_id, reason_code)
+       VALUES ($1, $2, $3, $4)`,
+      [channelId, body.postId ?? null, userId, body.reason],
+    );
+  }
+
+  private async post(userId: string, channelId: string, postId: string): Promise<ChannelPost> {
+    const channel = await this.read(userId, channelId);
+    const [post] = await this.list(userId, [postId], channel);
+    if (!post) throw new NotFoundException();
+    return post;
+  }
+
+  private async list(userId: string, ids: string[], channel: Channel): Promise<ChannelPost[]> {
+    const { rows } = await this.pool.query<ChannelPost>(
+      `SELECT p.id, p.public_text AS text,
+              CASE WHEN p.signed THEN a.display_name END AS author,
+              p.publish_at AS "publishAt", p.publish_at > now() AS scheduled,
+              p.edited_at IS NOT NULL AS edited, p.pinned, p.view_count AS views,
+              (SELECT count(*)::int FROM channel_comments k WHERE k.post_id = p.id) AS comments,
+              p.comments_enabled AND $3 AS "commentsEnabled",
+              coalesce((SELECT json_agg(json_build_object('emoji', r.emoji, 'count', r.n)
+                                        ORDER BY r.n DESC, r.emoji)
+                          FROM (SELECT emoji, count(*)::int AS n FROM channel_post_reactions
+                                 WHERE post_id = p.id GROUP BY emoji) r), '[]') AS reactions,
+              coalesce((SELECT emoji FROM channel_post_reactions
+                         WHERE post_id = p.id AND user_id = $2), '') AS "myReaction"
+         FROM channel_posts p
+         LEFT JOIN user_profiles a ON a.user_id = p.author_id
+        WHERE p.id = ANY($1)
+        ORDER BY p.publish_at DESC`,
+      [ids, userId, channel.commentsEnabled],
+    );
+    return rows;
+  }
+
+  /** A publication of this channel that subscribers can already see. */
+  private async visible(channelId: string, postId: string): Promise<{ commentsEnabled: boolean }> {
+    const { rows } = await this.pool.query<{ commentsEnabled: boolean }>(
+      `SELECT comments_enabled AS "commentsEnabled" FROM channel_posts
+        WHERE id = $2 AND channel_id = $1 AND publish_at <= now()`,
+      [channelId, postId],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    return rows[0];
+  }
+
+  private async require(userId: string, channelId: string, roles: Role[]): Promise<void> {
+    const channel = await this.read(userId, channelId);
+    if (!roles.includes(channel.role)) throw new ForbiddenException();
+  }
+
+  private async enter(userId: string, channelId: string): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO channel_members (channel_id, user_id) VALUES ($1, $2)
+       ON CONFLICT (channel_id, user_id) DO NOTHING`,
+      [channelId, userId],
+    );
+  }
+}
+
+/** Impossible to guess. */
+const code = (): string => randomBytes(12).toString('base64url');

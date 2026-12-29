@@ -10,6 +10,8 @@ import {
 import { PG_POOL } from './database/pg-pool.token.js';
 import { MaintenanceController } from './modules/maintenance/maintenance.controller.js';
 import { MaintenanceService } from './modules/maintenance/maintenance.service.js';
+import { ChannelsController } from './modules/channels/channels.controller.js';
+import { ChannelsService } from './modules/channels/channels.service.js';
 import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
 import { CallsController } from './modules/calls/calls.controller.js';
@@ -65,6 +67,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     KeysController,
     ChatsController,
     GroupsController,
+    ChannelsController,
     InvitationsController,
     MeetingsController,
     CallsController,
@@ -107,6 +110,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     ChatsService,
     Arrivals,
     GroupsService,
+    ChannelsService,
     { provide: MEDIA_ROOMS, inject: [ENV], useFactory: liveKitRooms },
     MeetingsService,
     CallsService,
