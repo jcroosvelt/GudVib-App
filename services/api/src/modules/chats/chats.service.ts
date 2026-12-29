@@ -22,6 +22,7 @@ import type {
   Peer,
   SendBody,
 } from './dto.js';
+import { RECEIVING_DEVICES } from './devices.sql.js';
 
 const PAGE = 20;
 /** The platform answers 4.5 MB at most: a page stops before, in bytes. */
@@ -34,13 +35,8 @@ const INLINE_MAX = 65_536;
 const DEVICES = `
   SELECT d.id AS "deviceId", d.user_id || ':' || d.id AS identity,
          encode(d.identity_public_key, 'base64') AS "signatureKey"
-    FROM chat_members m
-    JOIN users u ON u.id = m.user_id AND u.status = 'active'
-    JOIN user_devices d ON d.user_id = m.user_id
-   WHERE m.chat_id = $1 AND m.left_at IS NULL AND d.status <> 'revoked'
-     AND d.identity_public_key IS NOT NULL
-     AND EXISTS (SELECT 1 FROM device_sessions s
-                  WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())
+   ${RECEIVING_DEVICES}
+     AND m.chat_id = $1
    ORDER BY d.created_at, d.id`;
 
 /**

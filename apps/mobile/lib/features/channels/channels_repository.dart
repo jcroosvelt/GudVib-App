@@ -11,6 +11,8 @@ import '../auth/data/remote_auth_repository.dart';
 import '../browser/link_preview.dart';
 import '../media/data/media_cipher.dart';
 import '../media/data/media_models.dart';
+import '../../core/storage/blob_store.dart';
+import '../auth/data/session_store.dart';
 
 /// A public broadcast. Not encrypted end to end: the server reads it.
 class Channel {
@@ -147,9 +149,10 @@ const channelReportReasons = [
 
 /// The channels of the server. Calls throw [AuthFailure].
 class ChannelsRepository {
-  ChannelsRepository(this._session);
+  ChannelsRepository(this._session, this._blobs);
 
   final RemoteAuthRepository _session;
+  final BlobStore _blobs;
 
   Future<Map<String, Object?>> _get(
     String path, [
@@ -277,8 +280,10 @@ class ChannelsRepository {
     'preview': ?preview?.toJson(),
   });
 
-  /// Files already read, while the application runs.
-  final _files = <String, Uint8List>{};
+  /// Files known to be on this device already.
+  final _held = <String>{};
+
+  String _fileKey(String id) => 'gudvib.post.$id';
 
   /// Stores a file to publish. What opens it goes with the publication: anyone
   /// who may read the channel may read it.
@@ -301,7 +306,8 @@ class ChannelsRepository {
       'chatIds': const <String>[],
       'digest': base64.encode(digest.bytes),
     });
-    _files[id] = draft.bytes;
+    await _blobs.put(_fileKey(id), sealed);
+    _held.add(id);
     return MediaRef(
       id: id,
       key: base64.encode(key),
@@ -315,10 +321,13 @@ class ChannelsRepository {
     );
   }
 
-  /// Null when the file is gone or does not match its key.
+  /// The file in clear, from this device or from the server while it has it.
+  /// What was once read stays on the device. Null when it is gone or does not
+  /// match its key.
   Future<Uint8List?> mediaBytes(MediaRef ref) async {
-    final kept = _files[ref.id];
-    if (kept != null) return kept;
+    final kept = await _blobs.get(_fileKey(ref.id));
+    final key = base64.decode(ref.key);
+    if (kept != null) return openMedia(kept, key, ref.size);
     try {
       final link = await _get('media/${ref.id}');
       late Uint8List sealed;
@@ -326,12 +335,29 @@ class ChannelsRepository {
         sealed = await _session.client.getBytes(link['url']! as String);
         return const {};
       });
-      final clear = await openMedia(sealed, base64.decode(ref.key), ref.size);
-      if (clear != null) _files[ref.id] = clear;
+      final clear = await openMedia(sealed, key, ref.size);
+      if (clear != null) {
+        await _blobs.put(_fileKey(ref.id), sealed);
+        _held.add(ref.id);
+      }
       return clear;
     } on AuthFailure catch (error) {
       if (error.status == 404) return null;
       rethrow;
+    }
+  }
+
+  /// Brings a publication's file to this device before the server drops it.
+  Future<void> keepFile(MediaRef ref) async {
+    if (ref.size > autoFetchBytes || _held.contains(ref.id)) return;
+    try {
+      if (await _blobs.get(_fileKey(ref.id)) != null) {
+        _held.add(ref.id);
+      } else {
+        await mediaBytes(ref);
+      }
+    } on Exception {
+      // Another time.
     }
   }
 
@@ -381,7 +407,9 @@ class ChannelsRepository {
 final channelsRepositoryProvider = Provider<ChannelsRepository?>((ref) {
   if (ref.watch(demoModeProvider)) return null;
   final session = ref.watch(authRepositoryProvider);
-  return session is RemoteAuthRepository ? ChannelsRepository(session) : null;
+  return session is RemoteAuthRepository
+      ? ChannelsRepository(session, deviceBlobs(const SecureSessionStore()))
+      : null;
 });
 
 final myChannelsProvider = FutureProvider.autoDispose<List<Channel>>(

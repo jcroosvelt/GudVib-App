@@ -2286,7 +2286,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeMediaHint.
   ///
   /// In fr, this message translates to:
-  /// **'Les favoris restent. Au-delà de 30 jours, un fichier supprimé ne peut plus être retéléchargé.'**
+  /// **'Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé : le serveur l’efface dès sa réception.'**
   String get removeMediaHint;
 
   /// No description provided for @incomingAudio.
@@ -2760,7 +2760,7 @@ abstract class AppLocalizations {
   /// No description provided for @myDataDurations.
   ///
   /// In fr, this message translates to:
-  /// **'Messages non remis et fichiers : 30 jours au plus. Appels : 30 jours. Activité de sécurité : 90 jours.'**
+  /// **'Messages non remis : 30 jours au plus. Fichiers d’une discussion : effacés dès leur réception, 14 jours au plus. Fichiers d’un canal ou d’un groupe public : 45 jours. Appels : 30 jours. Activité de sécurité : 90 jours.'**
   String get myDataDurations;
 
   /// No description provided for @myDataSealed.

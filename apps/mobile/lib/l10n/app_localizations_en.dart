@@ -1202,7 +1202,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeMediaHint =>
-      'Favourites stay. After 30 days, a removed file cannot be downloaded again.';
+      'Favourites stay. A removed file usually cannot be downloaded again: the server erases it once received.';
 
   @override
   String get incomingAudio => 'Incoming voice call…';
@@ -1462,7 +1462,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDataDurations =>
-      'Undelivered messages and files: 30 days at most. Calls: 30 days. Security activity: 90 days.';
+      'Undelivered messages: 30 days at most. Chat files: erased once received, 14 days at most. Channel and public group files: 45 days. Calls: 30 days. Security activity: 90 days.';
 
   @override
   String get myDataSealed =>

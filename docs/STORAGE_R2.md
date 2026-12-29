@@ -12,8 +12,11 @@
    le stockage n'ont que des octets illisibles.
 6. `GET /v1/media/{id}` donne un lien de lecture aux seuls membres de ces conversations.
 
-Durées : 24 heures pour un statut, 30 jours pour une conversation. L'API efface alors le
-fichier. L'appareil garde sa copie chiffrée. Limite : 100 Mo (`MEDIA_MAX_BYTES`).
+Durées : 24 heures pour un statut. Un fichier de discussion est effacé dès que tous les
+appareils destinataires ont dit l'avoir (`POST /v1/media/:id/received`), après 14 jours au
+plus. Un fichier de canal ou de groupe public reste 45 jours après sa publication. L'appareil
+garde sa copie chiffrée. L'application récupère seule les fichiers jusqu'à 16 Mo ; les plus
+gros à l'ouverture. Vidéos : envoyées en 720p au plus. Limite : 100 Mo (`MEDIA_MAX_BYTES`).
 
 ## Stockages
 
@@ -37,7 +40,7 @@ fichier. L'appareil garde sa copie chiffrée. Limite : 100 Mo (`MEDIA_MAX_BYTES`
 ```json
 [{"AllowedOrigins": ["https://gudvib-app.vercel.app"],
   "AllowedMethods": ["GET", "PUT"],
-  "AllowedHeaders": ["content-type"]}]
+  "AllowedHeaders": ["content-type", "range"]}]
 ```
 
 6. Règle de cycle de vie : supprimer les objets après 31 jours (filet de sécurité, par

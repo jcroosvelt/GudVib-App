@@ -102,3 +102,12 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Onglet unique : groupes et canaux ensemble, petite icône pour les distinguer
 - [x] Envoi de photos, vidéos, documents et vocaux dans tous les groupes et canaux (en ligne dès que Cloudflare R2 sera activé)
 - [x] Canaux : les abonnés ne publient pas ; commentaires fermés par défaut, ouverts publication par publication
+
+## Réduire le coût du stockage (29/12/2026)
+
+- [x] Fichier de discussion effacé dès que tous les destinataires l'ont reçu
+- [x] Fichiers des canaux et groupes publics : 45 jours sur le serveur, gardés sur les appareils qui les ont affichés
+- [x] Fichiers non récupérés : 14 jours
+- [x] Vidéos compressées en 720p ou moins (à juger sur un vrai téléphone)
+- [x] Pas de limite pour les comptes gratuits
+

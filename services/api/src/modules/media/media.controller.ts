@@ -54,7 +54,14 @@ export class MediaController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: CompleteUploadBody,
   ): Promise<void> {
-    return this.media.complete(auth.userId, id, body);
+    return this.media.complete(auth.userId, auth.deviceId, id, body);
+  }
+
+  @Post(':id/received')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  received(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.media.received(auth.deviceId, id);
   }
 
   @Get(':id')

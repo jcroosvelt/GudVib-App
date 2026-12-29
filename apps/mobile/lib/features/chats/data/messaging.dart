@@ -101,6 +101,7 @@ class Messaging {
 
   /// Messages received and not yet acknowledged to their author.
   final _toAcknowledge = <String, List<String>>{};
+  var _fetching = false;
   final _ringing = <IncomingCall>[];
 
   /// Calls announced since the last time this was asked.
@@ -1302,6 +1303,7 @@ class Messaging {
           : 'audio',
       voiceSeconds: voiceSeconds,
       media: media,
+      toFetch: media != null && media.size <= autoFetchBytes,
       preview: LinkPreview.fromJson(content['preview']),
       sentAt: sentAt,
       mine: sender == _userId,

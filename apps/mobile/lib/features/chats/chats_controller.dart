@@ -279,6 +279,13 @@ class ChatsController extends Notifier<ChatsState> {
       failure = AuthFailureReason.server;
     }
     await _reload(failure);
+    // Files come in behind: nothing waits for them.
+    unawaited(
+      messaging
+          .fetchFiles()
+          .then((came) => came && ref.mounted ? _reload(failure) : null)
+          .catchError((Object _) {}),
+    );
     return failure == null;
   }
 

@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+/// Files up to this size come in by themselves; larger ones wait to be opened.
+const autoFetchBytes = 16 * 1024 * 1024;
+
 /// Largest file without Premium, and longest video in a status.
 const maxMediaBytes = 100 * 1024 * 1024;
 const maxStatusVideoSeconds = 5 * 60;

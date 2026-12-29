@@ -853,7 +853,11 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (post.media case final media?)
-                    PostFile(media, () => _repository.mediaBytes(media)),
+                    PostFile(
+                      media,
+                      () => _repository.mediaBytes(media),
+                      keep: () => _repository.keepFile(media),
+                    ),
                   if (post.text.isNotEmpty) LinkText(post.text),
                   if (post.preview case final preview?) LinkCard(preview),
                 ],

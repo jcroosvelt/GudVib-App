@@ -15,6 +15,7 @@ class ChatMessage {
     this.statusQuote,
     this.voiceSeconds,
     this.media,
+    this.toFetch = false,
     this.call,
     this.preview,
     this.expiresAt,
@@ -56,6 +57,9 @@ class ChatMessage {
 
   /// Photo or video, gone once deleted for everyone.
   MediaRef? media;
+
+  /// Its file is still to be brought to this device.
+  bool toFetch;
 
   /// What the first link leads to, as its sender saw it.
   LinkPreview? preview;
@@ -122,6 +126,7 @@ class ChatMessage {
     'statusQuote': ?statusQuote,
     'voice': ?voiceSeconds,
     'media': ?media?.toJson(),
+    if (toFetch) 'fetch': true,
     'call': ?call,
     'preview': ?preview?.toJson(),
     'expiresAt': ?expiresAt?.toUtc().toIso8601String(),
@@ -146,6 +151,7 @@ class ChatMessage {
     statusQuote: json['statusQuote'] as String?,
     voiceSeconds: json['voice'] as int?,
     media: MediaRef.fromJson(json['media']),
+    toFetch: json['fetch'] == true,
     call: json['call'] as String?,
     preview: LinkPreview.fromJson(json['preview']),
     expiresAt: DateTime.tryParse('${json['expiresAt']}'),

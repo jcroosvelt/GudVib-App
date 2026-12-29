@@ -15,11 +15,21 @@ import type pg from 'pg';
 import { ENV, type Env } from '../../config/env.js';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import type { CompleteUploadBody, CreateUploadBody, Download, Upload } from './dto.js';
+import { RECEIVING_DEVICES } from '../chats/devices.sql.js';
 import { MEDIA_STORE, type MediaStore } from './media-store.js';
 
-/** A status lives one day, a file of a conversation at most thirty. */
-// A file for a publication waits one day to be published, then stays with it.
-const KEEP_SECONDS = { status: 86_400, message: 2_592_000, post: 86_400 };
+/**
+ * A status lives one day. A file of a conversation goes as soon as every device
+ * has it, after fourteen days at most. A file for a publication waits one day to
+ * be published.
+ */
+const KEEP_SECONDS = { status: 86_400, message: 1_209_600, post: 86_400 };
+
+/** How long the file of a publication stays; devices that opened it keep it. */
+export const PUBLISHED_SECONDS = 3_888_000;
+
+const NOBODY_WAITED_FOR = `NOT EXISTS (
+  SELECT 1 FROM attachment_deliveries w WHERE w.object_key = u.object_key)`;
 
 /** Encryption adds a tag of 16 bytes to each block of 1 MiB. */
 const sealedSize = (bytes: number) => bytes + Math.ceil(bytes / 1_048_576) * 16;
@@ -74,10 +84,19 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   /** The file is in: share it with the conversations that will carry its key. */
-  async complete(userId: string, id: string, body: CompleteUploadBody): Promise<void> {
+  async complete(
+    userId: string,
+    deviceId: string,
+    id: string,
+    body: CompleteUploadBody,
+  ): Promise<void> {
     const storage = this.storage;
-    const { rows } = await this.pool.query<{ byte_size: string; keep_seconds: number }>(
-      `SELECT byte_size, keep_seconds FROM attachment_uploads
+    const { rows } = await this.pool.query<{
+      byte_size: string;
+      keep_seconds: number;
+      status: string;
+    }>(
+      `SELECT byte_size, keep_seconds, status FROM attachment_uploads
         WHERE id = $1 AND user_id = $2 AND status <> 'aborted' AND expires_at > now()`,
       [id, userId],
     );
@@ -108,6 +127,19 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
         upload.keep_seconds,
       ],
     );
+    if (upload.status === 'pending' && upload.keep_seconds === KEEP_SECONDS.message) {
+      await this.pool.query(
+        `WITH waited AS (
+           INSERT INTO attachment_deliveries (object_key, device_id)
+           SELECT DISTINCT $1, d.id ${RECEIVING_DEVICES}
+              AND m.chat_id = ANY($2) AND d.id <> $3
+           ON CONFLICT DO NOTHING
+           RETURNING 1)
+         UPDATE attachment_uploads SET awaiting_devices = true
+          WHERE object_key = $1 AND EXISTS (SELECT 1 FROM waited)`,
+        [id, chatIds, deviceId],
+      );
+    }
     await this.pool.query(
       `UPDATE attachment_uploads
           SET status = 'completed', expires_at = now() + make_interval(secs => keep_seconds)
@@ -140,6 +172,24 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
     return { url: await storage.downloadUrl(id), byteSize: Number(rows[0].byte_size) };
   }
 
+  /** This device has the file. The last one waited for takes it off the server. */
+  async received(deviceId: string, id: string): Promise<void> {
+    const storage = this.storage;
+    const { rowCount } = await this.pool.query(
+      'DELETE FROM attachment_deliveries WHERE object_key = $1 AND device_id = $2',
+      [id, deviceId],
+    );
+    if (!rowCount) return;
+    const { rowCount: done } = await this.pool.query(
+      `SELECT 1 FROM attachment_uploads u
+        WHERE u.object_key = $1 AND u.awaiting_devices AND ${NOBODY_WAITED_FOR}`,
+      [id],
+    );
+    if (!done) return;
+    await storage.remove(id);
+    await this.forget(id);
+  }
+
   /** Takes back a file of one's own, for everyone. */
   async remove(userId: string, id: string): Promise<void> {
     const storage = this.storage;
@@ -167,12 +217,15 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
   /** Erases the files whose time is over, then their trace. */
   async sweep(): Promise<number> {
     const { rows } = await this.pool.query<{ object_key: string }>(
-      // And the files whose publication was deleted.
+      // And the files whose publication was deleted, or whose last device
+      // waited for was removed.
       `SELECT object_key FROM attachment_uploads u
         WHERE expires_at <= now()
-           OR (expires_at = 'infinity'
+           OR (keep_seconds = $1
                AND NOT EXISTS (SELECT 1 FROM channel_posts p WHERE p.media_id = u.id))
+           OR (awaiting_devices AND ${NOBODY_WAITED_FOR})
         LIMIT 500`,
+      [PUBLISHED_SECONDS],
     );
     for (const { object_key: key } of rows) {
       // Without a storage there is no file to erase.

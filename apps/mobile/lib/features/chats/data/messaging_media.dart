@@ -72,7 +72,7 @@ extension MessagingMedia on Messaging {
           return fetch(start, end);
         }
       },
-      keep: (sealed) => blobs.put(_mediaKey(ref.id), sealed),
+      keep: (sealed) => _keepMedia(ref.id, sealed),
     );
   }
 
@@ -96,8 +96,53 @@ extension MessagingMedia on Messaging {
       rethrow;
     }
     final clear = await openMedia(sealed, key, ref.size);
-    if (clear != null) await blobs.put(_mediaKey(ref.id), sealed);
+    if (clear != null) await _keepMedia(ref.id, sealed);
     return clear;
+  }
+
+  /// Keeps the file here and says so: the server erases it once every device
+  /// it was sent to has it.
+  Future<void> _keepMedia(String id, Uint8List sealed) async {
+    await blobs.put(_mediaKey(id), sealed);
+    try {
+      await _post('media/$id/received', const {});
+    } on Exception {
+      // Unheard: the server erases it after fourteen days anyway.
+    }
+  }
+
+  /// Brings in the files received and not yet on this device. True if one came.
+  Future<bool> fetchFiles() async {
+    if (_fetching) return false;
+    _fetching = true;
+    var came = false;
+    try {
+      final waiting = [
+        for (final chat in (await _load()).values)
+          for (final message in chat.messages)
+            if (message.toFetch && message.media != null && !message.expired)
+              (chat.id, message.id, message.media!),
+      ];
+      for (final (chatId, messageId, ref) in waiting) {
+        try {
+          if (await mediaBytes(ref) != null) came = true;
+        } on Exception {
+          // Another time.
+          continue;
+        }
+        var still = false;
+        await edit(chatId, (chat) {
+          final message = chat.message(messageId);
+          message?.toFetch = false;
+          still = message?.media != null;
+        });
+        // Cleared or taken back while it was on its way.
+        if (!still) await _forgetMedia(ref.id);
+      }
+    } finally {
+      _fetching = false;
+    }
+    return came;
   }
 
   /// Sends a photo or a video, with an optional caption.
@@ -134,6 +179,8 @@ extension MessagingMedia on Messaging {
     if (chat == null) return;
     for (final message in chat.messages) {
       if (message.media == null || message.starred) continue;
+      // Freed on purpose: not to be brought back.
+      message.toFetch = false;
       await _forgetMedia(message.media!.id);
     }
   });

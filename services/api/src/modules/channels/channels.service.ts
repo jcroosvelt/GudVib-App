@@ -23,6 +23,7 @@ import type {
   PostBody,
   UpdateChannelBody,
 } from './dto.js';
+import { PUBLISHED_SECONDS } from '../media/media.service.js';
 
 export const MAX_GROUP_MEMBERS = 5000;
 const PAGE = 30;
@@ -290,7 +291,8 @@ export class ChannelsService {
     if (!(group ? channel.role : staff(channel))) throw new ForbiddenException();
     const text = body.text.trim();
     if (!text && !body.media) throw new BadRequestException();
-    if (body.media) await this.keep(userId, body.media.id);
+    const publishAt = group && !staff(channel) ? null : (body.publishAt ?? null);
+    if (body.media) await this.keep(userId, body.media.id, publishAt);
     const { rows } = await this.pool.query<{ id: string }>(
       `INSERT INTO channel_posts
          (channel_id, author_id, public_text, signed, comments_enabled, publish_at, link_preview,
@@ -303,7 +305,7 @@ export class ChannelsService {
         text,
         group || (body.signed ?? false),
         !group && (body.commentsEnabled ?? true),
-        group && !staff(channel) ? null : (body.publishAt ?? null),
+        publishAt,
         body.preview ? JSON.stringify(body.preview) : null,
         body.media ? JSON.stringify(body.media) : null,
         body.media?.id ?? null,
@@ -312,13 +314,16 @@ export class ChannelsService {
     return this.post(userId, channelId, rows[0]!.id);
   }
 
-  /** The file, one's own and not yet published, now lasts as long as the post. */
-  private async keep(userId: string, uploadId: string): Promise<void> {
+  /** The file, one's own and not yet published, now lasts 45 days from the post. */
+  private async keep(userId: string, uploadId: string, publishAt: string | null): Promise<void> {
     const { rowCount } = await this.pool.query(
-      `UPDATE attachment_uploads SET expires_at = 'infinity'
+      `UPDATE attachment_uploads
+          SET keep_seconds = $3,
+              expires_at = greatest(coalesce($4::timestamptz, now()), now())
+                + make_interval(secs => $3)
         WHERE id = $1 AND user_id = $2 AND status = 'completed'
-          AND expires_at > now() AND expires_at <> 'infinity'`,
-      [uploadId, userId],
+          AND expires_at > now() AND keep_seconds <> $3`,
+      [uploadId, userId, PUBLISHED_SECONDS, publishAt],
     );
     if (!rowCount) throw new BadRequestException('no_such_file');
   }

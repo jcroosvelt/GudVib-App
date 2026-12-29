@@ -39,6 +39,9 @@ class FakeRelay {
   /// Stored files as the server holds them, and who may fetch each.
   final files = <String, List<int>>{};
   final _sharedWith = <String, Set<String>>{};
+
+  /// Who said they have each file.
+  final received = <String, Set<String>>{};
   final _owners = <String, String>{};
 
   /// Every request body received.
@@ -94,6 +97,10 @@ class FakeRelay {
           return ok({'id': id, 'url': 'media/content/$id'});
         }
         final id = path[1];
+        if (path.length == 3 && path[2] == 'received') {
+          (received[id] ??= {}).add(user);
+          return http.Response('', 204);
+        }
         if (path.length == 3) {
           _sharedWith[id] = {...(body['chatIds']! as List).cast<String>()};
           return http.Response('', 204);

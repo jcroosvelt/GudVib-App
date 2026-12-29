@@ -60,7 +60,7 @@ Future<String?> compressVideoFile(
   try {
     final result = await VVideoCompressor().compressVideo(
       path,
-      const VVideoCompressionConfig.high(
+      const VVideoCompressionConfig.medium(
         includeMetadata: false,
         copyMetadata: false,
       ),

@@ -281,6 +281,13 @@ describe('Channels (real PostgreSQL)', () => {
     await reader.post(`/v1/channels/${other}/posts`).send({ text: '', media }).expect(400);
     const post = await owner.post(`/v1/channels/${id}/posts`).send({ text: '', media }).expect(200);
     await reader.get(`/v1/media/${file}`).expect(200);
+    // It stays 45 days from the publication.
+    const { rows: kept } = await db.query<{ days: string }>(
+      `SELECT round(extract(epoch FROM expires_at - now()) / 86400) AS days
+         FROM attachment_uploads WHERE id = $1`,
+      [file],
+    );
+    expect(Number(kept[0]!.days)).toBe(45);
     const listed = await reader.get('/v1/channels/discover?q=Photos').expect(200);
     expect((listed.body as { channels: { lastText: string }[] }).channels[0]!.lastText).toBe('📷');
     await owner.delete(`/v1/channels/${id}/posts/${(post.body as { id: string }).id}`).expect(204);

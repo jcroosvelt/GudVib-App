@@ -204,7 +204,7 @@ Future<MediaDraft> preparePhoto(XFile file) async {
 /// Largest video taken in before compression.
 const maxVideoInput = 1024 * 1024 * 1024;
 
-/// A phone sends a 1080p copy; a browser sends the video as it is.
+/// A phone sends a 720p copy, or smaller; a browser sends the video as it is.
 Future<MediaDraft> prepareVideo(
   XFile file, {
   void Function(double)? onProgress,

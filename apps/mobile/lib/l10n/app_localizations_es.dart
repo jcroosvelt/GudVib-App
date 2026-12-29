@@ -1216,7 +1216,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get removeMediaHint =>
-      'Los favoritos se conservan. Pasados 30 días, un archivo eliminado no puede volver a descargarse.';
+      'Los favoritos se quedan. Un archivo eliminado normalmente no puede volver a descargarse: el servidor lo borra al recibirlo.';
 
   @override
   String get incomingAudio => 'Llamada de voz entrante…';
@@ -1477,7 +1477,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get myDataDurations =>
-      'Mensajes no entregados y archivos: 30 días como máximo. Llamadas: 30 días. Actividad de seguridad: 90 días.';
+      'Mensajes no entregados: 30 días como máximo. Archivos de un chat: borrados al recibirse, 14 días como máximo. Archivos de un canal o grupo público: 45 días. Llamadas: 30 días. Actividad de seguridad: 90 días.';
 
   @override
   String get myDataSealed =>

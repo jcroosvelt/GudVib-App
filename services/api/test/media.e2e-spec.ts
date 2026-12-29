@@ -184,4 +184,53 @@ describe('Encrypted files (real PostgreSQL, local storage)', () => {
     expect(await app.get(MediaService).sweep()).toBeGreaterThanOrEqual(1);
     expect(await readdir(directory)).toEqual([]);
   });
+
+  it('erases a file once every other device of the conversation has it', async () => {
+    const erin = await account('erin');
+    const femi = await account('femi');
+    for (const [index, { token }] of [erin, femi].entries()) {
+      await http()
+        .put('/v1/me/device/keys')
+        .set('authorization', `Bearer ${token}`)
+        .send({
+          identityKey: Buffer.alloc(32, index + 1).toString('base64'),
+          keyPackages: [Buffer.from(`package ${index}`).toString('base64')],
+        })
+        .expect(200);
+    }
+    const chat = await call(erin.token)
+      .post('/v1/chats/direct')
+      .send({ username: femi.username })
+      .expect(200);
+    const chatId = (chat.body as { id: string }).id;
+    const { body } = await call(erin.token)
+      .post('/v1/media')
+      .send({ byteSize: file.length, purpose: 'message' })
+      .expect(201);
+    const { id, url } = body as { id: string; url: string };
+    await http()
+      .put(`/v1/${url}`)
+      .set('content-type', 'application/octet-stream')
+      .send(file)
+      .expect(200);
+    await call(erin.token)
+      .post(`/v1/media/${id}/complete`)
+      .send({ chatIds: [chatId], digest })
+      .expect(204);
+    const { rows } = await db.query<{ days: string }>(
+      `SELECT round(extract(epoch FROM expires_at - now()) / 86400) AS days
+         FROM attachment_uploads WHERE id = $1`,
+      [id],
+    );
+    expect(Number(rows[0]!.days)).toBe(14);
+
+    // Its sender is not waited for: saying so changes nothing.
+    await call(erin.token).post(`/v1/media/${id}/received`).expect(204);
+    await call(femi.token).get(`/v1/media/${id}`).expect(200);
+    await call(femi.token).post(`/v1/media/${id}/received`).expect(204);
+    await call(femi.token).get(`/v1/media/${id}`).expect(404);
+    const left = await db.query('SELECT 1 FROM attachment_uploads WHERE id = $1', [id]);
+    expect(left.rowCount).toBe(0);
+    expect(await readdir(directory)).toEqual([]);
+  });
 });

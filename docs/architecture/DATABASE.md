@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-61 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+62 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -98,6 +98,8 @@ erDiagram
   channels ||--o{ channel_reports : channel_id
   channel_posts ||--o{ channel_reports : post_id
   users ||--o{ channel_reports : reporter_id
+  attachment_uploads ||--o{ attachment_deliveries : object_key
+  user_devices ||--o{ attachment_deliveries : device_id
 ```
 
 ## Dictionnaire des données
@@ -373,6 +375,7 @@ erDiagram
 | expires_at | timestamp with time zone | non | `(now() + '01:00:00'::interval)` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | keep_seconds | integer | non | `2592000` |  |
+| awaiting_devices | boolean | non | `false` |  |
 
 ### message_attachments
 
@@ -834,4 +837,13 @@ erDiagram
 | id | uuid | non | `gen_random_uuid()` |  |
 | ciphertext | bytea | non |  |  |
 | expires_at | timestamp with time zone | non | `(now() + '30 days'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### attachment_deliveries
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| object_key | text | non |  | attachment_uploads (CASCADE) |
+| device_id | uuid | non |  | user_devices (CASCADE) |
 | created_at | timestamp with time zone | non | `now()` |  |

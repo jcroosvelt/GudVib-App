@@ -1215,7 +1215,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get removeMediaHint =>
-      'Les favoris restent. Au-delà de 30 jours, un fichier supprimé ne peut plus être retéléchargé.';
+      'Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé : le serveur l’efface dès sa réception.';
 
   @override
   String get incomingAudio => 'Appel vocal entrant…';
@@ -1475,7 +1475,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get myDataDurations =>
-      'Messages non remis et fichiers : 30 jours au plus. Appels : 30 jours. Activité de sécurité : 90 jours.';
+      'Messages non remis : 30 jours au plus. Fichiers d’une discussion : effacés dès leur réception, 14 jours au plus. Fichiers d’un canal ou d’un groupe public : 45 jours. Appels : 30 jours. Activité de sécurité : 90 jours.';
 
   @override
   String get myDataSealed =>

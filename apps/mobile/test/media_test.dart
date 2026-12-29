@@ -105,6 +105,23 @@ void main() {
       await ben.removeMedia(message.id);
     });
 
+    test('a file received is brought in at once, and said so', () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final chat = await ann.open('ben');
+      await ann.sendMedia(chat, photo);
+      await ben.sync();
+      expect(await ben.fetchFiles(), isTrue);
+      expect(relay.received.values.single, {'ben'});
+      // Nothing left to bring, and the file no longer needs the server.
+      expect(await ben.fetchFiles(), isFalse);
+      relay.files.clear();
+      final message = (await ben.conversations()).single.messages.single;
+      expect(message.toFetch, isFalse);
+      expect(await ben.mediaBytes(message.media!), _file);
+    });
+
     test('a photo status is shared, and taken back for everyone', () async {
       final relay = FakeRelay();
       final ann = await person(relay, 'ann');
