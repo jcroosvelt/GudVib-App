@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-49 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+53 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -77,6 +77,11 @@ erDiagram
   users ||--o{ user_export_jobs : user_id
   users ||--o{ abuse_limits : user_id
   users ||--o{ meetings : host_id
+  users ||--o{ user_avatars : user_id
+  users ||--o{ user_details : user_id
+  users ||--o{ user_contacts : owner_id
+  users ||--o{ user_contacts : contact_id
+  users ||--o{ support_requests : user_id
 ```
 
 ## Dictionnaire des données
@@ -664,4 +669,48 @@ erDiagram
 | host_id | uuid | non |  | users (CASCADE) |
 | removed | uuid[] | non | `'{}'::uuid[]` |  |
 | expires_at | timestamp with time zone | non | `(now() + '24:00:00'::interval)` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### user_avatars
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| image | bytea | non |  |  |
+| version | integer | non | `1` |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### user_details
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| first_name | text | oui |  |  |
+| last_name | text | oui |  |  |
+| birth_date | date | oui |  |  |
+| contact_email | text | oui |  |  |
+| city | text | oui |  |  |
+| situation | text | oui |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### user_contacts
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| owner_id | uuid | non |  | users (CASCADE) |
+| contact_id | uuid | non |  | users (CASCADE) |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### support_requests
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| category | text | non |  |  |
+| details | text | non |  |  |
+| expires_at | timestamp with time zone | non | `(now() + '180 days'::interval)` |  |
 | created_at | timestamp with time zone | non | `now()` |  |

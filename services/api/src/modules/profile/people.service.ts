@@ -1,0 +1,192 @@
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type pg from 'pg';
+import { PG_POOL } from '../../database/pg-pool.token.js';
+import { normalizeUsername } from '../auth/username.js';
+import type { Contact, Details, ReportBody, SupportBody } from './people.dto.js';
+
+/** The longest photo accepted, once decoded. */
+export const AVATAR_BYTES = 100 * 1024;
+
+const BLOCKED = (a: string, b: string): string => `EXISTS (
+  SELECT 1 FROM user_blocks x
+   WHERE (x.blocker_id = ${a} AND x.blocked_id = ${b})
+      OR (x.blocker_id = ${b} AND x.blocked_id = ${a}))`;
+
+/** True when `them` kept `me` as a contact or has a conversation with them. */
+const KNOWS = (them: string, me: string): string => `(
+  EXISTS (SELECT 1 FROM user_contacts k WHERE k.owner_id = ${them} AND k.contact_id = ${me})
+  OR EXISTS (
+    SELECT 1 FROM chats c
+      JOIN chat_members m ON m.chat_id = c.id AND m.user_id = ${them}
+      JOIN chat_members n ON n.chat_id = c.id AND n.user_id = ${me}
+     WHERE c.kind = 'direct'))`;
+
+const DETAILS = `first_name AS "firstName", last_name AS "lastName",
+  birth_date::text AS "birthDate", contact_email AS "contactEmail", city, situation`;
+
+const NO_DETAILS: Details = {
+  firstName: null,
+  lastName: null,
+  birthDate: null,
+  contactEmail: null,
+  city: null,
+  situation: null,
+};
+
+/** Photo, private details, contacts, help requests and reports. */
+@Injectable()
+export class PeopleService {
+  constructor(@Inject(PG_POOL) private readonly pool: pg.Pool) {}
+
+  async details(userId: string): Promise<Details> {
+    const { rows } = await this.pool.query<Details>(
+      `SELECT ${DETAILS} FROM user_details WHERE user_id = $1`,
+      [userId],
+    );
+    return rows[0] ?? NO_DETAILS;
+  }
+
+  /** Replaces them all: an empty field is removed. */
+  async saveDetails(userId: string, body: Partial<Details>): Promise<Details> {
+    const text = (value?: string | null): string | null => value?.trim() || null;
+    const birth = text(body.birthDate);
+    if (birth && !isPastDate(birth)) throw new BadRequestException();
+    await this.pool.query(
+      `INSERT INTO user_details
+         (user_id, first_name, last_name, birth_date, contact_email, city, situation)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (user_id) DO UPDATE SET
+         first_name = $2, last_name = $3, birth_date = $4, contact_email = $5,
+         city = $6, situation = $7`,
+      [
+        userId,
+        text(body.firstName),
+        text(body.lastName),
+        birth,
+        text(body.contactEmail),
+        text(body.city),
+        body.situation || null,
+      ],
+    );
+    return this.details(userId);
+  }
+
+  /** A JPEG only: the app resizes and strips the camera data before sending. */
+  async saveAvatar(userId: string, encoded: string): Promise<{ version: number }> {
+    const image = Buffer.from(encoded, 'base64');
+    const jpeg = image.length > 4 && image[0] === 0xff && image[1] === 0xd8 && image[2] === 0xff;
+    if (!jpeg || image.length > AVATAR_BYTES) throw new BadRequestException();
+    const { rows } = await this.pool.query<{ version: number }>(
+      `INSERT INTO user_avatars (user_id, image) VALUES ($1, $2)
+       ON CONFLICT (user_id) DO UPDATE SET image = $2, version = user_avatars.version + 1
+       RETURNING version`,
+      [userId, image],
+    );
+    return rows[0]!;
+  }
+
+  async removeAvatar(userId: string): Promise<void> {
+    await this.pool.query('DELETE FROM user_avatars WHERE user_id = $1', [userId]);
+  }
+
+  /** As far as the owner lets the viewer see it; otherwise "not found". */
+  async avatar(viewerId: string, username: string): Promise<{ image: string; version: number }> {
+    const { rows } = await this.pool.query<{ image: Buffer; version: number }>(
+      `SELECT a.image, a.version
+         FROM user_profiles p
+         JOIN users u ON u.id = p.user_id AND u.status = 'active'
+         JOIN user_avatars a ON a.user_id = p.user_id
+         LEFT JOIN user_privacy_settings s ON s.user_id = p.user_id
+        WHERE p.username_normalized = $2
+          AND (p.user_id = $1 OR (
+            NOT ${BLOCKED('$1', 'p.user_id')}
+            AND (COALESCE(s.avatar_visibility, 'everyone') = 'everyone'
+              OR (s.avatar_visibility = 'contacts' AND ${KNOWS('p.user_id', '$1')}))))`,
+      [viewerId, normalizeUsername(username)],
+    );
+    const found = rows[0];
+    if (!found) throw new NotFoundException();
+    return { image: found.image.toString('base64'), version: found.version };
+  }
+
+  /** Those kept, and those with a conversation; never anyone blocked. */
+  async contacts(userId: string): Promise<Contact[]> {
+    const { rows } = await this.pool.query<Contact>(
+      `SELECT p.username_normalized AS username, p.display_name AS "displayName",
+              EXISTS (SELECT 1 FROM user_contacts k
+                       WHERE k.owner_id = $1 AND k.contact_id = p.user_id) AS saved
+         FROM user_profiles p
+         JOIN users u ON u.id = p.user_id AND u.status = 'active'
+        WHERE p.user_id <> $1 AND ${KNOWS('$1', 'p.user_id')}
+          AND NOT ${BLOCKED('$1', 'p.user_id')}
+        ORDER BY lower(p.display_name), p.username_normalized
+        LIMIT 500`,
+      [userId],
+    );
+    return rows;
+  }
+
+  async addContact(userId: string, username: string): Promise<void> {
+    const contactId = await this.visibleId(userId, username);
+    await this.pool.query(
+      `INSERT INTO user_contacts (owner_id, contact_id) VALUES ($1, $2)
+       ON CONFLICT (owner_id, contact_id) DO NOTHING`,
+      [userId, contactId],
+    );
+  }
+
+  async removeContact(userId: string, username: string): Promise<void> {
+    await this.pool.query(
+      `DELETE FROM user_contacts c USING user_profiles p
+        WHERE c.owner_id = $1 AND p.user_id = c.contact_id AND p.username_normalized = $2`,
+      [userId, normalizeUsername(username)],
+    );
+  }
+
+  async support(userId: string, body: SupportBody): Promise<void> {
+    const message = body.message.trim();
+    if (!message) throw new BadRequestException();
+    await this.pool.query(
+      'INSERT INTO support_requests (user_id, category, details) VALUES ($1, $2, $3)',
+      [userId, body.category, message],
+    );
+  }
+
+  async report(userId: string, username: string, body: ReportBody): Promise<void> {
+    const reported = await this.visibleId(userId, username);
+    await this.pool.query(
+      `INSERT INTO user_reports (reporter_id, reported_id, reason_code, details)
+       VALUES ($1, $2, $3, $4)`,
+      [userId, reported, body.reason, body.details?.trim() || null],
+    );
+  }
+
+  /** Someone else the account may find, or already talks with. */
+  private async visibleId(userId: string, username: string): Promise<string> {
+    const { rows } = await this.pool.query<{ id: string }>(
+      `SELECT p.user_id AS id
+         FROM user_profiles p
+         JOIN users u ON u.id = p.user_id AND u.status = 'active'
+         LEFT JOIN user_privacy_settings s ON s.user_id = p.user_id
+        WHERE p.username_normalized = $2 AND p.user_id <> $1
+          AND NOT ${BLOCKED('$1', 'p.user_id')}
+          AND (COALESCE(s.discoverable_by, 'everyone') = 'everyone'
+               OR ${KNOWS('p.user_id', '$1')})`,
+      [userId, normalizeUsername(username)],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    return rows[0].id;
+  }
+}
+
+/** A real day, `AAAA-MM-JJ`, between 1900 and today. */
+function isPastDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().startsWith(value) &&
+    value > '1900-01-01' &&
+    date.getTime() <= Date.now()
+  );
+}

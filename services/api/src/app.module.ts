@@ -46,6 +46,8 @@ import { MeetingsService } from './modules/meetings/meetings.service.js';
 import { MetaController } from './modules/meta/meta.controller.js';
 import { DirectoryService } from './modules/profile/directory.service.js';
 import { PrivacyService } from './modules/profile/privacy.service.js';
+import { PeopleController } from './modules/profile/people.controller.js';
+import { PeopleService } from './modules/profile/people.service.js';
 import { ProfileController } from './modules/profile/profile.controller.js';
 
 @Module({
@@ -57,6 +59,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     AccountController,
     AccountDataController,
     ProfileController,
+    PeopleController,
     DevicesController,
     BackupController,
     KeysController,
@@ -97,6 +100,7 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     PinService,
     PrivacyService,
     DirectoryService,
+    PeopleService,
     DevicesService,
     BackupService,
     KeysService,

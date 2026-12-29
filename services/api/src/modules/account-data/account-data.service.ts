@@ -18,6 +18,15 @@ const EXPORT: Record<string, string> = {
   signIn: 'SELECT provider, created_at FROM auth_identities WHERE user_id = $1',
   profile: `SELECT username_normalized AS username, display_name, bio, created_at
               FROM user_profiles WHERE user_id = $1`,
+  details: `SELECT first_name, last_name, birth_date::text, contact_email, city, situation
+              FROM user_details WHERE user_id = $1`,
+  photo: `SELECT encode(image, 'base64') AS jpeg_base64, created_at
+            FROM user_avatars WHERE user_id = $1`,
+  contacts: `SELECT p.username_normalized AS username, c.created_at
+               FROM user_contacts c JOIN user_profiles p ON p.user_id = c.contact_id
+              WHERE c.owner_id = $1`,
+  supportRequests: `SELECT category, details, created_at FROM support_requests WHERE user_id = $1`,
+  reportsMade: 'SELECT reason_code, details, created_at FROM user_reports WHERE reporter_id = $1',
   privacy: `SELECT discoverable_by, invitable_by, avatar_visibility, bio_visibility,
                    presence_visibility, story_visibility, read_receipts_enabled, typing_enabled
               FROM user_privacy_settings WHERE user_id = $1`,
