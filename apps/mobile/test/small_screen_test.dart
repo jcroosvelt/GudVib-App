@@ -14,7 +14,6 @@ const _pages = [
   Routes.about,
   Routes.profile,
   Routes.editProfile,
-  Routes.settings,
   Routes.privacy,
   Routes.contacts,
   Routes.people,

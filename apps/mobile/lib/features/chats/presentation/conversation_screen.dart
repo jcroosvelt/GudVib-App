@@ -11,6 +11,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../demo/demo_data.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../account/avatars.dart';
 import '../../account/account_repository.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
@@ -20,6 +21,7 @@ import '../data/chat_models.dart';
 import '../data/messaging.dart';
 import '../data/voice_recorder.dart';
 import 'chat_options.dart';
+import 'chat_theme_sheet.dart';
 import 'conversation_parts.dart';
 import 'encryption_notice.dart';
 import '../../calls/data/calls_repository.dart';
@@ -423,21 +425,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           await ref.read(chatsProvider.notifier).setTimer(chat.id, seconds);
         }
       case 'theme':
-        final theme = await _choose<int>(l10n.chatTheme, [
-          for (var i = 0; i < chatThemes.length; i++)
-            (
-              i,
-              '${l10n.color} ${i + 1}',
-              CircleAvatar(
-                backgroundColor:
-                    chatThemes[i] ?? Theme.of(context).colorScheme.primary,
-                child: i == chat.theme
-                    ? const Icon(Icons.check, color: Colors.white)
-                    : null,
-              ),
-            ),
-        ]);
-        if (theme != null) await _edit((c) => c.theme = theme);
+        await showModalBottomSheet<void>(
+          context: context,
+          useRootNavigator: true,
+          showDragHandle: true,
+          isScrollControlled: true,
+          builder: (_) => ChatThemeSheet(chat.id),
+        );
       case 'pin':
         await _edit((c) => c.pinned = !chat.pinned);
       case 'favorite':
@@ -579,7 +573,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       radius: 22,
                       photo: false,
                       group: group,
-                      image: chat.photoBytes,
+                      image: group
+                          ? chat.photoBytes
+                          : ref.watch(avatarProvider(chat.username)).value,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -672,6 +668,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               ],
             ),
       body: Wallpaper(
+        chat: chat.id,
         child: SafeArea(
           child: Column(
             children: [

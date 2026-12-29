@@ -107,6 +107,12 @@ class RemoteAuthRepository implements AuthRepository {
         (throw AuthFailure(AuthFailureReason.server));
   }
 
+  /// The next sign-in registers this device as a new one.
+  Future<void> forgetDevice() async {
+    await store.delete(_deviceKey);
+    await store.delete(_secretKey);
+  }
+
   @override
   Future<void> signOut() async {
     try {

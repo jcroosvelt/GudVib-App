@@ -1007,7 +1007,6 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Statut envoyé à $count contacts',
       one: 'Statut envoyé à 1 contact',
-      zero: 'Publié. Aucun contact ne l’a reçu.',
     );
     return '$_temp0';
   }
@@ -1508,4 +1507,313 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tabSpaces => 'Espaces';
+
+  @override
+  String get takePhoto => 'Prendre une photo';
+
+  @override
+  String get chooseFromGallery => 'Choisir dans la galerie';
+
+  @override
+  String get photoFailed => 'Impossible de lire cette photo.';
+
+  @override
+  String get report => 'Signaler';
+
+  @override
+  String reportTitle(String username) {
+    return 'Signaler @$username';
+  }
+
+  @override
+  String get reportSpam => 'Spam';
+
+  @override
+  String get reportHarassment => 'Harcèlement';
+
+  @override
+  String get reportImpersonation => 'Usurpation d’identité';
+
+  @override
+  String get reportIllegal => 'Contenu illégal';
+
+  @override
+  String get reportOther => 'Autre';
+
+  @override
+  String get reportDetails => 'Précisions (facultatif)';
+
+  @override
+  String get reportSend => 'Envoyer';
+
+  @override
+  String get reportSent => 'Signalement envoyé. Merci.';
+
+  @override
+  String get contactsTitle => 'Contacts';
+
+  @override
+  String get contactsOnGudVib => 'Vos contacts sur GudVib';
+
+  @override
+  String get contactsEmpty =>
+      'Aucun contact pour l’instant. Ajoutez quelqu’un avec son pseudo, ou invitez vos proches.';
+
+  @override
+  String get saveContact => 'Ajouter à mes contacts';
+
+  @override
+  String get removeContact => 'Retirer de mes contacts';
+
+  @override
+  String get contactSaved => 'Ajouté à vos contacts';
+
+  @override
+  String get moreOptions => 'Plus d’options';
+
+  @override
+  String get notificationsClosedHint =>
+      'Ces réglages agissent quand GudVib est ouvert. Les notifications application fermée ne sont pas encore disponibles.';
+
+  @override
+  String get notificationsAlerts => 'Alertes';
+
+  @override
+  String get notifyChats => 'Messages privés';
+
+  @override
+  String get notifyGroups => 'Messages de groupe';
+
+  @override
+  String get notifyPreview => 'Aperçu du message';
+
+  @override
+  String get notifyPreviewHint => 'Jamais pour les discussions verrouillées';
+
+  @override
+  String get notifyVibrate => 'Vibrer';
+
+  @override
+  String get mutedChats => 'Discussions en sourdine';
+
+  @override
+  String get mutedChatsHint =>
+      'Aucune. Appui long sur une discussion pour la mettre en sourdine.';
+
+  @override
+  String get mute => 'Mettre en sourdine';
+
+  @override
+  String get unmute => 'Réactiver le son';
+
+  @override
+  String get newMessageAlert => 'Nouveau message';
+
+  @override
+  String get openAction => 'Voir';
+
+  @override
+  String get personalInfo => 'Mes informations';
+
+  @override
+  String get personalInfoPrivate => 'Visibles par vous seul.';
+
+  @override
+  String get personalInfoEmpty =>
+      'Rien pour l’instant. Touchez « Modifier le profil ».';
+
+  @override
+  String get firstName => 'Prénom';
+
+  @override
+  String get lastName => 'Nom';
+
+  @override
+  String get city => 'Ville';
+
+  @override
+  String get email => 'E-mail';
+
+  @override
+  String get emailInvalid => 'Adresse e-mail incorrecte';
+
+  @override
+  String get birthDate => 'Date de naissance';
+
+  @override
+  String get situation => 'Situation';
+
+  @override
+  String get notSpecified => 'Non précisé';
+
+  @override
+  String get situationSingle => 'Célibataire';
+
+  @override
+  String get situationRelationship => 'En couple';
+
+  @override
+  String get situationMarried => 'Marié(e)';
+
+  @override
+  String get faqTitle => 'Questions fréquentes';
+
+  @override
+  String get faqContactsQ => 'Comment trouver quelqu’un ?';
+
+  @override
+  String get faqContactsA =>
+      'GudVib n’utilise pas de numéro de téléphone. Touchez « Ajouter un contact » et tapez le pseudo de la personne.';
+
+  @override
+  String get faqEncryptionQ => 'Mes messages sont-ils privés ?';
+
+  @override
+  String get faqEncryptionA =>
+      'Les messages, vocaux, fichiers et statuts sont chiffrés sur votre appareil : le serveur ne peut pas les lire. La photo de profil et le pseudo ne le sont pas. Aucun système n’est inviolable.';
+
+  @override
+  String get faqNotificationsQ =>
+      'Pourquoi rien n’arrive quand l’application est fermée ?';
+
+  @override
+  String get faqNotificationsA =>
+      'Les notifications application fermée ne sont pas encore disponibles. Vos messages vous attendent à l’ouverture, pendant 30 jours au plus.';
+
+  @override
+  String get faqNewPhoneQ => 'Que se passe-t-il si je change de téléphone ?';
+
+  @override
+  String get faqNewPhoneA =>
+      'Connectez-vous avec le même compte Google. Pour retrouver l’historique, activez la sauvegarde avant et gardez sa clé.';
+
+  @override
+  String get faqPinQ => 'J’ai oublié mon code à 4 chiffres';
+
+  @override
+  String get faqPinA =>
+      'Utilisez « Code oublié » sur l’écran du code. La réinitialisation prend un délai, pour protéger votre compte.';
+
+  @override
+  String get faqDeleteQ => 'Comment supprimer mon compte ?';
+
+  @override
+  String get faqDeleteA =>
+      'Paramètres, Confidentialité et sécurité, Confidentialité, puis « Mes données ». La suppression est définitive.';
+
+  @override
+  String get contactUs => 'Nous contacter';
+
+  @override
+  String get reportProblem => 'Signaler un problème';
+
+  @override
+  String get privacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String get categoryHelp => 'Question';
+
+  @override
+  String get categoryBug => 'Problème';
+
+  @override
+  String get categoryIdea => 'Idée';
+
+  @override
+  String get yourMessage => 'Votre message';
+
+  @override
+  String get supportHint =>
+      'N’y mettez ni code, ni mot de passe, ni message privé.';
+
+  @override
+  String get messageSent => 'Message envoyé. Merci !';
+
+  @override
+  String get wallpaperTitle => 'Fond d’écran';
+
+  @override
+  String get wallpaperAuto => 'Auto';
+
+  @override
+  String get wallpaperDefault => 'Général';
+
+  @override
+  String get wallpaperPhoto => 'Photo';
+
+  @override
+  String get inviteScan => 'Scannez pour découvrir GudVib';
+
+  @override
+  String get inviteShare => 'Partager l’invitation';
+
+  @override
+  String get inviteCopy => 'Copier le message';
+
+  @override
+  String get encryptionNoEngine =>
+      'Le module de chiffrement n’a pas pu se charger sur cet appareil.';
+
+  @override
+  String get encryptionKeysLost =>
+      'Les clés de chiffrement de ce téléphone sont introuvables. Touchez « Réparer », puis reconnectez-vous.';
+
+  @override
+  String get encryptionFailed => 'Le chiffrement n’a pas pu démarrer.';
+
+  @override
+  String get repair => 'Réparer';
+
+  @override
+  String get broadcastNew => 'Nouveau broadcast';
+
+  @override
+  String get broadcastName => 'Nom (facultatif)';
+
+  @override
+  String get broadcastHint =>
+      'Écrivez une fois : chacun reçoit le message dans sa discussion avec vous, sans voir les autres. Jusqu’à 200 personnes.';
+
+  @override
+  String broadcastSent(int reached, int total) {
+    return 'Envoyé à $reached sur $total';
+  }
+
+  @override
+  String get subscription => 'Abonnement';
+
+  @override
+  String get premiumSoon =>
+      'Bientôt disponible. Aucun paiement n’est demandé aujourd’hui.';
+
+  @override
+  String get planFree => 'Gratuit';
+
+  @override
+  String get freeEncrypted => 'Messages et appels chiffrés';
+
+  @override
+  String get freeVideo => 'Vidéos jusqu’à 100 Mo';
+
+  @override
+  String get freeBroadcast => 'Broadcast jusqu’à 200 personnes';
+
+  @override
+  String get freeStatus => 'Statuts visibles 24 heures';
+
+  @override
+  String get premiumBadge => 'Badge de vérification';
+
+  @override
+  String get premiumVideo => 'Vidéos jusqu’à 250 Mo';
+
+  @override
+  String get premiumBroadcast =>
+      'Broadcast illimité, même sans être dans les contacts';
+
+  @override
+  String get premiumStatus => 'Statuts jusqu’à 7 jours';
+
+  @override
+  String get premiumStyles => 'Plus de polices, de dégradés et d’animations';
 }

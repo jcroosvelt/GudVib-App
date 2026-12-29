@@ -166,7 +166,8 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
     const write = () => call(ann.accessToken).post(`/v1/chats/${chat}/typing`);
     const pause = () => new Promise((resolve) => setTimeout(resolve, 300));
 
-    // Off by default: nothing is passed on.
+    // Turned off: nothing is passed on.
+    await call(ann.accessToken).patch('/v1/me/privacy').send({ typingIndicator: false }).expect(200);
     let news = wait(1);
     await pause();
     await write().expect(204);

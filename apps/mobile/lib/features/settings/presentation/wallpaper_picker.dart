@@ -1,0 +1,117 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/widgets/wallpaper.dart';
+import '../../../l10n/app_localizations.dart';
+import '../preferences.dart';
+import '../wallpaper_photo.dart';
+
+/// The backgrounds side by side: for one conversation, or for all of them
+/// when [chat] is empty.
+class WallpaperPicker extends ConsumerWidget {
+  const WallpaperPicker({this.chat = '', super.key});
+
+  final String chat;
+
+  Future<void> _choose(BuildContext context, WidgetRef ref, String next) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    var value = next;
+    if (next == 'photo') {
+      final blobs = ref.read(wallpaperBlobsProvider);
+      try {
+        final bytes = await ref.read(pickWallpaperProvider)();
+        if (bytes == null) return;
+        await blobs.put(wallpaperBlob(chat), bytes);
+      } on Exception {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.photoFailed)));
+        return;
+      }
+      if (!context.mounted) return;
+      ref.invalidate(wallpaperPhotoProvider(chat));
+      // A new value each time, so that the screens behind redraw.
+      value = 'photo';
+    }
+    final prefs = ref.read(preferencesProvider);
+    await ref
+        .read(preferencesProvider.notifier)
+        .change(
+          chat.isEmpty
+              ? prefs.copyWith(wallpaper: value)
+              : prefs.copyWith(
+                  chatWallpapers: {...prefs.chatWallpapers, chat: value},
+                ),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final prefs = ref.watch(preferencesProvider);
+    final chosen = chat.isEmpty
+        ? prefs.wallpaper
+        : prefs.chatWallpapers[chat] ?? '';
+    final photo = ref.watch(wallpaperPhotoProvider(chat)).value;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final (value, label) in [
+            ('', chat.isEmpty ? l10n.wallpaperAuto : l10n.wallpaperDefault),
+            ('light', l10n.modeLight),
+            ('dark', l10n.modeDark),
+            ('photo', l10n.wallpaperPhoto),
+          ])
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: chosen == value,
+                label: label,
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: () => _choose(context, ref, value),
+                  child: Column(
+                    spacing: 4,
+                    children: [
+                      Container(
+                        height: 110,
+                        decoration: wallpaperDecoration(
+                          dark: value == 'dark' || value == '' && dark,
+                          photo: value == 'photo' ? photo : null,
+                        ),
+                        foregroundDecoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            width: chosen == value ? 3 : 1,
+                            color: chosen == value
+                                ? scheme.primary
+                                : scheme.outlineVariant,
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: value == 'photo' && photo == null
+                            ? Icon(
+                                Icons.add_photo_alternate_outlined,
+                                color: scheme.primary,
+                              )
+                            : null,
+                      ),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

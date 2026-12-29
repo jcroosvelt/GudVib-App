@@ -41,28 +41,24 @@ void main() {
     await tester.pumpAndSettle();
 
     final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
-    expect(tiles.map((tile) => (tile.title! as Text).data), [
-      'Mon profil',
-      'Confidentialité',
-      'Paramètres',
+    // One list, menu and settings together, all usable.
+    expect(tiles.skip(1).map((tile) => (tile.title! as Text).data), [
+      'Compte',
+      'Confidentialité et sécurité',
       'Notifications',
+      'Discussions',
+      'Apparence',
+      'Langue',
+      'Stockage',
+      'Appareils connectés',
+      'Accessibilité',
+      'Inviter une personne',
+      'Abonnement',
       'Aide & Support',
       'À propos de GudVib',
       'Se déconnecter',
     ]);
-    // Outside demo mode, only what exists can be tapped.
-    expect(
-      tiles
-          .where((tile) => tile.enabled)
-          .map((tile) => (tile.title! as Text).data),
-      [
-        'Mon profil',
-        'Confidentialité',
-        'Paramètres',
-        'À propos de GudVib',
-        'Se déconnecter',
-      ],
-    );
+    expect(tiles.every((tile) => tile.onTap != null), isTrue);
   });
 
   testWidgets('is translated to English', (tester) async {

@@ -1002,7 +1002,6 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Status enviado a $count contatos',
       one: 'Status enviado a 1 contato',
-      zero: 'Publicado. Nenhum contato recebeu.',
     );
     return '$_temp0';
   }
@@ -1504,4 +1503,309 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tabSpaces => 'Espaços';
+
+  @override
+  String get takePhoto => 'Tirar uma foto';
+
+  @override
+  String get chooseFromGallery => 'Escolher da galeria';
+
+  @override
+  String get photoFailed => 'Não foi possível ler esta foto.';
+
+  @override
+  String get report => 'Denunciar';
+
+  @override
+  String reportTitle(String username) {
+    return 'Denunciar @$username';
+  }
+
+  @override
+  String get reportSpam => 'Spam';
+
+  @override
+  String get reportHarassment => 'Assédio';
+
+  @override
+  String get reportImpersonation => 'Falsidade ideológica';
+
+  @override
+  String get reportIllegal => 'Conteúdo ilegal';
+
+  @override
+  String get reportOther => 'Outro';
+
+  @override
+  String get reportDetails => 'Detalhes (opcional)';
+
+  @override
+  String get reportSend => 'Enviar';
+
+  @override
+  String get reportSent => 'Denúncia enviada. Obrigado.';
+
+  @override
+  String get contactsTitle => 'Contatos';
+
+  @override
+  String get contactsOnGudVib => 'Seus contatos no GudVib';
+
+  @override
+  String get contactsEmpty =>
+      'Ainda não há contatos. Adicione alguém pelo nome de usuário ou convide seus amigos.';
+
+  @override
+  String get saveContact => 'Adicionar aos meus contatos';
+
+  @override
+  String get removeContact => 'Remover dos meus contatos';
+
+  @override
+  String get contactSaved => 'Adicionado aos seus contatos';
+
+  @override
+  String get moreOptions => 'Mais opções';
+
+  @override
+  String get notificationsClosedHint =>
+      'Estes ajustes valem com o GudVib aberto. Notificações com o app fechado ainda não estão disponíveis.';
+
+  @override
+  String get notificationsAlerts => 'Alertas';
+
+  @override
+  String get notifyChats => 'Mensagens privadas';
+
+  @override
+  String get notifyGroups => 'Mensagens de grupo';
+
+  @override
+  String get notifyPreview => 'Prévia da mensagem';
+
+  @override
+  String get notifyPreviewHint => 'Nunca para conversas trancadas';
+
+  @override
+  String get notifyVibrate => 'Vibrar';
+
+  @override
+  String get mutedChats => 'Conversas silenciadas';
+
+  @override
+  String get mutedChatsHint =>
+      'Nenhuma. Toque e segure uma conversa para silenciá-la.';
+
+  @override
+  String get mute => 'Silenciar';
+
+  @override
+  String get unmute => 'Reativar';
+
+  @override
+  String get newMessageAlert => 'Nova mensagem';
+
+  @override
+  String get openAction => 'Ver';
+
+  @override
+  String get personalInfo => 'Minhas informações';
+
+  @override
+  String get personalInfoPrivate => 'Visíveis somente para você.';
+
+  @override
+  String get personalInfoEmpty => 'Nada ainda. Toque em “Editar perfil”.';
+
+  @override
+  String get firstName => 'Nome';
+
+  @override
+  String get lastName => 'Sobrenome';
+
+  @override
+  String get city => 'Cidade';
+
+  @override
+  String get email => 'E-mail';
+
+  @override
+  String get emailInvalid => 'E-mail inválido';
+
+  @override
+  String get birthDate => 'Data de nascimento';
+
+  @override
+  String get situation => 'Estado civil';
+
+  @override
+  String get notSpecified => 'Não informado';
+
+  @override
+  String get situationSingle => 'Solteiro(a)';
+
+  @override
+  String get situationRelationship => 'Em um relacionamento';
+
+  @override
+  String get situationMarried => 'Casado(a)';
+
+  @override
+  String get faqTitle => 'Perguntas frequentes';
+
+  @override
+  String get faqContactsQ => 'Como encontro alguém?';
+
+  @override
+  String get faqContactsA =>
+      'O GudVib não usa números de telefone. Toque em “Adicionar contato” e digite o nome de usuário.';
+
+  @override
+  String get faqEncryptionQ => 'Minhas mensagens são privadas?';
+
+  @override
+  String get faqEncryptionA =>
+      'Mensagens, áudios, arquivos e status são criptografados no seu aparelho: o servidor não consegue lê-los. A foto do perfil e o nome de usuário não. Nenhum sistema é inviolável.';
+
+  @override
+  String get faqNotificationsQ => 'Por que nada chega com o app fechado?';
+
+  @override
+  String get faqNotificationsA =>
+      'Notificações com o app fechado ainda não estão disponíveis. Suas mensagens esperam você abrir, por até 30 dias.';
+
+  @override
+  String get faqNewPhoneQ => 'O que acontece se eu trocar de celular?';
+
+  @override
+  String get faqNewPhoneA =>
+      'Entre com a mesma conta Google. Para manter o histórico, ative o backup antes e guarde a chave.';
+
+  @override
+  String get faqPinQ => 'Esqueci meu código de 4 dígitos';
+
+  @override
+  String get faqPinA =>
+      'Use “Esqueci o código” na tela do código. A redefinição leva um tempo, para proteger sua conta.';
+
+  @override
+  String get faqDeleteQ => 'Como excluo minha conta?';
+
+  @override
+  String get faqDeleteA =>
+      'Configurações, Privacidade e segurança, Privacidade e “Meus dados”. A exclusão é definitiva.';
+
+  @override
+  String get contactUs => 'Fale conosco';
+
+  @override
+  String get reportProblem => 'Relatar um problema';
+
+  @override
+  String get privacyPolicy => 'Política de privacidade';
+
+  @override
+  String get categoryHelp => 'Pergunta';
+
+  @override
+  String get categoryBug => 'Problema';
+
+  @override
+  String get categoryIdea => 'Ideia';
+
+  @override
+  String get yourMessage => 'Sua mensagem';
+
+  @override
+  String get supportHint =>
+      'Não inclua códigos, senhas nem mensagens privadas.';
+
+  @override
+  String get messageSent => 'Mensagem enviada. Obrigado!';
+
+  @override
+  String get wallpaperTitle => 'Papel de parede';
+
+  @override
+  String get wallpaperAuto => 'Auto';
+
+  @override
+  String get wallpaperDefault => 'Geral';
+
+  @override
+  String get wallpaperPhoto => 'Foto';
+
+  @override
+  String get inviteScan => 'Escaneie para conhecer o GudVib';
+
+  @override
+  String get inviteShare => 'Compartilhar o convite';
+
+  @override
+  String get inviteCopy => 'Copiar a mensagem';
+
+  @override
+  String get encryptionNoEngine =>
+      'O módulo de criptografia não pôde ser carregado neste aparelho.';
+
+  @override
+  String get encryptionKeysLost =>
+      'As chaves de criptografia deste telefone não foram encontradas. Toque em “Reparar” e entre novamente.';
+
+  @override
+  String get encryptionFailed => 'Não foi possível iniciar a criptografia.';
+
+  @override
+  String get repair => 'Reparar';
+
+  @override
+  String get broadcastNew => 'Novo broadcast';
+
+  @override
+  String get broadcastName => 'Nome (opcional)';
+
+  @override
+  String get broadcastHint =>
+      'Escreva uma vez: cada pessoa recebe a mensagem na conversa com você, sem ver as outras. Até 200 pessoas.';
+
+  @override
+  String broadcastSent(int reached, int total) {
+    return 'Enviado a $reached de $total';
+  }
+
+  @override
+  String get subscription => 'Assinatura';
+
+  @override
+  String get premiumSoon => 'Em breve. Nenhum pagamento é pedido hoje.';
+
+  @override
+  String get planFree => 'Grátis';
+
+  @override
+  String get freeEncrypted => 'Mensagens e chamadas criptografadas';
+
+  @override
+  String get freeVideo => 'Vídeos de até 100 MB';
+
+  @override
+  String get freeBroadcast => 'Broadcast para até 200 pessoas';
+
+  @override
+  String get freeStatus => 'Status por 24 horas';
+
+  @override
+  String get premiumBadge => 'Selo de verificação';
+
+  @override
+  String get premiumVideo => 'Vídeos de até 250 MB';
+
+  @override
+  String get premiumBroadcast => 'Broadcast ilimitado, mesmo sem ser contato';
+
+  @override
+  String get premiumStatus => 'Status de até 7 dias';
+
+  @override
+  String get premiumStyles => 'Mais fontes, gradientes e animações';
 }

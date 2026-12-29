@@ -20,12 +20,16 @@ import '../features/auth/presentation/username_screen.dart';
 import '../features/auth/presentation/welcome_screen.dart';
 import '../features/calls/presentation/calls_screen.dart';
 import '../features/contacts/presentation/contacts_screen.dart';
+import '../features/contacts/presentation/my_contacts_screen.dart';
+import '../features/help/help_screen.dart';
+import '../features/premium/subscription_screen.dart';
+import '../features/notifications/notifications_screen.dart';
+import '../features/profile/presentation/my_profile_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
 import '../features/chats/presentation/conversation_screen.dart';
 import '../features/chats/presentation/favorites_screen.dart';
 import '../features/settings/presentation/storage_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
-import '../features/settings/presentation/settings_screen.dart';
 import '../features/chats/presentation/chats_screen.dart';
 import '../features/groups/presentation/group_info_screen.dart';
 import '../features/groups/presentation/groups_screen.dart';
@@ -42,7 +46,6 @@ abstract final class Routes {
   static const calls = '/calls';
   static const about = '/about';
   static const profile = '/profile';
-  static const settings = '/settings';
   static const contacts = '/contacts';
   static const splash = '/splash';
   static const welcome = '/welcome';
@@ -61,6 +64,10 @@ abstract final class Routes {
   static String chat(String id) => '/chat/$id';
   static String groupInfo(String id) => '/chat/$id/info';
   static const newGroup = '/new-group';
+  static const notifications = '/notifications';
+  static const help = '/help';
+  static const newCall = '/new-call';
+  static const subscription = '/subscription';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -129,6 +136,32 @@ final routerProvider = Provider<GoRouter>((ref) {
           _branch(Routes.stories, const StoriesScreen()),
           _branch(Routes.calls, const CallsScreen()),
         ],
+      ),
+      if (!demo) ...[
+        GoRoute(
+          path: Routes.profile,
+          builder: (context, state) => const MyProfileScreen(),
+        ),
+        GoRoute(
+          path: Routes.contacts,
+          builder: (context, state) => const MyContactsScreen(),
+        ),
+        GoRoute(
+          path: Routes.newCall,
+          builder: (context, state) => const MyContactsScreen(forCall: true),
+        ),
+        GoRoute(
+          path: Routes.notifications,
+          builder: (context, state) => const NotificationsScreen(),
+        ),
+      ],
+      GoRoute(
+        path: Routes.subscription,
+        builder: (context, state) => const SubscriptionScreen(),
+      ),
+      GoRoute(
+        path: Routes.help,
+        builder: (context, state) => const HelpScreen(),
       ),
       // Demo mode only: these screens show fictitious content.
       if (demo) ...[
@@ -215,10 +248,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.security,
         builder: (context, state) => const SecurityScreen(),
-      ),
-      GoRoute(
-        path: Routes.settings,
-        builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         path: Routes.about,

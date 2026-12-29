@@ -29,6 +29,8 @@ class Preferences {
     this.messageScale = 1.0,
     this.messageColor = 0,
     this.chatTheme = 0,
+    this.wallpaper = '',
+    this.chatWallpapers = const {},
     this.enterSends = true,
     this.reduceMotion = false,
     this.boldText = false,
@@ -38,6 +40,11 @@ class Preferences {
     this.statusAudience = StatusAudience.contacts,
     this.statusPeople = const [],
     this.statusMuted = const [],
+    this.notifyChats = true,
+    this.notifyGroups = true,
+    this.notifyPreview = true,
+    this.notifyVibrate = true,
+    this.mutedChats = const [],
   });
 
   final ThemeMode themeMode;
@@ -46,6 +53,12 @@ class Preferences {
 
   /// Colour of my bubbles in conversations without one of their own.
   final int chatTheme;
+
+  /// '' follows the mode, else 'light', 'dark' or 'photo'.
+  final String wallpaper;
+
+  /// Conversations that chose their own.
+  final Map<String, String> chatWallpapers;
   final bool enterSends;
   final bool reduceMotion;
   final bool boldText;
@@ -65,11 +78,22 @@ class Preferences {
   /// Accounts and groups whose statuses are set aside.
   final List<String> statusMuted;
 
+  /// Alerts shown while the app is open: nothing can arrive once it is closed.
+  final bool notifyChats;
+  final bool notifyGroups;
+  final bool notifyPreview;
+  final bool notifyVibrate;
+
+  /// Conversations that never alert.
+  final List<String> mutedChats;
+
   Preferences copyWith({
     ThemeMode? themeMode,
     double? messageScale,
     int? messageColor,
     int? chatTheme,
+    String? wallpaper,
+    Map<String, String>? chatWallpapers,
     bool? enterSends,
     bool? reduceMotion,
     bool? boldText,
@@ -79,11 +103,18 @@ class Preferences {
     StatusAudience? statusAudience,
     List<String>? statusPeople,
     List<String>? statusMuted,
+    bool? notifyChats,
+    bool? notifyGroups,
+    bool? notifyPreview,
+    bool? notifyVibrate,
+    List<String>? mutedChats,
   }) => Preferences(
     themeMode: themeMode ?? this.themeMode,
     messageScale: messageScale ?? this.messageScale,
     messageColor: messageColor ?? this.messageColor,
     chatTheme: chatTheme ?? this.chatTheme,
+    wallpaper: wallpaper ?? this.wallpaper,
+    chatWallpapers: chatWallpapers ?? this.chatWallpapers,
     enterSends: enterSends ?? this.enterSends,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     boldText: boldText ?? this.boldText,
@@ -93,6 +124,11 @@ class Preferences {
     statusAudience: statusAudience ?? this.statusAudience,
     statusPeople: statusPeople ?? this.statusPeople,
     statusMuted: statusMuted ?? this.statusMuted,
+    notifyChats: notifyChats ?? this.notifyChats,
+    notifyGroups: notifyGroups ?? this.notifyGroups,
+    notifyPreview: notifyPreview ?? this.notifyPreview,
+    notifyVibrate: notifyVibrate ?? this.notifyVibrate,
+    mutedChats: mutedChats ?? this.mutedChats,
   );
 
   Map<String, Object> toJson() => {
@@ -100,6 +136,8 @@ class Preferences {
     'messageScale': messageScale,
     'messageColor': messageColor,
     'chatTheme': chatTheme,
+    'wallpaper': wallpaper,
+    'chatWallpapers': chatWallpapers,
     'enterSends': enterSends,
     'reduceMotion': reduceMotion,
     'boldText': boldText,
@@ -109,6 +147,11 @@ class Preferences {
     'statusAudience': statusAudience.name,
     'statusPeople': statusPeople,
     'statusMuted': statusMuted,
+    'notifyChats': notifyChats,
+    'notifyGroups': notifyGroups,
+    'notifyPreview': notifyPreview,
+    'notifyVibrate': notifyVibrate,
+    'mutedChats': mutedChats,
   };
 
   factory Preferences.fromJson(Map<String, Object?> json) => Preferences(
@@ -117,6 +160,9 @@ class Preferences {
     messageScale: (json['messageScale'] as num?)?.toDouble() ?? 1.0,
     messageColor: json['messageColor'] as int? ?? 0,
     chatTheme: json['chatTheme'] as int? ?? 0,
+    wallpaper: json['wallpaper'] as String? ?? '',
+    chatWallpapers:
+        (json['chatWallpapers'] as Map?)?.cast<String, String>() ?? const {},
     enterSends: json['enterSends'] != false,
     reduceMotion: json['reduceMotion'] == true,
     boldText: json['boldText'] == true,
@@ -130,6 +176,12 @@ class Preferences {
         (json['statusPeople'] as List?)?.cast<String>().toList() ?? const [],
     statusMuted:
         (json['statusMuted'] as List?)?.cast<String>().toList() ?? const [],
+    notifyChats: json['notifyChats'] != false,
+    notifyGroups: json['notifyGroups'] != false,
+    notifyPreview: json['notifyPreview'] != false,
+    notifyVibrate: json['notifyVibrate'] != false,
+    mutedChats:
+        (json['mutedChats'] as List?)?.cast<String>().toList() ?? const [],
   );
 }
 

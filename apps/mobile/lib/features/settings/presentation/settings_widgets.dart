@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/menu_font.dart';
+
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../core/widgets/coming_soon.dart';
@@ -30,7 +32,7 @@ class SettingsRow extends StatelessWidget {
     leading: Icon(icon, size: 25),
     title: Text(
       label,
-      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
     ),
     subtitle: value == null ? null : Text(value!),
     trailing: const Icon(Icons.chevron_right),
@@ -49,9 +51,11 @@ class SectionPage extends StatelessWidget {
   Widget build(BuildContext context) => BrandScaffold(
     leading: const BackButton(),
     title: Text(title),
-    body: ListView(
-      padding: const EdgeInsets.symmetric(vertical: Spacing.s),
-      children: children,
+    body: MenuFont(
+      child: ListView(
+        padding: const EdgeInsets.symmetric(vertical: Spacing.s),
+        children: children,
+      ),
     ),
   );
 }

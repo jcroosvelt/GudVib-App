@@ -7,8 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/widgets/avatar.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../account/avatars.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../chats/chats_controller.dart';
 import '../data/call_tone.dart';
@@ -69,7 +69,7 @@ class _Peer extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 14,
       children: [
-        Avatar(name, radius: 56, photo: false, image: chat?.photoBytes),
+        PersonAvatar(chat?.username ?? '', name, radius: 56),
         Text(
           name,
           textAlign: TextAlign.center,

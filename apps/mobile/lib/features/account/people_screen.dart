@@ -8,13 +8,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
-import '../../core/widgets/avatar.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/data/auth_repository.dart';
 import '../chats/chats_controller.dart';
 import 'account_repository.dart';
+import 'avatars.dart';
 import 'failure_message.dart';
+import 'report_dialog.dart';
 
 /// Finds people by username and lets one block them.
 class PeopleScreen extends ConsumerStatefulWidget {
@@ -74,7 +75,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     final messenger = ScaffoldMessenger.of(context);
     // Null demo conversations: writing needs a real, encrypted account.
     final canWrite = ref.read(chatsProvider).messaging != null;
-    final block = await showModalBottomSheet<bool>(
+    final choice = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
@@ -88,7 +89,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Avatar(person.displayName, radius: 40),
+              PersonAvatar(person.username, person.displayName, radius: 40),
               const SizedBox(height: Spacing.s),
               Text(
                 person.displayName,
@@ -102,24 +103,50 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
               const SizedBox(height: Spacing.m),
               if (canWrite) ...[
                 FilledButton.icon(
-                  onPressed: () => Navigator.pop(context, false),
+                  onPressed: () => Navigator.pop(context, 'write'),
                   icon: const Icon(Icons.chat_bubble_outline),
                   label: Text(l10n.write),
                 ),
                 const SizedBox(height: Spacing.s),
               ],
               OutlinedButton.icon(
-                onPressed: () => Navigator.pop(context, true),
+                onPressed: () => Navigator.pop(context, 'save'),
+                icon: const Icon(Icons.person_add),
+                label: Text(l10n.saveContact),
+              ),
+              const SizedBox(height: Spacing.s),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pop(context, 'block'),
                 icon: const Icon(Icons.block),
                 label: Text(l10n.block),
+              ),
+              TextButton.icon(
+                onPressed: () => Navigator.pop(context, 'report'),
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(l10n.report),
               ),
             ],
           ),
         ),
       ),
     );
-    if (block == null || !mounted) return;
-    if (!block) {
+    if (choice == null || !mounted) return;
+    if (choice == 'report') {
+      await reportPerson(context, ref, person.username);
+      return;
+    }
+    if (choice == 'save') {
+      try {
+        await ref.read(accountRepositoryProvider).addContact(person.username);
+        messenger.showSnackBar(SnackBar(content: Text(l10n.contactSaved)));
+      } on AuthFailure catch (error) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(failureMessage(l10n, error.reason))),
+        );
+      }
+      return;
+    }
+    if (choice == 'write') {
       final router = GoRouter.of(context);
       try {
         final id = await ref.read(chatsProvider.notifier).open(person.username);
@@ -190,7 +217,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
             ),
           for (final person in results ?? const <Person>[])
             ListTile(
-              leading: Avatar(person.displayName),
+              leading: PersonAvatar(person.username, person.displayName),
               title: Text(person.displayName),
               subtitle: Text('@${person.username}'),
               onTap: () => _open(person),

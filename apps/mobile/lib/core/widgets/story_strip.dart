@@ -4,18 +4,59 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_theme.dart';
 import '../../demo/demo_data.dart';
 import '../../demo/demo_mode.dart';
+import '../../features/account/avatars.dart';
+import '../../features/auth/auth_controller.dart';
 import '../../features/chats/chats_controller.dart';
 import '../../features/settings/preferences.dart';
+import '../../features/stories/data/status_models.dart';
 import '../../features/stories/presentation/status_actions.dart';
 import '../../l10n/app_localizations.dart';
 import 'avatar.dart';
 import 'coming_soon.dart';
+import 'status_preview.dart';
 import 'status_viewer.dart';
 
 /// Horizontal row: "My status", then the people and groups with an unseen
 /// status. It heads both the conversations and the groups.
 class StoryStrip extends ConsumerWidget {
   const StoryStrip({super.key});
+
+  /// What to do with my circle once something is published.
+  static Future<void> _mine(
+    BuildContext context,
+    WidgetRef ref,
+    List<StatusPost> own,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final add = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: StatusPreview(own.last, radius: 20, unseen: true),
+              title: Text(l10n.myStatus),
+              onTap: () => Navigator.pop(sheet, false),
+            ),
+            ListTile(
+              leading: const Icon(Icons.add_circle_outline),
+              title: Text(l10n.newStatus),
+              onTap: () => Navigator.pop(sheet, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (add == null || !context.mounted) return;
+    if (add) {
+      await addStatus(context, ref);
+    } else {
+      viewMine(context, ref, own);
+    }
+  }
 
   static Widget _person(String name) => Avatar(name, ring: true);
 
@@ -35,8 +76,12 @@ class StoryStrip extends ConsumerWidget {
         if (!muted.contains(s.key)) s,
     ];
     final own = real?.mine ?? const [];
-    final scheme = Theme.of(context).colorScheme;
-    final mine = AppLocalizations.of(context).myStatus;
+    final l10n = AppLocalizations.of(context);
+    final mine = l10n.myStatus;
+    final auth = demo ? null : ref.watch(authProvider);
+    final account = auth is SignedIn ? auth.account : null;
+    final username = account?.username ?? '';
+    final myName = account?.displayName ?? mine;
     Widget item(String label, Widget avatar, VoidCallback open) => InkWell(
       borderRadius: BorderRadius.circular(Spacing.s),
       onTap: open,
@@ -66,27 +111,24 @@ class StoryStrip extends ConsumerWidget {
             mine,
             Stack(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Color(0xFFBFE0FF),
-                  ),
-                  child: CircleAvatar(
-                    radius: 28,
-                    backgroundColor: scheme.primary,
-                    foregroundColor: scheme.onPrimary,
-                    child: const Icon(Icons.add, size: 30),
-                  ),
-                ),
+                // What I published, as it looks; before that, my photo.
+                if (own.isNotEmpty)
+                  StatusPreview(own.last, unseen: true)
+                else if (demo)
+                  const Avatar(Demo.myName)
+                else
+                  PersonAvatar(username, myName),
+                // A hint only: a target this small could not be aimed at.
                 const Positioned(
                   right: 0,
                   bottom: 0,
-                  child: CircleAvatar(
-                    radius: 9,
-                    backgroundColor: Color(0xFF12B5D6),
-                    foregroundColor: Colors.white,
-                    child: Icon(Icons.add, size: 15),
+                  child: ExcludeSemantics(
+                    child: CircleAvatar(
+                      radius: 11,
+                      backgroundColor: Color(0xFF12B5D6),
+                      foregroundColor: Colors.white,
+                      child: Icon(Icons.add, size: 17),
+                    ),
                   ),
                 ),
               ],
@@ -95,28 +137,12 @@ class StoryStrip extends ConsumerWidget {
                 ? comingSoon(context)
                 : own.isEmpty
                 ? addStatus(context, ref)
-                : viewMine(context, ref, own),
+                : _mine(context, ref, own),
           ),
-          if (own.isNotEmpty)
-            item(
-              AppLocalizations.of(context).newStatus,
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: scheme.surfaceContainerHighest,
-                child: const Icon(Icons.add_circle_outline),
-              ),
-              () => addStatus(context, ref),
-            ),
           for (final (i, stories) in others.indexed)
             item(
               stories.name,
-              Avatar(
-                stories.name,
-                ring: stories.unseen,
-                group: stories.group,
-                photo: false,
-                image: stories.chat?.photoBytes,
-              ),
+              StatusPreview(stories.posts.last, unseen: stories.unseen),
               () => viewStories(context, ref, others, start: i),
             ),
           if (demo)

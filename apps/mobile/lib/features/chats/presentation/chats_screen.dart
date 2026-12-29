@@ -12,9 +12,12 @@ import '../../../core/widgets/story_strip.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../account/avatars.dart';
+import '../../settings/preferences.dart';
 import '../../lock/app_lock.dart';
 import '../../lock/lock_screen.dart';
 import '../chats_controller.dart';
+import 'encryption_repair.dart';
 import '../data/chat_models.dart';
 import '../../stories/presentation/status_actions.dart';
 import 'chat_options.dart';
@@ -105,6 +108,16 @@ Future<void> _actions(
             chat.locked ? l10n.unlockChat : l10n.lockChat,
             'lock',
           ),
+          item(
+            sheet,
+            ref.read(preferencesProvider).mutedChats.contains(chat.id)
+                ? Icons.notifications_active_outlined
+                : Icons.notifications_off_outlined,
+            ref.read(preferencesProvider).mutedChats.contains(chat.id)
+                ? l10n.unmute
+                : l10n.mute,
+            'mute',
+          ),
           item(sheet, Icons.ios_share, l10n.exportChat, 'export'),
           item(sheet, Icons.delete_sweep_outlined, l10n.clearChat, 'clear'),
         ],
@@ -114,10 +127,17 @@ Future<void> _actions(
   if (action == null || !context.mounted) return;
   final chats = ref.read(chatsProvider.notifier);
   // A locked conversation gives nothing away without the PIN.
-  if (chat.locked && action != 'pin' && action != 'favorite') {
+  if (chat.locked && !const ['pin', 'favorite', 'mute'].contains(action)) {
     if (!await askPin(context, ref) || !context.mounted) return;
   }
   switch (action) {
+    case 'mute':
+      final prefs = ref.read(preferencesProvider);
+      final muted = [...prefs.mutedChats];
+      muted.remove(chat.id) || (muted..add(chat.id)).isNotEmpty;
+      await ref
+          .read(preferencesProvider.notifier)
+          .change(prefs.copyWith(mutedChats: muted));
     case 'lock':
       if (!chat.locked && !ref.read(lockProvider).hasPin) {
         if (!await choosePin(context, ref)) return;
@@ -159,7 +179,9 @@ void _profile(BuildContext context, WidgetRef ref, Conversation chat) {
             radius: 56,
             photo: false,
             group: chat.isGroup,
-            image: chat.photoBytes,
+            image: chat.isGroup
+                ? chat.photoBytes
+                : ref.read(avatarProvider(chat.username)).value,
           ),
           const SizedBox(height: Spacing.m),
           Text(chat.displayName, style: Theme.of(context).textTheme.titleLarge),
@@ -237,9 +259,10 @@ class ConversationList extends ConsumerWidget {
                   title: groups ? l10n.groupsEmptyTitle : l10n.chatsEmptyTitle,
                   body: ready || state.failure != null
                       ? (groups ? l10n.groupsEmptyBody : l10n.chatsEmptyBody)
-                      : l10n.encryptionUnavailable,
+                      : encryptionProblemText(l10n, state.problem),
                 ),
               ),
+              if (state.problem != null) const EncryptionRepair(),
             ],
           )
         else
@@ -273,7 +296,9 @@ class ConversationList extends ConsumerWidget {
                               false,
                           photo: false,
                           group: groups,
-                          image: chat.photoBytes,
+                          image: groups
+                              ? chat.photoBytes
+                              : ref.watch(avatarProvider(chat.username)).value,
                         ),
                       ),
                     ),
@@ -355,7 +380,7 @@ class ConversationList extends ConsumerWidget {
               foregroundColor: scheme.onPrimary,
               shape: const CircleBorder(),
               onPressed: () =>
-                  context.push(groups ? Routes.newGroup : Routes.people),
+                  context.push(groups ? Routes.newGroup : Routes.contacts),
               child: Icon(groups ? Icons.group_add : Icons.edit),
             ),
           ),

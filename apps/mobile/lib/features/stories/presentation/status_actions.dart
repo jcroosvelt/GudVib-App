@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/status_animation.dart';
+import '../../../core/widgets/status_preview.dart';
 import '../../../core/widgets/status_style.dart';
 import '../../../core/widgets/status_viewer.dart';
 import '../../../l10n/app_localizations.dart';
@@ -88,12 +89,6 @@ String ago(AppLocalizations l10n, DateTime at) {
   return l10n.hoursAgo(past.inHours);
 }
 
-List<Color> _colors(int index) {
-  if (index < statusColors.length) return [statusColors[index]];
-  final gradient = index - statusColors.length;
-  return statusGradients[gradient < statusGradients.length ? gradient : 0];
-}
-
 class _Actions extends ReelActions {
   const _Actions(this.ref, this.l10n, this.posts);
 
@@ -170,7 +165,8 @@ class _Actions extends ReelActions {
       voice: voice,
       repostedFrom: post.repostedFrom ?? reel.name,
     );
-    return l10n.statusSent(reached);
+    // Nothing to announce when there was nobody to send it to.
+    return reached == 0 ? null : l10n.statusSent(reached);
   });
 
   @override
@@ -220,7 +216,7 @@ void viewStories(
           ? null
           : () => state.messaging!.mediaBytes(post.media!),
       downloadable: post.downloadable,
-      colors: _colors(post.background),
+      colors: statusColorsAt(post.background),
       font: font,
       effect: TextEffect.values.asNameMap()[post.effect] ?? TextEffect.none,
       motion: TextMotion.values.asNameMap()[post.motion] ?? TextMotion.none,
@@ -381,13 +377,15 @@ Future<void> addStatus(
   Future<bool> publish(Future<int> Function() send) async {
     try {
       final reached = await send();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            group == null ? l10n.statusSent(reached) : l10n.statusInGroup,
+      if (group != null || reached > 0) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              group == null ? l10n.statusSent(reached) : l10n.statusInGroup,
+            ),
           ),
-        ),
-      );
+        );
+      }
       return true;
     } on AuthFailure catch (error) {
       messenger.showSnackBar(

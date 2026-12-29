@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
@@ -9,6 +12,7 @@ import '../../chats/chats_controller.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../account/avatars.dart';
 import '../data/calls_repository.dart';
 import '../data/meetings_repository.dart';
 import 'call_screen.dart';
@@ -141,54 +145,6 @@ class CallsScreen extends ConsumerWidget {
 class _Calls extends ConsumerWidget {
   const _Calls();
 
-  Future<void> _newCall(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final people = [
-      for (final chat in ref.read(chatsProvider).conversations)
-        if (!chat.isGroup) chat,
-    ];
-    final choice = await showModalBottomSheet<(String, bool)>(
-      context: context,
-      useRootNavigator: true,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: people.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.all(Spacing.l),
-                child: Text(l10n.noOneToCall, textAlign: TextAlign.center),
-              )
-            : ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final chat in people)
-                    ListTile(
-                      leading: Avatar(
-                        chat.displayName,
-                        photo: false,
-                        image: chat.photoBytes,
-                      ),
-                      title: Text(chat.displayName),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final video in [false, true])
-                            IconButton(
-                              tooltip: video ? l10n.videoCall : l10n.audioCall,
-                              icon: Icon(video ? Icons.videocam : Icons.call),
-                              onPressed: () =>
-                                  Navigator.pop(sheet, (chat.id, video)),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-      ),
-    );
-    if (choice == null || !context.mounted) return;
-    await startCall(context, choice.$1, video: choice.$2);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -233,7 +189,14 @@ class _Calls extends ConsumerWidget {
                     children: [
                       for (final call in history)
                         ListTile(
-                          leading: Avatar(call.displayName, photo: false),
+                          leading: PersonAvatar(
+                            ref
+                                    .watch(chatsProvider)
+                                    .byId(call.chatId)
+                                    ?.username ??
+                                '',
+                            call.displayName,
+                          ),
                           title: Text(
                             call.displayName,
                             style: TextStyle(
@@ -293,7 +256,7 @@ class _Calls extends ConsumerWidget {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(50),
                     ),
-                    onPressed: () => _newCall(context, ref),
+                    onPressed: () => context.push(Routes.newCall),
                     icon: const Icon(Icons.add_call),
                     label: Text(l10n.newCall),
                   ),

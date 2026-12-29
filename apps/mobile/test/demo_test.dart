@@ -64,7 +64,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: tab);
     }
-    for (final entry in ['Mon profil', 'Paramètres']) {
+    for (final entry in ['Mon profil', 'À propos de GudVib']) {
       await tester.tap(find.byTooltip('Ouvrir le menu'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ListTile, entry));

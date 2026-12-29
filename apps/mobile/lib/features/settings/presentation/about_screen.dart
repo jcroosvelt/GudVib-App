@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/network/api_client.dart';
@@ -79,6 +80,16 @@ class AboutScreen extends ConsumerWidget {
             title: Text(l10n.licenses),
             onTap: () =>
                 showLicensePage(context: context, applicationName: 'GudVib'),
+          ),
+          const SizedBox(height: Spacing.l),
+          Center(
+            child: TextButton(
+              onPressed: () => launchUrl(
+                Uri.parse('https://jcmultimedia.online'),
+                mode: LaunchMode.externalApplication,
+              ),
+              child: const Text('Powered by JC Multimedia Studio'),
+            ),
           ),
         ],
       ),

@@ -40,29 +40,46 @@ void main() {
     _phone(tester);
     await pumpApp(tester, demo: true, signedIn: false);
     await _enter(tester);
-    await _menu(tester, 'Confidentialité');
+    await _menu(tester, 'Confidentialité et sécurité');
+    await tester.tap(find.text('Confidentialité').last);
+    await tester.pumpAndSettle();
     final receipts = find.widgetWithText(SwitchListTile, 'Accusés de lecture');
     await tester.scrollUntilVisible(
       receipts,
       200,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(tester.widget<SwitchListTile>(receipts).value, isFalse);
+    // On by default, as the owner asked.
+    expect(tester.widget<SwitchListTile>(receipts).value, isTrue);
     await tester.tap(receipts);
     await tester.pumpAndSettle();
-    expect(tester.widget<SwitchListTile>(receipts).value, isTrue);
+    expect(tester.widget<SwitchListTile>(receipts).value, isFalse);
   });
 
   testWidgets('a saved profile shows in the menu', (tester) async {
     _phone(tester);
     await pumpApp(tester, demo: true, signedIn: false);
     await _enter(tester);
-    await _menu(tester, 'Paramètres');
-    await tester.tap(find.text('Compte'));
-    await tester.pumpAndSettle();
+    await _menu(tester, 'Compte');
     await tester.tap(find.text('Modifier le profil'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Nouveau Nom');
+    // A focused field would scroll back to itself.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    // The button is under the private details.
+    await tester.scrollUntilVisible(
+      find.text('Enregistrer'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Retour'));
@@ -95,9 +112,7 @@ void main() {
     _phone(tester);
     await pumpApp(tester, demo: true, signedIn: false);
     await _enter(tester);
-    await _menu(tester, 'Paramètres');
-    await tester.tap(find.text('Appareils connectés').last);
-    await tester.pumpAndSettle();
+    await _menu(tester, 'Appareils connectés');
     expect(find.text('Web'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Déconnecter'));
     await tester.pumpAndSettle();

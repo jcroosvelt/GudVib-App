@@ -5,10 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/avatar.dart';
-import '../../core/widgets/brand_icons.dart';
-import '../../core/widgets/coming_soon.dart';
 import '../../demo/demo_data.dart';
+import '../../core/widgets/menu_font.dart';
 import '../../demo/demo_mode.dart';
+import '../../features/account/avatars.dart';
+import '../../features/contacts/presentation/invite_sheet.dart';
+import '../../features/settings/presentation/section_screens.dart';
+import '../../features/settings/presentation/settings_widgets.dart';
 import '../../features/auth/auth_controller.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../l10n/app_localizations.dart';
@@ -30,121 +33,158 @@ class AppMenu extends ConsumerWidget {
     final account = auth is SignedIn ? auth.account : null;
     final danger = theme.colorScheme.error;
 
-    final entries = <({IconData icon, String label, String? route})>[
-      (
-        icon: Icons.account_circle,
-        label: l10n.menuProfile,
-        route: demo ? Routes.profile : Routes.editProfile,
-      ),
-      (icon: Icons.lock, label: l10n.menuPrivacy, route: Routes.privacy),
-      (icon: Icons.settings, label: l10n.menuSettings, route: Routes.settings),
-      (icon: Icons.notifications, label: l10n.menuNotifications, route: null),
-      (icon: Icons.help_outline, label: l10n.menuHelp, route: null),
-      (icon: Icons.info_outline, label: l10n.menuAbout, route: Routes.about),
-    ];
-
     void open(String route) {
       Scaffold.of(context).closeDrawer();
       context.push(route);
     }
 
+    void section(Widget screen) {
+      openSection(context, screen);
+      Scaffold.of(context).closeDrawer();
+    }
+
+    // The menu and the settings are one list: everything shows at a touch.
     Widget tile(
       IconData icon,
       String label,
-      VoidCallback? onTap, [
+      VoidCallback onTap, [
       Color? color,
     ]) => ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.l),
-      visualDensity: const VisualDensity(vertical: -1),
-      horizontalTitleGap: 20,
-      iconColor: color ?? theme.colorScheme.onSurface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 22),
+      dense: true,
+      visualDensity: VisualDensity.compact,
+      minTileHeight: 45,
+      horizontalTitleGap: 16,
+      iconColor: color ?? theme.colorScheme.onSurfaceVariant,
       textColor: color ?? theme.colorScheme.onSurface,
-      leading: Icon(icon, size: 26),
+      leading: Icon(icon, size: 23),
       title: Text(
         label,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500),
       ),
-      enabled: onTap != null,
       onTap: onTap,
     );
 
     return Drawer(
-      width: math.min(304, MediaQuery.sizeOf(context).width * 0.78),
-      child: Stack(
-        children: [
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 80,
-            child: CustomPaint(painter: _Waves(top: false)),
-          ),
-          ListView(
-            padding: const EdgeInsets.only(bottom: 80),
-            children: [
-              _Header(
-                account: account,
-                onTap: demo ? () => open(Routes.profile) : null,
-              ),
-              if (demo)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Spacing.m,
-                    Spacing.m,
-                    Spacing.m,
-                    Spacing.s,
-                  ),
-                  child: Material(
-                    color: BrandColors.royal,
-                    borderRadius: BorderRadius.circular(Spacing.m),
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      iconColor: Colors.white,
-                      textColor: Colors.white,
-                      leading: const CrownIcon(),
-                      title: Text(
-                        l10n.premium,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        l10n.premiumHint,
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => comingSoon(context),
-                    ),
-                  ),
+      width: math.min(304, MediaQuery.sizeOf(context).width * 0.82),
+      child: MenuFont(
+        child: Stack(
+          children: [
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 44,
+              child: CustomPaint(painter: _Waves(top: false)),
+            ),
+            ListView(
+              padding: const EdgeInsets.only(bottom: Spacing.s),
+              children: [
+                _Header(
+                  account: account,
+                  demo: demo,
+                  onTap: () => open(Routes.profile),
                 ),
-              for (final entry in entries)
                 tile(
-                  entry.icon,
-                  entry.label,
-                  entry.route != null
-                      ? () => open(entry.route!)
-                      : demo
-                      ? () => comingSoon(context)
-                      : null,
+                  Icons.person_outline,
+                  l10n.account,
+                  () => section(const AccountSection()),
                 ),
-              const Divider(indent: Spacing.l, endIndent: Spacing.l),
-              tile(
-                Icons.logout,
-                l10n.menuSignOut,
-                ref.read(authProvider.notifier).signOut,
-                danger,
-              ),
-            ],
-          ),
-        ],
+                tile(
+                  Icons.lock_outline,
+                  l10n.privacySecurity,
+                  () => section(const PrivacySection()),
+                ),
+                tile(
+                  Icons.notifications_none,
+                  l10n.menuNotifications,
+                  () => demo
+                      ? section(const NotificationsSection())
+                      : open(Routes.notifications),
+                ),
+                tile(
+                  Icons.chat_bubble_outline,
+                  l10n.tabChats,
+                  () => section(const ChatsSection()),
+                ),
+                tile(
+                  Icons.palette_outlined,
+                  l10n.appearance,
+                  () => section(const AppearanceSection()),
+                ),
+                tile(
+                  Icons.language,
+                  l10n.language,
+                  () => section(const LanguageSection()),
+                ),
+                tile(
+                  Icons.sd_storage_outlined,
+                  l10n.menuStorage,
+                  () => demo
+                      ? section(const DataSection())
+                      : open(Routes.storage),
+                ),
+                tile(
+                  Icons.desktop_windows_outlined,
+                  l10n.menuDevices,
+                  () => open(Routes.devices),
+                ),
+                if (demo)
+                  tile(
+                    Icons.family_restroom,
+                    'Contrôle parental',
+                    () => section(const ParentalSection()),
+                  ),
+                tile(
+                  Icons.accessibility_new,
+                  l10n.accessibility,
+                  () => section(const AccessibilitySection()),
+                ),
+                tile(Icons.person_add_alt, l10n.invite, () {
+                  invite(context, ref);
+                  Scaffold.of(context).closeDrawer();
+                }),
+                tile(
+                  Icons.workspace_premium_outlined,
+                  l10n.subscription,
+                  () => open(Routes.subscription),
+                ),
+                tile(
+                  Icons.help_outline,
+                  l10n.menuHelp,
+                  () => open(Routes.help),
+                ),
+                tile(
+                  Icons.info_outline,
+                  l10n.menuAbout,
+                  () => open(Routes.about),
+                ),
+                const Divider(height: 8, indent: 22, endIndent: 22),
+                tile(
+                  Icons.logout,
+                  l10n.menuSignOut,
+                  ref.read(authProvider.notifier).signOut,
+                  danger,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.account, required this.onTap});
+  const _Header({
+    required this.account,
+    required this.onTap,
+    required this.demo,
+  });
 
+  final bool demo;
   final Account? account;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -154,59 +194,57 @@ class _Header extends StatelessWidget {
       painter: const _Waves(top: true),
       child: SafeArea(
         bottom: false,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 28, Spacing.m, 0),
-            child: Column(
+        child: Padding(
+          padding: const EdgeInsets.only(top: Spacing.m, bottom: Spacing.s),
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18),
+            horizontalTitleGap: 14,
+            onTap: onTap,
+            leading: DecoratedBox(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(2),
+                // The demo portrait stands for any demo account.
+                child: demo
+                    ? const Avatar(Demo.myName, radius: 25, online: true)
+                    : PersonAvatar(
+                        account?.username ?? '',
+                        account?.displayName ?? 'GudVib',
+                        radius: 25,
+                      ),
+              ),
+            ),
+            title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(3),
-                    // The demo portrait stands for any demo account.
-                    child: Avatar(
-                      onTap != null
-                          ? Demo.myName
-                          : account?.displayName ?? 'GudVib',
-                      radius: 40,
-                      online: true,
-                    ),
+                Text(
+                  account?.displayName ?? 'GudVib',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: Spacing.m),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            account?.displayName ?? 'GudVib',
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          if (account != null)
-                            Text(
-                              '@${account.username}',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                        ],
-                      ),
+                if (account != null)
+                  Text(
+                    '@${account.username}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-                    if (onTap != null) const Icon(Icons.chevron_right),
-                  ],
-                ),
+                  ),
               ],
             ),
+            subtitle: Text(
+              AppLocalizations.of(context).menuProfile,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            trailing: const Icon(Icons.chevron_right),
           ),
         ),
       ),

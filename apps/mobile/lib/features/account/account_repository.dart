@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
@@ -32,8 +35,8 @@ class Privacy {
     'bioVisibility': 'contacts',
     'presenceVisibility': 'nobody',
     'storyVisibility': 'contacts',
-    'readReceipts': false,
-    'typingIndicator': false,
+    'readReceipts': true,
+    'typingIndicator': true,
   });
 
   final Map<String, Object?> values;
@@ -113,8 +116,89 @@ class SecurityEvent {
   }
 }
 
+/// What only the owner of the account sees. Empty strings are unset.
+class Details {
+  const Details({
+    this.firstName = '',
+    this.lastName = '',
+    this.birthDate = '',
+    this.contactEmail = '',
+    this.city = '',
+    this.situation = '',
+  });
+
+  static const situations = ['single', 'relationship', 'married', 'other'];
+
+  factory Details.fromJson(Map<String, Object?> json) {
+    String read(String key) => json[key] is String ? json[key]! as String : '';
+    return Details(
+      firstName: read('firstName'),
+      lastName: read('lastName'),
+      birthDate: read('birthDate'),
+      contactEmail: read('contactEmail'),
+      city: read('city'),
+      situation: read('situation'),
+    );
+  }
+
+  final String firstName;
+  final String lastName;
+
+  /// `AAAA-MM-JJ`.
+  final String birthDate;
+  final String contactEmail;
+  final String city;
+  final String situation;
+
+  Map<String, String> toJson() => {
+    'firstName': firstName,
+    'lastName': lastName,
+    'birthDate': birthDate,
+    'contactEmail': contactEmail,
+    'city': city,
+    'situation': situation,
+  };
+}
+
+/// Someone on GudVib this account keeps, or talks with.
+class Contact {
+  const Contact(this.username, this.displayName, {this.saved = false});
+
+  final String username;
+  final String displayName;
+  final bool saved;
+
+  static Contact? fromJson(Object? json) {
+    if (json case {'username': final String u, 'displayName': final String n}) {
+      return Contact(u, n, saved: (json as Map)['saved'] == true);
+    }
+    return null;
+  }
+}
+
 /// Profile, privacy, directory and devices. Calls throw [AuthFailure].
 abstract interface class AccountRepository {
+  Future<Details> details();
+
+  Future<Details> saveDetails(Details details);
+
+  /// Null when there is none, or when its owner keeps it from us.
+  Future<Uint8List?> avatar(String username);
+
+  Future<void> saveAvatar(Uint8List jpeg);
+
+  Future<void> removeAvatar();
+
+  Future<List<Contact>> contacts();
+
+  Future<void> addContact(String username);
+
+  Future<void> removeContact(String username);
+
+  Future<void> support(String category, String message);
+
+  Future<void> report(String username, String reason, String details);
+
   Future<Account> updateProfile({
     required String displayName,
     required String username,
@@ -154,6 +238,103 @@ class RemoteAccountRepository implements AccountRepository {
   final RemoteAuthRepository _session;
 
   ApiClient get _api => _session.client;
+
+  @override
+  Future<Details> details() async => Details.fromJson(
+    await _session.authorised(
+      (token) => _api.getJson('me/details', token: token),
+    ),
+  );
+
+  @override
+  Future<Details> saveDetails(Details details) async => Details.fromJson(
+    await _session.authorised(
+      (token) =>
+          _api.putJson('me/details', token: token, body: details.toJson()),
+    ),
+  );
+
+  @override
+  Future<Uint8List?> avatar(String username) async {
+    try {
+      final body = await _session.authorised(
+        (token) => _api.getJson(
+          'users/${Uri.encodeComponent(username)}/avatar',
+          token: token,
+        ),
+      );
+      final image = body['image'];
+      return image is String ? base64.decode(image) : null;
+    } on AuthFailure catch (error) {
+      if (error.status == 404) return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> saveAvatar(Uint8List jpeg) async {
+    await _session.authorised(
+      (token) => _api.putJson(
+        'me/avatar',
+        token: token,
+        body: {'image': base64.encode(jpeg)},
+      ),
+    );
+  }
+
+  @override
+  Future<void> removeAvatar() async {
+    await _session.authorised(
+      (token) => _api.deleteJson('me/avatar', token: token),
+    );
+  }
+
+  @override
+  Future<List<Contact>> contacts() async => [
+    for (final item in await _items('me/contacts')) ?Contact.fromJson(item),
+  ];
+
+  @override
+  Future<void> addContact(String username) async {
+    await _session.authorised(
+      (token) => _api.putJson(
+        'me/contacts/${Uri.encodeComponent(username)}',
+        token: token,
+      ),
+    );
+  }
+
+  @override
+  Future<void> removeContact(String username) async {
+    await _session.authorised(
+      (token) => _api.deleteJson(
+        'me/contacts/${Uri.encodeComponent(username)}',
+        token: token,
+      ),
+    );
+  }
+
+  @override
+  Future<void> support(String category, String message) async {
+    await _session.authorised(
+      (token) => _api.postJson(
+        'support',
+        token: token,
+        body: {'category': category, 'message': message},
+      ),
+    );
+  }
+
+  @override
+  Future<void> report(String username, String reason, String details) async {
+    await _session.authorised(
+      (token) => _api.postJson(
+        'users/${Uri.encodeComponent(username)}/report',
+        token: token,
+        body: {'reason': reason, 'details': details},
+      ),
+    );
+  }
 
   @override
   Future<Map<String, Object?>> exportData() =>
@@ -277,6 +458,44 @@ class RemoteAccountRepository implements AccountRepository {
 
 /// Demo mode: everything stays in memory.
 class DemoAccountRepository implements AccountRepository {
+  var _details = const Details(city: 'Jacmel, Haïti');
+  Uint8List? _avatar;
+  final _saved = <String>{};
+
+  @override
+  Future<Details> details() async => _details;
+
+  @override
+  Future<Details> saveDetails(Details details) async => _details = details;
+
+  @override
+  Future<Uint8List?> avatar(String username) async => _avatar;
+
+  @override
+  Future<void> saveAvatar(Uint8List jpeg) async => _avatar = jpeg;
+
+  @override
+  Future<void> removeAvatar() async => _avatar = null;
+
+  @override
+  Future<List<Contact>> contacts() async => [
+    for (final c in Demo.contacts)
+      if (!_blocked.contains(c.username))
+        Contact(c.username, c.name, saved: _saved.contains(c.username)),
+  ];
+
+  @override
+  Future<void> addContact(String username) async => _saved.add(username);
+
+  @override
+  Future<void> removeContact(String username) async => _saved.remove(username);
+
+  @override
+  Future<void> support(String category, String message) async {}
+
+  @override
+  Future<void> report(String username, String reason, String details) async {}
+
   Privacy _privacy = Privacy.defaults;
   final _blocked = <String>{};
   final _devices = [

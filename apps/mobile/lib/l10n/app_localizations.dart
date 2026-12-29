@@ -1932,7 +1932,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusSent.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, =0{Publié. Aucun contact ne l’a reçu.} =1{Statut envoyé à 1 contact} other{Statut envoyé à {count} contacts}}'**
+  /// **'{count, plural, =1{Statut envoyé à 1 contact} other{Statut envoyé à {count} contacts}}'**
   String statusSent(int count);
 
   /// No description provided for @statusDeleted.
@@ -2816,6 +2816,582 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Espaces'**
   String get tabSpaces;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get chooseFromGallery;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de lire cette photo.'**
+  String get photoFailed;
+
+  /// No description provided for @report.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get report;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler @{username}'**
+  String reportTitle(String username);
+
+  /// No description provided for @reportSpam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Spam'**
+  String get reportSpam;
+
+  /// No description provided for @reportHarassment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Harcèlement'**
+  String get reportHarassment;
+
+  /// No description provided for @reportImpersonation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usurpation d’identité'**
+  String get reportImpersonation;
+
+  /// No description provided for @reportIllegal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu illégal'**
+  String get reportIllegal;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get reportOther;
+
+  /// No description provided for @reportDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précisions (facultatif)'**
+  String get reportDetails;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get reportSend;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement envoyé. Merci.'**
+  String get reportSent;
+
+  /// No description provided for @contactsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacts'**
+  String get contactsTitle;
+
+  /// No description provided for @contactsOnGudVib.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos contacts sur GudVib'**
+  String get contactsOnGudVib;
+
+  /// No description provided for @contactsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun contact pour l’instant. Ajoutez quelqu’un avec son pseudo, ou invitez vos proches.'**
+  String get contactsEmpty;
+
+  /// No description provided for @saveContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter à mes contacts'**
+  String get saveContact;
+
+  /// No description provided for @removeContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de mes contacts'**
+  String get removeContact;
+
+  /// No description provided for @contactSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté à vos contacts'**
+  String get contactSaved;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d’options'**
+  String get moreOptions;
+
+  /// No description provided for @notificationsClosedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces réglages agissent quand GudVib est ouvert. Les notifications application fermée ne sont pas encore disponibles.'**
+  String get notificationsClosedHint;
+
+  /// No description provided for @notificationsAlerts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alertes'**
+  String get notificationsAlerts;
+
+  /// No description provided for @notifyChats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages privés'**
+  String get notifyChats;
+
+  /// No description provided for @notifyGroups.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages de groupe'**
+  String get notifyGroups;
+
+  /// No description provided for @notifyPreview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu du message'**
+  String get notifyPreview;
+
+  /// No description provided for @notifyPreviewHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jamais pour les discussions verrouillées'**
+  String get notifyPreviewHint;
+
+  /// No description provided for @notifyVibrate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vibrer'**
+  String get notifyVibrate;
+
+  /// No description provided for @mutedChats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussions en sourdine'**
+  String get mutedChats;
+
+  /// No description provided for @mutedChatsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune. Appui long sur une discussion pour la mettre en sourdine.'**
+  String get mutedChatsHint;
+
+  /// No description provided for @mute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre en sourdine'**
+  String get mute;
+
+  /// No description provided for @unmute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver le son'**
+  String get unmute;
+
+  /// No description provided for @newMessageAlert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau message'**
+  String get newMessageAlert;
+
+  /// No description provided for @openAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get openAction;
+
+  /// No description provided for @personalInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes informations'**
+  String get personalInfo;
+
+  /// No description provided for @personalInfoPrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visibles par vous seul.'**
+  String get personalInfoPrivate;
+
+  /// No description provided for @personalInfoEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien pour l’instant. Touchez « Modifier le profil ».'**
+  String get personalInfoEmpty;
+
+  /// No description provided for @firstName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom'**
+  String get firstName;
+
+  /// No description provided for @lastName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get lastName;
+
+  /// No description provided for @city.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get city;
+
+  /// No description provided for @email.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail'**
+  String get email;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail incorrecte'**
+  String get emailInvalid;
+
+  /// No description provided for @birthDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de naissance'**
+  String get birthDate;
+
+  /// No description provided for @situation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Situation'**
+  String get situation;
+
+  /// No description provided for @notSpecified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non précisé'**
+  String get notSpecified;
+
+  /// No description provided for @situationSingle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Célibataire'**
+  String get situationSingle;
+
+  /// No description provided for @situationRelationship.
+  ///
+  /// In fr, this message translates to:
+  /// **'En couple'**
+  String get situationRelationship;
+
+  /// No description provided for @situationMarried.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marié(e)'**
+  String get situationMarried;
+
+  /// No description provided for @faqTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Questions fréquentes'**
+  String get faqTitle;
+
+  /// No description provided for @faqContactsQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment trouver quelqu’un ?'**
+  String get faqContactsQ;
+
+  /// No description provided for @faqContactsA.
+  ///
+  /// In fr, this message translates to:
+  /// **'GudVib n’utilise pas de numéro de téléphone. Touchez « Ajouter un contact » et tapez le pseudo de la personne.'**
+  String get faqContactsA;
+
+  /// No description provided for @faqEncryptionQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes messages sont-ils privés ?'**
+  String get faqEncryptionQ;
+
+  /// No description provided for @faqEncryptionA.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les messages, vocaux, fichiers et statuts sont chiffrés sur votre appareil : le serveur ne peut pas les lire. La photo de profil et le pseudo ne le sont pas. Aucun système n’est inviolable.'**
+  String get faqEncryptionA;
+
+  /// No description provided for @faqNotificationsQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi rien n’arrive quand l’application est fermée ?'**
+  String get faqNotificationsQ;
+
+  /// No description provided for @faqNotificationsA.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les notifications application fermée ne sont pas encore disponibles. Vos messages vous attendent à l’ouverture, pendant 30 jours au plus.'**
+  String get faqNotificationsA;
+
+  /// No description provided for @faqNewPhoneQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que se passe-t-il si je change de téléphone ?'**
+  String get faqNewPhoneQ;
+
+  /// No description provided for @faqNewPhoneA.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous avec le même compte Google. Pour retrouver l’historique, activez la sauvegarde avant et gardez sa clé.'**
+  String get faqNewPhoneA;
+
+  /// No description provided for @faqPinQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai oublié mon code à 4 chiffres'**
+  String get faqPinQ;
+
+  /// No description provided for @faqPinA.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisez « Code oublié » sur l’écran du code. La réinitialisation prend un délai, pour protéger votre compte.'**
+  String get faqPinA;
+
+  /// No description provided for @faqDeleteQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment supprimer mon compte ?'**
+  String get faqDeleteQ;
+
+  /// No description provided for @faqDeleteA.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres, Confidentialité et sécurité, Confidentialité, puis « Mes données ». La suppression est définitive.'**
+  String get faqDeleteA;
+
+  /// No description provided for @contactUs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous contacter'**
+  String get contactUs;
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get reportProblem;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique de confidentialité'**
+  String get privacyPolicy;
+
+  /// No description provided for @categoryHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question'**
+  String get categoryHelp;
+
+  /// No description provided for @categoryBug.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème'**
+  String get categoryBug;
+
+  /// No description provided for @categoryIdea.
+  ///
+  /// In fr, this message translates to:
+  /// **'Idée'**
+  String get categoryIdea;
+
+  /// No description provided for @yourMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre message'**
+  String get yourMessage;
+
+  /// No description provided for @supportHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'N’y mettez ni code, ni mot de passe, ni message privé.'**
+  String get supportHint;
+
+  /// No description provided for @messageSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message envoyé. Merci !'**
+  String get messageSent;
+
+  /// No description provided for @wallpaperTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fond d’écran'**
+  String get wallpaperTitle;
+
+  /// No description provided for @wallpaperAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto'**
+  String get wallpaperAuto;
+
+  /// No description provided for @wallpaperDefault.
+  ///
+  /// In fr, this message translates to:
+  /// **'Général'**
+  String get wallpaperDefault;
+
+  /// No description provided for @wallpaperPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get wallpaperPhoto;
+
+  /// No description provided for @inviteScan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scannez pour découvrir GudVib'**
+  String get inviteScan;
+
+  /// No description provided for @inviteShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager l’invitation'**
+  String get inviteShare;
+
+  /// No description provided for @inviteCopy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le message'**
+  String get inviteCopy;
+
+  /// No description provided for @encryptionNoEngine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le module de chiffrement n’a pas pu se charger sur cet appareil.'**
+  String get encryptionNoEngine;
+
+  /// No description provided for @encryptionKeysLost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les clés de chiffrement de ce téléphone sont introuvables. Touchez « Réparer », puis reconnectez-vous.'**
+  String get encryptionKeysLost;
+
+  /// No description provided for @encryptionFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le chiffrement n’a pas pu démarrer.'**
+  String get encryptionFailed;
+
+  /// No description provided for @repair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réparer'**
+  String get repair;
+
+  /// No description provided for @broadcastNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau broadcast'**
+  String get broadcastNew;
+
+  /// No description provided for @broadcastName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom (facultatif)'**
+  String get broadcastName;
+
+  /// No description provided for @broadcastHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez une fois : chacun reçoit le message dans sa discussion avec vous, sans voir les autres. Jusqu’à 200 personnes.'**
+  String get broadcastHint;
+
+  /// No description provided for @broadcastSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé à {reached} sur {total}'**
+  String broadcastSent(int reached, int total);
+
+  /// No description provided for @subscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement'**
+  String get subscription;
+
+  /// No description provided for @premiumSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bientôt disponible. Aucun paiement n’est demandé aujourd’hui.'**
+  String get premiumSoon;
+
+  /// No description provided for @planFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gratuit'**
+  String get planFree;
+
+  /// No description provided for @freeEncrypted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages et appels chiffrés'**
+  String get freeEncrypted;
+
+  /// No description provided for @freeVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéos jusqu’à 100 Mo'**
+  String get freeVideo;
+
+  /// No description provided for @freeBroadcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Broadcast jusqu’à 200 personnes'**
+  String get freeBroadcast;
+
+  /// No description provided for @freeStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statuts visibles 24 heures'**
+  String get freeStatus;
+
+  /// No description provided for @premiumBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Badge de vérification'**
+  String get premiumBadge;
+
+  /// No description provided for @premiumVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéos jusqu’à 250 Mo'**
+  String get premiumVideo;
+
+  /// No description provided for @premiumBroadcast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Broadcast illimité, même sans être dans les contacts'**
+  String get premiumBroadcast;
+
+  /// No description provided for @premiumStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statuts jusqu’à 7 jours'**
+  String get premiumStatus;
+
+  /// No description provided for @premiumStyles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de polices, de dégradés et d’animations'**
+  String get premiumStyles;
 }
 
 class _AppLocalizationsDelegate

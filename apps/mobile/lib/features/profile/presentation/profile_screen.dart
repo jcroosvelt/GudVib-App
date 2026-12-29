@@ -10,6 +10,7 @@ import '../../../core/widgets/coming_soon.dart';
 import '../../../demo/demo_data.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/auth_controller.dart';
+import 'cover_wave.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -111,7 +112,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   right: 0,
                   top: 150,
                   height: 52,
-                  child: CustomPaint(painter: _CoverWave(scheme.surface)),
+                  child: CustomPaint(painter: CoverWave(scheme.surface)),
                 ),
                 const Positioned(
                   left: Spacing.s,
@@ -213,27 +214,4 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
-}
-
-class _CoverWave extends CustomPainter {
-  const _CoverWave(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, h)
-        ..cubicTo(w * 0.2, h, w * 0.25, 0, w * 0.5, 0)
-        ..cubicTo(w * 0.75, 0, w * 0.8, h, w, h)
-        ..close(),
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_CoverWave oldDelegate) => oldDelegate.color != color;
 }

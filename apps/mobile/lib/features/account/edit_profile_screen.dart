@@ -7,7 +7,23 @@ import '../../core/widgets/brand_scaffold.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
+import 'account_repository.dart';
 import 'failure_message.dart';
+
+final _looksLikeEmail = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+
+String situationName(AppLocalizations l10n, String value) => switch (value) {
+  'single' => l10n.situationSingle,
+  'relationship' => l10n.situationRelationship,
+  'married' => l10n.situationMarried,
+  'other' => l10n.reportOther,
+  _ => l10n.notSpecified,
+};
+
+final detailsProvider = FutureProvider.autoDispose<Details>(
+  (ref) => ref.watch(accountRepositoryProvider).details(),
+  retry: (_, _) => null,
+);
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -25,14 +41,73 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late final _name = TextEditingController(text: _account?.displayName);
   late final _username = TextEditingController(text: _account?.username);
   late final _bio = TextEditingController(text: _account?.bio);
+  final _firstName = TextEditingController();
+  final _lastName = TextEditingController();
+  final _email = TextEditingController();
+  final _city = TextEditingController();
+  var _birthDate = '';
+  var _situation = '';
   var _saving = false;
   String? _error;
+
+  /// False until the private details are here: saving before that would erase
+  /// them.
+  var _detailsReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final d = await ref.read(accountRepositoryProvider).details();
+      if (!mounted) return;
+      setState(() {
+        _firstName.text = d.firstName;
+        _lastName.text = d.lastName;
+        _email.text = d.contactEmail;
+        _city.text = d.city;
+        _birthDate = d.birthDate;
+        _situation = d.situation;
+        _detailsReady = true;
+      });
+    } on AuthFailure catch (error) {
+      if (!mounted) return;
+      setState(
+        () =>
+            _error = failureMessage(AppLocalizations.of(context), error.reason),
+      );
+    }
+  }
+
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.tryParse(_birthDate) ?? DateTime(now.year - 20),
+      firstDate: DateTime(1901),
+      lastDate: now,
+      initialDatePickerMode: DatePickerMode.year,
+    );
+    if (picked == null) return;
+    setState(
+      () => _birthDate =
+          '${picked.year}-${'${picked.month}'.padLeft(2, '0')}-'
+          '${'${picked.day}'.padLeft(2, '0')}',
+    );
+  }
 
   @override
   void dispose() {
     _name.dispose();
     _username.dispose();
     _bio.dispose();
+    _firstName.dispose();
+    _lastName.dispose();
+    _email.dispose();
+    _city.dispose();
     super.dispose();
   }
 
@@ -45,6 +120,21 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       _error = null;
     });
     try {
+      if (_detailsReady) {
+        await ref
+            .read(accountRepositoryProvider)
+            .saveDetails(
+              Details(
+                firstName: _firstName.text.trim(),
+                lastName: _lastName.text.trim(),
+                birthDate: _birthDate,
+                contactEmail: _email.text.trim(),
+                city: _city.text.trim(),
+                situation: _situation,
+              ),
+            );
+        ref.invalidate(detailsProvider);
+      }
       await ref
           .read(authProvider.notifier)
           .updateProfile(
@@ -112,6 +202,77 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 border: const OutlineInputBorder(),
               ),
             ),
+            if (_detailsReady) ...[
+              const SizedBox(height: Spacing.s),
+              Text(
+                l10n.personalInfo,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text(
+                l10n.personalInfoPrivate,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: Spacing.m),
+              for (final (controller, label, max, type) in [
+                (_firstName, l10n.firstName, 60, TextInputType.name),
+                (_lastName, l10n.lastName, 60, TextInputType.name),
+                (_city, l10n.city, 80, TextInputType.streetAddress),
+                (_email, l10n.email, 254, TextInputType.emailAddress),
+              ]) ...[
+                TextFormField(
+                  controller: controller,
+                  maxLength: max,
+                  keyboardType: type,
+                  decoration: InputDecoration(
+                    labelText: label,
+                    counterText: '',
+                    border: const OutlineInputBorder(),
+                  ),
+                  validator: (value) =>
+                      controller == _email &&
+                          (value ?? '').trim().isNotEmpty &&
+                          !_looksLikeEmail.hasMatch(value!.trim())
+                      ? l10n.emailInvalid
+                      : null,
+                ),
+                const SizedBox(height: Spacing.m),
+              ],
+              InkWell(
+                onTap: _pickBirthDate,
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: l10n.birthDate,
+                    border: const OutlineInputBorder(),
+                    suffixIcon: _birthDate.isEmpty
+                        ? const Icon(Icons.event)
+                        : IconButton(
+                            tooltip: l10n.removePhoto,
+                            icon: const Icon(Icons.close),
+                            onPressed: () => setState(() => _birthDate = ''),
+                          ),
+                  ),
+                  child: Text(_birthDate.isEmpty ? '' : _birthDate),
+                ),
+              ),
+              const SizedBox(height: Spacing.m),
+              DropdownButtonFormField<String>(
+                initialValue: _situation,
+                decoration: InputDecoration(
+                  labelText: l10n.situation,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(value: '', child: Text(l10n.notSpecified)),
+                  for (final value in Details.situations)
+                    DropdownMenuItem(
+                      value: value,
+                      child: Text(situationName(l10n, value)),
+                    ),
+                ],
+                onChanged: (value) => _situation = value ?? '',
+              ),
+              const SizedBox(height: Spacing.m),
+            ],
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: Spacing.s),

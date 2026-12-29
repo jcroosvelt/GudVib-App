@@ -7,6 +7,11 @@ import '../auth/data/session_store.dart';
 const _refillBelow = 10;
 const _stock = 25;
 
+/// The server has this device's public keys, but the private ones are gone.
+class DeviceKeysLost implements Exception {
+  const DeviceKeysLost();
+}
+
 /// Keeps this device's public keys available, so that others can start an
 /// encrypted conversation with it. Private keys never leave the device.
 class DeviceKeys {
@@ -44,7 +49,7 @@ class DeviceKeys {
     if (!await mls.exists) {
       // The server never lets a device change its key: without the private
       // one, this device needs a new registration.
-      if (published) return null;
+      if (published) throw const DeviceKeysLost();
       await mls.create();
     }
     if (published && hasLastResort && available >= _refillBelow) return mls;

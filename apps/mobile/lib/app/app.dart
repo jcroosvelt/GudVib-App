@@ -5,11 +5,15 @@ import '../demo/demo_mode.dart';
 import '../features/calls/data/calls_repository.dart';
 import '../features/calls/presentation/call_screen.dart';
 import '../features/lock/lock_screen.dart';
+import '../features/notifications/in_app_alerts.dart';
 import '../features/settings/language.dart';
 import '../features/settings/preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
+
+/// Lets an alert show over whichever screen is open.
+final _messenger = GlobalKey<ScaffoldMessengerState>();
 
 class GudVibApp extends ConsumerWidget {
   const GudVibApp({super.key, this.locale});
@@ -40,6 +44,7 @@ class GudVibApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       routerConfig: router,
+      scaffoldMessengerKey: _messenger,
       builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(
@@ -47,7 +52,15 @@ class GudVibApp extends ConsumerWidget {
             boldText: media.boldText || prefs.boldText,
             disableAnimations: media.disableAnimations || prefs.reduceMotion,
           ),
-          child: demo ? DemoFrame(child: child!) : LockGate(child: child!),
+          child: demo
+              ? DemoFrame(child: child!)
+              : LockGate(
+                  child: InAppAlerts(
+                    messenger: _messenger,
+                    router: router,
+                    child: child!,
+                  ),
+                ),
         );
       },
     );

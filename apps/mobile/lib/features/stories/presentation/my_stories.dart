@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/status_preview.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../account/avatars.dart';
 import '../../auth/auth_controller.dart';
 import '../../chats/chats_controller.dart';
+import '../../chats/presentation/encryption_repair.dart';
 import '../../settings/preferences.dart';
 import 'status_actions.dart';
 
@@ -28,13 +30,14 @@ class RealStories extends ConsumerWidget {
               icon: Icons.play_circle_outline,
               title: l10n.storiesEmptyTitle,
               body: state.failure == null
-                  ? l10n.encryptionUnavailable
+                  ? encryptionProblemText(l10n, state.problem)
                   : l10n.storiesEmptyBody,
             );
     }
     final (:mine, :others) = sortStories(state);
     final auth = ref.watch(authProvider);
     final myName = auth is SignedIn ? auth.account.displayName : l10n.myStatus;
+    final myUsername = auth is SignedIn ? auth.account.username : '';
     final muted = ref.watch(
       preferencesProvider.select((p) => p.statusMuted.toSet()),
     );
@@ -89,12 +92,10 @@ class RealStories extends ConsumerWidget {
         children: [
           for (final (i, stories) in group.indexed)
             ListTile(
-              leading: Avatar(
-                stories.name,
-                ring: stories.unseen,
-                group: stories.group,
-                photo: false,
-                image: stories.chat?.photoBytes,
+              leading: StatusPreview(
+                stories.posts.last,
+                radius: 24,
+                unseen: stories.unseen,
               ),
               title: Text(
                 stories.name,
@@ -127,7 +128,9 @@ class RealStories extends ConsumerWidget {
             card(
               ListTile(
                 contentPadding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-                leading: Avatar(myName, photo: false),
+                leading: mine.isEmpty
+                    ? PersonAvatar(myUsername, myName)
+                    : StatusPreview(mine.last, radius: 24, unseen: true),
                 title: Text(
                   l10n.myStatus,
                   style: const TextStyle(fontWeight: FontWeight.w800),

@@ -14,15 +14,15 @@ import '../../lock/app_lock.dart';
 import '../../lock/biometrics.dart';
 import '../../lock/lock_screen.dart';
 import '../../preview/preview_screens.dart';
+import '../../account/account_repository.dart';
+import '../../account/edit_profile_screen.dart';
+import '../language.dart';
 import '../preferences.dart';
 import 'settings_widgets.dart';
+import 'wallpaper_picker.dart';
 
 /// Leaves the settings pages, then opens a screen of the router.
-void _go(BuildContext context, String route) {
-  final router = GoRouter.of(context);
-  Navigator.of(context, rootNavigator: true).pop();
-  router.push(route);
-}
+void _go(BuildContext context, String route) => context.push(route);
 
 class AccountSection extends ConsumerWidget {
   const AccountSection({super.key});
@@ -31,29 +31,46 @@ class AccountSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final demo = ref.watch(demoModeProvider);
+    final auth = ref.watch(authProvider);
+    final mine = auth is SignedIn ? auth.account : null;
+    final details = demo
+        ? const Details()
+        : ref.watch(detailsProvider).value ?? const Details();
+    void edit() => _go(context, Routes.editProfile);
+    // Everything the account holds, each line opening the form that edits it.
+    final lines = <(IconData, String, String)>[
+      (Icons.badge_outlined, l10n.firstName, details.firstName),
+      (Icons.badge_outlined, l10n.lastName, details.lastName),
+      (Icons.person_outline, l10n.displayNameLabel, mine?.displayName ?? ''),
+      (Icons.alternate_email, l10n.usernameLabel, mine?.username ?? ''),
+      (Icons.info_outline, l10n.bio, mine?.bio ?? ''),
+      (Icons.cake_outlined, l10n.birthDate, details.birthDate),
+      (Icons.mail_outline, l10n.email, details.contactEmail),
+      (Icons.location_on_outlined, l10n.city, details.city),
+      (
+        Icons.favorite_outline,
+        l10n.situation,
+        details.situation.isEmpty ? '' : situationName(l10n, details.situation),
+      ),
+    ];
     return SectionPage(
       title: l10n.account,
       children: [
-        // Display name, username and bio.
-        SettingsRow(
-          icon: Icons.edit,
-          label: l10n.editProfile,
-          onTap: () => _go(context, Routes.editProfile),
-        ),
-        if (demo) ...[
+        SettingsRow(icon: Icons.edit, label: l10n.editProfile, onTap: edit),
+        for (final (icon, label, value) in lines)
           SettingsRow(
-            icon: Icons.badge_outlined,
-            label: 'Vos informations',
-            value: 'Nom, prénom, date de naissance, e-mail, situation',
-            onTap: () => openSection(context, const PersonalInfoScreen()),
+            icon: icon,
+            label: label,
+            value: value.isEmpty ? l10n.notSpecified : value,
+            onTap: edit,
           ),
+        if (demo)
           SettingsRow(
             icon: Icons.switch_account,
             label: 'Ajouter un compte',
             value: 'Voir les comptes connectés',
             onTap: () => openPreview(context, const AccountSwitcherPreview()),
           ),
-        ],
         SettingsRow(
           icon: Icons.logout,
           label: l10n.menuSignOut,
@@ -67,38 +84,6 @@ class AccountSection extends ConsumerWidget {
   }
 }
 
-class PersonalInfoScreen extends StatelessWidget {
-  const PersonalInfoScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => SectionPage(
-    title: 'Vos informations',
-    children: [
-      for (final (label, value) in const [
-        ('Prénom', 'Alex'),
-        ('Nom', 'Démo'),
-        ('Pseudo', '@alexdemo'),
-        ('Date de naissance', '1 janvier 2000'),
-        ('E-mail', 'alex@exemple.org'),
-        ('Situation', 'Non précisée'),
-        ('Bio', 'Bonnes vibes !'),
-      ])
-        ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-          title: Text(label),
-          subtitle: Text(value),
-          trailing: const Icon(Icons.edit, size: 18),
-        ),
-      const ListTile(
-        subtitle: Text(
-          'Date de naissance, e-mail et situation resteront privés tant que '
-          'vous ne les partagez pas.',
-        ),
-      ),
-    ],
-  );
-}
-
 class ChatsSection extends ConsumerWidget {
   const ChatsSection({super.key});
 
@@ -106,6 +91,51 @@ class ChatsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final demo = ref.watch(demoModeProvider);
+    final prefs = ref.watch(preferencesProvider);
+    void set(Preferences next) =>
+        ref.read(preferencesProvider.notifier).change(next);
+    return SectionPage(
+      title: l10n.tabChats,
+      children: [
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.enterSends),
+          value: prefs.enterSends,
+          onChanged: (on) => set(prefs.copyWith(enterSends: on)),
+        ),
+        if (!demo)
+          SettingsRow(
+            icon: Icons.star_outline,
+            label: l10n.favorites,
+            onTap: () => _go(context, Routes.favorites),
+          ),
+        if (demo) ...[
+          const SettingsRow(
+            icon: Icons.emoji_emotions_outlined,
+            label: 'Autocollants et emojis',
+          ),
+          SettingsRow(
+            icon: Icons.campaign,
+            label: 'Listes de diffusion',
+            onTap: () => openPreview(context, const BroadcastPreview()),
+          ),
+          const DemoSwitch(
+            'Afficher le contenu 18+',
+            hint: 'Réservé aux adultes. Désactivé par le contrôle parental.',
+            initial: false,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class AppearanceSection extends ConsumerWidget {
+  const AppearanceSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final prefs = ref.watch(preferencesProvider);
     void set(Preferences next) =>
         ref.read(preferencesProvider.notifier).change(next);
@@ -138,7 +168,7 @@ class ChatsSection extends ConsumerWidget {
     final primary = Theme.of(context).colorScheme.primary;
     final ink = Theme.of(context).colorScheme.onSurface;
     return SectionPage(
-      title: l10n.tabChats,
+      title: l10n.appearance,
       children: [
         SectionTitle(l10n.chatTheme),
         dots(
@@ -146,6 +176,8 @@ class ChatsSection extends ConsumerWidget {
           prefs.chatTheme,
           (i) => set(prefs.copyWith(chatTheme: i)),
         ),
+        SectionTitle(l10n.wallpaperTitle),
+        const WallpaperPicker(),
         SectionTitle(l10n.nightMode),
         RadioGroup<ThemeMode>(
           groupValue: prefs.themeMode,
@@ -169,38 +201,40 @@ class ChatsSection extends ConsumerWidget {
           prefs.messageColor,
           (i) => set(prefs.copyWith(messageColor: i)),
         ),
-        SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-          title: Text(l10n.enterSends),
-          value: prefs.enterSends,
-          onChanged: (on) => set(prefs.copyWith(enterSends: on)),
+      ],
+    );
+  }
+}
+
+class LanguageSection extends ConsumerWidget {
+  const LanguageSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final chosen = ref.watch(languageProvider)?.languageCode ?? '';
+    return SectionPage(
+      title: l10n.language,
+      children: [
+        RadioGroup<String>(
+          groupValue: chosen,
+          onChanged: (code) => ref
+              .read(languageProvider.notifier)
+              .choose(code == null || code.isEmpty ? null : code),
+          child: Column(
+            children: [
+              for (final entry in {
+                '': l10n.systemLanguage,
+                ...languages,
+              }.entries)
+                RadioListTile<String>(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+                  value: entry.key,
+                  title: Text(entry.value),
+                ),
+            ],
+          ),
         ),
-        if (!demo)
-          SettingsRow(
-            icon: Icons.star_outline,
-            label: l10n.favorites,
-            onTap: () => _go(context, Routes.favorites),
-          ),
-        if (demo) ...[
-          const SettingsRow(
-            icon: Icons.wallpaper,
-            label: 'Fond d’écran des discussions',
-          ),
-          const SettingsRow(
-            icon: Icons.emoji_emotions_outlined,
-            label: 'Autocollants et emojis',
-          ),
-          SettingsRow(
-            icon: Icons.campaign,
-            label: 'Listes de diffusion',
-            onTap: () => openPreview(context, const BroadcastPreview()),
-          ),
-          const DemoSwitch(
-            'Afficher le contenu 18+',
-            hint: 'Réservé aux adultes. Désactivé par le contrôle parental.',
-            initial: false,
-          ),
-        ],
       ],
     );
   }
@@ -601,35 +635,6 @@ class AccessibilitySection extends ConsumerWidget {
           title: Text(l10n.reduceMotion),
           value: prefs.reduceMotion,
           onChanged: (on) => set(prefs.copyWith(reduceMotion: on)),
-        ),
-      ],
-    );
-  }
-}
-
-class SupportSection extends ConsumerWidget {
-  const SupportSection({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final demo = ref.watch(demoModeProvider);
-    return SectionPage(
-      title: l10n.menuHelp,
-      children: [
-        if (demo) ...[
-          const SettingsRow(icon: Icons.help_center, label: 'Centre d’aide'),
-          const SettingsRow(icon: Icons.mail_outline, label: 'Nous contacter'),
-          SettingsRow(icon: Icons.flag_outlined, label: l10n.menuReport),
-          const SettingsRow(
-            icon: Icons.description_outlined,
-            label: 'Conditions et politique de confidentialité',
-          ),
-        ],
-        SettingsRow(
-          icon: Icons.info_outline,
-          label: l10n.menuAbout,
-          onTap: () => _go(context, Routes.about),
         ),
       ],
     );

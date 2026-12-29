@@ -161,6 +161,16 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
+  /// Forgets this device's registration and signs out: signing in again
+  /// creates new keys. For a device whose private keys are gone.
+  Future<void> resetDevice() async {
+    final repository = _repository;
+    if (repository is RemoteAuthRepository) {
+      await repository.forgetDevice();
+    }
+    await signOut();
+  }
+
   /// Gives up entering the code.
   void cancelPin() => state = const SignedOut();
 

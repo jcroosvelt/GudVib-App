@@ -13,6 +13,7 @@ class BrandScaffold extends StatelessWidget {
     this.centerTitle = false,
     this.wave = false,
     this.drawer,
+    this.floatingActionButton,
     this.bottomNavigationBar,
   });
 
@@ -25,6 +26,7 @@ class BrandScaffold extends StatelessWidget {
   /// Curved top edge of the sheet instead of rounded corners.
   final bool wave;
   final Widget? drawer;
+  final Widget? floatingActionButton;
   final Widget? bottomNavigationBar;
 
   @override
@@ -58,6 +60,7 @@ class BrandScaffold extends StatelessWidget {
         ),
       ),
       drawer: drawer,
+      floatingActionButton: floatingActionButton,
       bottomNavigationBar: bottomNavigationBar,
       body: DecoratedBox(
         decoration: BoxDecoration(gradient: gradient),

@@ -119,8 +119,9 @@ describe('Profile, privacy and directory (real PostgreSQL)', () => {
       discoverableBy: 'everyone',
       bioVisibility: 'contacts',
       presenceVisibility: 'nobody',
-      readReceipts: false,
-      typingIndicator: false,
+      // On unless turned off, as the owner asked.
+      readReceipts: true,
+      typingIndicator: true,
     });
     const seen = await call(bob).get(`/v1/users/${run}alice`).expect(200);
     expect(seen.body).toEqual({ username: `${run}alice`, displayName: 'Alice A', bio: null });

@@ -1,0 +1,137 @@
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/widgets/avatar.dart';
+import '../../l10n/app_localizations.dart';
+import '../auth/data/auth_repository.dart';
+import 'account_repository.dart';
+import 'failure_message.dart';
+
+/// The photo of an account, asked for once. Null when there is none to see.
+final avatarProvider = FutureProvider.family<Uint8List?, String>((
+  ref,
+  username,
+) async {
+  if (username.isEmpty) return null;
+  try {
+    return await ref.watch(accountRepositoryProvider).avatar(username);
+  } on AuthFailure {
+    return null;
+  }
+}, retry: (_, _) => null);
+
+/// An [Avatar] showing the person's photo when we may see it.
+class PersonAvatar extends ConsumerWidget {
+  const PersonAvatar(
+    this.username,
+    this.name, {
+    super.key,
+    this.radius = 28,
+    this.ring = false,
+  });
+
+  final String username;
+  final String name;
+  final double radius;
+  final bool ring;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Avatar(
+    name,
+    radius: radius,
+    ring: ring,
+    photo: false,
+    image: ref.watch(avatarProvider(username)).value,
+  );
+}
+
+/// Takes or picks a picture. Null when nothing was chosen.
+final pickAvatarProvider = Provider<Future<Uint8List?> Function(ImageSource)>(
+  (ref) => (source) async {
+    final file = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: 1600,
+      maxHeight: 1600,
+    );
+    if (file == null) return null;
+    final jpeg = await compute(avatarJpeg, await file.readAsBytes());
+    if (jpeg == null) throw const FormatException('not a picture');
+    return jpeg;
+  },
+);
+
+/// A 480 pixel square JPEG under the server's limit, without the camera data
+/// (where and when it was taken).
+Uint8List? avatarJpeg(Uint8List bytes) {
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) return null;
+  final square = img.copyResizeCropSquare(
+    img.bakeOrientation(decoded),
+    size: 480,
+  );
+  square.exif.clear();
+  var quality = 82;
+  var jpeg = img.encodeJpg(square, quality: quality);
+  while (jpeg.length > 100 * 1024 && quality > 30) {
+    quality -= 15;
+    jpeg = img.encodeJpg(square, quality: quality);
+  }
+  return jpeg;
+}
+
+/// The sheet behind my own photo: camera, gallery or removal.
+Future<void> changeAvatar(
+  BuildContext context,
+  WidgetRef ref,
+  String username,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final has = ref.read(avatarProvider(username)).value != null;
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (value, icon, label) in [
+            ('camera', Icons.photo_camera, l10n.takePhoto),
+            ('gallery', Icons.photo_library, l10n.chooseFromGallery),
+            if (has) ('remove', Icons.delete_outline, l10n.removePhoto),
+          ])
+            ListTile(
+              leading: Icon(icon),
+              title: Text(label),
+              onTap: () => Navigator.pop(sheet, value),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (choice == null || !context.mounted) return;
+  final repository = ref.read(accountRepositoryProvider);
+  try {
+    if (choice == 'remove') {
+      await repository.removeAvatar();
+    } else {
+      final jpeg = await ref.read(pickAvatarProvider)(
+        choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      );
+      if (jpeg == null || !context.mounted) return;
+      await repository.saveAvatar(jpeg);
+    }
+    ref.invalidate(avatarProvider(username));
+  } on AuthFailure catch (error) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(failureMessage(l10n, error.reason))),
+    );
+  } on Exception {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.photoFailed)));
+  }
+}

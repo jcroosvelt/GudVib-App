@@ -100,6 +100,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ],
       ),
       body: Wallpaper(
+        chat: 'demo',
         child: SafeArea(
           child: Column(
             children: [

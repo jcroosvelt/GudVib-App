@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../account/account_repository.dart';
 import '../auth/auth_controller.dart';
+import '../keys/device_keys.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/session_store.dart';
 import '../settings/preferences.dart';
@@ -25,6 +26,9 @@ const _sweep = Duration(seconds: 30);
 const _typingEvery = Duration(seconds: 3);
 const _typingShown = Duration(seconds: 6);
 
+/// [keysLost] is repaired by registering the device anew.
+enum EncryptionProblem { engine, keysLost, other }
+
 class ChatsState {
   const ChatsState({
     this.messaging,
@@ -33,7 +37,11 @@ class ChatsState {
     this.failure,
     this.typing = const {},
     this.statuses = const [],
+    this.problem,
   });
+
+  /// Why this device cannot encrypt, when it is not the network.
+  final EncryptionProblem? problem;
 
   /// Statuses of the last day, mine included, oldest first.
   final List<StatusPost> statuses;
@@ -136,7 +144,10 @@ class ChatsController extends Notifier<ChatsState> {
       final mls = await keys?.ensurePublished();
       if (!ref.mounted) return;
       if (keys == null || mls == null) {
-        state = const ChatsState(loading: false);
+        state = const ChatsState(
+          loading: false,
+          problem: EncryptionProblem.engine,
+        );
         return;
       }
       final messaging = Messaging(
@@ -163,7 +174,28 @@ class ChatsController extends Notifier<ChatsState> {
       if (!ref.mounted) return;
       state = ChatsState(loading: false, failure: error.reason);
       _timer = Timer(_retry, _start);
+    } on DeviceKeysLost {
+      if (!ref.mounted) return;
+      state = const ChatsState(
+        loading: false,
+        problem: EncryptionProblem.keysLost,
+      );
+    } catch (_) {
+      // Nothing is logged: it may concern key material. Say so and let the
+      // person try again instead of waiting for ever.
+      if (!ref.mounted) return;
+      state = const ChatsState(
+        loading: false,
+        problem: EncryptionProblem.other,
+      );
     }
+  }
+
+  /// Tries to start encryption again.
+  Future<void> restart() async {
+    _timer?.cancel();
+    state = const ChatsState();
+    await _start();
   }
 
   /// The daily copy, when the person has turned it on.

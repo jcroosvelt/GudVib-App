@@ -141,8 +141,8 @@ erDiagram
 | bio_visibility | text | non | `'contacts'::text` |  |
 | presence_visibility | text | non | `'nobody'::text` |  |
 | story_visibility | text | non | `'contacts'::text` |  |
-| read_receipts_enabled | boolean | non | `false` |  |
-| typing_enabled | boolean | non | `false` |  |
+| read_receipts_enabled | boolean | non | `true` |  |
+| typing_enabled | boolean | non | `true` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | updated_at | timestamp with time zone | non | `now()` |  |
 

@@ -12,7 +12,6 @@ const _pages = [
   Routes.stories,
   Routes.calls,
   Routes.about,
-  Routes.settings,
   Routes.privacy,
   Routes.myData,
   Routes.backup,
