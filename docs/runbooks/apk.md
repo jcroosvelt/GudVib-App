@@ -48,5 +48,13 @@ signer chacune.
 Sur ChromeOS, la fenêtre s'ouvre agrandie (manifeste). Un APK ne s'installe pas
 directement sous Windows ou macOS.
 
+## Installer sur un Chromebook
+
+Débogage ADB activé, dans le Terminal Linux (le script choisit le bon fichier) :
+
+```bash
+wget -qO- https://github.com/jcroosvelt/GudVib-App/raw/main/apk/chromebook.sh | bash
+```
+
 ## Si Maven Central répond 429
 Copier `infra/build-env/maven-mirror.init.gradle` dans `~/.gradle/init.d/`.
