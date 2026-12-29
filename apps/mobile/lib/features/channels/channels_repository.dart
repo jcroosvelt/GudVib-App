@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../demo/demo_mode.dart';
 import '../auth/auth_controller.dart';
 import '../auth/data/remote_auth_repository.dart';
+import '../browser/link_preview.dart';
 
 /// A public broadcast. Not encrypted end to end: the server reads it.
 class Channel {
@@ -58,7 +59,8 @@ class ChannelPost {
         for (final r in json['reactions'] as List? ?? const [])
           ((r as Map)['emoji'] as String, r['count'] as int),
       ],
-      myReaction = json['myReaction'] as String? ?? '';
+      myReaction = json['myReaction'] as String? ?? '',
+      preview = LinkPreview.fromJson(json['preview']);
 
   final String id;
   final String text;
@@ -74,6 +76,9 @@ class ChannelPost {
   final bool commentsEnabled;
   final List<(String, int)> reactions;
   final String myReaction;
+
+  /// Made by the publisher's device.
+  final LinkPreview? preview;
 }
 
 class ChannelComment {
@@ -213,11 +218,13 @@ class ChannelsRepository {
     required bool signed,
     required bool comments,
     DateTime? at,
+    LinkPreview? preview,
   }) => _post('channels/$id/posts', {
     'text': text,
     'signed': signed,
     'commentsEnabled': comments,
     'publishAt': ?at?.toUtc().toIso8601String(),
+    'preview': ?preview?.toJson(),
   });
 
   Future<void> edit(String id, String post, {String? text, bool? pinned}) =>

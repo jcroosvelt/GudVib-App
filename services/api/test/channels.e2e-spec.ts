@@ -93,7 +93,17 @@ describe('Channels (real PostgreSQL)', () => {
     // Only those who run it publish.
     await reader.post(`/v1/channels/${id}/posts`).send({ text: 'non' }).expect(403);
     await reader.post(`/v1/channels/${id}/subscription`).expect(200);
-    await owner.post(`/v1/channels/${id}/posts`).send({ text: 'Bonjour à tous' }).expect(200);
+    // The preview travels with the post, so readers ask nothing of the site.
+    const preview = { url: 'https://example.org/a', title: 'Un article' };
+    const sent = await owner
+      .post(`/v1/channels/${id}/posts`)
+      .send({ text: 'Bonjour à tous', preview })
+      .expect(200);
+    expect(sent.body).toMatchObject({ preview });
+    await owner
+      .post(`/v1/channels/${id}/posts`)
+      .send({ text: 'x', preview: { url: 'javascript:alert(1)', title: 'x' } })
+      .expect(400);
     await owner
       .post(`/v1/channels/${id}/posts`)
       .send({ text: 'Plus tard', publishAt: new Date(Date.now() + 3_600_000).toISOString() })

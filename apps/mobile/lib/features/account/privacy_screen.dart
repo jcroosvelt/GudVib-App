@@ -83,7 +83,6 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
       'invitableBy': l10n.privacyInvitable,
       'avatarVisibility': l10n.privacyAvatar,
       'bioVisibility': l10n.privacyBio,
-      'presenceVisibility': l10n.privacyPresence,
       'storyVisibility': l10n.privacyStories,
       'readReceipts': l10n.privacyReadReceipts,
       'typingIndicator': l10n.privacyTyping,

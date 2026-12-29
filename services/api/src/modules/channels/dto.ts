@@ -1,15 +1,19 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBase64,
   IsBoolean,
   IsDateString,
   IsIn,
   IsOptional,
   IsString,
   IsUUID,
+  IsUrl,
   Matches,
   MaxLength,
   MinLength,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'] as const;
 export const REPORT_REASONS = ['spam', 'abuse', 'illegal', 'sexual', 'violence', 'other'] as const;
@@ -71,6 +75,32 @@ export class JoinChannelBody {
   code: string;
 }
 
+export class PostPreview {
+  @ApiProperty()
+  @IsUrl({ protocols: ['https', 'http'], require_protocol: true })
+  @MaxLength(2000)
+  url: string;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  title: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  description?: string;
+
+  /** A small JPEG in base64. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBase64()
+  @MaxLength(60000)
+  image?: string;
+}
+
 export class PostBody {
   @ApiProperty()
   @IsString()
@@ -94,6 +124,13 @@ export class PostBody {
   @IsOptional()
   @IsDateString()
   publishAt?: string;
+
+  /** Made by the publisher's device from the first link of the text. */
+  @ApiPropertyOptional({ type: PostPreview })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PostPreview)
+  preview?: PostPreview;
 }
 
 export class EditPostBody {
@@ -195,6 +232,7 @@ export class ChannelPost {
   @ApiProperty() commentsEnabled: boolean;
   @ApiProperty({ type: [Reaction] }) reactions: Reaction[];
   @ApiProperty() myReaction: string;
+  @ApiProperty({ type: PostPreview, nullable: true }) preview: PostPreview | null;
 }
 
 export class ChannelPosts {

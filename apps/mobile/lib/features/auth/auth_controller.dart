@@ -196,6 +196,7 @@ class AuthController extends Notifier<AuthState> {
   Future<void> createProfile(String username, String displayName) async {
     final account = await _repository.createProfile(username, displayName);
     state = _newAccount ? NeedsNewPin(account) : SignedIn(account);
+    _remember(account);
     _publishKeys();
   }
 

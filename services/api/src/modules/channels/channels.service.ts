@@ -251,8 +251,8 @@ export class ChannelsService {
     if (!text) throw new BadRequestException();
     const { rows } = await this.pool.query<{ id: string }>(
       `INSERT INTO channel_posts
-         (channel_id, author_id, public_text, signed, comments_enabled, publish_at)
-       VALUES ($1, $2, $3, $4, $5, greatest(coalesce($6::timestamptz, now()), now()))
+         (channel_id, author_id, public_text, signed, comments_enabled, publish_at, link_preview)
+       VALUES ($1, $2, $3, $4, $5, greatest(coalesce($6::timestamptz, now()), now()), $7)
        RETURNING id`,
       [
         channelId,
@@ -261,6 +261,7 @@ export class ChannelsService {
         body.signed ?? false,
         body.commentsEnabled ?? true,
         body.publishAt ?? null,
+        body.preview ? JSON.stringify(body.preview) : null,
       ],
     );
     return this.post(userId, channelId, rows[0]!.id);
@@ -277,7 +278,8 @@ export class ChannelsService {
       `UPDATE channel_posts SET
          public_text = coalesce($3, public_text),
          edited_at = CASE WHEN $3::text IS NULL THEN edited_at ELSE now() END,
-         pinned = coalesce($4, pinned)
+         pinned = coalesce($4, pinned),
+         link_preview = CASE WHEN $3::text IS NULL THEN link_preview END
        WHERE id = $2 AND channel_id = $1`,
       [channelId, postId, body.text?.trim() || null, body.pinned ?? null],
     );
@@ -391,7 +393,7 @@ export class ChannelsService {
       `SELECT p.id, p.public_text AS text,
               CASE WHEN p.signed THEN a.display_name END AS author,
               p.publish_at AS "publishAt", p.publish_at > now() AS scheduled,
-              p.edited_at IS NOT NULL AS edited, p.pinned, p.view_count AS views,
+              p.edited_at IS NOT NULL AS edited, p.pinned, p.link_preview AS preview, p.view_count AS views,
               (SELECT count(*)::int FROM channel_comments k WHERE k.post_id = p.id) AS comments,
               p.comments_enabled AND $3 AS "commentsEnabled",
               coalesce((SELECT json_agg(json_build_object('emoji', r.emoji, 'count', r.n)

@@ -775,6 +775,7 @@ erDiagram
 | edited_at | timestamp with time zone | oui |  |  |
 | view_count | integer | non | `0` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| link_preview | jsonb | oui |  |  |
 
 ### channel_post_views
 

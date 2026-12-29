@@ -4359,6 +4359,27 @@
           "count"
         ]
       },
+      "PostPreview": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title"
+        ]
+      },
       "ChannelPost": {
         "type": "object",
         "properties": {
@@ -4401,6 +4422,15 @@
           },
           "myReaction": {
             "type": "string"
+          },
+          "preview": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostPreview"
+              }
+            ]
           }
         },
         "required": [
@@ -4415,7 +4445,8 @@
           "comments",
           "commentsEnabled",
           "reactions",
-          "myReaction"
+          "myReaction",
+          "preview"
         ]
       },
       "ChannelPosts": {
@@ -4450,6 +4481,9 @@
           },
           "publishAt": {
             "type": "string"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/PostPreview"
           }
         },
         "required": [

@@ -462,6 +462,11 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final text = _text.text.trim();
     if (text.isEmpty || _busy) return;
     setState(() => _busy = true);
+    // Made here, once: subscribers then ask nothing of the linked site.
+    final preview = ref.read(preferencesProvider).linkPreviews
+        ? await previewFor(text)
+        : null;
+    if (!mounted) return;
     final done = await _do(
       () => _repository.publish(
         widget.id,
@@ -469,6 +474,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         signed: _signed,
         comments: _comments,
         at: _at,
+        preview: preview,
       ),
     );
     if (!mounted) return;
@@ -666,7 +672,10 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [LinkText(post.text), _Preview(post.text)],
+                children: [
+                  LinkText(post.text),
+                  if (post.preview case final preview?) LinkCard(preview),
+                ],
               ),
             ),
             if (channel.reactionsEnabled && !post.scheduled)
@@ -869,31 +878,6 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
       await _load();
     }
   }
-}
-
-/// The preview of the first link, fetched by the reader's phone.
-class _Preview extends ConsumerStatefulWidget {
-  const _Preview(this.text);
-
-  final String text;
-
-  @override
-  ConsumerState<_Preview> createState() => _PreviewState();
-}
-
-class _PreviewState extends ConsumerState<_Preview> {
-  late final Future<LinkPreview?> _preview =
-      ref.read(preferencesProvider).linkPreviews
-      ? previewFor(widget.text)
-      : Future.value();
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder(
-    future: _preview,
-    builder: (context, snapshot) => snapshot.data == null
-        ? const SizedBox.shrink()
-        : LinkCard(snapshot.data!),
-  );
 }
 
 /// What the channel is, its settings, and the way out. Pops true once left.
