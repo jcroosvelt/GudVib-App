@@ -245,6 +245,7 @@ class Conversation {
     List<ChatMessage>? messages,
     this.unread = 0,
     this.pinned = false,
+    this.archived = false,
     this.favorite = false,
     this.locked = false,
     this.theme = 0,
@@ -337,6 +338,9 @@ class Conversation {
   bool pinned;
   bool favorite;
 
+  /// Put aside from the list, without losing anything.
+  bool archived;
+
   /// Opening it asks for the PIN.
   bool locked;
   int theme;
@@ -373,6 +377,7 @@ class Conversation {
     if (contact) 'contact': true,
     'unread': unread,
     'pinned': pinned,
+    if (archived) 'archived': true,
     'favorite': favorite,
     'locked': locked,
     if (noCapture) 'noCapture': true,
@@ -405,6 +410,7 @@ class Conversation {
     contact: json['contact'] == true,
     unread: json['unread'] as int? ?? 0,
     pinned: json['pinned'] == true,
+    archived: json['archived'] == true,
     favorite: json['favorite'] == true,
     locked: json['locked'] == true,
     theme: json['theme'] as int? ?? 0,

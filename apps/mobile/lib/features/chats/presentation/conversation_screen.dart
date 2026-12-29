@@ -30,6 +30,7 @@ import '../../calls/presentation/call_screen.dart';
 import '../../media/presentation/media_views.dart';
 import '../../media/presentation/pick_media.dart';
 import 'voice_player.dart';
+import 'shared_media_screen.dart';
 
 /// A real, end-to-end encrypted conversation.
 class ConversationScreen extends ConsumerStatefulWidget {
@@ -293,6 +294,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               ),
               item(Icons.reply, l10n.reply, 'reply'),
               item(Icons.copy, l10n.copy, 'copy'),
+              if (message.call == null)
+                item(Icons.forward, l10n.forward, 'forward'),
               if (message.canEdit)
                 item(Icons.edit_outlined, l10n.editMessage, 'edit'),
               if (message.canDeleteForAll)
@@ -349,6 +352,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               .read(chatsProvider.notifier)
               .deleteForAll(widget.chatId, message.id),
         );
+      case 'forward':
+        await _forward(message);
       case 'copy':
         await Clipboard.setData(ClipboardData(text: message.text));
         messenger.showSnackBar(SnackBar(content: Text(l10n.copied)));
@@ -363,12 +368,42 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     }
   }
 
+  Future<void> _forward(ChatMessage message) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final state = ref.read(chatsProvider);
+    final mine = state.messaging?.userId ?? '';
+    final to = await _choose<String>(l10n.forwardTo, [
+      for (final chat in state.conversations)
+        if (chat.id != widget.chatId && chat.maySend(mine))
+          (
+            chat.id,
+            chat.displayName,
+            Icon(chat.isGroup ? Icons.group_outlined : Icons.person_outline),
+          ),
+    ]);
+    if (to == null || !mounted) return;
+    await _deliver(() async {
+      final sent = await ref
+          .read(chatsProvider.notifier)
+          .forward(widget.chatId, message, to);
+      messenger.showSnackBar(
+        SnackBar(content: Text(sent ? l10n.forwarded : l10n.mediaGone)),
+      );
+    });
+  }
+
   Future<T?> _choose<T>(String title, List<(T, String, Widget?)> options) =>
       showDialog<T>(
         context: context,
         builder: (context) => SimpleDialog(
           title: Text(title),
           children: [
+            if (options.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(Spacing.l),
+                child: Text(AppLocalizations.of(context).nothingFound),
+              ),
             for (final (value, label, leading) in options)
               ListTile(
                 leading: leading,
@@ -437,6 +472,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         await _edit((c) => c.pinned = !chat.pinned);
       case 'favorite':
         await _edit((c) => c.favorite = !chat.favorite);
+      case 'media':
+        await Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute<void>(builder: (_) => SharedMediaScreen(chat.id)),
+        );
+      case 'archive':
+        await _edit((c) => c.archived = !chat.archived);
       case 'export':
         await exportChat(context, chat);
       case 'clear':
@@ -661,6 +702,18 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       'favorite',
                       chat.favorite ? Icons.star : Icons.star_outline,
                       chat.favorite ? l10n.removeFavorite : l10n.addFavorite,
+                    ),
+                    option(
+                      'media',
+                      Icons.perm_media_outlined,
+                      l10n.sharedMedia,
+                    ),
+                    option(
+                      'archive',
+                      chat.archived
+                          ? Icons.unarchive_outlined
+                          : Icons.archive_outlined,
+                      chat.archived ? l10n.unarchive : l10n.archive,
                     ),
                     option('export', Icons.ios_share, l10n.exportChat),
                     option(

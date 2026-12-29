@@ -954,5 +954,23 @@
   "nothingFound": "Aucun résultat",
   "newSpace": "Créer",
   "kindGroup": "Groupe",
-  "kindChannel": "Canal"
+  "kindChannel": "Canal",
+  "forward": "Transférer",
+  "forwardTo": "Transférer à",
+  "forwarded": "Message transféré",
+  "archive": "Archiver",
+  "unarchive": "Désarchiver",
+  "sharedMedia": "Médias, documents et liens",
+  "sharedPhotos": "Médias",
+  "sharedDocuments": "Documents",
+  "sharedLinks": "Liens",
+  "nothingShared": "Rien de partagé",
+  "archivedChats": "Archivées ({count})",
+  "@archivedChats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

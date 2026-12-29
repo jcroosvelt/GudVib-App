@@ -43,8 +43,8 @@ Une case n'est cochée que lorsque la fonction marche vraiment et qu'elle est te
 ## Fonctions retrouvées, pas encore faites (inventaire du 29/12/2026)
 
 Faisables sans rien attendre :
-- [ ] Transférer un message à un autre contact ou groupe
-- [ ] Page des médias, documents et liens partagés d’une discussion
+- [x] Transférer un message à un autre contact ou groupe
+- [x] Page des médias, documents et liens partagés d’une discussion
 - [ ] Partager sa position
 - [ ] Alertes de nouvelles publications des canaux
 - [ ] Autocollants
@@ -52,7 +52,7 @@ Faisables sans rien attendre :
 - [ ] « Qui peut m’appeler » (démo seulement)
 - [ ] Suppression du compte après inactivité (démo seulement)
 - [ ] Présence en ligne (le réglage sans effet a été retiré)
-- [ ] Archiver une discussion
+- [x] Archiver une discussion
 - [ ] Numéro de sécurité d’un contact à comparer (cahier des charges)
 - [ ] Synchroniser les contacts du téléphone (démo seulement ; à confirmer, le cahier des charges ne l’exige pas)
 
@@ -78,7 +78,7 @@ Reporté par le propriétaire : « Vibes ».
 - [x] Aide & Support
 - [x] Canaux : créer (public ou privé par code), trouver, suivre, publier (signer, programmer, modifier, épingler, supprimer), vues, réactions, commentaires avec réponses, sourdine, administrateurs, signalement
 - [ ] Canaux : sondages (photos, vidéos, fichiers et vocaux sont codés et attendent R2)
-- [ ] Canaux : approbation des entrées dans un canal privé, publier sans notification, statistiques détaillées
+- [ ] Canaux : publier sans notification, statistiques détaillées
 
 ## Recherche et contacts (29/12/2026)
 

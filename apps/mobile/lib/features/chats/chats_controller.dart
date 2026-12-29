@@ -370,6 +370,37 @@ class ChatsController extends Notifier<ChatsState> {
     }
   }
 
+  /// Sends what [message] of [from] holds to another conversation. False when
+  /// its sound or its file is no longer there.
+  Future<bool> forward(String from, ChatMessage message, String to) async {
+    final messaging = state.messaging!;
+    if (message.voiceSeconds != null) {
+      final voice = await messaging.voice(message);
+      if (voice == null) return false;
+      await sendVoice(to, voice);
+    } else if (message.media case final media?) {
+      final bytes = await messaging.mediaBytes(media);
+      if (bytes == null) return false;
+      // Sent anew, with a key of its own.
+      await sendMedia(
+        to,
+        MediaDraft(
+          bytes: bytes,
+          mime: media.mime,
+          width: media.width,
+          height: media.height,
+          seconds: media.seconds,
+          thumb: media.thumbBytes,
+          name: media.name,
+        ),
+        caption: message.text == media.label ? '' : message.text,
+      );
+    } else {
+      await send(to, message.text);
+    }
+    return true;
+  }
+
   Future<void> removeMedia(String chatId) =>
       _then(() => state.messaging!.removeMedia(chatId));
 

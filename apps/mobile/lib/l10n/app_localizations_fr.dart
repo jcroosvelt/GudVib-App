@@ -2363,4 +2363,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get kindChannel => 'Canal';
+
+  @override
+  String get forward => 'Transférer';
+
+  @override
+  String get forwardTo => 'Transférer à';
+
+  @override
+  String get forwarded => 'Message transféré';
+
+  @override
+  String get archive => 'Archiver';
+
+  @override
+  String get unarchive => 'Désarchiver';
+
+  @override
+  String get sharedMedia => 'Médias, documents et liens';
+
+  @override
+  String get sharedPhotos => 'Médias';
+
+  @override
+  String get sharedDocuments => 'Documents';
+
+  @override
+  String get sharedLinks => 'Liens';
+
+  @override
+  String get nothingShared => 'Rien de partagé';
+
+  @override
+  String archivedChats(int count) {
+    return 'Archivées ($count)';
+  }
 }

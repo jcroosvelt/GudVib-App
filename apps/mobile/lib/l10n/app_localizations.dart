@@ -4382,6 +4382,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Canal'**
   String get kindChannel;
+
+  /// No description provided for @forward.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transférer'**
+  String get forward;
+
+  /// No description provided for @forwardTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transférer à'**
+  String get forwardTo;
+
+  /// No description provided for @forwarded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message transféré'**
+  String get forwarded;
+
+  /// No description provided for @archive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désarchiver'**
+  String get unarchive;
+
+  /// No description provided for @sharedMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Médias, documents et liens'**
+  String get sharedMedia;
+
+  /// No description provided for @sharedPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Médias'**
+  String get sharedPhotos;
+
+  /// No description provided for @sharedDocuments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Documents'**
+  String get sharedDocuments;
+
+  /// No description provided for @sharedLinks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Liens'**
+  String get sharedLinks;
+
+  /// No description provided for @nothingShared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de partagé'**
+  String get nothingShared;
+
+  /// No description provided for @archivedChats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivées ({count})'**
+  String archivedChats(int count);
 }
 
 class _AppLocalizationsDelegate

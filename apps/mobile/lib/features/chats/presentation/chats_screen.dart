@@ -118,6 +118,12 @@ Future<void> _actions(
                 : l10n.mute,
             'mute',
           ),
+          item(
+            sheet,
+            chat.archived ? Icons.unarchive_outlined : Icons.archive_outlined,
+            chat.archived ? l10n.unarchive : l10n.archive,
+            'archive',
+          ),
           item(sheet, Icons.ios_share, l10n.exportChat, 'export'),
           item(sheet, Icons.delete_sweep_outlined, l10n.clearChat, 'clear'),
         ],
@@ -127,7 +133,8 @@ Future<void> _actions(
   if (action == null || !context.mounted) return;
   final chats = ref.read(chatsProvider.notifier);
   // A locked conversation gives nothing away without the PIN.
-  if (chat.locked && !const ['pin', 'favorite', 'mute'].contains(action)) {
+  if (chat.locked &&
+      !const ['pin', 'favorite', 'mute', 'archive'].contains(action)) {
     if (!await askPin(context, ref) || !context.mounted) return;
   }
   switch (action) {
@@ -145,6 +152,8 @@ Future<void> _actions(
       await chats.edit(chat.id, (c) => c.locked = !chat.locked);
     case 'pin':
       await chats.edit(chat.id, (c) => c.pinned = !chat.pinned);
+    case 'archive':
+      await chats.edit(chat.id, (c) => c.archived = !chat.archived);
     case 'favorite':
       await chats.edit(chat.id, (c) => c.favorite = !chat.favorite);
     case 'export':
@@ -213,8 +222,12 @@ class ConversationList extends ConsumerWidget {
     this.others = const [],
     this.header,
     this.button,
+    this.archived = false,
     super.key,
   });
+
+  /// The conversations put aside, instead of the others.
+  final bool archived;
 
   /// The groups, for their tab, or the conversations between two people.
   final bool groups;
@@ -238,8 +251,32 @@ class ConversationList extends ConsumerWidget {
     final typing = state.typing;
     final conversations = [
       for (final chat in state.conversations)
-        if (chat.isGroup == groups) chat,
+        if (chat.isGroup == groups && chat.archived == archived) chat,
     ];
+    final aside = archived
+        ? 0
+        : state.conversations
+              .where((c) => c.isGroup == groups && c.archived)
+              .length;
+    final archive = aside == 0
+        ? null
+        : ListTile(
+            leading: const SizedBox(
+              width: 56,
+              child: Icon(Icons.archive_outlined),
+            ),
+            title: Text(l10n.archivedChats(aside)),
+            onTap: () => Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute<void>(
+                builder: (_) => Scaffold(
+                  appBar: AppBar(title: Text(l10n.archive)),
+                  body: SafeArea(
+                    child: ConversationList(groups: groups, archived: true),
+                  ),
+                ),
+              ),
+            ),
+          );
     String preview(Conversation chat) {
       final last = chat.messages.lastOrNull;
       if (last == null) {
@@ -262,7 +299,7 @@ class ConversationList extends ConsumerWidget {
       children: [
         if (state.loading)
           const Center(child: CircularProgressIndicator())
-        else if (conversations.isEmpty && others.isEmpty)
+        else if (conversations.isEmpty && others.isEmpty && archive == null)
           // Statuses stay above, even with nothing to list.
           Column(
             children: [
@@ -286,8 +323,9 @@ class ConversationList extends ConsumerWidget {
           ListView(
             padding: const EdgeInsets.only(bottom: 88),
             children: [
-              const StoryStrip(),
+              if (!archived) const StoryStrip(),
               ?header,
+              ?archive,
               ..._inOrder([
                 for (final chat in conversations)
                   (
@@ -415,7 +453,7 @@ class ConversationList extends ConsumerWidget {
               ]),
             ],
           ),
-        if (button != null || ready)
+        if (!archived && (button != null || ready))
           Positioned(
             right: Spacing.m,
             bottom: Spacing.m,

@@ -853,5 +853,16 @@
   "nothingFound": "No results",
   "newSpace": "Create",
   "kindGroup": "Group",
-  "kindChannel": "Channel"
+  "kindChannel": "Channel",
+  "forward": "Forward",
+  "forwardTo": "Forward to",
+  "forwarded": "Message forwarded",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "sharedMedia": "Media, documents and links",
+  "sharedPhotos": "Media",
+  "sharedDocuments": "Documents",
+  "sharedLinks": "Links",
+  "nothingShared": "Nothing shared",
+  "archivedChats": "Archived ({count})"
 }
