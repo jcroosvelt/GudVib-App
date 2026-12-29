@@ -107,4 +107,5 @@ flutter:
     - assets/brand/mark.png
     - assets/brand/doodles.png
     - assets/demo/
+    - assets/payments/
     - assets/fonts/status/

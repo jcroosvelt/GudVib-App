@@ -218,11 +218,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                 choice(
                   chosen: method == _method,
                   onTap: () => setState(() => _method = method),
-                  leading: Icon(
-                    method == 'carte'
-                        ? Icons.credit_card
-                        : Icons.account_balance_wallet_outlined,
-                  ),
+                  leading: _MethodLogo(method),
                   title: Text(switch (method) {
                     'carte' => l10n.payCard,
                     'moncash' => 'MonCash',
@@ -277,4 +273,37 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
       ),
     );
   }
+}
+
+/// The mark of a means of payment, on white so that its colours stay true in
+/// the dark theme too.
+class _MethodLogo extends StatelessWidget {
+  const _MethodLogo(this.method);
+
+  final String method;
+
+  /// Those whose picture ships with the application.
+  static const _pictures = {'carte', 'moncash', 'natcash'};
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 62,
+    height: 40,
+    padding: const EdgeInsets.all(5),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: const Color(0xFFE3E6EF)),
+    ),
+    child: _pictures.contains(method)
+        ? Image.asset(
+            'assets/payments/$method.png',
+            excludeFromSemantics: true,
+            filterQuality: FilterQuality.medium,
+          )
+        : const Icon(
+            Icons.account_balance_wallet_outlined,
+            color: Color(0xFF5A6482),
+          ),
+  );
 }
