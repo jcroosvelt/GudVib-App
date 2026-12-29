@@ -132,21 +132,17 @@ void main() {
     expect(mergeHistory(local, history), 0);
   });
 
-  test('the copy moves to Google Drive under the same key', () async {
-    final server = _Place(), drive = _Place();
+  test('the copy is kept in Google Drive', () async {
+    final drive = _Place();
     final store = _Store();
     final backups = Backups(
-      remotes: {BackupPlace.server: server, BackupPlace.drive: drive},
+      remote: drive,
       store: store,
       messaging: _Messaging(),
     );
     final key = await backups.enable();
-    expect(server.kept, isNotNull);
-    await backups.choose(BackupPlace.drive);
     expect(drive.kept, isNotNull);
-    expect(server.kept, isNull);
     expect(await backups.restore(key), 1);
-    expect((await backups.status()).place, BackupPlace.drive);
     // Access withdrawn: nothing is asked and nothing fails by itself.
     drive.open = false;
     expect((await backups.status()).needsAccess, isTrue);

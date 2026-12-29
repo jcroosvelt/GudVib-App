@@ -120,7 +120,11 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] On n'ajoute plus de statut depuis Discussions ni Groupes (on les voit seulement)
 - [x] Recherche (bouton du haut et bouton « écrire ») : mes contacts, mes groupes, mes canaux, recherche globale
 - [ ] Sonneries libres de droits pour les notifications
-- [ ] Compte : toucher un champ (Prénom…) ouvre directement sa saisie
+- [x] Compte : toucher un champ (Prénom…) ouvre directement sa saisie
+- [x] Le faux message « La messagerie chiffrée… pas encore disponible » est retiré
+- [x] Visibilité des médias activée par défaut
+- [x] Sauvegarde : Google Drive seulement, plus de « Serveur GudVib »
+- [ ] Statuts : « Mes contacts sauf… » et « Seulement… » ouvrent la liste des contacts à cocher
 
 ## Hors ligne et doublons (29/12/2026)
 

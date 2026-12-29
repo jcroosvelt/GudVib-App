@@ -26,7 +26,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatsEmptyBody =>
-      'End-to-end encrypted messaging is not available in this version yet.';
+      'Tap the pencil to write to someone. Your messages are end-to-end encrypted.';
 
   @override
   String get groupsEmptyTitle => 'No groups yet';
@@ -1366,7 +1366,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupExplain =>
-      'The text of your chats is encrypted on this device with a key that only you hold, then kept where you choose, where nobody can read it without the key. Photos, videos and voice messages are not included, nor are disappearing messages. Once turned on, the copy is made once a day.';
+      'The text of your chats is encrypted on this device with a key only you hold, then kept in your Google Drive, where no one can read it without the key. Photos, videos and voice notes are not included, nor disappearing messages. Once on, the copy is made once a day.';
 
   @override
   String get backupEnable => 'Turn on encrypted backup';
@@ -1440,15 +1440,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get backupWhere => 'Where to keep the copy';
-
-  @override
-  String get backupOnServer => 'GudVib server';
-
-  @override
-  String get backupOnServerHint => '1 MB at most: the most recent messages';
-
-  @override
   String get backupOnDriveHint =>
       'In your Drive, in a folder reserved for GudVib';
 
@@ -1498,7 +1489,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Deletion is immediate and final: profile, devices, backup, sent files and one-to-one chats are erased from the server, and this device is emptied. What your contacts already received stays on their devices.';
+      'Deletion is immediate and final: profile, devices, sent files and one-to-one chats are erased from the server, and this device is emptied. What your contacts already received stays on their devices.';
 
   @override
   String deleteAccountType(String name) {
@@ -1620,9 +1611,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get personalInfoPrivate =>
       'Only you see these. First and last name are also used to find you in search.';
-
-  @override
-  String get personalInfoEmpty => 'Nothing yet. Tap “Edit profile”.';
 
   @override
   String get firstName => 'First name';
@@ -2666,4 +2654,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchGlobalSection => 'Everyone on GudVib';
+
+  @override
+  String get backupNeedsDrive =>
+      'The backup is kept in Google Drive, on the Android app.';
 }

@@ -9,6 +9,7 @@ import '../../../app/router.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../account/personal_details.dart';
 import '../../auth/presentation/pin_screen.dart';
 import '../../chats/presentation/chat_options.dart';
 import '../../lock/app_lock.dart';
@@ -33,40 +34,46 @@ class AccountSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    // The profile is edited from « Mon profil », and only there; signing out
-    // is at the foot of the menu, and only there.
+    final demo = ref.watch(demoModeProvider);
+    // The private details are typed here and only here; the public profile
+    // (name shown, pseudo, biography) from « Mon profil »; signing out is at
+    // the foot of the menu.
     return SectionPage(
       title: l10n.account,
       children: [
-        SettingsRow(
-          icon: Icons.switch_account,
-          label: l10n.switchAccount,
-          value: l10n.addAccount,
-          onTap: () => showAccounts(context, ref),
-        ),
-        SettingsRow(
-          icon: Icons.password,
-          label: l10n.accountPin,
-          onTap: () => changeAccountPin(context, ref),
-        ),
-        SettingsRow(
-          icon: Icons.mark_email_read_outlined,
-          label: l10n.accountRecovery,
-          value: l10n.accountRecoveryHint,
-          onTap: () => showDialog<void>(
-            context: context,
-            builder: (dialog) => AlertDialog(
-              title: Text(l10n.accountRecovery),
-              content: Text(l10n.accountRecoveryText),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialog),
-                  child: Text(MaterialLocalizations.of(dialog).okButtonLabel),
-                ),
-              ],
+        const PersonalDetailsRows(),
+        if (!demo) ...[
+          const Divider(),
+          SettingsRow(
+            icon: Icons.switch_account,
+            label: l10n.switchAccount,
+            value: l10n.addAccount,
+            onTap: () => showAccounts(context, ref),
+          ),
+          SettingsRow(
+            icon: Icons.password,
+            label: l10n.accountPin,
+            onTap: () => changeAccountPin(context, ref),
+          ),
+          SettingsRow(
+            icon: Icons.mark_email_read_outlined,
+            label: l10n.accountRecovery,
+            value: l10n.accountRecoveryHint,
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (dialog) => AlertDialog(
+                title: Text(l10n.accountRecovery),
+                content: Text(l10n.accountRecoveryText),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialog),
+                    child: Text(MaterialLocalizations.of(dialog).okButtonLabel),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }

@@ -132,7 +132,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatsEmptyBody.
   ///
   /// In fr, this message translates to:
-  /// **'La messagerie chiffrée de bout en bout n\'est pas encore disponible dans cette version.'**
+  /// **'Touchez le crayon pour écrire à quelqu’un. Vos messages sont chiffrés de bout en bout.'**
   String get chatsEmptyBody;
 
   /// No description provided for @groupsEmptyTitle.
@@ -2604,7 +2604,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupExplain.
   ///
   /// In fr, this message translates to:
-  /// **'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé à l’endroit choisi, où personne ne peut le lire sans la clé. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.'**
+  /// **'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé dans votre Google Drive, où personne ne peut le lire sans la clé. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.'**
   String get backupExplain;
 
   /// No description provided for @backupEnable.
@@ -2721,24 +2721,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Rien à ajouter : tout est déjà là.} =1{1 message restauré} other{{count} messages restaurés}}'**
   String backupRestored(int count);
 
-  /// No description provided for @backupWhere.
-  ///
-  /// In fr, this message translates to:
-  /// **'Où garder la copie'**
-  String get backupWhere;
-
-  /// No description provided for @backupOnServer.
-  ///
-  /// In fr, this message translates to:
-  /// **'Serveur GudVib'**
-  String get backupOnServer;
-
-  /// No description provided for @backupOnServerHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'1 Mo au plus : les messages les plus récents'**
-  String get backupOnServerHint;
-
   /// No description provided for @backupOnDriveHint.
   ///
   /// In fr, this message translates to:
@@ -2826,7 +2808,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountWarning.
   ///
   /// In fr, this message translates to:
-  /// **'La suppression est immédiate et définitive : profil, appareils, sauvegarde, fichiers envoyés et discussions à deux sont effacés du serveur, et cet appareil est vidé. Ce que vos contacts ont déjà reçu reste sur leurs appareils.'**
+  /// **'La suppression est immédiate et définitive : profil, appareils, fichiers envoyés et discussions à deux sont effacés du serveur, et cet appareil est vidé. Ce que vos contacts ont déjà reçu reste sur leurs appareils.'**
   String get deleteAccountWarning;
 
   /// No description provided for @deleteAccountType.
@@ -3056,12 +3038,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Visibles par vous seul. Le prénom et le nom servent aussi à vous trouver par la recherche.'**
   String get personalInfoPrivate;
-
-  /// No description provided for @personalInfoEmpty.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rien pour l’instant. Touchez « Modifier le profil ».'**
-  String get personalInfoEmpty;
 
   /// No description provided for @firstName.
   ///
@@ -4910,6 +4886,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Recherche globale'**
   String get searchGlobalSection;
+
+  /// No description provided for @backupNeedsDrive.
+  ///
+  /// In fr, this message translates to:
+  /// **'La sauvegarde se garde dans Google Drive, sur l’application Android.'**
+  String get backupNeedsDrive;
 }
 
 class _AppLocalizationsDelegate

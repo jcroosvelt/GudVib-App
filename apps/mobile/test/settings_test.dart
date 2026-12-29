@@ -17,7 +17,7 @@ void main() {
         bubbleStyle: 7,
         accent: 3,
         proxy: 'proxy.example:8080',
-        saveMedia: true,
+        saveMedia: false,
       ).toJson(),
     );
     expect(kept.toneChats, 2);
@@ -27,7 +27,9 @@ void main() {
     expect(kept.bubbleStyle, 7);
     expect(kept.accent, 3);
     expect(kept.proxy, 'proxy.example:8080');
-    expect(kept.saveMedia, isTrue);
+    expect(kept.saveMedia, isFalse);
+    // On unless it is switched off.
+    expect(Preferences.fromJson(const {}).saveMedia, isTrue);
   });
 
   test('a proxy is an address and a port', () {

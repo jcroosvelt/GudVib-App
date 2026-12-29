@@ -18,12 +18,16 @@ class SettingsRow extends StatelessWidget {
     required this.label,
     this.value,
     this.onTap,
+    this.trailing,
   });
 
   final IconData icon;
   final String label;
   final String? value;
   final VoidCallback? onTap;
+
+  /// In place of the arrow.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => ListTile(
@@ -35,7 +39,7 @@ class SettingsRow extends StatelessWidget {
       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
     ),
     subtitle: value == null ? null : Text(value!),
-    trailing: const Icon(Icons.chevron_right),
+    trailing: trailing ?? const Icon(Icons.chevron_right),
     onTap: onTap ?? () => comingSoon(context),
   );
 }

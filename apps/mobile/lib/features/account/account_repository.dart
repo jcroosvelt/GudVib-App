@@ -180,6 +180,26 @@ class Details {
   /// The last two digits of the saved number; the number itself is not kept.
   final String phoneEnd;
 
+  /// The phone number is only sent when given.
+  Details copyWith({
+    String? firstName,
+    String? lastName,
+    String? birthDate,
+    String? contactEmail,
+    String? city,
+    String? situation,
+    String? phone,
+  }) => Details(
+    firstName: firstName ?? this.firstName,
+    lastName: lastName ?? this.lastName,
+    birthDate: birthDate ?? this.birthDate,
+    contactEmail: contactEmail ?? this.contactEmail,
+    city: city ?? this.city,
+    situation: situation ?? this.situation,
+    phone: phone,
+    phoneEnd: phoneEnd,
+  );
+
   Map<String, String> toJson() => {
     'firstName': firstName,
     'lastName': lastName,

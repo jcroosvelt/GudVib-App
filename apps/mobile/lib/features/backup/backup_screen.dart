@@ -167,7 +167,14 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final saved = status?.savedAt?.toLocal();
     return BrandScaffold(
       title: Text(l10n.backupTitle),
-      body: status == null
+      body: !ref.watch(driveOfferedProvider)
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(Spacing.l),
+                child: Text(l10n.backupNeedsDrive, textAlign: TextAlign.center),
+              ),
+            )
+          : status == null
           ? Center(
               child: _failed
                   ? TextButton(onPressed: _load, child: Text(l10n.retry))
@@ -197,47 +204,16 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 const SizedBox(height: Spacing.m),
                 Text(l10n.backupExplain, textAlign: TextAlign.center),
                 const SizedBox(height: Spacing.l),
-                if (ref.watch(driveOfferedProvider)) ...[
-                  Text(
-                    l10n.backupWhere,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  for (final (place, icon, name, hint) in [
-                    (
-                      BackupPlace.server,
-                      Icons.dns_outlined,
-                      l10n.backupOnServer,
-                      l10n.backupOnServerHint,
-                    ),
-                    (
-                      BackupPlace.drive,
-                      Icons.add_to_drive,
-                      'Google Drive',
-                      l10n.backupOnDriveHint,
-                    ),
-                  ])
-                    ListTile(
-                      leading: Icon(icon),
-                      title: Text(name),
-                      subtitle: Text(hint),
-                      selected: status.place == place,
-                      trailing: Icon(
-                        status.place == place
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_off,
-                      ),
-                      onTap: _busy || status.place == place
-                          ? null
-                          : () => _run((b) => b.choose(place)),
-                    ),
-                  const SizedBox(height: Spacing.m),
-                ],
+                ListTile(
+                  leading: const Icon(Icons.add_to_drive),
+                  title: const Text('Google Drive'),
+                  subtitle: Text(l10n.backupOnDriveHint),
+                ),
+                const SizedBox(height: Spacing.m),
                 if (_busy) const LinearProgressIndicator(),
                 if (status.needsAccess)
                   FilledButton.icon(
-                    onPressed: _busy
-                        ? null
-                        : () => _run((b) => b.choose(BackupPlace.drive)),
+                    onPressed: _busy ? null : () => _run((b) => b.allow()),
                     icon: const Icon(Icons.add_to_drive),
                     label: Text(l10n.backupDriveAllow),
                   )

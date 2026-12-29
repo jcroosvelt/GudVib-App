@@ -26,7 +26,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatsEmptyBody =>
-      'La messagerie chiffrée de bout en bout n\'est pas encore disponible dans cette version.';
+      'Touchez le crayon pour écrire à quelqu’un. Vos messages sont chiffrés de bout en bout.';
 
   @override
   String get groupsEmptyTitle => 'Aucun groupe';
@@ -1378,7 +1378,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupExplain =>
-      'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé à l’endroit choisi, où personne ne peut le lire sans la clé. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.';
+      'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé dans votre Google Drive, où personne ne peut le lire sans la clé. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.';
 
   @override
   String get backupEnable => 'Activer la sauvegarde chiffrée';
@@ -1452,16 +1452,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get backupWhere => 'Où garder la copie';
-
-  @override
-  String get backupOnServer => 'Serveur GudVib';
-
-  @override
-  String get backupOnServerHint =>
-      '1 Mo au plus : les messages les plus récents';
-
-  @override
   String get backupOnDriveHint =>
       'Dans votre Drive, dans un dossier réservé à GudVib';
 
@@ -1512,7 +1502,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'La suppression est immédiate et définitive : profil, appareils, sauvegarde, fichiers envoyés et discussions à deux sont effacés du serveur, et cet appareil est vidé. Ce que vos contacts ont déjà reçu reste sur leurs appareils.';
+      'La suppression est immédiate et définitive : profil, appareils, fichiers envoyés et discussions à deux sont effacés du serveur, et cet appareil est vidé. Ce que vos contacts ont déjà reçu reste sur leurs appareils.';
 
   @override
   String deleteAccountType(String name) {
@@ -1635,10 +1625,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get personalInfoPrivate =>
       'Visibles par vous seul. Le prénom et le nom servent aussi à vous trouver par la recherche.';
-
-  @override
-  String get personalInfoEmpty =>
-      'Rien pour l’instant. Touchez « Modifier le profil ».';
 
   @override
   String get firstName => 'Prénom';
@@ -2687,4 +2673,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get searchGlobalSection => 'Recherche globale';
+
+  @override
+  String get backupNeedsDrive =>
+      'La sauvegarde se garde dans Google Drive, sur l’application Android.';
 }

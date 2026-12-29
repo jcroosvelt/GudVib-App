@@ -26,7 +26,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatsEmptyBody =>
-      'As mensagens cifradas de ponta a ponta ainda não estão disponíveis nesta versão.';
+      'Toque no lápis para escrever a alguém. Suas mensagens são criptografadas de ponta a ponta.';
 
   @override
   String get groupsEmptyTitle => 'Sem grupos';
@@ -1374,7 +1374,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get backupExplain =>
-      'O texto das suas conversas é cifrado neste aparelho com uma chave que só você tem e guardado onde escolher, onde ninguém o pode ler sem a chave. Fotos, vídeos e mensagens de voz não são incluídos, nem as mensagens temporárias. Depois de ativada, a cópia é feita uma vez por dia.';
+      'O texto das suas conversas é criptografado neste aparelho com uma chave que só você tem e guardado no seu Google Drive, onde ninguém pode lê-lo sem a chave. Fotos, vídeos e áudios não são incluídos, nem mensagens temporárias. Depois de ativada, a cópia é feita uma vez por dia.';
 
   @override
   String get backupEnable => 'Ativar a cópia cifrada';
@@ -1448,15 +1448,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get backupWhere => 'Onde guardar a cópia';
-
-  @override
-  String get backupOnServer => 'Servidor GudVib';
-
-  @override
-  String get backupOnServerHint => '1 MB no máximo: as mensagens mais recentes';
-
-  @override
   String get backupOnDriveHint =>
       'No seu Drive, numa pasta reservada ao GudVib';
 
@@ -1507,7 +1498,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'A eliminação é imediata e definitiva: perfil, dispositivos, cópia de segurança, ficheiros enviados e conversas a dois são apagados do servidor, e este dispositivo é esvaziado. O que os contactos já receberam fica nos dispositivos deles.';
+      'A eliminação é imediata e definitiva: perfil, dispositivos, ficheiros enviados e conversas a dois são apagados do servidor, e este dispositivo é esvaziado. O que os contactos já receberam fica nos dispositivos deles.';
 
   @override
   String deleteAccountType(String name) {
@@ -1630,9 +1621,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get personalInfoPrivate =>
       'Só você vê. O nome e sobrenome também servem para encontrar você na busca.';
-
-  @override
-  String get personalInfoEmpty => 'Nada ainda. Toque em “Editar perfil”.';
 
   @override
   String get firstName => 'Nome';
@@ -2678,4 +2666,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchGlobalSection => 'Busca global';
+
+  @override
+  String get backupNeedsDrive =>
+      'O backup é guardado no Google Drive, no aplicativo Android.';
 }

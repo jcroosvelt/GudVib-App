@@ -7,7 +7,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
 import '../../account/avatars.dart';
-import '../../account/edit_profile_screen.dart';
+import '../../account/personal_details.dart';
 import '../../auth/auth_controller.dart';
 import 'cover_wave.dart';
 
@@ -148,40 +148,36 @@ class MyProfileScreen extends ConsumerWidget {
               label: Text(l10n.editProfile),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(Spacing.m),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.personalInfo,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    Text(l10n.personalInfoPrivate, style: muted),
-                    if (rows.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Text(l10n.personalInfoEmpty, style: muted),
+          // Shown once filled in; typed under « Compte ».
+          if (rows.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(Spacing.m),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.personalInfo,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
-                    for (final (icon, text) in rows)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Row(
-                          children: [
-                            Icon(icon, size: 20, color: scheme.primary),
-                            const SizedBox(width: 12),
-                            Expanded(child: Text(text)),
-                          ],
+                      for (final (icon, text) in rows)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Row(
+                            children: [
+                              Icon(icon, size: 20, color: scheme.primary),
+                              const SizedBox(width: 12),
+                              Expanded(child: Text(text)),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -70,7 +70,6 @@ void main() {
     // A focused field would scroll back to itself.
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    // The button is under the private details.
     await tester.scrollUntilVisible(
       find.text('Enregistrer'),
       200,
@@ -90,6 +89,22 @@ void main() {
     await tester.tap(find.byTooltip('Ouvrir le menu'));
     await tester.pumpAndSettle();
     expect(find.text('Nouveau Nom'), findsOneWidget);
+  });
+
+  testWidgets('a private detail is typed where it is touched', (tester) async {
+    _phone(tester);
+    await pumpApp(tester, demo: true, signedIn: false);
+    await _enter(tester);
+    await _menu(tester, 'Compte');
+    await tester.tap(find.widgetWithText(ListTile, 'Prénom'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Alex');
+    await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+    await tester.pumpAndSettle();
+    // Still on the account page, with the first name filled in.
+    expect(find.widgetWithText(ListTile, 'Prénom'), findsOneWidget);
+    expect(find.text('Alex'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('finds someone by username and blocks them', (tester) async {
