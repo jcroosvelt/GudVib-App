@@ -33,6 +33,7 @@ const _batch = 250;
 
 /// Characters of a group picture once encoded: a small square.
 const maxGroupPhoto = 120000;
+const maxGroupDescription = 500;
 
 enum ChatProblem {
   /// Only the administrators write in this group.
@@ -364,8 +365,7 @@ class Messaging {
       if (settings is Map<String, Object?>) {
         conversation
           ..membersCanSend = settings['membersCanSend'] != false
-          ..membersCanAdd = settings['membersCanAdd'] == true
-          ..membersCanEdit = settings['membersCanEdit'] == true;
+          ..membersCanAdd = settings['membersCanAdd'] == true;
       }
       return conversation;
     }
@@ -395,20 +395,25 @@ class Messaging {
     await _save(chats);
   }
 
-  Map<String, Object?> _groupInfo(String name, int at, String photo) => {
+  Map<String, Object?> _groupInfo(
+    String name,
+    int at,
+    String photo,
+    String description,
+  ) => {
     'v': 1,
     'type': 'group',
     'name': name,
     'at': at,
     'photo': photo,
+    'description': description,
   };
 
-  /// Who may write, add and rename, decided by the administrators.
+  /// Who may write and add, decided by the administrators.
   Future<void> setGroupSettings(
     String chatId, {
     required bool membersCanSend,
     required bool membersCanAdd,
-    required bool membersCanEdit,
   }) => _locked(
     () async => _remember(
       await session.authorised(
@@ -418,7 +423,8 @@ class Messaging {
           body: {
             'membersCanSend': membersCanSend,
             'membersCanAdd': membersCanAdd,
-            'membersCanEdit': membersCanEdit,
+            // Only administrators change the group's name and picture.
+            'membersCanEdit': false,
           },
         ),
       ),
@@ -467,8 +473,14 @@ class Messaging {
     }
   });
 
-  /// Changes the name, the picture, or both. An empty picture removes it.
-  Future<void> editGroup(String chatId, {String? name, String? photo}) async {
+  /// Changes the name, the picture or the description. An empty picture
+  /// removes it.
+  Future<void> editGroup(
+    String chatId, {
+    String? name,
+    String? photo,
+    String? description,
+  }) async {
     final chat = await _locked(() async => (await _load())[chatId]);
     if (chat == null || !chat.isGroup) return;
     await _control(
@@ -477,6 +489,7 @@ class Messaging {
         name ?? chat.name,
         DateTime.now().millisecondsSinceEpoch,
         photo ?? chat.photo,
+        description ?? chat.description,
       )..remove('v'),
     );
   }
@@ -689,6 +702,10 @@ class Messaging {
         return;
       }
       if (photo is String && photo.length <= maxGroupPhoto) chat.photo = photo;
+      final description = content['description'];
+      if (description is String && description.length <= maxGroupDescription) {
+        chat.description = description;
+      }
       chat
         ..name = name
         ..nameAt = at
@@ -1102,7 +1119,7 @@ class Messaging {
         chatId,
         joined,
         newId(),
-        _groupInfo(known.name, known.nameAt, known.photo),
+        _groupInfo(known.name, known.nameAt, known.photo, known.description),
       );
     }
     return joined;

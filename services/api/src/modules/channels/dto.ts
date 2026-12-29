@@ -47,6 +47,14 @@ export class CreateChannelBody {
 }
 
 export class UpdateChannelBody {
+  /** A small square JPEG in base64; empty removes the picture. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(90_000)
+  @Matches(/^[A-Za-z0-9+/]*={0,2}$/)
+  photo?: string;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -305,6 +313,7 @@ export class Channel {
   @ApiProperty({ type: String, nullable: true }) handle: string | null;
   @ApiProperty() name: string;
   @ApiProperty() description: string;
+  @ApiProperty() photo: string;
   @ApiProperty() verified: boolean;
   @ApiProperty() commentsEnabled: boolean;
   @ApiProperty() reactionsEnabled: boolean;

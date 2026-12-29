@@ -34,7 +34,7 @@ type Role = 'owner' | 'admin' | 'subscriber' | null;
 
 /** $1 is the reader. */
 const CHANNEL = `
-  SELECT c.id, c.kind, c.handle, c.name, c.description, c.verified,
+  SELECT c.id, c.kind, c.handle, c.name, c.description, c.photo, c.verified,
          c.comments_enabled AS "commentsEnabled",
          c.reactions_enabled AS "reactionsEnabled",
          c.forwarding_allowed AS "forwardingAllowed",
@@ -200,14 +200,16 @@ export class ChannelsService {
     return this.read(userId, id);
   }
 
+  /** Those who run it change its picture, name, description and options. */
   async update(userId: string, channelId: string, body: UpdateChannelBody): Promise<Channel> {
-    await this.require(userId, channelId, ['owner']);
+    await this.require(userId, channelId, ['owner', 'admin']);
     await this.pool.query(
       `UPDATE channels SET
          name = coalesce($2, name), description = coalesce($3, description),
          comments_enabled = coalesce($4, comments_enabled),
          reactions_enabled = coalesce($5, reactions_enabled),
-         forwarding_allowed = coalesce($6, forwarding_allowed)
+         forwarding_allowed = coalesce($6, forwarding_allowed),
+         photo = coalesce($7, photo)
        WHERE id = $1`,
       [
         channelId,
@@ -216,6 +218,7 @@ export class ChannelsService {
         body.commentsEnabled ?? null,
         body.reactionsEnabled ?? null,
         body.forwardingAllowed ?? null,
+        body.photo ?? null,
       ],
     );
     return this.read(userId, channelId);

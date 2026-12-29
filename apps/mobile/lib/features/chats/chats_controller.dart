@@ -490,20 +490,29 @@ class ChatsController extends Notifier<ChatsState> {
     }
   }
 
-  Future<void> editGroup(String chatId, {String? name, String? photo}) =>
-      _then(() => state.messaging!.editGroup(chatId, name: name, photo: photo));
+  Future<void> editGroup(
+    String chatId, {
+    String? name,
+    String? photo,
+    String? description,
+  }) => _then(
+    () => state.messaging!.editGroup(
+      chatId,
+      name: name,
+      photo: photo,
+      description: description,
+    ),
+  );
 
   Future<void> setGroupSettings(
     String chatId, {
     required bool membersCanSend,
     required bool membersCanAdd,
-    required bool membersCanEdit,
   }) => _then(
     () => state.messaging!.setGroupSettings(
       chatId,
       membersCanSend: membersCanSend,
       membersCanAdd: membersCanAdd,
-      membersCanEdit: membersCanEdit,
     ),
   );
 

@@ -269,7 +269,7 @@ class Conversation {
     List<String>? invited,
     this.membersCanSend = true,
     this.membersCanAdd = false,
-    this.membersCanEdit = false,
+    this.description = '',
     this.photo = '',
     this.contact = false,
     List<ChatMessage>? messages,
@@ -316,7 +316,9 @@ class Conversation {
   /// What plain members of a group may do. Administrators always may.
   bool membersCanSend;
   bool membersCanAdd;
-  bool membersCanEdit;
+
+  /// What a group is for. It travels encrypted, like the name.
+  String description;
 
   /// Small picture of a group, base64. It travels encrypted, like the name.
   String photo;
@@ -324,7 +326,9 @@ class Conversation {
   bool _admin(String? userId) => members[userId]?.admin ?? false;
   bool maySend(String? userId) => !isGroup || membersCanSend || _admin(userId);
   bool mayAdd(String? userId) => membersCanAdd || _admin(userId);
-  bool mayEdit(String? userId) => membersCanEdit || _admin(userId);
+
+  /// The picture, the name and the description: administrators only.
+  bool mayEdit(String? userId) => _admin(userId);
 
   /// I have written to this person: they may see my statuses.
   bool contact;
@@ -401,7 +405,7 @@ class Conversation {
       if (invited.isNotEmpty) 'invited': invited,
       'membersCanSend': membersCanSend,
       'membersCanAdd': membersCanAdd,
-      'membersCanEdit': membersCanEdit,
+      if (description.isNotEmpty) 'description': description,
       if (photo.isNotEmpty) 'photo': photo,
     },
     if (contact) 'contact': true,
@@ -435,7 +439,7 @@ class Conversation {
     invited: (json['invited'] as List?)?.cast<String>().toList(),
     membersCanSend: json['membersCanSend'] != false,
     membersCanAdd: json['membersCanAdd'] == true,
-    membersCanEdit: json['membersCanEdit'] == true,
+    description: json['description'] as String? ?? '',
     photo: json['photo'] as String? ?? '',
     contact: json['contact'] == true,
     unread: json['unread'] as int? ?? 0,

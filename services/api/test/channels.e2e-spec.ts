@@ -174,6 +174,21 @@ describe('Channels (real PostgreSQL)', () => {
       .send({ role: 'admin' })
       .expect(204);
     await guest.post(`/v1/channels/${id}/posts`).send({ text: 'Salut' }).expect(200);
+
+    // Those who run it, and only them, change its picture and description.
+    const reader = await account('photofan');
+    await reader.post(`/v1/channels/${id}/subscription`).expect(200);
+    await reader.patch(`/v1/channels/${id}`).send({ name: 'Pirate', photo: '' }).expect(403);
+    await guest.patch(`/v1/channels/${id}`).send({ photo: 'not base64 !' }).expect(400);
+    const changed = await guest
+      .patch(`/v1/channels/${id}`)
+      .send({ name: 'Après', description: 'Les nouvelles', photo: 'aW1n' })
+      .expect(200);
+    expect(changed.body).toMatchObject({ name: 'Après', photo: 'aW1n' });
+    const seen = await reader.get(`/v1/channels/${id}`).expect(200);
+    expect(seen.body).toMatchObject({ description: 'Les nouvelles', photo: 'aW1n' });
+    const removed = await owner.patch(`/v1/channels/${id}`).send({ photo: '' }).expect(200);
+    expect(removed.body).toMatchObject({ name: 'Après', photo: '' });
   });
 
   it('lets anyone into a public group, where every member writes', async () => {

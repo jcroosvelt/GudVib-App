@@ -15,6 +15,14 @@ import '../../core/storage/blob_store.dart';
 import '../auth/data/session_store.dart';
 import '../official/demo_channels.dart';
 
+Uint8List? _decoded(String photo) {
+  try {
+    return photo.isEmpty ? null : base64.decode(photo);
+  } on FormatException {
+    return null;
+  }
+}
+
 /// A public broadcast. Not encrypted end to end: the server reads it.
 class Channel {
   Channel.fromJson(Map<String, Object?> json)
@@ -24,6 +32,7 @@ class Channel {
       handle = json['handle'] as String?,
       name = json['name']! as String,
       description = json['description'] as String? ?? '',
+      photo = json['photo'] as String? ?? '',
       verified = json['verified'] == true,
       commentsEnabled = json['commentsEnabled'] == true,
       reactionsEnabled = json['reactionsEnabled'] == true,
@@ -46,6 +55,10 @@ class Channel {
   final String? handle;
   final String name;
   final String description;
+
+  /// A small square picture, base64.
+  final String photo;
+  late final Uint8List? photoBytes = _decoded(photo);
   final bool verified;
   final bool commentsEnabled;
   final bool reactionsEnabled;

@@ -510,12 +510,11 @@ void main() {
     Future<Conversation> of(Messaging who) async =>
         (await who.conversations()).single;
     late final String group;
-    Future<void> settings({required bool send, required bool edit}) async {
+    Future<void> settings({required bool send}) async {
       await ann.setGroupSettings(
         group,
         membersCanSend: send,
         membersCanAdd: false,
-        membersCanEdit: edit,
       );
       await ben.refreshGroup(group);
       await cam.refreshGroup(group);
@@ -542,17 +541,19 @@ void main() {
     await ann.sync();
     expect((await of(ann)).messages.last.status, ChatMessage.read);
 
-    // Members change nothing by default, then may once allowed.
-    await ben.editGroup(group, photo: '');
+    // Members never change the group; an administrator does.
+    await ben.editGroup(group, name: 'Pirate', photo: '', description: 'x');
     await ann.sync();
     expect((await of(ann)).photo, 'aW1n');
-    await settings(send: true, edit: true);
-    await ben.editGroup(group, photo: 'bmV3');
-    await ann.sync();
-    expect((await of(ann)).photo, 'bmV3');
     expect((await of(ann)).name, 'Plage');
+    expect((await of(ann)).description, isEmpty);
+    await ann.editGroup(group, description: 'Sortie du samedi');
+    await ben.sync();
+    expect((await of(ben)).description, 'Sortie du samedi');
+    expect((await of(ben)).name, 'Plage');
+    expect(relay.everything, isNot(contains('Sortie du samedi')));
 
-    await settings(send: false, edit: false);
+    await settings(send: false);
     await expectLater(ben.send(group, 'moi ?'), throwsA(isA<ChatFailure>()));
     await ann.send(group, 'annonce');
     await ben.sync();

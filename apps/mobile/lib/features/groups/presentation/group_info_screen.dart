@@ -4,15 +4,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/widgets/ask_text.dart';
 import '../../../core/widgets/info_parts.dart';
+import '../../../core/widgets/photo_view.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../stories/presentation/status_actions.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../browser/link_text.dart';
 import '../../chats/chats_controller.dart';
 import '../../chats/data/chat_models.dart';
+import '../../chats/data/messaging.dart';
 import '../../chats/presentation/chat_options.dart';
 import '../../lock/app_lock.dart';
 import '../../lock/lock_screen.dart';
@@ -67,75 +71,36 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
 
   Future<void> _rename(Conversation chat) async {
     final l10n = AppLocalizations.of(context);
-    var value = chat.name;
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.groupName),
-        content: TextFormField(
-          initialValue: value,
-          autofocus: true,
-          maxLength: 60,
-          onChanged: (text) => value = text,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, value.trim()),
-            child: Text(l10n.editMessage),
-          ),
-        ],
-      ),
+    final name = await askText(
+      context,
+      title: l10n.groupName,
+      initial: chat.name,
+      maxLength: 60,
     );
     if (name == null || name.isEmpty || name == chat.name) return;
     await _run(() => _chats.editGroup(chat.id, name: name));
   }
 
-  Future<void> _changePhoto(Conversation chat) async {
+  Future<void> _describe(Conversation chat) async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    var choose = true;
-    if (chat.photo.isNotEmpty) {
-      final action = await showModalBottomSheet<bool>(
-        context: context,
-        showDragHandle: true,
-        builder: (sheet) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.photo_library_outlined),
-                title: Text(l10n.choosePhoto),
-                onTap: () => Navigator.pop(sheet, true),
-              ),
-              ListTile(
-                leading: const Icon(Icons.delete_outline),
-                title: Text(l10n.removePhoto),
-                onTap: () => Navigator.pop(sheet, false),
-              ),
-            ],
-          ),
-        ),
-      );
-      if (action == null) return;
-      choose = action;
-    }
-    if (!mounted) return;
-    var photo = '';
-    if (choose) {
-      try {
-        final picked = await ref.read(pickGroupPhotoProvider)(context);
-        if (picked == null) return;
-        photo = picked;
-      } on Exception {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.photoUnreadable)));
-        return;
-      }
-    }
-    if (!mounted) return;
+    final text = await askText(
+      context,
+      title: l10n.channelAbout,
+      initial: chat.description,
+      maxLength: maxGroupDescription,
+      maxLines: 6,
+    );
+    if (text == null || text == chat.description) return;
+    await _run(() => _chats.editGroup(chat.id, description: text));
+  }
+
+  Future<void> _changePhoto(Conversation chat) async {
+    final photo = await changeGroupPhoto(
+      context,
+      ref,
+      current: chat.photoBytes,
+    );
+    if (photo == null || !mounted) return;
     await _run(() => _chats.editGroup(chat.id, photo: photo));
   }
 
@@ -284,6 +249,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
             image: chat.photoBytes,
             label: l10n.groupPhoto,
             onTap: mayEdit && !_busy ? () => _changePhoto(chat) : null,
+            onView: () => viewPhoto(context, chat.photoBytes!),
           ),
           const SizedBox(height: 12),
           Row(
@@ -354,6 +320,22 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
           ),
           InfoCard(
             children: [
+              if (chat.description.isNotEmpty || mayEdit)
+                ListTile(
+                  title: chat.description.isEmpty
+                      ? Text(
+                          l10n.groupDescriptionAdd,
+                          style: TextStyle(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        )
+                      : LinkText(chat.description),
+                  trailing: mayEdit
+                      ? const Icon(Icons.edit_outlined, size: 20)
+                      : null,
+                  onTap: mayEdit && !_busy ? () => _describe(chat) : null,
+                ),
               ListTile(
                 leading: Icon(Icons.verified_user, color: scheme.primary),
                 title: Text(
@@ -371,17 +353,12 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                   (
                     l10n.settingSend,
                     chat.membersCanSend,
-                    (bool on) => (on, chat.membersCanAdd, chat.membersCanEdit),
+                    (bool on) => (on, chat.membersCanAdd),
                   ),
                   (
                     l10n.settingAdd,
                     chat.membersCanAdd,
-                    (bool on) => (chat.membersCanSend, on, chat.membersCanEdit),
-                  ),
-                  (
-                    l10n.settingEdit,
-                    chat.membersCanEdit,
-                    (bool on) => (chat.membersCanSend, chat.membersCanAdd, on),
+                    (bool on) => (chat.membersCanSend, on),
                   ),
                 ])
                   SwitchListTile(
@@ -390,13 +367,12 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                     onChanged: _busy
                         ? null
                         : (on) {
-                            final (send, add, edit) = apply(on);
+                            final (send, add) = apply(on);
                             _run(
                               () => _chats.setGroupSettings(
                                 chat.id,
                                 membersCanSend: send,
                                 membersCanAdd: add,
-                                membersCanEdit: edit,
                               ),
                             );
                           },

@@ -11,6 +11,7 @@ class GroupPhotoButton extends StatelessWidget {
     required this.image,
     required this.label,
     required this.onTap,
+    this.onView,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class GroupPhotoButton extends StatelessWidget {
 
   /// Null when this account may not change the picture.
   final VoidCallback? onTap;
+
+  /// Then, looks at it closely.
+  final VoidCallback? onView;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +35,17 @@ class GroupPhotoButton extends StatelessWidget {
       photo: false,
       image: image,
     );
-    if (onTap == null) return Center(child: avatar);
+    if (onTap == null) {
+      return Center(
+        child: onView == null || image == null
+            ? avatar
+            : InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onView,
+                child: avatar,
+              ),
+      );
+    }
     return Center(
       child: Tooltip(
         message: label,

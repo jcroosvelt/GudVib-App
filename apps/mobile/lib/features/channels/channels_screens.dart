@@ -5,6 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../groups/presentation/group_photo_button.dart';
+import '../groups/presentation/group_photo.dart';
+import '../../core/widgets/photo_view.dart';
+import '../../core/widgets/ask_text.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/widgets/avatar.dart';
 import '../../core/widgets/brand_scaffold.dart';
@@ -84,7 +88,12 @@ class ChannelTile extends StatelessWidget {
       horizontalTitleGap: 12,
       leading: channel.official != null
           ? OfficialAvatar(channel.official!)
-          : Avatar(channel.name, photo: false, group: true),
+          : Avatar(
+              channel.name,
+              photo: false,
+              group: true,
+              image: channel.photoBytes,
+            ),
       title: Row(
         spacing: 4,
         children: [
@@ -1101,6 +1110,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                         radius: 22,
                         photo: false,
                         group: true,
+                        image: channel.photoBytes,
                       ),
                     Expanded(
                       child: Column(
@@ -1298,6 +1308,35 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
     if (await _try(context, call) && mounted) await _load();
   }
 
+  Future<void> _photo(Channel channel) async {
+    final photo = await changeGroupPhoto(
+      context,
+      ref,
+      current: channel.photoBytes,
+    );
+    if (photo == null || !mounted) return;
+    await _do(() => _repository.update(widget.id, {'photo': photo}));
+  }
+
+  Future<void> _write(
+    String key,
+    String title,
+    String current, {
+    required int maxLength,
+    int maxLines = 1,
+    bool required = false,
+  }) async {
+    final text = await askText(
+      context,
+      title: title,
+      initial: current,
+      maxLength: maxLength,
+      maxLines: maxLines,
+    );
+    if (text == null || text == current || required && text.isEmpty) return;
+    if (mounted) await _do(() => _repository.update(widget.id, {key: text}));
+  }
+
   Future<void> _leave(Future<void> Function() call) async {
     if (await _try(context, call) && mounted) Navigator.pop(context, true);
   }
@@ -1347,6 +1386,7 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
     final scheme = Theme.of(context).colorScheme;
     final channel = _channel;
     final owner = channel?.role == 'owner';
+    final runs = channel?.runs ?? false;
     Widget option(String label, bool value, String key) => SwitchListTile(
       title: Text(label),
       value: value,
@@ -1370,22 +1410,44 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
               padding: const EdgeInsets.only(bottom: Spacing.l),
               children: [
                 const SizedBox(height: Spacing.l),
-                Center(
-                  child: Avatar(
-                    channel.name,
-                    radius: 56,
-                    photo: false,
-                    group: true,
-                  ),
+                GroupPhotoButton(
+                  name: channel.name,
+                  image: channel.photoBytes,
+                  label: channel.group ? l10n.groupPhoto : l10n.channelPhoto,
+                  onTap: runs ? () => _photo(channel) : null,
+                  onView: () => viewPhoto(context, channel.photoBytes!),
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  channel.name,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Balances the pencil, so that the name stays centred.
+                    if (runs) const SizedBox(width: 48),
+                    Flexible(
+                      child: Text(
+                        channel.name,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (runs)
+                      IconButton(
+                        icon: const Icon(Icons.edit_outlined, size: 20),
+                        tooltip: channel.group
+                            ? l10n.renameGroup
+                            : l10n.renameChannel,
+                        onPressed: () => _write(
+                          'name',
+                          channel.group ? l10n.groupName : l10n.channelName,
+                          channel.name,
+                          maxLength: 60,
+                          required: true,
+                        ),
+                      ),
+                  ],
                 ),
                 Text(
                   [
@@ -1428,10 +1490,29 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                 ),
                 InfoCard(
                   children: [
-                    if (channel.description.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(Spacing.m),
-                        child: LinkText(channel.description),
+                    if (channel.description.isNotEmpty || runs)
+                      ListTile(
+                        title: channel.description.isEmpty
+                            ? Text(
+                                l10n.groupDescriptionAdd,
+                                style: TextStyle(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              )
+                            : LinkText(channel.description),
+                        trailing: runs
+                            ? const Icon(Icons.edit_outlined, size: 20)
+                            : null,
+                        onTap: runs
+                            ? () => _write(
+                                'description',
+                                l10n.channelAbout,
+                                channel.description,
+                                maxLength: 500,
+                                maxLines: 6,
+                              )
+                            : null,
                       ),
                     ListTile(
                       leading: Icon(Icons.public, color: scheme.primary),
@@ -1473,7 +1554,7 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                         ),
                     ],
                   ),
-                if (owner)
+                if (runs)
                   InfoCard(
                     children: [
                       if (!channel.group)

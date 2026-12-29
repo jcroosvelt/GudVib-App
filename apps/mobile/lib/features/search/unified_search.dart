@@ -292,7 +292,12 @@ class _UnifiedSearchState extends ConsumerState<UnifiedSearch> {
       child: Text(title, style: Theme.of(context).textTheme.titleSmall),
     );
     Widget channelTile(Channel channel) => ListTile(
-      leading: Avatar(channel.name, photo: false, group: true),
+      leading: Avatar(
+        channel.name,
+        photo: false,
+        group: true,
+        image: channel.photoBytes,
+      ),
       title: Text(channel.name),
       subtitle: Text(
         channel.group

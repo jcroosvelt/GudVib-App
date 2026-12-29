@@ -12,6 +12,7 @@ import '../auth/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/remote_auth_repository.dart';
 import '../media/data/gallery.dart';
+import '../../core/widgets/photo_view.dart';
 import '../media/data/crop.dart';
 import '../media/presentation/crop_screen.dart';
 import '../media/presentation/pick_picture.dart';
@@ -154,26 +155,7 @@ Future<void> changeAvatar(
     );
     if (first == null || !context.mounted) return;
     if (first == 'view') {
-      await Navigator.of(context, rootNavigator: true).push(
-        MaterialPageRoute<void>(
-          builder: (_) => Scaffold(
-            backgroundColor: Colors.black,
-            appBar: AppBar(
-              backgroundColor: Colors.black,
-              foregroundColor: Colors.white,
-            ),
-            body: Center(
-              child: InteractiveViewer(
-                child: Image.memory(
-                  photo,
-                  width: double.infinity,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
+      await viewPhoto(context, photo);
       return;
     }
   }

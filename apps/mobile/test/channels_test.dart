@@ -106,6 +106,7 @@ void main() {
   for (final (name, screen) in [
     ('the search', () => const DiscoverScreen()),
     ('the info page', () => const ChannelInfoScreen('c1')),
+    ('the info page of a follower', () => const ChannelInfoScreen('c1')),
   ]) {
     testWidgets('$name opens without failing', (tester) async {
       final client = MockClient((request) async {
@@ -124,7 +125,11 @@ void main() {
               }
             : path.endsWith('/discover')
             ? {'channels': <Object>[]}
-            : {'id': 'c1', 'name': 'Infos', 'role': 'admin'};
+            : {
+                'id': 'c1',
+                'name': 'Infos',
+                'role': name.endsWith('follower') ? 'subscriber' : 'admin',
+              };
         return http.Response.bytes(
           utf8.encode(jsonEncode(body)),
           200,
@@ -156,6 +161,14 @@ void main() {
       expect(tester.takeException(), isNull);
       if (name == 'the info page') {
         expect(find.text('@nadia'), findsOneWidget);
+        expect(find.byTooltip('Renommer le canal'), findsOneWidget);
+        expect(find.byTooltip('Photo du canal'), findsOneWidget);
+        expect(find.text('Ajouter une description'), findsOneWidget);
+      } else if (name.endsWith('follower')) {
+        // Only those who run it change it.
+        expect(find.byTooltip('Renommer le canal'), findsNothing);
+        expect(find.byTooltip('Photo du canal'), findsNothing);
+        expect(find.text('Ajouter une description'), findsNothing);
       }
     });
   }

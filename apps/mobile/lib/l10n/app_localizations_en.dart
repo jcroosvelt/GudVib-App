@@ -888,9 +888,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingAdd => 'Add members';
 
   @override
-  String get settingEdit => 'Change the name and picture';
-
-  @override
   String get adminsOnly => 'Only administrators can write in this group.';
 
   @override
@@ -2679,4 +2676,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get done => 'Done';
+
+  @override
+  String get groupDescriptionAdd => 'Add a description';
+
+  @override
+  String get renameChannel => 'Rename channel';
+
+  @override
+  String get channelPhoto => 'Channel picture';
 }

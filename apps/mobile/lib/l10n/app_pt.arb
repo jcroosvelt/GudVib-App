@@ -275,7 +275,6 @@
   "membersCan": "Os membros podem",
   "settingSend": "Enviar mensagens",
   "settingAdd": "Adicionar membros",
-  "settingEdit": "Mudar o nome e a foto",
   "adminsOnly": "Só os administradores podem escrever neste grupo.",
   "whoAddsMe": "Quem pode me adicionar a um grupo",
   "addedDirectly": "Você é adicionado diretamente.",
@@ -830,5 +829,8 @@
   "peopleChosen": "{count, plural, =0{Ninguém escolhido} =1{1 pessoa escolhida} other{{count} pessoas escolhidas}}",
   "noContactsToChoose": "Primeiro adicione contatos com a busca.",
   "crop": "Recortar",
-  "done": "Concluído"
+  "done": "Concluído",
+  "groupDescriptionAdd": "Adicionar uma descrição",
+  "renameChannel": "Mudar o nome do canal",
+  "channelPhoto": "Foto do canal"
 }

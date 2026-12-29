@@ -303,7 +303,6 @@
   "membersCan": "Members can",
   "settingSend": "Send messages",
   "settingAdd": "Add members",
-  "settingEdit": "Change the name and picture",
   "adminsOnly": "Only administrators can write in this group.",
   "whoAddsMe": "Who can add me to a group",
   "addedDirectly": "You are added directly.",
@@ -942,5 +941,8 @@
   "peopleChosen": "{count, plural, =0{No one chosen} =1{1 person chosen} other{{count} people chosen}}",
   "noContactsToChoose": "Add contacts first, with the search.",
   "crop": "Crop",
-  "done": "Done"
+  "done": "Done",
+  "groupDescriptionAdd": "Add a description",
+  "renameChannel": "Rename channel",
+  "channelPhoto": "Channel picture"
 }

@@ -1749,12 +1749,6 @@ abstract class AppLocalizations {
   /// **'Ajouter des membres'**
   String get settingAdd;
 
-  /// No description provided for @settingEdit.
-  ///
-  /// In fr, this message translates to:
-  /// **'Changer le nom et la photo'**
-  String get settingEdit;
-
   /// No description provided for @adminsOnly.
   ///
   /// In fr, this message translates to:
@@ -4916,6 +4910,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Terminé'**
   String get done;
+
+  /// No description provided for @groupDescriptionAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une description'**
+  String get groupDescriptionAdd;
+
+  /// No description provided for @renameChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renommer le canal'**
+  String get renameChannel;
+
+  /// No description provided for @channelPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du canal'**
+  String get channelPhoto;
 }
 
 class _AppLocalizationsDelegate
