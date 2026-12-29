@@ -502,7 +502,7 @@
   "reportSent": "Denúncia enviada. Obrigado.",
   "contactsTitle": "Contatos",
   "contactsOnGudVib": "Seus contatos no GudVib",
-  "contactsEmpty": "Ainda não há contatos. Adicione alguém pelo nome de usuário ou convide seus amigos.",
+  "contactsEmpty": "Ainda não há contatos. Procure alguém acima ou convide seus amigos.",
   "saveContact": "Adicionar aos meus contatos",
   "removeContact": "Remover dos meus contatos",
   "moreOptions": "Mais opções",
@@ -826,5 +826,8 @@
   "lastSeenOn": "Visto em {date}",
   "presenceHint": "“Contatos” são as suas conexões. Se ocultar de todos, deixará de ver a dos outros.",
   "offlineBanner": "Aguardando a rede. Suas mensagens serão enviadas quando ela voltar.",
-  "waitingNetwork": "Aguardando a rede…"
+  "waitingNetwork": "Aguardando a rede…",
+  "searchContactsSection": "Meus contatos",
+  "searchMyChannelsSection": "Meus canais",
+  "searchGlobalSection": "Busca global"
 }

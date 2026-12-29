@@ -1572,7 +1572,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get contactsEmpty =>
-      'Ainda não há contatos. Adicione alguém pelo nome de usuário ou convide seus amigos.';
+      'Ainda não há contatos. Procure alguém acima ou convide seus amigos.';
 
   @override
   String get saveContact => 'Adicionar aos meus contatos';
@@ -2669,4 +2669,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get waitingNetwork => 'Aguardando a rede…';
+
+  @override
+  String get searchContactsSection => 'Meus contatos';
+
+  @override
+  String get searchMyChannelsSection => 'Meus canais';
+
+  @override
+  String get searchGlobalSection => 'Busca global';
 }

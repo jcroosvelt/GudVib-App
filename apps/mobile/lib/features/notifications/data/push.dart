@@ -8,6 +8,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../delivery/delivery.dart';
+
 abstract interface class PushPhone {
   /// Asks the person, once. False if notifications are refused.
   Future<bool> allow();
@@ -44,6 +46,8 @@ class FirebasePhone implements PushPhone {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
     try {
       await Firebase.initializeApp();
+      // Also runs while the application is closed: the messages come in.
+      FirebaseMessaging.onBackgroundMessage(deliverOnPush);
       return FirebasePhone._(FirebaseMessaging.instance);
     } catch (_) {
       return null;

@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'features/delivery/delivery.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   // The open licences of the status fonts travel with the application.
   LicenseRegistry.addLicense(() async* {
     for (final font in const [
@@ -28,5 +30,7 @@ void main() {
       ], await rootBundle.loadString('assets/fonts/status/$font-LICENSE.txt'));
     }
   });
+  // Waits while a delivery run in the background finishes.
+  await startDelivery();
   runApp(const ProviderScope(child: GudVibApp()));
 }

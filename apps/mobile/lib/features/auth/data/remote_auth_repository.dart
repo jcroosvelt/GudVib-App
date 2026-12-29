@@ -83,6 +83,11 @@ class RemoteAuthRepository implements AuthRepository {
     }),
   );
 
+  /// True if an account is signed in here. Nothing is asked of the server.
+  Future<bool> get hasSession async =>
+      await store.read(_refreshKey) != null &&
+      await store.read(_profileKey) != null;
+
   /// The device this account is registered as.
   Future<String?> deviceId() => store.read(_deviceKey);
 

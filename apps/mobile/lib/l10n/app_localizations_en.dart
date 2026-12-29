@@ -1563,7 +1563,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsEmpty =>
-      'No contacts yet. Add someone by username, or invite your friends.';
+      'No contacts yet. Search for someone above, or invite your friends.';
 
   @override
   String get saveContact => 'Add to my contacts';
@@ -2657,4 +2657,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingNetwork => 'Waiting for network…';
+
+  @override
+  String get searchContactsSection => 'My contacts';
+
+  @override
+  String get searchMyChannelsSection => 'My channels';
+
+  @override
+  String get searchGlobalSection => 'Everyone on GudVib';
 }

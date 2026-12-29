@@ -114,9 +114,17 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Pas de limite pour les comptes gratuits
 
 
+## Démarrage, statuts, recherche, sonneries (29/12/2026)
+
+- [x] Écran d'ouverture : le logo apparaît en entier
+- [x] On n'ajoute plus de statut depuis Discussions ni Groupes (on les voit seulement)
+- [x] Recherche (bouton du haut et bouton « écrire ») : mes contacts, mes groupes, mes canaux, recherche globale
+- [ ] Sonneries libres de droits pour les notifications
+- [ ] Compte : toucher un champ (Prénom…) ouvre directement sa saisie
+
 ## Hors ligne et doublons (29/12/2026)
 
 - [x] L'application s'ouvre sans internet (compte, discussions et listes gardés sur le téléphone)
 - [x] Messages écrits sans réseau mis en file d'envoi, puis envoyés dans l'ordre au retour de la connexion, tant que l'application est ouverte
-- [ ] Envoi de la file quand l'application est complètement fermée
+- [x] Envoi et réception quand l'application est complètement fermée (Android ; pas après « Forcer l'arrêt »)
 - [x] Une même fonction à un seul endroit : doublons retirés des réglages, du profil, de la sécurité, des appareils, de l'aide et des statuts

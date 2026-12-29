@@ -4,7 +4,7 @@ import 'session_store.dart';
 
 const maxAccounts = 5;
 
-const _activeKey = 'gudvib.slot';
+const activeSlotKey = 'gudvib.slot';
 const _listKey = 'gudvib.accounts';
 
 /// What a session is made of; each account on this device has its own.
@@ -61,10 +61,10 @@ class SlotStore implements SessionStore {
 }
 
 Future<int> activeSlot(SessionStore store) async =>
-    int.tryParse(await store.read(_activeKey) ?? '') ?? 0;
+    int.tryParse(await store.read(activeSlotKey) ?? '') ?? 0;
 
 Future<void> useSlot(SessionStore store, int slot) =>
-    store.write(_activeKey, '$slot');
+    store.write(activeSlotKey, '$slot');
 
 Future<List<DeviceAccount>> deviceAccounts(SessionStore store) async {
   final raw = await store.read(_listKey);

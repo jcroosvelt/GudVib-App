@@ -102,6 +102,12 @@ class Messaging {
   /// Whether this account tells others what it has read. Off when unknown.
   final Future<bool> Function()? sendsReadReceipts;
 
+  /// True once the sending of what waits must stop: someone else takes over.
+  bool Function()? mustStop;
+
+  /// Called as soon as a message is kept here before being sent.
+  void Function()? onHeld;
+
   /// Messages received and not yet acknowledged to their author.
   final _toAcknowledge = <String, List<String>>{};
   var _fetching = false;

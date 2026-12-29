@@ -103,7 +103,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'jea');
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Jean Baptiste'));
+    // A contact is listed once: a touch writes, the rest is beside.
+    expect(find.text('Jean Baptiste'), findsOneWidget);
+    await tester.tap(find.byTooltip('Plus d’options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bloquer'));
     await tester.pumpAndSettle();

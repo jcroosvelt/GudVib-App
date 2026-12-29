@@ -670,7 +670,7 @@
   "reportSent": "Signalement envoyé. Merci.",
   "contactsTitle": "Contacts",
   "contactsOnGudVib": "Vos contacts sur GudVib",
-  "contactsEmpty": "Aucun contact pour l’instant. Ajoutez quelqu’un avec son pseudo, ou invitez vos proches.",
+  "contactsEmpty": "Aucun contact pour l’instant. Cherchez quelqu’un ci-dessus, ou invitez vos proches.",
   "saveContact": "Ajouter à mes contacts",
   "removeContact": "Retirer de mes contacts",
   "moreOptions": "Plus d’options",
@@ -1119,5 +1119,8 @@
   "@lastSeenYesterday": {"placeholders": {"time": {"type": "String"}}},
   "@lastSeenOn": {"placeholders": {"date": {"type": "String"}}},
   "offlineBanner": "En attente du réseau. Vos messages partiront dès son retour.",
-  "waitingNetwork": "En attente du réseau…"
+  "waitingNetwork": "En attente du réseau…",
+  "searchContactsSection": "Mes contacts",
+  "searchMyChannelsSection": "Mes canaux",
+  "searchGlobalSection": "Recherche globale"
 }

@@ -175,20 +175,12 @@ extension MessagingMedia on Messaging {
     if (chat != null && !chat.maySend(_userId)) {
       throw ChatFailure(ChatProblem.adminsOnly);
     }
-    // Uploaded before taking the turn: messages keep arriving meanwhile.
-    MediaRef ref;
-    var toUpload = false;
-    try {
-      ref = await _upload(draft, [chatId]);
-    } on AuthFailure catch (error) {
-      if (!error.unreachable) rethrow;
-      // Sealed now and kept here until it can go.
-      final (:sealed, :key) = await _seal(draft);
-      final id = newId();
-      await blobs.put(_mediaKey(id), sealed);
-      ref = _ref(id, key, draft);
-      toUpload = true;
-    }
+    // Sealed and kept here first: it still leaves if the application is closed
+    // while it uploads.
+    final (:sealed, :key) = await _seal(draft);
+    final id = newId();
+    await blobs.put(_mediaKey(id), sealed);
+    final ref = _ref(id, key, draft);
     return _locked(
       () async => _sendOrHold(
         chatId,
@@ -196,7 +188,7 @@ extension MessagingMedia on Messaging {
         replyTo,
         null,
         media: ref,
-        toUpload: toUpload,
+        toUpload: true,
       ),
     );
   }

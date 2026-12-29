@@ -1577,7 +1577,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get contactsEmpty =>
-      'Aucun contact pour l’instant. Ajoutez quelqu’un avec son pseudo, ou invitez vos proches.';
+      'Aucun contact pour l’instant. Cherchez quelqu’un ci-dessus, ou invitez vos proches.';
 
   @override
   String get saveContact => 'Ajouter à mes contacts';
@@ -2678,4 +2678,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get waitingNetwork => 'En attente du réseau…';
+
+  @override
+  String get searchContactsSection => 'Mes contacts';
+
+  @override
+  String get searchMyChannelsSection => 'Mes canaux';
+
+  @override
+  String get searchGlobalSection => 'Recherche globale';
 }

@@ -2946,7 +2946,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun contact pour l’instant. Ajoutez quelqu’un avec son pseudo, ou invitez vos proches.'**
+  /// **'Aucun contact pour l’instant. Cherchez quelqu’un ci-dessus, ou invitez vos proches.'**
   String get contactsEmpty;
 
   /// No description provided for @saveContact.
@@ -4892,6 +4892,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'En attente du réseau…'**
   String get waitingNetwork;
+
+  /// No description provided for @searchContactsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes contacts'**
+  String get searchContactsSection;
+
+  /// No description provided for @searchMyChannelsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes canaux'**
+  String get searchMyChannelsSection;
+
+  /// No description provided for @searchGlobalSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche globale'**
+  String get searchGlobalSection;
 }
 
 class _AppLocalizationsDelegate

@@ -116,8 +116,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', redirect: (context, state) => Routes.chats),
       GoRoute(
         path: Routes.splash,
-        builder: (context, state) => const Scaffold(
-          body: Wallpaper(child: Center(child: CircularProgressIndicator())),
+        builder: (context, state) => Scaffold(
+          body: Wallpaper(
+            child: Center(
+              child: Image.asset(
+                'assets/brand/mark.png',
+                width: 144,
+                height: 144,
+                semanticLabel: 'GudVib',
+              ),
+            ),
+          ),
         ),
       ),
       GoRoute(

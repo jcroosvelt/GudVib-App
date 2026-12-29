@@ -3,7 +3,8 @@ part of 'messaging.dart';
 /// Messages written without a network. They stay in their conversation and
 /// leave, in the order written, when the server can be reached again.
 extension MessagingOutbox on Messaging {
-  /// Sends now, or keeps the message here. True when it is kept.
+  /// Keeps the message here, then sends it. True if it still has to leave.
+  /// Kept first, it is not lost if the application is closed meanwhile.
   Future<bool> _sendOrHold(
     String chatId,
     String text,
@@ -17,60 +18,99 @@ extension MessagingOutbox on Messaging {
   }) async {
     final id = newId();
     final writtenAt = DateTime.now();
-    var chat = (await _load())[chatId];
-    // Behind those already waiting, to arrive in the order written.
-    final behind = chat?.messages.any((m) => m.waiting) ?? false;
-    if (!behind && !toUpload) {
-      try {
-        await _send(
-          chatId,
-          text,
-          replyTo,
-          voice,
-          aboutId: aboutId,
-          quote: quote,
-          media: media,
-          preview: preview,
-          messageId: id,
-          writtenAt: writtenAt,
-        );
-        return false;
-      } on AuthFailure catch (error) {
-        if (!error.unreachable) rethrow;
-      }
-    }
     final chats = await _load();
-    chat = chats[chatId];
-    if (chat == null) throw AuthFailure(AuthFailureReason.offline);
-    if (!chat.maySend(_userId)) throw ChatFailure(ChatProblem.adminsOnly);
-    if (!chat.isGroup) chat.contact = true;
-    chat.messages.add(
-      ChatMessage(
-        id: id,
-        text: text,
-        sentAt: writtenAt,
-        mine: true,
-        from: _userId,
-        replyTo: replyTo,
+    final chat = chats[chatId];
+    if (chat == null || !chat.maySend(_userId)) {
+      // Nothing to keep it in, or not allowed: sending says which.
+      var sent = media;
+      if (toUpload && media != null) {
+        final sealed = await blobs.get(_mediaKey(media.id));
+        final stored = await _store(sealed!, [chatId]);
+        await blobs.put(_mediaKey(stored), sealed);
+        await blobs.delete(_mediaKey(media.id));
+        sent = media.withId(stored);
+      }
+      await _send(
+        chatId,
+        text,
+        replyTo,
+        voice,
         aboutId: aboutId,
-        statusQuote: quote,
-        voiceSeconds: voice?.seconds,
-        media: media,
+        quote: quote,
+        media: sent,
         preview: preview,
-        waiting: true,
-        toUpload: toUpload,
-      ),
+        messageId: id,
+        writtenAt: writtenAt,
+      );
+      return false;
+    }
+    // Behind those already waiting, to arrive in the order written.
+    final behind = chat.messages.any((m) => m.waiting);
+    final message = ChatMessage(
+      id: id,
+      text: text,
+      sentAt: writtenAt,
+      mine: true,
+      from: _userId,
+      replyTo: replyTo,
+      aboutId: aboutId,
+      statusQuote: quote,
+      voiceSeconds: voice?.seconds,
+      media: media,
+      preview: preview,
+      waiting: true,
+      toUpload: toUpload,
     );
+    chat.messages.add(message);
     if (voice != null) await _keepVoice(id, voice.bytes, voice.mime);
     await _save(chats);
+    onHeld?.call();
+    if (!behind) {
+      try {
+        await _sendHeld(chatId, message);
+        final kept = (await _load())[chatId]?.message(id);
+        return kept?.waiting ?? false;
+      } on AuthFailure catch (error) {
+        if (!error.unreachable) {
+          await _drop(chatId, id);
+          rethrow;
+        }
+      } catch (_) {
+        await _drop(chatId, id);
+        rethrow;
+      }
+    }
+    final held = await _load();
+    final kept = held[chatId];
+    if (kept != null && !kept.isGroup) {
+      kept.contact = true;
+      await _save(held);
+    }
     return true;
   }
+
+  /// Takes back a message the server refused: the person is told at once.
+  Future<void> _drop(String chatId, String messageId) async {
+    final chats = await _load();
+    final chat = chats[chatId];
+    final message = chat?.message(messageId);
+    if (message == null) return;
+    chat!.messages.remove(message);
+    if (message.media != null) await _forgetMedia(message.media!.id);
+    if (message.voiceSeconds != null) await blobs.delete(_voiceKey(messageId));
+    await _save(chats);
+  }
+
+  /// True while a message written here has not left.
+  Future<bool> hasWaiting() async =>
+      (await _load()).values.any((chat) => chat.messages.any((m) => m.waiting));
 
   /// Sends what waited, oldest first. Stops as soon as the server is out of
   /// reach again.
   Future<void> flush() => _locked(() async {
     for (final chat in (await _load()).values) {
       for (final message in chat.messages.where((m) => m.waiting).toList()) {
+        if (mustStop?.call() ?? false) return;
         try {
           await _sendHeld(chat.id, message);
         } on AuthFailure catch (error) {
@@ -96,6 +136,8 @@ extension MessagingOutbox on Messaging {
       final sealed = await blobs.get(_mediaKey(media.id));
       if (sealed == null) return _giveUp(chatId, message.id);
       final id = await _store(sealed, [chatId]);
+      // Someone else took over during the upload: it sends it itself.
+      if (mustStop?.call() ?? false) return;
       await blobs.put(_mediaKey(id), sealed);
       await blobs.delete(_mediaKey(media.id));
       media = media.withId(id);

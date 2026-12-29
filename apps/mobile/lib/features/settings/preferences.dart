@@ -295,6 +295,19 @@ class Preferences {
   );
 }
 
+/// What was chosen on this device, or null if nothing can be read.
+Future<Preferences?> savedPreferences(SessionStore store) async {
+  try {
+    final raw = await store.read(_key);
+    return raw == null
+        ? null
+        : Preferences.fromJson(jsonDecode(raw) as Map<String, Object?>);
+  } on Exception {
+    // No storage here (tests): the defaults stay.
+    return null;
+  }
+}
+
 class PreferencesController extends Notifier<Preferences> {
   final _store = const SecureSessionStore();
 
@@ -305,14 +318,8 @@ class PreferencesController extends Notifier<Preferences> {
   }
 
   Future<void> _restore() async {
-    try {
-      final raw = await _store.read(_key);
-      if (raw != null && ref.mounted) {
-        state = Preferences.fromJson(jsonDecode(raw) as Map<String, Object?>);
-      }
-    } on Exception {
-      // No storage here (tests): the defaults stay.
-    }
+    final saved = await savedPreferences(_store);
+    if (saved != null && ref.mounted) state = saved;
   }
 
   Future<void> change(Preferences next) async {

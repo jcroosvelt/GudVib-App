@@ -31,13 +31,13 @@ class HomeShell extends ConsumerWidget {
     );
 
     final search = button(Icons.search, l10n.search);
-    // Outside the demo, the one thing that can be searched is people.
+    // Outside the demo, the search finds people, groups and channels.
     final actions = !demo
         ? [
             if (index == 0)
               IconButton(
-                icon: const Icon(Icons.person_search, size: 28),
-                tooltip: l10n.addContact,
+                icon: const Icon(Icons.search, size: 28),
+                tooltip: l10n.search,
                 onPressed: () => context.push(Routes.people),
               ),
             if (index == 1)

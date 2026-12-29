@@ -62,6 +62,35 @@ void main() {
     );
   }
 
+  test('a message is kept before it is sent', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    // So that it is not lost if the application is closed while it leaves.
+    Future<bool>? keptFirst;
+    ann.onHeld = () => keptFirst = ann.hasWaiting();
+    expect(await ann.send(chat, 'salut'), isFalse);
+    expect(await keptFirst, isTrue);
+    expect(await ann.hasWaiting(), isFalse);
+  });
+
+  test('nothing more is sent once someone else takes over', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    relay.down.add('ann');
+    await ann.send(chat, 'plus tard');
+    relay.down.remove('ann');
+    ann.mustStop = () => true;
+    await ann.flush();
+    expect(await ann.hasWaiting(), isTrue);
+    ann.mustStop = null;
+    await ann.flush();
+    expect(await ann.hasWaiting(), isFalse);
+  });
+
   test('what is written without a network leaves once it is back', () async {
     final relay = FakeRelay();
     final ann = await person(relay, 'ann');

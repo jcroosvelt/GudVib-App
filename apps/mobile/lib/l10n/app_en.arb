@@ -614,7 +614,7 @@
   "reportSent": "Report sent. Thank you.",
   "contactsTitle": "Contacts",
   "contactsOnGudVib": "Your contacts on GudVib",
-  "contactsEmpty": "No contacts yet. Add someone by username, or invite your friends.",
+  "contactsEmpty": "No contacts yet. Search for someone above, or invite your friends.",
   "saveContact": "Add to my contacts",
   "removeContact": "Remove from my contacts",
   "moreOptions": "More options",
@@ -938,5 +938,8 @@
   "lastSeenOn": "Last seen {date}",
   "presenceHint": "“Contacts” means your connections. If you hide it from everyone, you no longer see other people’s.",
   "offlineBanner": "Waiting for network. Your messages will be sent when it returns.",
-  "waitingNetwork": "Waiting for network…"
+  "waitingNetwork": "Waiting for network…",
+  "searchContactsSection": "My contacts",
+  "searchMyChannelsSection": "My channels",
+  "searchGlobalSection": "Everyone on GudVib"
 }

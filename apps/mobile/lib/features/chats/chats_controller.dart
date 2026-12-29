@@ -8,7 +8,6 @@ import '../auth/auth_controller.dart';
 import '../browser/link_preview.dart';
 import '../keys/device_keys.dart';
 import '../auth/data/auth_repository.dart';
-import '../auth/data/session_store.dart';
 import '../settings/preferences.dart';
 import '../backup/data/backup_service.dart';
 import 'data/chat_models.dart';
@@ -16,8 +15,11 @@ import '../calls/data/calls_repository.dart';
 import '../media/data/media_models.dart';
 import '../lives/data/live_invite.dart';
 import 'data/messaging.dart';
+import 'data/messaging_setup.dart';
+import '../delivery/delivery.dart';
+import '../delivery/gate_web.dart'
+    if (dart.library.io) '../delivery/gate_io.dart';
 import '../stories/data/status_models.dart';
-import '../../core/storage/blob_store.dart';
 
 /// Pause after a failure.
 const _retry = Duration(seconds: 4);
@@ -97,6 +99,7 @@ class ChatsController extends Notifier<ChatsState> {
   }
 
   void _stop() {
+    deliverFromApp = null;
     _timer?.cancel();
     for (final timer in _typing.values) {
       timer.cancel();
@@ -165,19 +168,26 @@ class ChatsController extends Notifier<ChatsState> {
         );
         return;
       }
-      final messaging = Messaging(
-        session: keys.session,
+      final messaging = messagingFor(
+        keys: keys,
         mls: mls,
-        store: const SecureSessionStore(),
-        blobs: deviceBlobs(const SecureSessionStore()),
-        defaultTimer: () => ref.read(preferencesProvider).ephemeral,
-        allowsCapture: () => ref.read(preferencesProvider).chatCapture,
-        allowsStatusCapture: () => ref.read(preferencesProvider).statusCapture,
+        preferences: () => ref.read(preferencesProvider),
         sendsReadReceipts: _sendsReadReceipts,
-        sendsGroupReceipts: () =>
-            ref.read(preferencesProvider).groupReadReceipts,
-        voiceDays: () => ref.read(preferencesProvider).keepVoiceDays,
       );
+      messaging.onHeld = () {
+        unawaited(ref.read(deliveryProvider)());
+        // Shown at once, with its clock.
+        unawaited(_reload(state.failure));
+      };
+      // A call that came while the application was closed.
+      for (final call in await takeKeptRinging(messaging.store, mls.identity)) {
+        ref.read(incomingCallProvider.notifier).ring(call);
+      }
+      // The job run while closed hands over to the application when it is here.
+      deliverFromApp = () async {
+        if (!ref.mounted) return false;
+        return await refresh() && !await messaging.hasWaiting();
+      };
       state = ChatsState(
         messaging: messaging,
         conversations: await messaging.conversations(),
