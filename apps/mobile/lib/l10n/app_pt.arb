@@ -330,7 +330,6 @@
   "statusAudienceHint": "Um contato recebe seus status assim que você escrever para ele. A escolha vale para os próximos status, neste aparelho.",
   "noContactsYet": "Escreva primeiro para alguém.",
   "noMuted": "Nenhum status silenciado.",
-  "repostedFrom": "Repostado de {name}",
   "seeStatus": "Ver status",
   "statusReplyLabel": "Status",
   "quickStatus": "Status",

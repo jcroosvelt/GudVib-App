@@ -2079,12 +2079,6 @@ abstract class AppLocalizations {
   /// **'Aucun statut masqué.'**
   String get noMuted;
 
-  /// No description provided for @repostedFrom.
-  ///
-  /// In fr, this message translates to:
-  /// **'Repartagé de {name}'**
-  String repostedFrom(String name);
-
   /// No description provided for @seeStatus.
   ///
   /// In fr, this message translates to:

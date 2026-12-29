@@ -1104,11 +1104,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noMuted => 'Aucun statut masqué.';
 
   @override
-  String repostedFrom(String name) {
-    return 'Repartagé de $name';
-  }
-
-  @override
   String get seeStatus => 'Voir le statut';
 
   @override

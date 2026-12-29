@@ -463,14 +463,6 @@
   "statusAudienceHint": "Un contact reçoit vos statuts dès que vous lui avez écrit. Le choix vaut pour les prochains statuts, sur cet appareil.",
   "noContactsYet": "Écrivez d’abord à quelqu’un.",
   "noMuted": "Aucun statut masqué.",
-  "repostedFrom": "Repartagé de {name}",
-  "@repostedFrom": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "seeStatus": "Voir le statut",
   "statusReplyLabel": "Statut",
   "quickStatus": "Statut",

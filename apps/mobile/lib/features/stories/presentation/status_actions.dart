@@ -229,9 +229,7 @@ void viewStories(
       voiceLabel: post.voiceSeconds == null
           ? ''
           : Voice(const [], '', post.voiceSeconds!).label,
-      note: post.repostedFrom == null
-          ? null
-          : l10n.repostedFrom(post.repostedFrom!),
+      sharedFrom: post.repostedFrom,
       liked: post.liked,
       viewers: !post.mine
           ? null

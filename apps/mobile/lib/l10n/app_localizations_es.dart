@@ -1105,11 +1105,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noMuted => 'No hay estados silenciados.';
 
   @override
-  String repostedFrom(String name) {
-    return 'Compartido de $name';
-  }
-
-  @override
   String get seeStatus => 'Ver estado';
 
   @override

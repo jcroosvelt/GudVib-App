@@ -1099,11 +1099,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noMuted => 'Nenhum status silenciado.';
 
   @override
-  String repostedFrom(String name) {
-    return 'Repostado de $name';
-  }
-
-  @override
   String get seeStatus => 'Ver status';
 
   @override

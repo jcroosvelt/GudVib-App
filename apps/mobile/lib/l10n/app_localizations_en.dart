@@ -1091,11 +1091,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMuted => 'No muted statuses.';
 
   @override
-  String repostedFrom(String name) {
-    return 'Shared from $name';
-  }
-
-  @override
   String get seeStatus => 'See status';
 
   @override

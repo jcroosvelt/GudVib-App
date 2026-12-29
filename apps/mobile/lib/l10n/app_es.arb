@@ -330,7 +330,6 @@
   "statusAudienceHint": "Un contacto recibe tus estados en cuanto le hayas escrito. La elección vale para los próximos estados, en este dispositivo.",
   "noContactsYet": "Primero escribe a alguien.",
   "noMuted": "No hay estados silenciados.",
-  "repostedFrom": "Compartido de {name}",
   "seeStatus": "Ver estado",
   "statusReplyLabel": "Estado",
   "quickStatus": "Estado",

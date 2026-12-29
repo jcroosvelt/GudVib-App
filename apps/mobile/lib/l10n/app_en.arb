@@ -414,14 +414,6 @@
   "statusAudienceHint": "A contact gets your statuses once you have written to them. The choice applies to your next statuses, on this device.",
   "noContactsYet": "Write to someone first.",
   "noMuted": "No muted statuses.",
-  "repostedFrom": "Shared from {name}",
-  "@repostedFrom": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "seeStatus": "See status",
   "statusReplyLabel": "Status",
   "quickStatus": "Status",

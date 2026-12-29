@@ -72,6 +72,8 @@ const demoStatuses = [
   ], group: true),
 ];
 
+const _faint = TextStyle(color: Colors.white70, fontSize: 12);
+
 /// One screen of a reel.
 class ReelPart {
   const ReelPart({
@@ -87,7 +89,7 @@ class ReelPart {
     this.loadMedia,
     this.voice,
     this.voiceLabel = '',
-    this.note,
+    this.sharedFrom,
     this.preview,
     this.noCapture = false,
     this.downloadable = false,
@@ -120,8 +122,8 @@ class ReelPart {
   /// What the first link of the text leads to.
   final LinkPreview? preview;
 
-  /// Said under the text, for a status shared again.
-  final String? note;
+  /// Whose status this was, for one shared again. Said beside the time.
+  final String? sharedFrom;
   final bool downloadable;
   final bool liked;
 
@@ -494,15 +496,6 @@ class _StatusViewerState extends State<_StatusViewer>
               padding: const EdgeInsets.only(top: Spacing.m),
               child: LinkCard(part.preview!),
             ),
-          if (part.note != null)
-            Padding(
-              padding: const EdgeInsets.only(top: Spacing.m),
-              child: Text(
-                part.note!,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: ink.withValues(alpha: 0.8)),
-              ),
-            ),
         ],
       ),
     );
@@ -677,12 +670,32 @@ class _StatusViewerState extends State<_StatusViewer>
                                               const OfficialBadge(),
                                           ],
                                         ),
-                                        Text(
-                                          part.ago,
-                                          style: const TextStyle(
-                                            color: Colors.white70,
-                                            fontSize: 12,
-                                          ),
+                                        Row(
+                                          spacing: 4,
+                                          children: [
+                                            Text(part.ago, style: _faint),
+                                            if (part.sharedFrom
+                                                case final from?) ...[
+                                              const Text('·', style: _faint),
+                                              Icon(
+                                                Icons.repeat,
+                                                size: 14,
+                                                color: _faint.color,
+                                                semanticLabel:
+                                                    AppLocalizations.of(context)
+                                                        .repost,
+                                              ),
+                                              Flexible(
+                                                child: Text(
+                                                  from,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: _faint,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
                                         ),
                                       ],
                                     ),
