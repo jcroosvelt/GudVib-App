@@ -164,7 +164,6 @@ class _Actions extends ReelActions {
       effect: post.effect,
       motion: post.motion,
       voice: voice,
-      repostedFrom: post.repostedFrom ?? reel.name,
     );
     // Nothing to announce when there was nobody to send it to.
     return reached == 0 ? null : l10n.statusSent(reached);
@@ -229,7 +228,6 @@ void viewStories(
       voiceLabel: post.voiceSeconds == null
           ? ''
           : Voice(const [], '', post.voiceSeconds!).label,
-      sharedFrom: post.repostedFrom,
       liked: post.liked,
       viewers: !post.mine
           ? null

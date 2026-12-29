@@ -151,4 +151,4 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [ ] Icône de notification : la bulle et la vague du logo, en une seule couleur (dans le prochain APK)
 - [ ] Heure des messages : celle du téléphone (dans le prochain APK)
 - [ ] Émojis récents affichés sur les téléphones plus anciens (dans le prochain APK)
-- [ ] Statut repartagé : la mention quitte le milieu de l'écran pour une petite ligne en haut (dans le prochain APK)
+- [ ] Statut repartagé : plus aucune mention « Repartagé de… » (dans le prochain APK)

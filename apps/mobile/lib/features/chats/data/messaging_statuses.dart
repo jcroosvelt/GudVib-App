@@ -117,7 +117,6 @@ extension MessagingStatuses on Messaging {
     int font = 0,
     String effect = 'none',
     String motion = 'none',
-    String? repostedFrom,
     LinkPreview? preview,
     Voice? voice,
     MediaDraft? media,
@@ -156,7 +155,6 @@ extension MessagingStatuses on Messaging {
       voiceSeconds: voice?.seconds,
       media: file,
       downloadable: file != null && downloadable,
-      repostedFrom: repostedFrom,
       mine: true,
       seen: true,
     );
@@ -345,7 +343,6 @@ extension MessagingStatuses on Messaging {
         }
         final media = MediaRef.fromJson(content['media']);
         if ((media?.seconds ?? 0) > maxStatusVideoSeconds) return;
-        final reposted = content['repostedFrom'];
         final post = StatusPost(
           preview: LinkPreview.fromJson(content['preview']),
           noCapture: content['noCapture'] == true,
@@ -362,9 +359,6 @@ extension MessagingStatuses on Messaging {
           voiceSeconds: seconds,
           media: media,
           downloadable: content['download'] == true,
-          repostedFrom: reposted is String && reposted.length <= 60
-              ? reposted
-              : null,
           mine: sender == _userId,
           seen: sender == _userId,
         );

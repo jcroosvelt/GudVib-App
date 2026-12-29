@@ -20,7 +20,6 @@ class StatusPost {
     this.downloadable = false,
     this.noCapture = false,
     this.days = 1,
-    this.repostedFrom,
     this.mine = false,
     this.seen = false,
     this.liked = false,
@@ -64,9 +63,6 @@ class StatusPost {
   /// How long it stays: one day, up to seven with Premium.
   final int days;
 
-  /// Name of whoever wrote what is shared again.
-  final String? repostedFrom;
-
   final bool mine;
   bool seen;
   bool liked;
@@ -99,7 +95,6 @@ class StatusPost {
     'font': font,
     'effect': effect,
     'motion': motion,
-    'repostedFrom': ?repostedFrom,
     'media': ?media?.toJson(),
     'preview': ?preview?.toJson(),
     if (downloadable) 'download': true,
@@ -130,7 +125,6 @@ class StatusPost {
     effect: json['effect'] as String? ?? 'none',
     motion: json['motion'] as String? ?? 'none',
     voiceSeconds: json['voice'] as int?,
-    repostedFrom: json['repostedFrom'] as String?,
     media: MediaRef.fromJson(json['media']),
     preview: LinkPreview.fromJson(json['preview']),
     downloadable: json['download'] == true,
