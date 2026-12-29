@@ -828,5 +828,7 @@
   "searchGlobalSection": "Busca global",
   "backupNeedsDrive": "O backup é guardado no Google Drive, no aplicativo Android.",
   "peopleChosen": "{count, plural, =0{Ninguém escolhido} =1{1 pessoa escolhida} other{{count} pessoas escolhidas}}",
-  "noContactsToChoose": "Primeiro adicione contatos com a busca."
+  "noContactsToChoose": "Primeiro adicione contatos com a busca.",
+  "crop": "Recortar",
+  "done": "Concluído"
 }

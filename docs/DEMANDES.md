@@ -126,7 +126,7 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Sauvegarde : Google Drive seulement, plus de « Serveur GudVib »
 - [x] Statuts : « Mes contacts sauf… » et « Seulement… » ouvrent la liste des contacts à cocher
 - [x] Menu : « Se déconnecter » devient « Changer de compte » (la déconnexion reste dans « Compte »)
-- [ ] Recadrer l'image (profil, groupe, discussion, canal, statut)
+- [x] Recadrer l'image (profil, groupe, discussion, canal, statut)
 
 ## Hors ligne et doublons (29/12/2026)
 

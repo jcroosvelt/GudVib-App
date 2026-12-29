@@ -2693,4 +2693,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get noContactsToChoose =>
       'Ajoutez d’abord des contacts avec la recherche.';
+
+  @override
+  String get crop => 'Recadrer';
+
+  @override
+  String get done => 'Terminé';
 }

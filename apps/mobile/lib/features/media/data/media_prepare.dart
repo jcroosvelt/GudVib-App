@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
+import 'crop.dart';
 import 'media_models.dart';
 import 'media_platform.dart';
 import 'photo_effects.dart';
@@ -31,6 +32,7 @@ MediaDraft? compressPhoto(
   PhotoEffect effect = PhotoEffect.none,
   int quarterTurns = 0,
   bool hd = false,
+  CropArea crop = CropArea.full,
 }) {
   final img.Image? decoded;
   try {
@@ -40,6 +42,11 @@ MediaDraft? compressPhoto(
   }
   if (decoded == null) return null;
   var photo = img.bakeOrientation(decoded);
+  if (quarterTurns % 4 != 0) {
+    photo = img.copyRotate(photo, angle: 90 * (quarterTurns % 4));
+  }
+  // Framed on the picture as shown, before anything is reduced.
+  photo = crop.apply(photo);
   if (!hd && (photo.width > photoSide || photo.height > photoSide)) {
     photo = photo.width >= photo.height
         ? img.copyResize(
@@ -53,9 +60,6 @@ MediaDraft? compressPhoto(
             interpolation: img.Interpolation.average,
           );
   }
-  if (quarterTurns % 4 != 0) {
-    photo = img.copyRotate(photo, angle: 90 * (quarterTurns % 4));
-  }
   final matrix = effect.matrix;
   if (matrix != null) photo = _colour(photo, matrix);
   photo
@@ -65,7 +69,7 @@ MediaDraft? compressPhoto(
   final thumb = photo.width >= photo.height
       ? img.copyResize(photo, width: _thumbSide)
       : img.copyResize(photo, height: _thumbSide);
-  final untouched = hd && matrix == null && quarterTurns % 4 == 0
+  final untouched = hd && matrix == null && quarterTurns % 4 == 0 && crop.isFull
       // Read from the file: decoding has already turned [decoded].
       ? stripJpeg(bytes, img.decodeJpgExif(bytes)?.imageIfd.orientation)
       : null;
@@ -163,6 +167,7 @@ typedef PhotoChoice = ({
   PhotoEffect effect,
   int quarterTurns,
   bool hd,
+  CropArea crop,
 });
 
 MediaDraft? _finish(PhotoChoice choice) => compressPhoto(
@@ -170,6 +175,7 @@ MediaDraft? _finish(PhotoChoice choice) => compressPhoto(
   effect: choice.effect,
   quarterTurns: choice.quarterTurns,
   hd: choice.hd,
+  crop: choice.crop,
 );
 
 /// The photo as chosen on the preview screen.

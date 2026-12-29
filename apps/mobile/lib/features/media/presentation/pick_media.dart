@@ -7,10 +7,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../data/crop.dart';
 import '../data/gallery.dart';
 import '../data/media_models.dart';
 import '../data/media_prepare.dart';
 import '../data/photo_effects.dart';
+import 'crop_screen.dart';
 import 'gallery_screen.dart';
 import 'media_views.dart';
 
@@ -283,6 +285,7 @@ class _PreviewState extends State<_Preview> {
   var _download = false;
   var _effect = PhotoEffect.none;
   var _turns = 0;
+  var _crop = CropArea.full;
   var _hd = false;
   var _sending = false;
 
@@ -296,7 +299,8 @@ class _PreviewState extends State<_Preview> {
     if (_sending) return;
     var draft = widget.draft;
     final source = draft.source;
-    if (source != null && (_hd || _turns != 0 || _effect != PhotoEffect.none)) {
+    if (source != null &&
+        (_hd || _turns != 0 || !_crop.isFull || _effect != PhotoEffect.none)) {
       setState(() => _sending = true);
       final l10n = AppLocalizations.of(context);
       final messenger = ScaffoldMessenger.of(context);
@@ -306,6 +310,7 @@ class _PreviewState extends State<_Preview> {
           effect: _effect,
           quarterTurns: _turns,
           hd: _hd,
+          crop: _crop,
         ));
       } on MediaError catch (error) {
         messenger.showSnackBar(
@@ -335,6 +340,55 @@ class _PreviewState extends State<_Preview> {
           colorFilter: ColorFilter.matrix(effect.matrix!),
           child: child,
         );
+
+  Future<void> _frame() async {
+    final area = await cropPicture(
+      context,
+      widget.draft.bytes,
+      quarterTurns: _turns,
+      start: _crop,
+    );
+    if (area != null && mounted) setState(() => _crop = area);
+  }
+
+  /// The photo as it will leave: turned, framed, coloured.
+  Widget _photo() {
+    final draft = widget.draft;
+    final image = _coloured(
+      _effect,
+      Image.memory(draft.bytes, fit: _crop.isFull ? null : BoxFit.fill),
+    );
+    final turned = RotatedBox(quarterTurns: _turns, child: image);
+    if (_crop.isFull || draft.width == 0 || draft.height == 0) return turned;
+    final width = _turns.isOdd ? draft.height : draft.width;
+    final height = _turns.isOdd ? draft.width : draft.height;
+    final across = _crop.right - _crop.left;
+    final down = _crop.bottom - _crop.top;
+    return AspectRatio(
+      aspectRatio: across * width / (down * height),
+      child: LayoutBuilder(
+        builder: (context, limits) {
+          final whole = Size(limits.maxWidth / across, limits.maxHeight / down);
+          return ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.topLeft,
+              minWidth: whole.width,
+              maxWidth: whole.width,
+              minHeight: whole.height,
+              maxHeight: whole.height,
+              child: Transform.translate(
+                offset: Offset(
+                  -_crop.left * whole.width,
+                  -_crop.top * whole.height,
+                ),
+                child: turned,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   String _name(AppLocalizations l10n, PhotoEffect effect) => switch (effect) {
     PhotoEffect.none => l10n.effectNone,
@@ -420,7 +474,15 @@ class _PreviewState extends State<_Preview> {
               IconButton(
                 tooltip: l10n.rotate,
                 icon: const Icon(Icons.rotate_90_degrees_cw_outlined),
-                onPressed: () => setState(() => _turns = (_turns + 1) % 4),
+                onPressed: () => setState(() {
+                  _turns = (_turns + 1) % 4;
+                  _crop = _crop.turned();
+                }),
+              ),
+              IconButton(
+                tooltip: l10n.crop,
+                icon: const Icon(Icons.crop),
+                onPressed: _frame,
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -442,12 +504,7 @@ class _PreviewState extends State<_Preview> {
               Expanded(
                 child: draft.video
                     ? VideoView(draft.bytes, draft.mime)
-                    : Center(
-                        child: RotatedBox(
-                          quarterTurns: _turns,
-                          child: _coloured(_effect, Image.memory(draft.bytes)),
-                        ),
-                      ),
+                    : Center(child: _photo()),
               ),
               if (_hd)
                 Padding(

@@ -4904,6 +4904,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajoutez d’abord des contacts avec la recherche.'**
   String get noContactsToChoose;
+
+  /// No description provided for @crop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recadrer'**
+  String get crop;
+
+  /// No description provided for @done.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get done;
 }
 
 class _AppLocalizationsDelegate

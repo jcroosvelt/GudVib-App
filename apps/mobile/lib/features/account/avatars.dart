@@ -12,6 +12,8 @@ import '../auth/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
 import '../auth/data/remote_auth_repository.dart';
 import '../media/data/gallery.dart';
+import '../media/data/crop.dart';
+import '../media/presentation/crop_screen.dart';
 import '../media/presentation/pick_picture.dart';
 import 'account_repository.dart';
 import 'failure_message.dart';
@@ -86,19 +88,25 @@ final pickAvatarProvider =
                 maxSide: 1600,
               );
         if (file == null) return null;
-        final jpeg = await compute(avatarJpeg, await file.readAsBytes());
+        final bytes = await file.readAsBytes();
+        if (!context.mounted) return null;
+        final area = await cropPicture(context, bytes, square: true);
+        if (area == null) return null;
+        final jpeg = await compute(_cutAvatar, (bytes, area));
         if (jpeg == null) throw const FormatException('not a picture');
         return jpeg;
       },
     );
 
+Uint8List? _cutAvatar((Uint8List, CropArea) cut) => avatarJpeg(cut.$1, cut.$2);
+
 /// A 480 pixel square JPEG under the server's limit, without the camera data
 /// (where and when it was taken).
-Uint8List? avatarJpeg(Uint8List bytes) {
+Uint8List? avatarJpeg(Uint8List bytes, [CropArea area = CropArea.full]) {
   final decoded = img.decodeImage(bytes);
   if (decoded == null) return null;
   final square = img.copyResizeCropSquare(
-    img.bakeOrientation(decoded),
+    area.apply(img.bakeOrientation(decoded)),
     size: 480,
   );
   square.exif.clear();

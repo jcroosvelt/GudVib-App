@@ -2685,4 +2685,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noContactsToChoose => 'Primeiro adicione contatos com a busca.';
+
+  @override
+  String get crop => 'Recortar';
+
+  @override
+  String get done => 'Concluído';
 }
