@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -136,9 +135,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final plan =
         premium.plans.where((p) => p.code == _plan).firstOrNull ??
         premium.plans.firstOrNull;
-    String gourdes(int amount) =>
-        NumberFormat.decimalPattern(Localizations.localeOf(context).toString())
-            .format(amount);
+    String price(PremiumPlan plan) =>
+        dollars(plan.usdCents, Localizations.localeOf(context).toString());
 
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(20, Spacing.l, 20, Spacing.s),
@@ -244,7 +242,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                         : l10n.premiumMonths(each.months),
                   ),
                   trailing: Text(
-                    '${gourdes(each.amountHtg)} HTG',
+                    price(each),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -276,14 +274,14 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                           dimension: 22,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text(l10n.payAmount(gourdes(plan.amountHtg))),
+                      : Text(l10n.payAmount(price(plan))),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, Spacing.s, 20, 0),
                 child: Text(
                   [
-                    if (_method == 'carte') l10n.payCardNote,
+                    _method == 'carte' ? l10n.payCardNote : l10n.payGourdesNote,
                     l10n.payNote,
                   ].join(' '),
                   style: TextStyle(

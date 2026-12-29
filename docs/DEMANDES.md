@@ -135,6 +135,9 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Fond blanc par défaut pour les nouvelles discussions
 - [x] Destinataire déconnecté : le message attend et part à son retour
 - [x] Envoi d'une photo prise avec l'appareil photo (à essayer sur le téléphone)
+- [x] Bulle des publications à la taille du texte
+- [x] Aucune réponse ni réaction sur les comptes officiels
+- [x] Prix affichés en dollars, taux en gourdes réglé dans l'administration
 - [ ] Bibliothèque d'émojis complète
 
 ## Hors ligne et doublons (29/12/2026)

@@ -1073,7 +1073,7 @@
       }
     }
   },
-  "payAmount": "Payer {amount} HTG",
+  "payAmount": "Payer {amount}",
   "@payAmount": {
     "placeholders": {
       "amount": {
@@ -1135,5 +1135,6 @@
   "awayGroup": "Aucun autre membre n’est connecté. Vos messages partiront dès que possible.",
   "preparingPhoto": "Préparation de la photo…",
   "cameraDenied": "Autorisez l’appareil photo pour GudVib dans les réglages du téléphone.",
-  "galleryAlbums": "Albums"
+  "galleryAlbums": "Albums",
+  "payGourdesNote": "MonCash, NatCash et Kashpaw débitent en gourdes, au taux du jour."
 }

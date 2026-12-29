@@ -27,14 +27,14 @@ void main() {
     final state = PremiumState.fromJson({
       'available': true,
       'plans': [
-        {'code': 'mois', 'months': 1, 'amountHtg': 500},
+        {'code': 'mois', 'months': 1, 'amountUsdCents': 399},
         {'code': 'bad'},
       ],
       'until': DateTime.now().add(const Duration(days: 1)).toIso8601String(),
       'contacts': ['marie'],
     });
     expect(state.active, isTrue);
-    expect(state.plans.single.amountHtg, 500);
+    expect(state.plans.single.usdCents, 399);
     expect(state.contacts, {'marie'});
     expect(const PremiumState().active, isFalse);
   });
@@ -58,6 +58,6 @@ void main() {
     for (final wallet in ['MonCash', 'NatCash', 'Kashpaw']) {
       expect(tester.getTopLeft(find.text(wallet)).dy, greaterThan(card.dy));
     }
-    expect(find.text('Payer 500 HTG'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Payer 3,99.\$$')), findsOneWidget);
   });
 }

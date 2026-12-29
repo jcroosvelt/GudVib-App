@@ -82,9 +82,22 @@ class DemoAdminRepository implements AdminRepository {
           ],
         },
         'premium' => {
+          'htgPerUsd': 132.5,
           'plans': [
-            {'code': 'm1', 'months': 1, 'amountHtg': 500, 'active': true},
-            {'code': 'm12', 'months': 12, 'amountHtg': 5000, 'active': true},
+            {
+              'code': 'm1',
+              'months': 1,
+              'amountUsdCents': 399,
+              'amountHtg': 529,
+              'active': true,
+            },
+            {
+              'code': 'm12',
+              'months': 12,
+              'amountUsdCents': 3900,
+              'amountHtg': 5168,
+              'active': true,
+            },
           ],
           'gifts': [
             {
@@ -99,7 +112,8 @@ class DemoAdminRepository implements AdminRepository {
           'payments': [
             {
               'username': 'mariederilus',
-              'amountHtg': 500,
+              'amountHtg': 529,
+              'amountUsdCents': 399,
               'months': 1,
               'method': 'moncash',
               'paid': true,
@@ -107,7 +121,8 @@ class DemoAdminRepository implements AdminRepository {
             },
             {
               'username': 'carlinej',
-              'amountHtg': 5000,
+              'amountHtg': 5168,
+              'amountUsdCents': 3900,
               'months': 12,
               'method': 'carte',
               'paid': false,

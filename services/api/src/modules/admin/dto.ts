@@ -4,6 +4,7 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   Length,
@@ -123,7 +124,9 @@ export class ChannelActionBody {
 export class AdminPlan {
   @ApiProperty() code: string;
   @ApiProperty() months: number;
-  @ApiProperty() amountHtg: number;
+  /** Null for a price set before they were in dollars: not offered. */
+  @ApiProperty({ type: Number, nullable: true }) amountUsdCents: number | null;
+  @ApiProperty({ type: Number, nullable: true }) amountHtg: number | null;
   @ApiProperty() active: boolean;
 }
 
@@ -134,21 +137,31 @@ export class PlanBody {
   @Max(24)
   months: number;
 
-  /** In gourdes; the provider takes no less than twenty. */
+  /** In US cents. */
   @ApiProperty()
   @IsInt()
-  @Min(20)
+  @Min(1)
   @Max(1_000_000)
-  amountHtg: number;
+  amountUsdCents: number;
 
   @ApiProperty()
   @IsBoolean()
   active: boolean;
 }
 
+export class RateBody {
+  /** Gourdes for one US dollar. */
+  @ApiProperty()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(1)
+  @Max(100_000)
+  htgPerUsd: number;
+}
+
 export class AdminPayment {
   @ApiProperty() username: string;
   @ApiProperty() amountHtg: number;
+  @ApiProperty({ type: Number, nullable: true }) amountUsdCents: number | null;
   @ApiProperty() months: number;
   @ApiProperty() method: string;
   @ApiProperty() paid: boolean;
@@ -191,6 +204,7 @@ export class GiftCodeParam {
 }
 
 export class AdminPremium {
+  @ApiProperty({ type: Number, nullable: true }) htgPerUsd: number | null;
   @ApiProperty({ type: [AdminPlan] }) plans: AdminPlan[];
   @ApiProperty({ type: [AdminPayment] }) payments: AdminPayment[];
   @ApiProperty({ type: [AdminGift] }) gifts: AdminGift[];

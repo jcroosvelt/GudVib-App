@@ -11,6 +11,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import type { PremiumOrder, PremiumOrderBody, PremiumPlan, PremiumState } from './dto.js';
 import { PAYMENT_GATEWAY, PAYMENT_METHODS, type PaymentGateway } from './payment-gateway.js';
 import { platformSettings } from '../admin/platform.js';
+import { inGourdes, LEAST_GOURDES } from './price.js';
 
 /** A payment not confirmed after this long is no longer asked about on its own. */
 const WAIT = "interval '2 days'";
@@ -37,10 +38,18 @@ export class PremiumService {
 
   async state(userId: string): Promise<PremiumState> {
     await this.settlePending(userId);
-    const { rows: plans } = await this.pool.query<PremiumPlan>(
-      `SELECT code, months, amount_htg AS "amountHtg" FROM premium_plans
-        WHERE active ORDER BY months, amount_htg`,
+    const { paymentsOpen, htgPerUsd } = await platformSettings(this.pool);
+    const { rows: priced } = await this.pool.query<Omit<PremiumPlan, 'amountHtg'>>(
+      `SELECT code, months, amount_usd_cents AS "amountUsdCents" FROM premium_plans
+        WHERE active AND amount_usd_cents IS NOT NULL ORDER BY months, amount_usd_cents`,
     );
+    // The gourdes are for versions of the application that still show them.
+    const plans = htgPerUsd
+      ? priced.map((plan) => ({
+          ...plan,
+          amountHtg: inGourdes(plan.amountUsdCents, htgPerUsd),
+        }))
+      : [];
     const { rows } = await this.pool.query<{ until: Date | null; pending: boolean }>(
       `SELECT CASE WHEN premium_until > now() THEN premium_until END AS until,
               EXISTS (SELECT 1 FROM premium_orders o
@@ -58,7 +67,6 @@ export class PremiumService {
           AND u.premium_until > now()`,
       [userId],
     );
-    const { paymentsOpen } = await platformSettings(this.pool);
     return {
       available: paymentsOpen && Boolean(this.gateway) && plans.length > 0,
       methods: [...PAYMENT_METHODS],
@@ -72,25 +80,32 @@ export class PremiumService {
   /** The price is the server's: the application only names a plan and a means. */
   async order(userId: string, body: PremiumOrderBody): Promise<PremiumOrder> {
     const gateway = this.gateway;
-    if (!gateway || !(await platformSettings(this.pool)).paymentsOpen) {
+    const { paymentsOpen, htgPerUsd } = await platformSettings(this.pool);
+    if (!gateway || !paymentsOpen || !htgPerUsd) {
       throw new ServiceUnavailableException({ reason: 'payments_off' });
     }
-    const { rows: plans } = await this.pool.query<{ months: number; amount: number }>(
-      'SELECT months, amount_htg AS amount FROM premium_plans WHERE code = $1 AND active',
+    const { rows: plans } = await this.pool.query<{ months: number; cents: number }>(
+      `SELECT months, amount_usd_cents AS cents FROM premium_plans
+        WHERE code = $1 AND active AND amount_usd_cents IS NOT NULL`,
       [body.plan],
     );
     const plan = plans[0];
     if (!plan) throw new NotFoundException();
+    const amount = inGourdes(plan.cents, htgPerUsd);
+    if (amount < LEAST_GOURDES) {
+      throw new ServiceUnavailableException({ reason: 'payments_off' });
+    }
     // The merchant account serves other sites too: ours say they are GudVib's.
     const reference = `${REFERENCE_PREFIX}${randomBytes(8).toString('hex')}`;
     const { rows } = await this.pool.query<{ id: string }>(
-      `INSERT INTO premium_orders (user_id, reference, months, amount_htg, method)
-       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [userId, reference, plan.months, plan.amount, body.method],
+      `INSERT INTO premium_orders
+         (user_id, reference, months, amount_htg, method, amount_usd_cents)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [userId, reference, plan.months, amount, body.method, plan.cents],
     );
     const id = rows[0]!.id;
     try {
-      return { id, url: await gateway.create(reference, plan.amount, body.method) };
+      return { id, url: await gateway.create(reference, amount, body.method) };
     } catch (error) {
       await this.pool.query('DELETE FROM premium_orders WHERE id = $1', [id]);
       throw error;

@@ -2,6 +2,7 @@
 // it is paid. The price and the confirmation come from the server alone.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../core/network/api_client.dart';
 import '../../demo/demo_mode.dart';
@@ -14,22 +15,29 @@ import '../media/data/media_models.dart';
 /// The means of payment, the card first.
 const paymentMethods = ['carte', 'moncash', 'natcash', 'kashpaw'];
 
+/// A price in US dollars, written as the reader writes numbers. Everyone sees
+/// prices in dollars; the server turns them into gourdes to be paid.
+String dollars(int cents, String locale) => NumberFormat.currency(
+  locale: locale,
+  symbol: r'$',
+  decimalDigits: cents % 100 == 0 ? 0 : 2,
+).format(cents / 100);
+
 class PremiumPlan {
-  const PremiumPlan(this.code, this.months, this.amountHtg);
+  const PremiumPlan(this.code, this.months, this.usdCents);
 
   final String code;
   final int months;
 
-  /// In gourdes.
-  final int amountHtg;
+  final int usdCents;
 
   static PremiumPlan? fromJson(Object? json) {
     if (json case {
       'code': final String code,
       'months': final int months,
-      'amountHtg': final int amount,
+      'amountUsdCents': final int cents,
     }) {
-      return PremiumPlan(code, months, amount);
+      return PremiumPlan(code, months, cents);
     }
     return null;
   }
@@ -140,7 +148,7 @@ class RemotePremiumRepository implements PremiumRepository {
 class DemoPremiumRepository implements PremiumRepository {
   static const shown = PremiumState(
     available: true,
-    plans: [PremiumPlan('mois', 1, 500), PremiumPlan('an', 12, 5000)],
+    plans: [PremiumPlan('mois', 1, 399), PremiumPlan('an', 12, 3900)],
     contacts: {'mariederilus', 'jeanbaptiste'},
   );
 

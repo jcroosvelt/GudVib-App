@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/data/auth_repository.dart';
+import '../premium/premium.dart' show dollars;
 import 'admin_repository.dart';
 import 'admin_widgets.dart';
 
@@ -33,16 +34,44 @@ List<Widget> _money(BuildContext context, WidgetRef ref, Json data) {
   final plans = itemsOf(data, 'plans');
   final gifts = itemsOf(data, 'gifts');
   final payments = itemsOf(data, 'payments');
+  final rate = data['htgPerUsd'] as num?;
   return [
+    const Heading('Taux de change'),
+    Panel(
+      child: ListTile(
+        leading: const Icon(Icons.currency_exchange),
+        title: Text(
+          rate == null ? 'Taux non réglé' : '1 \$ = ${_rate(rate)} gourdes',
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          rate == null
+              ? 'Le paiement reste fermé tant qu’il manque.'
+              : 'Tout le monde voit les prix en dollars.',
+        ),
+        trailing: const Icon(Icons.edit_outlined, size: 18),
+        onTap: () => _editRate(context, ref, rate),
+      ),
+    ),
     const Heading('Prix des abonnements'),
     if (plans.isEmpty) const Nothing('Aucun prix : le paiement reste fermé.'),
     for (final plan in plans)
       Panel(
         child: ListTile(
           title: Text(_length(plan['months'])),
-          subtitle: Text(plan['active'] == true ? 'Proposé' : 'Retiré'),
+          subtitle: Text(
+            [
+              if (plan['amountUsdCents'] == null)
+                'Ancien prix en gourdes : à fixer en dollars'
+              else ...[
+                plan['active'] == true ? 'Proposé' : 'Retiré',
+                if (plan['amountHtg'] case final num htg)
+                  '${number(htg)} gourdes',
+              ],
+            ].join(' · '),
+          ),
           trailing: Text(
-            '${number(plan['amountHtg'] as num)} HTG',
+            _amount(plan),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           onTap: () => _price(context, ref, plan),
@@ -124,10 +153,53 @@ List<Widget> _money(BuildContext context, WidgetRef ref, Json data) {
             '${_methods[payment['method']] ?? payment['method']} · '
             '${day(context, payment['at'])}',
           ),
-          trailing: Text('${number(payment['amountHtg'] as num)} HTG'),
+          trailing: Text(_amount(payment)),
         ),
       ),
   ];
+}
+
+/// The price in dollars; what predates them stays in gourdes.
+String _amount(Json row) => switch (row['amountUsdCents']) {
+  final int cents => dollars(cents, 'fr'),
+  _ => '${number(row['amountHtg'] as num)} HTG',
+};
+
+String _rate(num rate) => rate == rate.roundToDouble()
+    ? '${rate.round()}'
+    : rate.toStringAsFixed(2).replaceFirst('.', ',');
+
+/// A figure typed with a comma or a point; null if it is not one.
+double? _decimal(String text) =>
+    double.tryParse(text.trim().replaceFirst(',', '.'));
+
+Widget _decimalField(TextEditingController controller, String label) => Padding(
+  padding: const EdgeInsets.only(bottom: 10),
+  child: TextField(
+    controller: controller,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+    decoration: InputDecoration(labelText: label),
+  ),
+);
+
+void _refused(BuildContext context, String why) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(why)));
+
+Future<void> _editRate(BuildContext context, WidgetRef ref, num? rate) async {
+  final value = TextEditingController(text: rate == null ? '' : _rate(rate));
+  final save = await _form(context, 'Taux de change', [
+    _decimalField(value, 'Gourdes pour 1 dollar'),
+  ], 'Enregistrer');
+  if (!save || !context.mounted) return;
+  final typed = _decimal(value.text);
+  if (typed == null || typed < 1 || typed > 100000) {
+    _refused(context, 'Indiquez combien de gourdes vaut 1 dollar.');
+    return;
+  }
+  await adminDo(context, ref, 'PUT', 'rate', {
+    'htgPerUsd': (typed * 100).round() / 100,
+  }, 'Taux enregistré.');
 }
 
 void _copy(BuildContext context, String code) {
@@ -175,11 +247,16 @@ Future<bool> _form(
 
 Future<void> _price(BuildContext context, WidgetRef ref, Json? plan) async {
   final months = TextEditingController(text: '${plan?['months'] ?? 1}');
-  final amount = TextEditingController(text: '${plan?['amountHtg'] ?? ''}');
+  final amount = TextEditingController(
+    text: switch (plan?['amountUsdCents']) {
+      final int cents => _rate(cents / 100),
+      _ => '',
+    },
+  );
   var active = plan?['active'] as bool? ?? true;
   final save = await _form(context, plan == null ? 'Nouveau prix' : 'Prix', [
     if (plan == null) _field(months, 'Durée en mois'),
-    _field(amount, 'Prix en gourdes (20 au moins)'),
+    _decimalField(amount, 'Prix en dollars'),
     StatefulBuilder(
       builder: (context, update) => SwitchListTile(
         contentPadding: EdgeInsets.zero,
@@ -191,17 +268,13 @@ Future<void> _price(BuildContext context, WidgetRef ref, Json? plan) async {
   ], 'Enregistrer');
   if (save && context.mounted) {
     final length = int.tryParse(months.text) ?? 0;
-    final price = int.tryParse(amount.text) ?? 0;
-    if (length < 1 || length > 24 || price < 20) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('De 1 à 24 mois, et au moins 20 gourdes.'),
-        ),
-      );
+    final cents = ((_decimal(amount.text) ?? 0) * 100).round();
+    if (length < 1 || length > 24 || cents < 1) {
+      _refused(context, 'De 1 à 24 mois, avec un prix en dollars.');
     } else {
       await adminDo(context, ref, 'PUT', 'plans', {
         'months': length,
-        'amountHtg': price,
+        'amountUsdCents': cents,
         'active': active,
       }, 'Prix enregistré.');
     }

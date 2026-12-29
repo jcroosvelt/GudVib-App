@@ -34,6 +34,7 @@ import {
   GiftBody,
   GiftCodeParam,
   PlanBody,
+  RateBody,
   ReportDecisionBody,
   SearchQuery,
   UserActionBody,
@@ -127,6 +128,12 @@ export class AdminController {
   @ApiOkResponse({ type: AdminPremium })
   premium(): Promise<AdminPremium> {
     return this.tools.premium();
+  }
+
+  @Put('rate')
+  @HttpCode(204)
+  setRate(@Auth() auth: AccessClaims, @Body() body: RateBody): Promise<void> {
+    return this.tools.setRate(auth.userId, body);
   }
 
   @Put('plans')

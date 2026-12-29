@@ -222,24 +222,28 @@ describe('Administration (real PostgreSQL)', () => {
       .expect(204);
     await call(boss.token).get(`/v1/channels/${channel.id}`).expect(404);
 
-    // A price, set from the application.
+    // The rate, then a price in dollars, both set from the application.
+    await call(boss.token).put('/v1/admin/rate').send({ htgPerUsd: 0 }).expect(400);
+    await call(boss.token).put('/v1/admin/rate').send({ htgPerUsd: 125 }).expect(204);
     await call(boss.token)
       .put('/v1/admin/plans')
-      .send({ months: 24, amountHtg: 10, active: true })
+      .send({ months: 24, amountUsdCents: 10, active: true })
       .expect(400);
     await call(boss.token)
       .put('/v1/admin/plans')
-      .send({ months: 24, amountHtg: 9000, active: true })
+      .send({ months: 24, amountUsdCents: 7200, active: true })
       .expect(204);
     await call(boss.token)
       .put('/v1/admin/plans')
-      .send({ months: 24, amountHtg: 9500, active: false })
+      .send({ months: 24, amountUsdCents: 7600, active: false })
       .expect(204);
     const money = (await call(boss.token).get('/v1/admin/premium').expect(200)).body as {
-      plans: { code: string; amountHtg: number; active: boolean }[];
+      htgPerUsd: number;
+      plans: { code: string; amountUsdCents: number; amountHtg: number; active: boolean }[];
     };
+    expect(money.htgPerUsd).toBe(125);
     expect(money.plans.filter((p) => p.code === 'm24')).toEqual([
-      { code: 'm24', months: 24, amountHtg: 9500, active: false },
+      { code: 'm24', months: 24, amountUsdCents: 7600, amountHtg: 9500, active: false },
     ]);
 
     // A gift code: once per account, and no more than its uses.
@@ -323,6 +327,7 @@ describe('Administration (real PostgreSQL)', () => {
     );
     await call(boss.token).get('/v1/admin/me').expect(404);
     await db.query("DELETE FROM premium_plans WHERE code = 'm24'");
+    await db.query('UPDATE platform_settings SET htg_per_usd = NULL');
     await db.query('DELETE FROM gift_codes WHERE code = $1', [gift.code]);
     await db.query('DELETE FROM platform_admins WHERE digest = $1', [
       adminDigest(`${run}-boss@example.test`),

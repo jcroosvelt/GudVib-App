@@ -105,6 +105,7 @@ describe('Premium and its payment (real PostgreSQL)', () => {
 
   afterAll(async () => {
     await db.query('DELETE FROM premium_plans WHERE code = $1', [plan]);
+    await db.query('UPDATE platform_settings SET htg_per_usd = NULL');
     await db.query(
       `DELETE FROM users WHERE id IN
          (SELECT user_id FROM auth_identities WHERE provider_subject = ANY($1))`,
@@ -119,7 +120,7 @@ describe('Premium and its payment (real PostgreSQL)', () => {
   interface State {
     available: boolean;
     methods: string[];
-    plans: { code: string; amountHtg: number }[];
+    plans: { code: string; amountUsdCents: number; amountHtg: number }[];
     until: string | null;
     pending: boolean;
     contacts: string[];
@@ -139,13 +140,24 @@ describe('Premium and its payment (real PostgreSQL)', () => {
     await http().get('/v1/premium').expect(401);
     const marie = await account('marie');
     const jean = await account('jean');
-    await db.query('INSERT INTO premium_plans (code, months, amount_htg) VALUES ($1, 1, 500)', [
-      plan,
-    ]);
+    // Four dollars.
+    await db.query(
+      'INSERT INTO premium_plans (code, months, amount_usd_cents) VALUES ($1, 1, 400)',
+      [plan],
+    );
+    // Without a rate, nothing can be bought.
+    await db.query('UPDATE platform_settings SET htg_per_usd = NULL');
+    expect(await state(marie.token)).toMatchObject({ available: false, plans: [] });
+    await db.query('UPDATE platform_settings SET htg_per_usd = 125');
     const offer = await state(marie.token);
     expect(offer.available).toBe(true);
     expect(offer.methods).toEqual(['carte', 'moncash', 'natcash', 'kashpaw']);
-    expect(offer.plans).toContainEqual({ code: plan, months: 1, amountHtg: 500 });
+    expect(offer.plans).toContainEqual({
+      code: plan,
+      months: 1,
+      amountUsdCents: 400,
+      amountHtg: 500,
+    });
     expect(offer).toMatchObject({ until: null, pending: false, contacts: [] });
 
     await order(marie.token, 'virement').expect(400);

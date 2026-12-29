@@ -2561,7 +2561,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String payAmount(String amount) {
-    return 'Pagar $amount HTG';
+    return 'Pagar $amount';
   }
 
   @override
@@ -2724,4 +2724,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get galleryAlbums => 'Álbuns';
+
+  @override
+  String get payGourdesNote =>
+      'MonCash, NatCash e Kashpaw cobram em gourdes, à taxa do dia.';
 }

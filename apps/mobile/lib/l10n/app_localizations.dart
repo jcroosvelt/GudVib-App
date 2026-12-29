@@ -4716,7 +4716,7 @@ abstract class AppLocalizations {
   /// No description provided for @payAmount.
   ///
   /// In fr, this message translates to:
-  /// **'Payer {amount} HTG'**
+  /// **'Payer {amount}'**
   String payAmount(String amount);
 
   /// No description provided for @payMethod.
@@ -4970,6 +4970,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Albums'**
   String get galleryAlbums;
+
+  /// No description provided for @payGourdesNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'MonCash, NatCash et Kashpaw débitent en gourdes, au taux du jour.'**
+  String get payGourdesNote;
 }
 
 class _AppLocalizationsDelegate

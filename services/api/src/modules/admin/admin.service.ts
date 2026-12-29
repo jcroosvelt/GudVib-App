@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type pg from 'pg';
 import { ENV, type Env } from '../../config/env.js';
+import { inGourdes, LEAST_GOURDES } from '../premium/price.js';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { MEDIA_STORE, R2Store, type MediaStore } from '../media/media-store.js';
 import { checkLiveKit } from '../meetings/media-rooms.js';
@@ -23,6 +24,7 @@ import type {
   ChannelActionBody,
   GiftBody,
   PlanBody,
+  RateBody,
   ReportDecisionBody,
   UserActionBody,
 } from './dto.js';
@@ -254,13 +256,21 @@ export class AdminToolsService {
 
   async premium(): Promise<AdminPremium> {
     const { rows: plans } = await this.pool.query<AdminPremium['plans'][number]>(
-      `SELECT code, months, amount_htg AS "amountHtg", active FROM premium_plans
-        ORDER BY months, amount_htg`,
+      `SELECT code, months, amount_usd_cents AS "amountUsdCents", amount_htg AS "amountHtg",
+              active
+         FROM premium_plans ORDER BY months, amount_usd_cents`,
     );
+    const { htgPerUsd } = await platformSettings(this.pool);
+    for (const plan of plans) {
+      if (plan.amountUsdCents !== null) {
+        plan.amountHtg = htgPerUsd ? inGourdes(plan.amountUsdCents, htgPerUsd) : null;
+      }
+    }
     const { rows: payments } = await this.pool.query<
       Omit<AdminPremium['payments'][number], 'at'> & { at: Date }
     >(
       `SELECT coalesce(p.username_normalized, '') AS username, o.amount_htg AS "amountHtg",
+              o.amount_usd_cents AS "amountUsdCents",
               o.months, o.method, o.status = 'paid' AS paid, coalesce(o.paid_at, o.created_at) AS at
          FROM premium_orders o LEFT JOIN user_profiles p ON p.user_id = o.user_id
         ORDER BY at DESC LIMIT 50`,
@@ -269,6 +279,7 @@ export class AdminToolsService {
       'SELECT code, months, uses, used, note, active FROM gift_codes ORDER BY created_at DESC LIMIT 50',
     );
     return {
+      htgPerUsd,
       plans,
       payments: payments.map((row) => ({ ...row, at: row.at.toISOString() })),
       gifts,
@@ -277,13 +288,23 @@ export class AdminToolsService {
 
   /** One plan per length: the price of "3 months" is changed by naming it again. */
   async setPlan(adminId: string, body: PlanBody): Promise<void> {
+    const { htgPerUsd } = await platformSettings(this.pool);
+    if (htgPerUsd && inGourdes(body.amountUsdCents, htgPerUsd) < LEAST_GOURDES) {
+      throw new BadRequestException({ reason: 'price_too_low' });
+    }
     await this.pool.query(
-      `INSERT INTO premium_plans (code, months, amount_htg, active)
+      `INSERT INTO premium_plans (code, months, amount_usd_cents, active)
        VALUES ('m' || $1::int, $1, $2, $3)
-       ON CONFLICT (code) DO UPDATE SET amount_htg = $2, active = $3`,
-      [body.months, body.amountHtg, body.active],
+       ON CONFLICT (code) DO UPDATE SET amount_usd_cents = $2, amount_htg = NULL, active = $3`,
+      [body.months, body.amountUsdCents, body.active],
     );
     await this.log(adminId, 'premium.plan', null);
+  }
+
+  /** Changes what every price comes to in gourdes, at once. */
+  async setRate(adminId: string, body: RateBody): Promise<void> {
+    await this.pool.query('UPDATE platform_settings SET htg_per_usd = $1', [body.htgPerUsd]);
+    await this.log(adminId, 'premium.rate', null);
   }
 
   async createGift(adminId: string, body: GiftBody): Promise<{ code: string }> {

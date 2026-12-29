@@ -5,6 +5,9 @@ import { PAYMENT_METHODS, type PaymentMethod } from './payment-gateway.js';
 export class PremiumPlan {
   @ApiProperty() code: string;
   @ApiProperty() months: number;
+  /** The price shown, in US cents. */
+  @ApiProperty() amountUsdCents: number;
+  /** What it comes to in gourdes today. */
   @ApiProperty() amountHtg: number;
 }
 

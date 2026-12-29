@@ -8,12 +8,15 @@ export interface PlatformSettings {
   livesEnabled: boolean;
   meetingsEnabled: boolean;
   paymentsOpen: boolean;
+  /** Gourdes for one US dollar; without it nothing can be bought. */
+  htgPerUsd: number | null;
 }
 
 export async function platformSettings(db: pg.Pool | pg.PoolClient): Promise<PlatformSettings> {
   const { rows } = await db.query<PlatformSettings>(
     `SELECT registrations_open AS "registrationsOpen", lives_enabled AS "livesEnabled",
-            meetings_enabled AS "meetingsEnabled", payments_open AS "paymentsOpen"
+            meetings_enabled AS "meetingsEnabled", payments_open AS "paymentsOpen",
+            htg_per_usd::float8 AS "htgPerUsd"
        FROM platform_settings`,
   );
   // Without its row, nothing is closed.
@@ -23,6 +26,7 @@ export async function platformSettings(db: pg.Pool | pg.PoolClient): Promise<Pla
       livesEnabled: true,
       meetingsEnabled: true,
       paymentsOpen: true,
+      htgPerUsd: null,
     }
   );
 }

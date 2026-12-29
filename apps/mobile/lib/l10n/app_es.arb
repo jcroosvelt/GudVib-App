@@ -797,7 +797,7 @@
   "liveStepDown": "Salir del escenario",
   "premiumActiveUntil": "Premium activo hasta el {date}",
   "premiumMonths": "{count, plural, =1{1 mes} other{{count} meses}}",
-  "payAmount": "Pagar {amount} HTG",
+  "payAmount": "Pagar {amount}",
   "payMethod": "Medio de pago",
   "payCard": "Tarjeta bancaria",
   "payNote": "El pago se hace en la página de Plop Plop: GudVib nunca ve su número de tarjeta o de cuenta.",
@@ -839,5 +839,6 @@
   "awayGroup": "Ningún otro miembro está conectado. Tus mensajes saldrán en cuanto sea posible.",
   "preparingPhoto": "Preparando la foto…",
   "cameraDenied": "Permite la cámara a GudVib en los ajustes del teléfono.",
-  "galleryAlbums": "Álbumes"
+  "galleryAlbums": "Álbumes",
+  "payGourdesNote": "MonCash, NatCash y Kashpaw cobran en gourdes, a la tasa del día."
 }
