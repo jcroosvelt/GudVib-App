@@ -328,7 +328,7 @@ class _MethodLogo extends StatelessWidget {
   final String method;
 
   /// Those whose picture ships with the application.
-  static const _pictures = {'carte', 'moncash', 'natcash'};
+  static const _pictures = {'carte', 'moncash', 'natcash', 'kashpaw'};
 
   @override
   Widget build(BuildContext context) => Container(
