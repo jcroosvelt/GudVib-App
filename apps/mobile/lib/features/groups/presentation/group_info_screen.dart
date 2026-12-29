@@ -123,10 +123,11 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
       if (action == null) return;
       choose = action;
     }
+    if (!mounted) return;
     var photo = '';
     if (choose) {
       try {
-        final picked = await ref.read(pickGroupPhotoProvider)();
+        final picked = await ref.read(pickGroupPhotoProvider)(context);
         if (picked == null) return;
         photo = picked;
       } on Exception {

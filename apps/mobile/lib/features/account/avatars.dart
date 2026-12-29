@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/avatar.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/data/auth_repository.dart';
+import '../media/data/gallery.dart';
+import '../media/presentation/pick_picture.dart';
 import 'account_repository.dart';
 import 'failure_message.dart';
 
@@ -51,19 +53,26 @@ class PersonAvatar extends ConsumerWidget {
 }
 
 /// Takes or picks a picture. Null when nothing was chosen.
-final pickAvatarProvider = Provider<Future<Uint8List?> Function(ImageSource)>(
-  (ref) => (source) async {
-    final file = await ImagePicker().pickImage(
-      source: source,
-      maxWidth: 1600,
-      maxHeight: 1600,
+final pickAvatarProvider =
+    Provider<Future<Uint8List?> Function(BuildContext, ImageSource)>(
+      (ref) => (context, source) async {
+        final file = source == ImageSource.camera
+            ? await ImagePicker().pickImage(
+                source: source,
+                maxWidth: 1600,
+                maxHeight: 1600,
+              )
+            : await pickPicture(
+                context,
+                ref.read(galleryProvider),
+                maxSide: 1600,
+              );
+        if (file == null) return null;
+        final jpeg = await compute(avatarJpeg, await file.readAsBytes());
+        if (jpeg == null) throw const FormatException('not a picture');
+        return jpeg;
+      },
     );
-    if (file == null) return null;
-    final jpeg = await compute(avatarJpeg, await file.readAsBytes());
-    if (jpeg == null) throw const FormatException('not a picture');
-    return jpeg;
-  },
-);
 
 /// A 480 pixel square JPEG under the server's limit, without the camera data
 /// (where and when it was taken).
@@ -170,6 +179,7 @@ Future<void> changeAvatar(
       await repository.removeAvatar();
     } else {
       final jpeg = await ref.read(pickAvatarProvider)(
+        context,
         choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
       );
       if (jpeg == null || !context.mounted) return;

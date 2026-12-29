@@ -1,4 +1,6 @@
 // The photos and videos of the phone, shown inside the application.
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,6 +15,9 @@ abstract class GalleryItem {
 
   /// The file itself, or a JPEG copy of a photo in a format not read here.
   Future<XFile?> file();
+
+  /// A JPEG copy of a photo, no side longer than [maxSide].
+  Future<XFile?> picture(int maxSide, {int quality = 90});
 }
 
 abstract class GallerySource {
@@ -20,7 +25,7 @@ abstract class GallerySource {
   Future<bool> allow();
 
   /// The newest first; an empty page ends the list.
-  Future<List<GalleryItem>> page(int page);
+  Future<List<GalleryItem>> page(int page, {bool photosOnly = false});
 
   /// To change a refusal, or which photos were shared.
   Future<void> openSettings();
@@ -37,6 +42,23 @@ class _Asset implements GalleryItem {
   @override
   Future<Uint8List?> thumbnail() =>
       _asset.thumbnailDataWithSize(const ThumbnailSize.square(300));
+
+  @override
+  Future<XFile?> picture(int maxSide, {int quality = 90}) async {
+    final size = _asset.orientatedSize;
+    final longest = max(size.width, size.height);
+    final scale = longest > maxSide ? maxSide / longest : 1.0;
+    final bytes = await _asset.thumbnailDataWithSize(
+      longest > 0
+          ? ThumbnailSize(
+              (size.width * scale).round(),
+              (size.height * scale).round(),
+            )
+          : ThumbnailSize.square(maxSide),
+      quality: quality,
+    );
+    return bytes == null ? null : XFile.fromData(bytes, mimeType: 'image/jpeg');
+  }
 
   @override
   Future<XFile?> file() async {
@@ -66,9 +88,10 @@ class _PhoneGallery implements GallerySource {
       (await PhotoManager.requestPermissionExtend()).hasAccess;
 
   @override
-  Future<List<GalleryItem>> page(int page) async {
+  Future<List<GalleryItem>> page(int page, {bool photosOnly = false}) async {
     if (page == 0 || _all == null) {
       final albums = await PhotoManager.getAssetPathList(
+        type: photosOnly ? RequestType.image : RequestType.common,
         onlyAll: true,
         filterOption: FilterOptionGroup(orders: [const OrderOption()]),
       );

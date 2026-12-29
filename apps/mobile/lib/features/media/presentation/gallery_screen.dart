@@ -7,9 +7,12 @@ import '../data/gallery.dart';
 
 /// Pops the chosen [GalleryItem].
 class GalleryScreen extends StatefulWidget {
-  const GalleryScreen(this.source, {super.key});
+  const GalleryScreen(this.source, {super.key, this.photosOnly = false});
 
   final GallerySource source;
+
+  /// For a profile photo or a wallpaper, where a video cannot go.
+  final bool photosOnly;
 
   @override
   State<GalleryScreen> createState() => _GalleryScreenState();
@@ -48,7 +51,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     if (_loading || _ended || _allowed != true) return;
     _loading = true;
     try {
-      final next = await widget.source.page(_page++);
+      final next = await widget.source.page(
+        _page++,
+        photosOnly: widget.photosOnly,
+      );
       if (!mounted) return;
       setState(() {
         _items.addAll(next);

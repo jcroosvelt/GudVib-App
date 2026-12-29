@@ -20,7 +20,7 @@ class WallpaperPicker extends ConsumerWidget {
     if (next == 'photo') {
       final blobs = ref.read(wallpaperBlobsProvider);
       try {
-        final bytes = await ref.read(pickWallpaperProvider)();
+        final bytes = await ref.read(pickWallpaperProvider)(context);
         if (bytes == null) return;
         await blobs.put(wallpaperBlob(chat), bytes);
       } on Exception {

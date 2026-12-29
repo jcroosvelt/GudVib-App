@@ -3,16 +3,19 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
-import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../media/data/gallery.dart';
+import '../../media/presentation/pick_picture.dart';
 
 /// Picks a picture in the gallery and makes it small enough to travel inside an
 /// encrypted message. Null when nothing was chosen.
-final pickGroupPhotoProvider = Provider<Future<String?> Function()>(
-  (ref) => () async {
-    final file = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1024,
-      maxHeight: 1024,
+final pickGroupPhotoProvider = Provider<Future<String?> Function(BuildContext)>(
+  (ref) => (context) async {
+    final file = await pickPicture(
+      context,
+      ref.read(galleryProvider),
+      maxSide: 1024,
     );
     if (file == null) return null;
     final photo = await compute(squarePhoto, await file.readAsBytes());

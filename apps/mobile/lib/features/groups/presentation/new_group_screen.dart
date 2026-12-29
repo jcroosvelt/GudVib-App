@@ -88,7 +88,7 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final photo = await ref.read(pickGroupPhotoProvider)();
+      final photo = await ref.read(pickGroupPhotoProvider)(context);
       if (photo != null && mounted) setState(() => _photo = photo);
     } on Exception {
       messenger.showSnackBar(SnackBar(content: Text(l10n.photoUnreadable)));
