@@ -11,7 +11,9 @@ cd "$root/apps/mobile"
 
 "$root/infra/build-env/build-crypto.sh" android
 flutter pub get --enforce-lockfile
+# Debug symbols are kept out of the APK to make it lighter.
 flutter build apk --release \
+  --split-debug-info=build/symbols \
   --dart-define=API_BASE_URL="$API_BASE_URL" \
   --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 

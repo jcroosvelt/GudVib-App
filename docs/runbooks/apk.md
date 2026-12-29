@@ -33,5 +33,12 @@ Avant de compiler, augmenter le numéro après `+` dans `apps/mobile/pubspec.yam
 signer avec la même clé : le téléphone met alors l'application à jour sans la désinstaller.
 Les anciennes versions restent dans l'historique Git.
 
+## Universel : téléphones et Chromebook
+
+Un seul APK pour les processeurs `arm64-v8a`, `armeabi-v7a` et `x86_64` (Chromebook et
+PC Intel) : ne pas retirer `x86_64`. Avant de signer, `zipalign -z -P 16 4` recompresse
+et aligne le fichier. Sur ChromeOS, la fenêtre s'ouvre agrandie (manifeste). Un APK ne
+s'installe pas directement sous Windows ou macOS.
+
 ## Si Maven Central répond 429
 Copier `infra/build-env/maven-mirror.init.gradle` dans `~/.gradle/init.d/`.
