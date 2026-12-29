@@ -458,6 +458,42 @@
         ]
       }
     },
+    "/v1/users/lookup": {
+      "post": {
+        "operationId": "ProfileController_lookup_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProfileList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
     "/v1/users/{username}": {
       "get": {
         "operationId": "ProfileController_find_v1",
@@ -3512,6 +3548,17 @@
           "items"
         ]
       },
+      "LookupBody": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
       "Details": {
         "type": "object",
         "properties": {
@@ -3535,6 +3582,10 @@
             "type": "string",
             "nullable": true
           },
+          "phoneEnd": {
+            "type": "string",
+            "nullable": true
+          },
           "situation": {
             "type": "string",
             "nullable": true,
@@ -3552,6 +3603,7 @@
           "birthDate",
           "contactEmail",
           "city",
+          "phoneEnd",
           "situation"
         ]
       },
@@ -3571,6 +3623,9 @@
             "type": "string"
           },
           "city": {
+            "type": "string"
+          },
+          "phone": {
             "type": "string"
           },
           "situation": {

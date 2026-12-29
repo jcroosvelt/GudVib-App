@@ -54,9 +54,9 @@ describe('Sign-in and username (real PostgreSQL, locally signed Google tokens)',
   });
 
   const http = () => request(app.getHttpServer());
-  const idToken = (subject: string, audience = CLIENT_ID, expires = '5m') => {
+  const idToken = (subject: string, audience = CLIENT_ID, expires = '5m', email?: string) => {
     subjects.push(subject);
-    return new SignJWT({ name: 'Marie Test' })
+    return new SignJWT({ name: 'Marie Test', ...(email && { email, email_verified: true }) })
       .setProtectedHeader({ alg: 'RS256' })
       .setSubject(subject)
       .setIssuer('https://accounts.google.com')
@@ -286,5 +286,66 @@ describe('Sign-in and username (real PostgreSQL, locally signed Google tokens)',
       expect(response.status).toBe(200);
       expect((response.body as { hasPin: boolean }).hasPin).toBe(false);
     });
+  });
+
+  it('finds someone by email or phone, without ever sending them back', async () => {
+    const person = async (email: string) => {
+      const response = await http()
+        .post('/v1/auth/google')
+        .send({
+          idToken: await idToken(randomUUID(), CLIENT_ID, '5m', email),
+          platform: 'android',
+        })
+        .expect(200);
+      const bearer = `Bearer ${(response.body as { accessToken: string }).accessToken}`;
+      const username = `u${randomUUID().replace(/-/g, '').slice(0, 20)}`;
+      await http()
+        .post('/v1/me/profile')
+        .set('authorization', bearer)
+        .send({ username, displayName: 'Nadia' })
+        .expect(201);
+      return { bearer, username };
+    };
+    const address = `${randomUUID()}@example.org`;
+    const tag = randomUUID().replace(/-/g, '').slice(0, 10);
+    const found = await person(address);
+    const seeker = await person(`${randomUUID()}@example.org`);
+    const phone = `+509${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
+    await http()
+      .put('/v1/me/details')
+      .set('authorization', found.bearer)
+      .send({ phone: `${phone.slice(0, 4)} ${phone.slice(4, 8)}-${phone.slice(8)}` })
+      .expect(200);
+    // Saving the rest of the details keeps the number, which is never sent back.
+    const saved = await http()
+      .put('/v1/me/details')
+      .set('authorization', found.bearer)
+      .send({ city: 'Jacmel', firstName: 'Zoé', lastName: `Dorvil${tag}` })
+      .expect(200);
+    expect(saved.body).toMatchObject({ phoneEnd: phone.slice(-2) });
+    expect(JSON.stringify(saved.body)).not.toContain(phone);
+    const lookup = (query: string) =>
+      http().post('/v1/users/lookup').set('authorization', seeker.bearer).send({ query });
+    for (const query of [address.toUpperCase(), phone, found.username]) {
+      const answer = await lookup(query).expect(200);
+      expect(answer.body).toMatchObject({ items: [{ username: found.username }] });
+      expect(JSON.stringify(answer.body)).not.toContain('@example');
+    }
+    // By full name, in either order, without accents; private names stay private.
+    for (const query of [`zoe dorvil${tag}`, `Dorvil${tag} Zo`]) {
+      const answer = await lookup(query).expect(200);
+      expect(answer.body).toMatchObject({ items: [{ username: found.username }] });
+      expect(JSON.stringify(answer.body)).not.toContain('Dorvil');
+    }
+    for (const query of [`x${address}`, '+509 12', 'nadia@exam', '37123456', 'zz', '%%%']) {
+      expect((await lookup(query).expect(200)).body).toEqual({ items: [] });
+    }
+    // Whoever does not want to be found is not.
+    await http()
+      .patch('/v1/me/privacy')
+      .set('authorization', found.bearer)
+      .send({ discoverableBy: 'nobody' })
+      .expect(200);
+    expect((await lookup(address).expect(200)).body).toEqual({ items: [] });
   });
 });

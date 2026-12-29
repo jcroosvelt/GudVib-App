@@ -54,7 +54,7 @@ export class PeopleController {
   @Throttle(CHANGES)
   @ApiOkResponse({ type: Details })
   saveDetails(@Auth() auth: AccessClaims, @Body() body: UpdateDetailsBody): Promise<Details> {
-    return this.people.saveDetails(auth.userId, body as Partial<Details>);
+    return this.people.saveDetails(auth.userId, body);
   }
 
   @Put('me/avatar')

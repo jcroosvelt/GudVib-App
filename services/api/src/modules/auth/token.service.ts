@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { jwtVerify, SignJWT } from 'jose';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { ENV, type Env } from '../../config/env.js';
 
 export const ACCESS_TOKEN_SECONDS = 15 * 60;
@@ -24,6 +24,17 @@ const AUDIENCE = 'gudvib-app';
 @Injectable()
 export class TokenService {
   constructor(@Inject(ENV) private readonly env: Env) {}
+
+  /**
+   * How an address or a number is kept: recognisable when asked for, unreadable
+   * otherwise.
+   */
+  fingerprint(kind: 'email' | 'phone', value: string): string {
+    this.assertConfigured();
+    return createHmac('sha256', this.env.AUTH_TOKEN_SECRET!)
+      .update(`${kind}:${value.trim().toLowerCase()}`)
+      .digest('hex');
+  }
 
   private key(): Uint8Array {
     if (!this.env.AUTH_TOKEN_SECRET) throw new ServiceUnavailableException();

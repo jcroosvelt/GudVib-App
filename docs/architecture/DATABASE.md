@@ -120,6 +120,7 @@ erDiagram
 | provider | text | non |  |  |
 | provider_subject | text | non |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| email_hash | text | oui |  |  |
 
 ### user_profiles
 
@@ -710,6 +711,8 @@ erDiagram
 | city | text | oui |  |  |
 | situation | text | oui |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| phone_hash | text | oui |  |  |
+| phone_end | text | oui |  |  |
 
 ### user_contacts
 

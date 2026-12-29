@@ -2,9 +2,16 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { normalizeUsername } from '../auth/username.js';
+import { TokenService } from '../auth/token.service.js';
 import type { PublicProfile } from './dto.js';
+import { normalizePhone } from './phone.js';
 
 const MAX_RESULTS = 20;
+const USERNAME_START = /^[a-z][a-z0-9_.]{2,29}$/;
+
+/** Lower case without accents, so that « noel » finds « Noël ». */
+const plain = (sql: string): string =>
+  `translate(lower(${sql}), 'àâäáãåçéèêëíìîïñóòôöõúùûüýÿ', 'aaaaaaceeeeiiiinooooouuuuyy')`;
 
 /**
  * Accounts that `$1` may find. There are no contacts yet, so "contacts only"
@@ -28,16 +35,72 @@ const VISIBLE = `
 /** Finding other people by username, and blocking them. */
 @Injectable()
 export class DirectoryService {
-  constructor(@Inject(PG_POOL) private readonly pool: pg.Pool) {}
+  constructor(
+    @Inject(PG_POOL) private readonly pool: pg.Pool,
+    @Inject(TokenService) private readonly tokens: TokenService,
+  ) {}
 
   async search(userId: string, query: string): Promise<PublicProfile[]> {
     const prefix = normalizeUsername(query);
     // Short prefixes would make listing every account cheap.
-    if (!/^[a-z][a-z0-9_.]{2,29}$/.test(prefix)) throw new BadRequestException();
+    if (!USERNAME_START.test(prefix)) throw new BadRequestException();
     const { rows } = await this.pool.query<PublicProfile>(
       `${VISIBLE} AND p.username_normalized LIKE $2
         ORDER BY p.username_normalized LIMIT ${MAX_RESULTS}`,
       [userId, `${prefix.replace(/[_\\]/g, '\\$&')}%`],
+    );
+    return rows;
+  }
+
+  /**
+   * By username, or exactly by email address or phone number. Neither is ever
+   * sent back: the answer only says who.
+   */
+  async lookup(userId: string, query: string): Promise<PublicProfile[]> {
+    const text = query.trim();
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text)) {
+      const { rows } = await this.pool.query<PublicProfile>(
+        `${VISIBLE} AND p.user_id IN (SELECT user_id FROM auth_identities WHERE email_hash = $2)`,
+        [userId, this.tokens.fingerprint('email', text)],
+      );
+      return rows;
+    }
+    if (/^(\+|00)[0-9\s().-]+$/.test(text)) {
+      const phone = normalizePhone(text);
+      // Still being typed.
+      if (!phone) return [];
+      const { rows } = await this.pool.query<PublicProfile>(
+        `${VISIBLE} AND p.user_id IN (SELECT user_id FROM user_details WHERE phone_hash = $2)
+          ORDER BY p.username_normalized LIMIT ${MAX_RESULTS}`,
+        [userId, this.tokens.fingerprint('phone', phone)],
+      );
+      return rows;
+    }
+    // An address half typed finds nobody.
+    if (/^[^@]+@/.test(text)) return [];
+    return this.byName(userId, text);
+  }
+
+  /**
+   * By the start of the username, or of a word of the displayed or full name,
+   * accents and case aside. The private names are matched, never returned.
+   */
+  private async byName(userId: string, query: string): Promise<PublicProfile[]> {
+    const words = query.replace(/^@/, '').trim().replace(/\s+/g, ' ');
+    // Short queries would make listing every account cheap.
+    if (words.length < 3) return [];
+    const typed = words.replace(/[%_\\]/g, '\\$&');
+    const { rows } = await this.pool.query<PublicProfile>(
+      `${VISIBLE} AND (
+          p.username_normalized LIKE ${plain('$2')} || '%'
+          OR ' ' || ${plain('p.display_name')} LIKE '% ' || ${plain('$2')} || '%'
+          OR EXISTS (
+               SELECT 1 FROM user_details d
+                WHERE d.user_id = p.user_id
+                  AND (' ' || ${plain("concat_ws(' ', d.first_name, d.last_name)")} LIKE '% ' || ${plain('$2')} || '%'
+                    OR ' ' || ${plain("concat_ws(' ', d.last_name, d.first_name)")} LIKE '% ' || ${plain('$2')} || '%')))
+        ORDER BY p.username_normalized LIMIT ${MAX_RESULTS}`,
+      [userId, typed],
     );
     return rows;
   }

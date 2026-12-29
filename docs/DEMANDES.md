@@ -79,3 +79,13 @@ Reporté par le propriétaire : « Vibes ».
 - [x] Canaux : créer (public ou privé par code), trouver, suivre, publier (signer, programmer, modifier, épingler, supprimer), vues, réactions, commentaires avec réponses, sourdine, administrateurs, signalement
 - [ ] Canaux : photos, vidéos, fichiers, vocaux et sondages (les fichiers attendent l’activation de R2)
 - [ ] Canaux : approbation des entrées dans un canal privé, publier sans notification, statistiques détaillées
+
+## Recherche et contacts (29/12/2026)
+
+Demandé : trouver quelqu'un par nom complet, pseudo, adresse e-mail ou numéro
+(s'il l'a renseigné) ; résultats pendant la frappe, avec aussi les groupes et
+les canaux ; fiche contact réunissant pseudo, nom, numéro et e-mail.
+
+Fait. Choix pris : le serveur ne garde qu'une empreinte du numéro et de l'adresse
+Google ; la fiche contact reste sur l'appareil ; les groupes, chiffrés, sont
+cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.

@@ -89,7 +89,7 @@
   "usernameInvalid": "Pseudo non valide : 3 à 30 lettres sans accent, chiffres, « _ » ou « . », en commençant par une lettre.",
   "continueLabel": "Continuer",
   "newMessage": "Nouveau message",
-  "searchPeople": "Nom ou @pseudo",
+  "searchPeople": "Nom, pseudo, e-mail ou numéro",
   "newGroup": "Nouveau groupe",
   "addContact": "Ajouter par pseudo",
   "yourContacts": "Vos contacts",
@@ -683,7 +683,7 @@
   "newMessageAlert": "Nouveau message",
   "openAction": "Voir",
   "personalInfo": "Mes informations",
-  "personalInfoPrivate": "Visibles par vous seul.",
+  "personalInfoPrivate": "Visibles par vous seul. Le prénom et le nom servent aussi à vous trouver par la recherche.",
   "personalInfoEmpty": "Rien pour l’instant. Touchez « Modifier le profil ».",
   "firstName": "Prénom",
   "lastName": "Nom",
@@ -909,5 +909,24 @@
   "share": "Partager",
   "delete": "Supprimer",
   "channelFollower": "Abonné",
-  "channelsEmptyTitle": "Aucun canal"
+  "channelsEmptyTitle": "Aucun canal",
+  "phoneNumber": "Numéro de téléphone (facultatif)",
+  "phoneHint": "Avec l’indicatif du pays. Ceux qui le connaissent pourront vous trouver.",
+  "phoneSaved": "Enregistré : numéro finissant par {end}. Saisissez-en un autre pour le changer.",
+  "phoneInvalid": "Numéro non valide : commencez par + et l’indicatif du pays.",
+  "@phoneSaved": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTitle": "Rechercher",
+  "searchPeopleSection": "Personnes",
+  "searchGroupsSection": "Mes groupes",
+  "searchChannelsSection": "Canaux",
+  "searchHelp": "Au moins 3 caractères : nom complet, pseudo, adresse e-mail ou numéro (+…).",
+  "contactName": "Nom du contact",
+  "contactCardPrivate": "La fiche (nom, numéro, e-mail) reste sur cet appareil.",
+  "editContact": "Modifier la fiche"
 }

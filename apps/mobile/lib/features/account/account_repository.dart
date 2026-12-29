@@ -139,6 +139,8 @@ class Details {
     this.contactEmail = '',
     this.city = '',
     this.situation = '',
+    this.phone,
+    this.phoneEnd = '',
   });
 
   static const situations = ['single', 'relationship', 'married', 'other'];
@@ -152,6 +154,7 @@ class Details {
       contactEmail: read('contactEmail'),
       city: read('city'),
       situation: read('situation'),
+      phoneEnd: read('phoneEnd'),
     );
   }
 
@@ -164,6 +167,12 @@ class Details {
   final String city;
   final String situation;
 
+  /// A new number to save, empty to remove it, null to leave it as it is.
+  final String? phone;
+
+  /// The last two digits of the saved number; the number itself is not kept.
+  final String phoneEnd;
+
   Map<String, String> toJson() => {
     'firstName': firstName,
     'lastName': lastName,
@@ -171,6 +180,7 @@ class Details {
     'contactEmail': contactEmail,
     'city': city,
     'situation': situation,
+    'phone': ?phone,
   };
 }
 
@@ -397,7 +407,17 @@ class RemoteAccountRepository implements AccountRepository {
   );
 
   @override
-  Future<List<Person>> search(String prefix) => _people('users', {'q': prefix});
+  Future<List<Person>> search(String query) async {
+    // Sent in the body: an address or a number must not end up in a URL.
+    final body = await _session.authorised(
+      (token) =>
+          _api.postJson('users/lookup', body: {'query': query}, token: token),
+    );
+    return [
+      for (final item in body['items'] as List? ?? const [])
+        ?Person.fromJson(item),
+    ];
+  }
 
   @override
   Future<List<Person>> blocked() => _people('me/blocks');

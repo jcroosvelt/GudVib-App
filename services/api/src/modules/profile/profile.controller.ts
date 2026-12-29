@@ -7,6 +7,7 @@ import {
   Inject,
   Param,
   Patch,
+  Post,
   Put,
   Query,
   UseGuards,
@@ -19,6 +20,7 @@ import { ProfileService } from '../auth/profile.service.js';
 import type { AccessClaims } from '../auth/token.service.js';
 import { DirectoryService } from './directory.service.js';
 import {
+  LookupBody,
   PrivacySettings,
   PublicProfile,
   PublicProfileList,
@@ -68,6 +70,15 @@ export class ProfileController {
   @ApiOkResponse({ type: PublicProfileList })
   async search(@Auth() auth: AccessClaims, @Query('q') q = ''): Promise<PublicProfileList> {
     return { items: await this.directory.search(auth.userId, String(q).slice(0, 40)) };
+  }
+
+  /** A body, so that addresses and numbers stay out of URLs and their logs. */
+  @Post('users/lookup')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ApiOkResponse({ type: PublicProfileList })
+  async lookup(@Auth() auth: AccessClaims, @Body() body: LookupBody): Promise<PublicProfileList> {
+    return { items: await this.directory.lookup(auth.userId, body.query) };
   }
 
   @Get('users/:username')

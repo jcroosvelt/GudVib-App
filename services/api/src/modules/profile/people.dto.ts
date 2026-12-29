@@ -43,6 +43,13 @@ export class UpdateDetailsBody {
   @MaxLength(80)
   city?: string;
 
+  /** With its `+` country code, empty to remove it. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  phone?: string;
+
   @ApiPropertyOptional({ enum: [...SITUATIONS, ''] })
   @IsOptional()
   @IsIn([...SITUATIONS, ''])
@@ -64,6 +71,10 @@ export class Details {
 
   @ApiProperty({ type: String, nullable: true })
   city: string | null;
+
+  /** The last two digits of the number, which itself is not kept. */
+  @ApiProperty({ type: String, nullable: true })
+  phoneEnd: string | null;
 
   @ApiProperty({ type: String, nullable: true, enum: SITUATIONS })
   situation: string | null;

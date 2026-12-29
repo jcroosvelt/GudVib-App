@@ -2,7 +2,9 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { normalizeUsername } from '../auth/username.js';
-import type { Contact, Details, ReportBody, SupportBody } from './people.dto.js';
+import { TokenService } from '../auth/token.service.js';
+import { normalizePhone } from './phone.js';
+import type { Contact, Details, ReportBody, SupportBody, UpdateDetailsBody } from './people.dto.js';
 
 /** The longest photo accepted, once decoded. */
 export const AVATAR_BYTES = 100 * 1024;
@@ -22,7 +24,8 @@ const KNOWS = (them: string, me: string): string => `(
      WHERE c.kind = 'direct'))`;
 
 const DETAILS = `first_name AS "firstName", last_name AS "lastName",
-  birth_date::text AS "birthDate", contact_email AS "contactEmail", city, situation`;
+  birth_date::text AS "birthDate", contact_email AS "contactEmail", city, situation,
+  phone_end AS "phoneEnd"`;
 
 const NO_DETAILS: Details = {
   firstName: null,
@@ -31,12 +34,16 @@ const NO_DETAILS: Details = {
   contactEmail: null,
   city: null,
   situation: null,
+  phoneEnd: null,
 };
 
 /** Photo, private details, contacts, help requests and reports. */
 @Injectable()
 export class PeopleService {
-  constructor(@Inject(PG_POOL) private readonly pool: pg.Pool) {}
+  constructor(
+    @Inject(PG_POOL) private readonly pool: pg.Pool,
+    @Inject(TokenService) private readonly tokens: TokenService,
+  ) {}
 
   async details(userId: string): Promise<Details> {
     const { rows } = await this.pool.query<Details>(
@@ -46,18 +53,28 @@ export class PeopleService {
     return rows[0] ?? NO_DETAILS;
   }
 
-  /** Replaces them all: an empty field is removed. */
-  async saveDetails(userId: string, body: Partial<Details>): Promise<Details> {
+  /**
+   * Replaces them all: an empty field is removed. The number alone is kept when
+   * it is left out, since the app cannot send back what is never stored.
+   */
+  async saveDetails(userId: string, body: UpdateDetailsBody): Promise<Details> {
     const text = (value?: string | null): string | null => value?.trim() || null;
     const birth = text(body.birthDate);
     if (birth && !isPastDate(birth)) throw new BadRequestException();
+    const typed = text(body.phone);
+    const phone = typed ? normalizePhone(typed) : null;
+    if (typed && !phone) throw new BadRequestException();
+    const keepPhone = body.phone === undefined;
     await this.pool.query(
       `INSERT INTO user_details
-         (user_id, first_name, last_name, birth_date, contact_email, city, situation)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+         (user_id, first_name, last_name, birth_date, contact_email, city, situation,
+          phone_hash, phone_end)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        ON CONFLICT (user_id) DO UPDATE SET
          first_name = $2, last_name = $3, birth_date = $4, contact_email = $5,
-         city = $6, situation = $7`,
+         city = $6, situation = $7,
+         phone_hash = CASE WHEN $10 THEN user_details.phone_hash ELSE $8 END,
+         phone_end = CASE WHEN $10 THEN user_details.phone_end ELSE $9 END`,
       [
         userId,
         text(body.firstName),
@@ -66,6 +83,9 @@ export class PeopleService {
         text(body.contactEmail),
         text(body.city),
         body.situation || null,
+        phone && this.tokens.fingerprint('phone', phone),
+        phone && phone.slice(-2),
+        keepPhone,
       ],
     );
     return this.details(userId);

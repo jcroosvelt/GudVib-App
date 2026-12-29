@@ -15,6 +15,7 @@ import '../../auth/data/auth_repository.dart';
 import '../../broadcast/broadcast_screens.dart';
 import '../../calls/presentation/call_screen.dart';
 import '../../chats/chats_controller.dart';
+import '../contact_cards.dart';
 import 'invite_sheet.dart';
 
 final contactsProvider = FutureProvider.autoDispose<List<Contact>>(
@@ -23,7 +24,7 @@ final contactsProvider = FutureProvider.autoDispose<List<Contact>>(
 );
 
 /// Opened by the "new message" button: the people of GudVib this account keeps
-/// or already talks with. There are no phone numbers, so no phone book.
+/// or already talks with. The phone book of the device is never read.
 class MyContactsScreen extends ConsumerStatefulWidget {
   const MyContactsScreen({this.forCall = false, super.key});
 
@@ -82,6 +83,7 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
               contact.saved
                   ? ('remove', Icons.person_remove, l10n.removeContact)
                   : ('add', Icons.person_add, l10n.saveContact),
+              ('edit', Icons.edit_outlined, l10n.editContact),
               ('block', Icons.block, l10n.block),
               ('report', Icons.flag_outlined, l10n.report),
             ])
@@ -100,12 +102,36 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
       return;
     }
     final repository = ref.read(accountRepositoryProvider);
+    final cards = ref.read(contactCardsProvider.notifier);
+    if (choice == 'edit') {
+      final card = (await ref.read(
+        contactCardsProvider.future,
+      ))[contact.username];
+      if (!mounted) return;
+      final edited = await editContactCard(
+        context,
+        contact.username,
+        card ?? ContactCard(name: contact.displayName),
+      );
+      if (edited == null) return;
+      try {
+        if (!contact.saved) await repository.addContact(contact.username);
+        await cards.put(contact.username, edited);
+        ref.invalidate(contactsProvider);
+      } on AuthFailure catch (error) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(failureMessage(l10n, error.reason))),
+        );
+      }
+      return;
+    }
     try {
       switch (choice) {
         case 'add':
           await repository.addContact(contact.username);
         case 'remove':
           await repository.removeContact(contact.username);
+          await cards.put(contact.username, null);
         case 'block':
           await repository.block(contact.username);
           messenger.showSnackBar(
@@ -126,10 +152,19 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
     final scheme = Theme.of(context).colorScheme;
     final contacts = ref.watch(contactsProvider);
     final query = _query.toLowerCase().replaceFirst('@', '');
+    final cards = ref.watch(contactCardsProvider).value ?? const {};
+    String nameOf(Contact c) {
+      final own = cards[c.username]?.name ?? '';
+      return own.isEmpty ? c.displayName : own;
+    }
+
     final found = [
       for (final c in contacts.value ?? const <Contact>[])
-        if (c.displayName.toLowerCase().contains(query) ||
-            c.username.contains(query))
+        if ([
+          c.username,
+          c.displayName,
+          ...?cards[c.username]?.toJson().values,
+        ].any((v) => v.toLowerCase().contains(query)))
           c,
     ];
 
@@ -231,12 +266,18 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
               ),
             for (final contact in found)
               ListTile(
-                leading: PersonAvatar(contact.username, contact.displayName),
+                leading: PersonAvatar(contact.username, nameOf(contact)),
                 title: Text(
-                  contact.displayName,
+                  nameOf(contact),
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                subtitle: Text('@${contact.username}'),
+                subtitle: Text(
+                  [
+                    '@${contact.username}',
+                    cards[contact.username]?.phone ?? '',
+                    cards[contact.username]?.email ?? '',
+                  ].where((v) => v.isNotEmpty).join(' · '),
+                ),
                 trailing: widget.forCall
                     ? Row(
                         mainAxisSize: MainAxisSize.min,

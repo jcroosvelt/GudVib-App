@@ -7,6 +7,8 @@ export interface GoogleIdentity {
   subject: string;
   /** Only used to prefill the display name; never stored from here. */
   name: string | null;
+  /** Verified by Google; only its fingerprint is ever stored. */
+  email: string | null;
 }
 
 const ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
@@ -29,7 +31,11 @@ export class GoogleVerifier {
         requiredClaims: ['sub', 'exp'],
       });
       const name = typeof payload['name'] === 'string' ? payload['name'].slice(0, 50) : null;
-      return { subject: payload.sub!, name };
+      const email =
+        payload['email_verified'] === true && typeof payload['email'] === 'string'
+          ? payload['email']
+          : null;
+      return { subject: payload.sub!, name, email };
     } catch (error) {
       // Google's keys unreachable is our failure, not a bad token.
       if (error instanceof errors.JOSEError && !(error instanceof errors.JWKSTimeout)) {

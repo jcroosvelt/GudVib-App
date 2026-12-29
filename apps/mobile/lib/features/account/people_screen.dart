@@ -8,17 +8,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
+import '../../core/widgets/avatar.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../core/widgets/secure_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/data/auth_repository.dart';
+import '../channels/channels_repository.dart';
+import '../channels/channels_screens.dart';
 import '../chats/chats_controller.dart';
+import '../contacts/contact_cards.dart';
 import 'account_repository.dart';
 import 'avatars.dart';
 import 'failure_message.dart';
 import 'report_dialog.dart';
 
-/// Finds people by username and lets one block them.
+/// One search for everything: people (by name, username, address or number),
+/// one's own groups, and channels.
 class PeopleScreen extends ConsumerStatefulWidget {
   const PeopleScreen({super.key});
 
@@ -31,6 +36,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
   var _query = '';
   var _loading = false;
   List<Person>? _results;
+  List<Channel> _channels = const [];
   AuthFailureReason? _failure;
 
   @override
@@ -44,6 +50,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     _query = normalizeUsername(value);
     setState(() {
       _results = null;
+      _channels = const [];
       _failure = null;
       // The server refuses shorter searches.
       _loading = _query.length >= 3;
@@ -56,10 +63,22 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
   Future<void> _search(String query) async {
     try {
       final results = await ref.read(accountRepositoryProvider).search(query);
+      var channels = const <Channel>[];
+      // Never send a number or an address to the channel search.
+      if (!query.contains('@') && !query.startsWith('+')) {
+        try {
+          channels =
+              await ref.read(channelsRepositoryProvider)?.discover(query) ??
+              const [];
+        } on AuthFailure {
+          // People are still worth showing.
+        }
+      }
       // An answer to an older query is dropped.
       if (!mounted || query != _query) return;
       setState(() {
         _results = results;
+        _channels = channels;
         _loading = false;
       });
     } on AuthFailure catch (error) {
@@ -79,10 +98,11 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     final choice = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => SecureScreen(
         block: !person.captureAllowed,
         child: SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               Spacing.l,
               0,
@@ -140,8 +160,20 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
       return;
     }
     if (choice == 'save') {
+      final cards = ref.read(contactCardsProvider.notifier);
+      final known = (await ref.read(
+        contactCardsProvider.future,
+      ))[person.username];
+      if (!mounted) return;
+      final card = await editContactCard(
+        context,
+        person.username,
+        known ?? ContactCard.found(person.displayName, _query),
+      );
+      if (card == null || !mounted) return;
       try {
         await ref.read(accountRepositoryProvider).addContact(person.username);
+        await cards.put(person.username, card);
         messenger.showSnackBar(SnackBar(content: Text(l10n.contactSaved)));
       } on AuthFailure catch (error) {
         messenger.showSnackBar(
@@ -180,8 +212,17 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     final l10n = AppLocalizations.of(context);
     final failure = _failure;
     final results = _results;
+    final groups = [
+      if (_query.length >= 3)
+        for (final chat in ref.watch(chatsProvider).conversations)
+          if (chat.isGroup && chat.name.toLowerCase().contains(_query)) chat,
+    ];
+    Widget section(String title) => Padding(
+      padding: const EdgeInsets.fromLTRB(Spacing.m, Spacing.m, Spacing.m, 4),
+      child: Text(title, style: Theme.of(context).textTheme.titleSmall),
+    );
     return BrandScaffold(
-      title: Text(l10n.addContact),
+      title: Text(l10n.searchTitle),
       body: ListView(
         children: [
           Padding(
@@ -192,10 +233,10 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
               autocorrect: false,
               onChanged: _changed,
               decoration: InputDecoration(
-                labelText: l10n.usernameLabel,
-                prefixText: '@',
+                labelText: l10n.searchPeople,
                 prefixIcon: const Icon(Icons.search),
-                helperText: l10n.searchMinimum,
+                helperText: l10n.searchHelp,
+                helperMaxLines: 2,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -214,17 +255,40 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                 ],
               ),
             ),
-          if (results != null && results.isEmpty)
+          if (results != null &&
+              results.isEmpty &&
+              groups.isEmpty &&
+              _channels.isEmpty)
             Padding(
               padding: const EdgeInsets.all(Spacing.l),
               child: Text(l10n.nobodyFound, textAlign: TextAlign.center),
             ),
+          if (results?.isNotEmpty ?? false) section(l10n.searchPeopleSection),
           for (final person in results ?? const <Person>[])
             ListTile(
               leading: PersonAvatar(person.username, person.displayName),
               title: Text(person.displayName),
               subtitle: Text('@${person.username}'),
               onTap: () => _open(person),
+            ),
+          if (groups.isNotEmpty) section(l10n.searchGroupsSection),
+          for (final group in groups)
+            ListTile(
+              leading: Avatar(group.name, photo: false, group: true),
+              title: Text(group.name),
+              onTap: () => context.push(Routes.chat(group.id)),
+            ),
+          if (_channels.isNotEmpty) section(l10n.searchChannelsSection),
+          for (final channel in _channels)
+            ListTile(
+              leading: Avatar(channel.name, photo: false, group: true),
+              title: Text(channel.name),
+              subtitle: Text(l10n.subscriberCount(channel.subscribers)),
+              onTap: () => Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ChannelScreen(channel.id),
+                ),
+              ),
             ),
         ],
       ),

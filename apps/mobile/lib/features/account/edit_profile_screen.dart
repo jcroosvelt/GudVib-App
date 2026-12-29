@@ -10,6 +10,7 @@ import '../auth/data/auth_repository.dart';
 import 'account_repository.dart';
 import 'failure_message.dart';
 
+final _looksLikePhone = RegExp(r'^\+[1-9][0-9]{7,14}$');
 final _looksLikeEmail = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
 String situationName(AppLocalizations l10n, String value) => switch (value) {
@@ -44,6 +45,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _firstName = TextEditingController();
   final _lastName = TextEditingController();
   final _email = TextEditingController();
+  final _phone = TextEditingController();
+  var _phoneEnd = '';
+  var _removePhone = false;
   final _city = TextEditingController();
   var _birthDate = '';
   var _situation = '';
@@ -68,6 +72,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         _firstName.text = d.firstName;
         _lastName.text = d.lastName;
         _email.text = d.contactEmail;
+        _phoneEnd = d.phoneEnd;
         _city.text = d.city;
         _birthDate = d.birthDate;
         _situation = d.situation;
@@ -107,6 +112,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _firstName.dispose();
     _lastName.dispose();
     _email.dispose();
+    _phone.dispose();
     _city.dispose();
     super.dispose();
   }
@@ -129,6 +135,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 lastName: _lastName.text.trim(),
                 birthDate: _birthDate,
                 contactEmail: _email.text.trim(),
+                phone: _phone.text.trim().isNotEmpty
+                    ? _phone.text.trim()
+                    : _removePhone
+                    ? ''
+                    : null,
                 city: _city.text.trim(),
                 situation: _situation,
               ),
@@ -237,6 +248,37 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 ),
                 const SizedBox(height: Spacing.m),
               ],
+              TextFormField(
+                controller: _phone,
+                maxLength: 30,
+                keyboardType: TextInputType.phone,
+                decoration: InputDecoration(
+                  labelText: l10n.phoneNumber,
+                  hintText: '+509 …',
+                  counterText: '',
+                  helperText: _phoneEnd.isNotEmpty && !_removePhone
+                      ? l10n.phoneSaved(_phoneEnd)
+                      : l10n.phoneHint,
+                  helperMaxLines: 3,
+                  border: const OutlineInputBorder(),
+                  suffixIcon: _phoneEnd.isEmpty || _removePhone
+                      ? const Icon(Icons.phone_outlined)
+                      : IconButton(
+                          tooltip: l10n.delete,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => setState(() => _removePhone = true),
+                        ),
+                ),
+                validator: (value) {
+                  final phone = (value ?? '')
+                      .replaceAll(RegExp(r'[\s().-]'), '')
+                      .replaceFirst(RegExp('^00'), '+');
+                  return phone.isEmpty || _looksLikePhone.hasMatch(phone)
+                      ? null
+                      : l10n.phoneInvalid;
+                },
+              ),
+              const SizedBox(height: Spacing.m),
               InkWell(
                 onTap: _pickBirthDate,
                 child: InputDecorator(

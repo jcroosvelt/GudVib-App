@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export const AUDIENCES = ['everyone', 'contacts', 'nobody'] as const;
 export type Audience = (typeof AUDIENCES)[number];
@@ -120,4 +120,13 @@ export class PublicProfile {
 export class PublicProfileList {
   @ApiProperty({ type: [PublicProfile] })
   items: PublicProfile[];
+}
+
+export class LookupBody {
+  /** A username, an email address or a `+` phone number. */
+  @ApiProperty()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(254)
+  query: string;
 }

@@ -594,7 +594,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchPeople.
   ///
   /// In fr, this message translates to:
-  /// **'Nom ou @pseudo'**
+  /// **'Nom, pseudo, e-mail ou numéro'**
   String get searchPeople;
 
   /// No description provided for @newGroup.
@@ -3024,7 +3024,7 @@ abstract class AppLocalizations {
   /// No description provided for @personalInfoPrivate.
   ///
   /// In fr, this message translates to:
-  /// **'Visibles par vous seul.'**
+  /// **'Visibles par vous seul. Le prénom et le nom servent aussi à vous trouver par la recherche.'**
   String get personalInfoPrivate;
 
   /// No description provided for @personalInfoEmpty.
@@ -4136,6 +4136,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun canal'**
   String get channelsEmptyTitle;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone (facultatif)'**
+  String get phoneNumber;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec l’indicatif du pays. Ceux qui le connaissent pourront vous trouver.'**
+  String get phoneHint;
+
+  /// No description provided for @phoneSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré : numéro finissant par {end}. Saisissez-en un autre pour le changer.'**
+  String phoneSaved(String end);
+
+  /// No description provided for @phoneInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro non valide : commencez par + et l’indicatif du pays.'**
+  String get phoneInvalid;
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get searchTitle;
+
+  /// No description provided for @searchPeopleSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes'**
+  String get searchPeopleSection;
+
+  /// No description provided for @searchGroupsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes groupes'**
+  String get searchGroupsSection;
+
+  /// No description provided for @searchChannelsSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canaux'**
+  String get searchChannelsSection;
+
+  /// No description provided for @searchHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au moins 3 caractères : nom complet, pseudo, adresse e-mail ou numéro (+…).'**
+  String get searchHelp;
+
+  /// No description provided for @contactName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du contact'**
+  String get contactName;
+
+  /// No description provided for @contactCardPrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fiche (nom, numéro, e-mail) reste sur cet appareil.'**
+  String get contactCardPrivate;
+
+  /// No description provided for @editContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la fiche'**
+  String get editContact;
 }
 
 class _AppLocalizationsDelegate

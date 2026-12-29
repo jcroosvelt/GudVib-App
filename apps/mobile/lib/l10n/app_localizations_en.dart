@@ -266,7 +266,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newMessage => 'New message';
 
   @override
-  String get searchPeople => 'Name or @username';
+  String get searchPeople => 'Name, username, email or number';
 
   @override
   String get newGroup => 'New group';
@@ -1602,7 +1602,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personalInfo => 'My information';
 
   @override
-  String get personalInfoPrivate => 'Only you can see them.';
+  String get personalInfoPrivate =>
+      'Only you see these. First and last name are also used to find you in search.';
 
   @override
   String get personalInfoEmpty => 'Nothing yet. Tap “Edit profile”.';
@@ -2209,4 +2210,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get channelsEmptyTitle => 'No channel';
+
+  @override
+  String get phoneNumber => 'Phone number (optional)';
+
+  @override
+  String get phoneHint =>
+      'With the country code. Those who know it will be able to find you.';
+
+  @override
+  String phoneSaved(String end) {
+    return 'Saved: number ending in $end. Type another to change it.';
+  }
+
+  @override
+  String get phoneInvalid =>
+      'Invalid number: start with + and the country code.';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchPeopleSection => 'People';
+
+  @override
+  String get searchGroupsSection => 'My groups';
+
+  @override
+  String get searchChannelsSection => 'Channels';
+
+  @override
+  String get searchHelp =>
+      'At least 3 characters: full name, username, email or number (+…).';
+
+  @override
+  String get contactName => 'Contact name';
+
+  @override
+  String get contactCardPrivate =>
+      'The card (name, number, email) stays on this device.';
+
+  @override
+  String get editContact => 'Edit the card';
 }

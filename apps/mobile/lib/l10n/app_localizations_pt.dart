@@ -267,7 +267,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get newMessage => 'Nova mensagem';
 
   @override
-  String get searchPeople => 'Nome ou @utilizador';
+  String get searchPeople => 'Nome, usuário, e-mail ou número';
 
   @override
   String get newGroup => 'Novo grupo';
@@ -1612,7 +1612,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get personalInfo => 'Minhas informações';
 
   @override
-  String get personalInfoPrivate => 'Visíveis somente para você.';
+  String get personalInfoPrivate =>
+      'Só você vê. O nome e sobrenome também servem para encontrar você na busca.';
 
   @override
   String get personalInfoEmpty => 'Nada ainda. Toque em “Editar perfil”.';
@@ -2218,4 +2219,46 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get channelsEmptyTitle => 'Nenhum canal';
+
+  @override
+  String get phoneNumber => 'Número de telefone (opcional)';
+
+  @override
+  String get phoneHint =>
+      'Com o código do país. Quem o souber poderá encontrar você.';
+
+  @override
+  String phoneSaved(String end) {
+    return 'Salvo: número terminado em $end. Digite outro para mudar.';
+  }
+
+  @override
+  String get phoneInvalid =>
+      'Número inválido: comece com + e o código do país.';
+
+  @override
+  String get searchTitle => 'Buscar';
+
+  @override
+  String get searchPeopleSection => 'Pessoas';
+
+  @override
+  String get searchGroupsSection => 'Meus grupos';
+
+  @override
+  String get searchChannelsSection => 'Canais';
+
+  @override
+  String get searchHelp =>
+      'Pelo menos 3 caracteres: nome completo, usuário, e-mail ou número (+…).';
+
+  @override
+  String get contactName => 'Nome do contato';
+
+  @override
+  String get contactCardPrivate =>
+      'A ficha (nome, número, e-mail) fica neste aparelho.';
+
+  @override
+  String get editContact => 'Editar a ficha';
 }

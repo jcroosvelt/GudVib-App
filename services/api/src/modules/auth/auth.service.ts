@@ -35,6 +35,13 @@ export class AuthService {
       this.transaction(async (db) => {
         const account = await this.findOrCreate(db, identity.subject);
         if (account.status !== 'active') throw new ForbiddenException();
+        if (identity.email) {
+          await db.query(
+            `UPDATE auth_identities SET email_hash = $2
+              WHERE provider = 'google' AND provider_subject = $1`,
+            [identity.subject, this.tokens.fingerprint('email', identity.email)],
+          );
+        }
         const deviceId = await this.device(db, account.id, body);
         const secret = this.tokens.newRefresh();
         await db.query('UPDATE user_devices SET secret_hash = $2 WHERE id = $1', [

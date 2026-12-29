@@ -106,6 +106,7 @@ describe('Photo, details, contacts and help (real PostgreSQL)', () => {
       contactEmail: null,
       city: 'Jacmel',
       situation: 'single',
+      phoneEnd: null,
     });
     const other = await call(bob).get('/v1/me/details').expect(200);
     expect(other.body.city).toBeNull();
