@@ -49,7 +49,10 @@ export class R2Store implements MediaStore {
     return signed.url;
   }
 
-  /** Lists one object: tells whether the keys and the bucket are right. */
+  /**
+   * Lists one object, then erases one that never exists: tells whether the keys
+   * and the bucket are right, and whether the keys may write.
+   */
   async check(): Promise<string> {
     const url = new URL(this.base);
     url.searchParams.set('list-type', '2');
@@ -58,7 +61,14 @@ export class R2Store implements MediaStore {
       const response = await this.client.fetch(url.toString(), {
         signal: AbortSignal.timeout(8_000),
       });
-      if (response.ok) return 'ok';
+      if (response.ok) {
+        const erased = await this.client.fetch(`${this.base}/health-check`, {
+          method: 'DELETE',
+          signal: AbortSignal.timeout(8_000),
+        });
+        if (erased.status === 401 || erased.status === 403) return 'keys cannot write';
+        return erased.ok ? 'ok' : `storage answered ${erased.status}`;
+      }
       if (response.status === 401 || response.status === 403) return 'keys refused';
       if (response.status === 404) return 'bucket not found';
       return `storage answered ${response.status}`;
