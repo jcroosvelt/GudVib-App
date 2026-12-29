@@ -149,3 +149,5 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Une même fonction à un seul endroit : doublons retirés des réglages, du profil, de la sécurité, des appareils, de l'aide et des statuts
 - [ ] L'application ne déconnecte plus quand la connexion est mauvaise (codé et testé ; attend la mise en ligne du serveur)
 - [ ] Icône de notification : la bulle et la vague du logo, en une seule couleur (dans le prochain APK)
+- [ ] Heure des messages : celle du téléphone (dans le prochain APK)
+- [ ] Émojis récents affichés sur les téléphones plus anciens (dans le prochain APK)

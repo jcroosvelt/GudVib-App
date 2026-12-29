@@ -47,6 +47,11 @@ Future<void> main() async {
       ], await rootBundle.loadString('assets/fonts/status/$font-LICENSE.txt'));
     }
   });
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Noto Color Emoji',
+    ], await rootBundle.loadString('assets/fonts/emoji/LICENSE'));
+  });
   // Waits while a delivery run in the background finishes.
   await startDelivery();
   runApp(const ProviderScope(child: GudVibApp()));

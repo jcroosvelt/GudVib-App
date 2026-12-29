@@ -91,6 +91,8 @@ abstract final class AppTheme {
 
     return ThemeData(
       colorScheme: scheme,
+      // Without it, an emoji newer than the phone shows as an empty box.
+      fontFamilyFallback: const ['EmojiRecents'],
       scaffoldBackgroundColor: scheme.surface,
       drawerTheme: DrawerThemeData(backgroundColor: scheme.surface),
       popupMenuTheme: PopupMenuThemeData(

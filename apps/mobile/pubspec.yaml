@@ -53,6 +53,10 @@ flutter:
   uses-material-design: true
   generate: true
   fonts:
+    # Emojis published since 2018, for phones whose own font predates them.
+    - family: EmojiRecents
+      fonts:
+        - asset: assets/fonts/emoji/NotoColorEmoji-recents.ttf
     - family: Poppins
       fonts:
         - asset: assets/fonts/Poppins-Regular.ttf
@@ -110,4 +114,5 @@ flutter:
     - assets/demo/
     - assets/payments/
     - assets/emoji/
+    - assets/fonts/emoji/LICENSE
     - assets/fonts/status/
