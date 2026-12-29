@@ -10,6 +10,7 @@ import '../../core/network/api_client.dart';
 import '../auth/auth_controller.dart';
 import '../auth/data/remote_auth_repository.dart';
 import '../chats/chats_controller.dart';
+import '../contacts/requests.dart';
 import '../settings/preferences.dart';
 import 'data/push.dart';
 
@@ -61,8 +62,20 @@ class _PushSyncState extends ConsumerState<PushSync> {
   var _again = false;
   var _listening = false;
 
+  /// Coming back to the application: someone may have asked meanwhile.
+  late final _resumed = AppLifecycleListener(
+    onResume: () => ref.invalidate(requestsProvider),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _resumed;
+  }
+
   @override
   void dispose() {
+    _resumed.dispose();
     _renewed?.cancel();
     _opened?.cancel();
     super.dispose();
@@ -71,6 +84,9 @@ class _PushSyncState extends ConsumerState<PushSync> {
   void _open(String about) {
     if (about == pushLive) {
       widget.router.go(Routes.stories);
+    } else if (about == pushRequest) {
+      ref.invalidate(requestsProvider);
+      widget.router.go(Routes.chats);
     } else if (about.startsWith('$pushOfficial:')) {
       final id = about.substring(pushOfficial.length + 1);
       if (_uuid.hasMatch(id)) widget.router.push(Routes.official(id));

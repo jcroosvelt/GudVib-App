@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../contacts/presentation/my_contacts_screen.dart' show contactsProvider;
+import '../contacts/requests.dart';
 import '../account/account_repository.dart';
 import '../account/avatars.dart';
 import '../auth/auth_controller.dart';
@@ -266,6 +268,12 @@ class ChatsController extends Notifier<ChatsState> {
         if (!current()) return;
         for (final chatId in news.typing) {
           _show(chatId, writing: true);
+        }
+        // A connection asked or accepted is signalled the same way.
+        if (news.changed.isNotEmpty) {
+          ref
+            ..invalidate(requestsProvider)
+            ..invalidate(contactsProvider);
         }
         for (final chatId in news.changed) {
           await loadInvitations();

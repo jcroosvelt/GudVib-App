@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/app/app.dart';
 import 'package:gudvib/core/config/app_config.dart';
@@ -19,6 +20,7 @@ Future<void> pumpApp(
   http.Client? client,
   bool demo = false,
   bool signedIn = true,
+  List<Override> overrides = const [],
 }) async {
   PackageInfo.setMockInitialValues(
     appName: 'GudVib',
@@ -35,6 +37,7 @@ Future<void> pumpApp(
         if (!demo && signedIn)
           authRepositoryProvider.overrideWithValue(SignedInRepository()),
         if (client != null) httpClientProvider.overrideWithValue(client),
+        ...overrides,
       ],
       child: GudVibApp(locale: locale),
     ),

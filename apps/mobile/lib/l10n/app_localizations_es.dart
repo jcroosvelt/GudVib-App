@@ -2699,4 +2699,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get channelPhoto => 'Foto del canal';
+
+  @override
+  String requestReceived(String username) {
+    return '$username quiere conectar contigo';
+  }
 }

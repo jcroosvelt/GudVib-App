@@ -128,6 +128,9 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Menu : « Se déconnecter » devient « Changer de compte » (la déconnexion reste dans « Compte »)
 - [x] Recadrer l'image (profil, groupe, discussion, canal, statut)
 - [x] Groupes et canaux : photo (en touchant le profil), nom et description modifiables par les admins seulement
+- [x] Demande de connexion : arrive dans les discussions comme un message, avec notification
+- [ ] Toucher le nom d'un contact dans une discussion : ouvrir son profil
+- [ ] Fond blanc par défaut pour les nouvelles discussions
 
 ## Hors ligne et doublons (29/12/2026)
 

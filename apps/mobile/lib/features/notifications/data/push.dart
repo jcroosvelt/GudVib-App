@@ -94,11 +94,15 @@ class FirebasePhone implements PushPhone {
   static String? _about(RemoteMessage? message) =>
       switch ((message?.data['kind'], message?.data['chat'])) {
         (pushLive, _) => pushLive,
+        (pushRequest, _) => pushRequest,
         (pushOfficial, final String chat) => '$pushOfficial:$chat',
         (_, final String chat) => chat,
         _ => null,
       };
 }
+
+/// Someone asks to connect: listed with the conversations.
+const pushRequest = 'request';
 
 /// A notification about a live broadcast: they are listed with the statuses.
 const pushLive = 'live';

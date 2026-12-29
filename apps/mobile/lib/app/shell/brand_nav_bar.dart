@@ -5,7 +5,15 @@ import '../../l10n/app_localizations.dart';
 
 /// The four tabs of the specification, drawn as in the mock-ups.
 class BrandNavBar extends StatelessWidget {
-  const BrandNavBar({super.key, required this.index, required this.onSelected});
+  const BrandNavBar({
+    super.key,
+    required this.index,
+    required this.onSelected,
+    this.news = 0,
+  });
+
+  /// Unread conversations and connection requests, on the first tab.
+  final int news;
 
   /// Null on screens that belong to no tab (profile, settings).
   final int? index;
@@ -21,7 +29,14 @@ class BrandNavBar extends StatelessWidget {
       onDestinationSelected: onSelected,
       destinations: [
         for (final (icon, label) in [
-          (const BubbleIcon(), l10n.tabChats),
+          (
+            Badge(
+              isLabelVisible: news > 0,
+              label: Text('$news'),
+              child: const BubbleIcon(),
+            ),
+            l10n.tabChats,
+          ),
           (const Icon(Icons.groups), l10n.tabSpaces),
           (const Icon(Icons.play_circle_fill), l10n.tabStories),
           (const Icon(Icons.call), l10n.tabCalls),

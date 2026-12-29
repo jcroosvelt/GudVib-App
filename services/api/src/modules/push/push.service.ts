@@ -5,7 +5,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import { PUSH_GATEWAY, type PushGateway, type PushMessage } from './push-gateway.js';
 import type { PushBody } from './dto.js';
 
-export type PushKind = 'message' | 'call' | 'missed' | 'live';
+export type PushKind = 'message' | 'call' | 'missed' | 'live' | 'request';
 
 const TEXT: Record<string, Record<PushKind, string>> = {
   fr: {
@@ -13,24 +13,28 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     call: 'Appel entrant',
     missed: 'Appel manqué',
     live: 'Un direct a commencé',
+    request: 'Nouvelle demande de connexion',
   },
   en: {
     message: 'New message',
     call: 'Incoming call',
     missed: 'Missed call',
     live: 'A live has started',
+    request: 'New connection request',
   },
   es: {
     message: 'Mensaje nuevo',
     call: 'Llamada entrante',
     missed: 'Llamada perdida',
     live: 'Ha empezado un directo',
+    request: 'Nueva solicitud de conexión',
   },
   pt: {
     message: 'Nova mensagem',
     call: 'Chamada recebida',
     missed: 'Chamada perdida',
     live: 'Começou um direto',
+    request: 'Novo pedido de ligação',
   },
 };
 
@@ -40,6 +44,7 @@ const SECONDS: Record<PushKind, number> = {
   call: 60,
   missed: 86_400,
   live: 600,
+  request: 1_209_600,
 };
 
 /** Sent at once: a group of thousands goes in several rounds. */
@@ -97,6 +102,37 @@ export class PushService {
         this.logger.warn(`Notification not sent: ${(error as Error).name}`);
       }),
     );
+  }
+
+  /** Tells the phones of [userId] that someone asks to connect, without a name. */
+  asked(userId: string): void {
+    if (!this.gateway) return;
+    waitUntil(
+      this.ring(userId).catch((error: unknown) => {
+        this.logger.warn(`Notification not sent: ${(error as Error).name}`);
+      }),
+    );
+  }
+
+  private async ring(userId: string) {
+    const { rows } = await this.pool.query<Target>(
+      `SELECT t.id, t.token, t.language, '' AS chat
+         FROM push_tokens t
+         JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
+        WHERE d.user_id = $1 AND t.notify_direct
+          AND t.revoked_at IS NULL AND t.expires_at > now()
+          AND EXISTS (SELECT 1 FROM device_sessions s
+                       WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())`,
+      [userId],
+    );
+    await this.deliver(rows, (target) => ({
+      token: target.token,
+      body: (TEXT[target.language] ?? TEXT.fr!).request,
+      channel: 'messages',
+      tag: 'request',
+      data: { kind: 'request' },
+      seconds: SECONDS.request,
+    }));
   }
 
   /** Tells every phone that the team wrote, behind the answer. */

@@ -2697,4 +2697,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get channelPhoto => 'Foto do canal';
+
+  @override
+  String requestReceived(String username) {
+    return '$username quer ligar-se a si';
+  }
 }

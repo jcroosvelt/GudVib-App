@@ -169,6 +169,31 @@ describe('Notifications (real PostgreSQL)', () => {
   };
   const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
 
+  it('tells a phone that someone asks to connect, without saying who', async () => {
+    const pia = await account('zoe');
+    const rui = await account('yan');
+    // The accounts of this file start connected: take that back first.
+    await http()
+      .delete(`/v1/me/contacts/${rui.username}`)
+      .auth(pia.accessToken, { type: 'bearer' })
+      .expect(204);
+    await register(rui, `${run}-rui`, { language: 'pt' }).expect(204);
+    await call(pia.accessToken).put(`/v1/me/contacts/${rui.username}`).expect(204);
+    const [message] = await received(`${run}-rui`);
+    expect(message).toMatchObject({
+      body: 'Novo pedido de ligação',
+      channel: 'messages',
+      data: { kind: 'request' },
+    });
+    expect(JSON.stringify(message)).not.toContain(pia.username);
+    // Asking again, or accepting, rings nobody.
+    sent.length = 0;
+    await call(pia.accessToken).put(`/v1/me/contacts/${rui.username}`).expect(204);
+    await call(rui.accessToken).put(`/v1/me/contacts/${pia.username}`).expect(204);
+    await settle();
+    expect(sent).toEqual([]);
+  });
+
   it('tells the other phone of a message, in neutral words, and only of a real one', async () => {
     const nora = await account('nora');
     const omar = await account('omar');

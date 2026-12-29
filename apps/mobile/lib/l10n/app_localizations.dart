@@ -4928,6 +4928,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Photo du canal'**
   String get channelPhoto;
+
+  /// No description provided for @requestReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'{username} vous demande de vous connecter'**
+  String requestReceived(String username);
 }
 
 class _AppLocalizationsDelegate

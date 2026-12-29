@@ -8,18 +8,10 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
-import '../../account/avatars.dart';
-import '../../account/failure_message.dart';
-import '../../auth/data/auth_repository.dart';
 import '../../broadcast/broadcast_screens.dart';
 import '../../search/unified_search.dart';
 import 'contact_tile.dart';
 import 'invite_sheet.dart';
-
-final requestsProvider = FutureProvider.autoDispose<List<Contact>>(
-  (ref) => ref.watch(accountRepositoryProvider).requests(),
-  retry: (_, _) => null,
-);
 
 final contactsProvider = FutureProvider.autoDispose<List<Contact>>(
   (ref) => ref.watch(accountRepositoryProvider).contacts(),
@@ -48,24 +40,6 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
     final contacts = ref.watch(contactsProvider);
     final query = _query.toLowerCase().replaceFirst('@', '');
     final found = contacts.value ?? const <Contact>[];
-    final requests = ref.watch(requestsProvider).value ?? const <Contact>[];
-
-    Future<void> answer(Contact asking, bool accept) async {
-      final messenger = ScaffoldMessenger.of(context);
-      final repository = ref.read(accountRepositoryProvider);
-      try {
-        await (accept
-            ? repository.addContact(asking.username)
-            : repository.removeContact(asking.username));
-      } on AuthFailure catch (error) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(failureMessage(l10n, error.reason))),
-        );
-      }
-      ref.invalidate(requestsProvider);
-      ref.invalidate(contactsProvider);
-    }
-
     Widget action(IconData icon, String label, VoidCallback onTap) => ListTile(
       minVerticalPadding: 8,
       leading: CircleAvatar(
@@ -82,10 +56,7 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
       leading: const BackButton(),
       title: Text(widget.forCall ? l10n.newCall : l10n.contactsTitle),
       body: RefreshIndicator(
-        onRefresh: () {
-          ref.invalidate(requestsProvider);
-          return ref.refresh(contactsProvider.future);
-        },
+        onRefresh: () => ref.refresh(contactsProvider.future),
         child: ListView(
           padding: const EdgeInsets.only(bottom: Spacing.m),
           children: [
@@ -127,43 +98,6 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
                   ),
                 ),
               action(Icons.share, l10n.invite, () => invite(context, ref)),
-              if (requests.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Spacing.m,
-                    Spacing.m,
-                    Spacing.m,
-                    Spacing.s,
-                  ),
-                  child: Text(
-                    l10n.requestsTitle,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ),
-              for (final asking in requests)
-                ListTile(
-                  leading: PersonAvatar(asking.username, asking.displayName),
-                  title: Text(
-                    asking.displayName,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text('@${asking.username}'),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton.filled(
-                        tooltip: l10n.requestAccept,
-                        icon: const Icon(Icons.check),
-                        onPressed: () => answer(asking, true),
-                      ),
-                      IconButton(
-                        tooltip: l10n.requestRefuse,
-                        icon: const Icon(Icons.close),
-                        onPressed: () => answer(asking, false),
-                      ),
-                    ],
-                  ),
-                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   Spacing.m,

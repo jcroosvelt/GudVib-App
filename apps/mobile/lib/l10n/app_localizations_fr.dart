@@ -2705,4 +2705,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get channelPhoto => 'Photo du canal';
+
+  @override
+  String requestReceived(String username) {
+    return '$username vous demande de vous connecter';
+  }
 }

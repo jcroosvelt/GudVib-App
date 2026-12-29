@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../contacts/requests.dart';
+import '../../contacts/presentation/request_tile.dart';
+import '../../account/account_repository.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
@@ -310,6 +313,10 @@ class ConversationList extends ConsumerWidget {
           : text;
     }
 
+    // Those asking to connect come first, like a new message.
+    final requests = groups || archived
+        ? const <Contact>[]
+        : ref.watch(requestsProvider).value ?? const <Contact>[];
     final ready = state.messaging != null;
     final offline = state.failure == AuthFailureReason.offline;
     final presence = ref.watch(presenceProvider);
@@ -321,7 +328,10 @@ class ConversationList extends ConsumerWidget {
       children: [
         if (state.loading)
           const Center(child: CircularProgressIndicator())
-        else if (conversations.isEmpty && others.isEmpty && archive == null)
+        else if (conversations.isEmpty &&
+            others.isEmpty &&
+            archive == null &&
+            requests.isEmpty)
           // Statuses stay above, even with nothing to list.
           Column(
             children: [
@@ -351,6 +361,8 @@ class ConversationList extends ConsumerWidget {
               if (!groups && !archived) const AnnouncementBanner(),
               ?header,
               ?archive,
+              for (final asking in requests)
+                RequestTile(asking, key: ValueKey(asking.username)),
               ..._inOrder([
                 for (final chat in conversations)
                   (

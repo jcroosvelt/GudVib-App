@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/contacts/requests.dart';
+import '../../features/chats/chats_controller.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../core/widgets/coming_soon.dart';
 import '../../demo/demo_mode.dart';
@@ -93,6 +95,15 @@ class HomeShell extends ConsumerWidget {
       body: navigationShell,
       bottomNavigationBar: BrandNavBar(
         index: index,
+        news:
+            (ref.watch(requestsProvider).value?.length ?? 0) +
+            ref.watch(
+              chatsProvider.select(
+                (s) => s.conversations
+                    .where((c) => !c.isGroup && !c.archived && c.unread > 0)
+                    .length,
+              ),
+            ),
         onSelected: (i) =>
             navigationShell.goBranch(i, initialLocation: i == index),
       ),

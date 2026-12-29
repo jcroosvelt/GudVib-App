@@ -2,6 +2,8 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { normalizeUsername } from '../auth/username.js';
+import { Arrivals } from '../chats/arrivals.js';
+import { PushService } from '../push/push.service.js';
 import { TokenService } from '../auth/token.service.js';
 import { CONNECTED } from './connections.js';
 import { normalizePhone } from './phone.js';
@@ -35,6 +37,8 @@ export class PeopleService {
   constructor(
     @Inject(PG_POOL) private readonly pool: pg.Pool,
     @Inject(TokenService) private readonly tokens: TokenService,
+    @Inject(Arrivals) private readonly arrivals: Arrivals,
+    @Inject(PushService) private readonly push: PushService,
   ) {}
 
   async details(userId: string): Promise<Details> {
@@ -156,15 +160,30 @@ export class PeopleService {
   async addContact(userId: string, username: string): Promise<void> {
     const contactId = await this.visibleId(userId, username);
     const accepted = await this.pool.query(
-      `UPDATE user_contacts SET accepted_at = COALESCE(accepted_at, now())
-        WHERE owner_id = $2 AND contact_id = $1`,
+      `UPDATE user_contacts SET accepted_at = now()
+        WHERE owner_id = $2 AND contact_id = $1 AND accepted_at IS NULL`,
       [userId, contactId],
     );
-    if (accepted.rowCount) return;
-    await this.pool.query(
+    if (accepted.rowCount) return this.wake(contactId, userId);
+    const asked = await this.pool.query(
       `INSERT INTO user_contacts (owner_id, contact_id) VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,
       [userId, contactId],
+    );
+    if (!asked.rowCount) return;
+    await this.wake(contactId, userId);
+    this.push.asked(contactId);
+  }
+
+  /** Their open applications look again at requests and contacts. */
+  private async wake(userId: string, about: string): Promise<void> {
+    const { rows } = await this.pool.query<{ id: string }>(
+      `SELECT id FROM user_devices WHERE user_id = $1 AND status <> 'revoked'`,
+      [userId],
+    );
+    await this.arrivals.wake(
+      rows.map((row) => row.id),
+      { changed: about },
     );
   }
 

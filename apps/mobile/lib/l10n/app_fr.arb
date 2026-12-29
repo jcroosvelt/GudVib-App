@@ -1126,5 +1126,7 @@
   "done": "Terminé",
   "groupDescriptionAdd": "Ajouter une description",
   "renameChannel": "Renommer le canal",
-  "channelPhoto": "Photo du canal"
+  "channelPhoto": "Photo du canal",
+  "requestReceived": "{username} vous demande de vous connecter",
+  "@requestReceived": {"placeholders": {"username": {"type": "String"}}}
 }

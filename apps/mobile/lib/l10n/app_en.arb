@@ -944,5 +944,6 @@
   "done": "Done",
   "groupDescriptionAdd": "Add a description",
   "renameChannel": "Rename channel",
-  "channelPhoto": "Channel picture"
+  "channelPhoto": "Channel picture",
+  "requestReceived": "{username} wants to connect"
 }

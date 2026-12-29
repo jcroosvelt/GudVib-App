@@ -832,5 +832,6 @@
   "done": "Listo",
   "groupDescriptionAdd": "Añadir una descripción",
   "renameChannel": "Cambiar el nombre del canal",
-  "channelPhoto": "Foto del canal"
+  "channelPhoto": "Foto del canal",
+  "requestReceived": "{username} quiere conectar contigo"
 }
