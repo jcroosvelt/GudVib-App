@@ -23,6 +23,9 @@ interface Order {
   method: string;
 }
 
+/** How GudVib's payments are told apart on the shared merchant account. */
+const REFERENCE_PREFIX = 'GUDVIB-';
+
 const ORDER = 'id, reference, months, amount_htg AS amount, method';
 
 @Injectable()
@@ -78,7 +81,8 @@ export class PremiumService {
     );
     const plan = plans[0];
     if (!plan) throw new NotFoundException();
-    const reference = `GV${randomBytes(12).toString('hex')}`;
+    // The merchant account serves other sites too: ours say they are GudVib's.
+    const reference = `${REFERENCE_PREFIX}${randomBytes(8).toString('hex')}`;
     const { rows } = await this.pool.query<{ id: string }>(
       `INSERT INTO premium_orders (user_id, reference, months, amount_htg, method)
        VALUES ($1, $2, $3, $4, $5) RETURNING id`,

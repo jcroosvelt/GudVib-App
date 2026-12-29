@@ -160,6 +160,7 @@ describe('Premium and its payment (real PostgreSQL)', () => {
 
     const { body: opened } = await order(marie.token, 'moncash').expect(201);
     const reference = created.at(-1)!.reference;
+    expect(reference).toMatch(/^GUDVIB-[0-9a-f]{16}$/);
     expect((opened as { url: string }).url).toBe(`https://pay.example.test/${reference}`);
     // The price is the server's own.
     expect(created.at(-1)).toMatchObject({ amount: 500, method: 'moncash' });

@@ -17,9 +17,14 @@ Le paramètre `lien_retour` reçu par le navigateur n'est jamais utilisé comme 
 |---|---|---|
 | `PLOPPLOP_CLIENT_ID` | variables du projet Vercel `gudvib-api` | identifiant marchand ; absent : paiement fermé |
 | lignes de `premium_plans` | base Neon | offres et prix en gourdes (20 au minimum) ; aucune : paiement fermé |
-| lien de retour | compte marchand Plop Plop | `https://gudvib-app.vercel.app/paiement.html` |
 
 État : `GET /v1/health/payments`.
+
+## Compte marchand partagé avec d'autres sites
+
+- Toute référence créée par GudVib commence par `GUDVIB-` : c'est ainsi qu'on reconnaît ses paiements dans l'espace marchand et les relevés.
+- GudVib ne confirme que les références qu'il a lui-même créées : un paiement d'un autre site n'active rien.
+- `lien_retour` et `webhook_url` sont réglés pour tout le compte. Ne pas les changer pour GudVib, qui n'en a pas besoin : l'application redemande l'état de la commande à Plop Plop. Si un autre site reçoit les notifications, il doit ignorer les références `GUDVIB-`. Le payeur peut arriver sur la page de retour de cet autre site ; il lui suffit de revenir dans l'application.
 
 ## Ce que Premium ouvre
 
