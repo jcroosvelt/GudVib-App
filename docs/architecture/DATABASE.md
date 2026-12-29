@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-60 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+62 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -97,6 +97,8 @@ erDiagram
   channels ||--o{ channel_reports : channel_id
   channel_posts ||--o{ channel_reports : post_id
   users ||--o{ channel_reports : reporter_id
+  users ||--o{ admin_accounts : user_id
+  users ||--o{ announcements : created_by
 ```
 
 ## Dictionnaire des données
@@ -734,6 +736,8 @@ erDiagram
 | details | text | non |  |  |
 | expires_at | timestamp with time zone | non | `(now() + '180 days'::interval)` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| reply | text | oui |  |  |
+| handled_at | timestamp with time zone | oui |  |  |
 
 ### channels
 
@@ -820,4 +824,25 @@ erDiagram
 | post_id | uuid | oui |  | channel_posts (SET NULL) |
 | reporter_id | uuid | non |  | users (CASCADE) |
 | reason_code | text | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+| resolved_at | timestamp with time zone | oui |  |  |
+
+### admin_accounts
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### announcements
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| title | text | non |  |  |
+| public_text | text | non |  |  |
+| tone | text | non | `'info'::text` |  |
+| created_by | uuid | oui |  | users (SET NULL) |
+| expires_at | timestamp with time zone | non |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |

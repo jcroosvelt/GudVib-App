@@ -20,6 +20,13 @@ export const USERNAME_CHANGE_DAYS = 30;
 export class ProfileService {
   constructor(@Inject(PG_POOL) private readonly pool: pg.Pool) {}
 
+  async isAdmin(userId: string): Promise<boolean> {
+    const { rowCount } = await this.pool.query('SELECT 1 FROM admin_accounts WHERE user_id = $1', [
+      userId,
+    ]);
+    return Boolean(rowCount);
+  }
+
   async find(userId: string, db: pg.Pool | pg.PoolClient = this.pool): Promise<Profile | null> {
     const { rows } = await db.query<Profile>(
       `SELECT username_normalized AS username, display_name AS "displayName", bio

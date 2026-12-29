@@ -16,6 +16,9 @@ import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
 import { CallsController } from './modules/calls/calls.controller.js';
 import { CallsService } from './modules/calls/calls.service.js';
+import { AdminController, TeamController } from './modules/admin/admin.controller.js';
+import { AdminGuard } from './modules/admin/admin.guard.js';
+import { AdminService } from './modules/admin/admin.service.js';
 import { AccountDataController } from './modules/account-data/account-data.controller.js';
 import { AccountDataService } from './modules/account-data/account-data.service.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -74,6 +77,8 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     MediaContentController,
     MediaController,
     MaintenanceController,
+    AdminController,
+    TeamController,
   ],
   providers: [
     AccountDataService,
@@ -118,6 +123,8 @@ import { ProfileController } from './modules/profile/profile.controller.js';
     MediaService,
     MaintenanceService,
     AuthGuard,
+    AdminGuard,
+    AdminService,
   ],
 })
 export class AppModule {}

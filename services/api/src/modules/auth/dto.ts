@@ -121,6 +121,10 @@ export class SessionResponse {
 export class MeResponse {
   @ApiProperty({ type: Profile, nullable: true })
   profile: Profile | null;
+
+  /** Whether this account runs the service. */
+  @ApiProperty()
+  admin: boolean;
 }
 
 export class AvailabilityResponse {

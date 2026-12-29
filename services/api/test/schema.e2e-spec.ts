@@ -19,7 +19,7 @@ describe('Database schema', () => {
       [userId, 'Test', username],
     );
 
-  it('has the 48 tables of the specification, meetings and profiles, each with a UUID id and created_at', async () => {
+  it('has the 48 tables of the specification, meetings, profiles and administration, each with a UUID id and created_at', async () => {
     const { rows } = await client.query<{ table_name: string; ok: boolean }>(`
       SELECT table_name,
              bool_or(column_name = 'id' AND data_type = 'uuid')
@@ -27,7 +27,7 @@ describe('Database schema', () => {
       FROM information_schema.columns
       WHERE table_schema = 'public' AND table_name <> 'pgmigrations'
       GROUP BY table_name`);
-    expect(rows).toHaveLength(60);
+    expect(rows).toHaveLength(62);
     expect(rows.filter((row) => !row.ok)).toEqual([]);
   });
 

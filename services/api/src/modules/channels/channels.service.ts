@@ -101,6 +101,10 @@ export class ChannelsService {
   async create(userId: string, body: CreateChannelBody): Promise<Channel> {
     const name = body.name.trim();
     if (!name) throw new BadRequestException();
+    const paused = await this.pool.query(
+      `SELECT 1 FROM feature_flags WHERE key = 'channels.creation_paused' AND enabled`,
+    );
+    if (paused.rowCount) throw new ForbiddenException({ reason: 'channels_paused' });
     const owned = await this.pool.query<{ n: number }>(
       'SELECT count(*)::int AS n FROM channels WHERE owner_id = $1',
       [userId],

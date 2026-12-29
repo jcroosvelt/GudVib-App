@@ -47,6 +47,16 @@ const settings = z.object({
         .map((id) => id.trim())
         .filter(Boolean),
     ),
+  /** Google addresses of those who run the service, comma separated. See AdminAccess. */
+  ADMIN_EMAILS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((email) => email.trim())
+        .filter(Boolean),
+    ),
   /** Signs access tokens. Absent: sign-in is off. */
   AUTH_TOKEN_SECRET: z
     .string()

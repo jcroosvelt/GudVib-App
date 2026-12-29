@@ -45,7 +45,10 @@ export class AccountController {
   @Get('me')
   @ApiOkResponse({ type: MeResponse })
   async me(@Auth() auth: AccessClaims): Promise<MeResponse> {
-    return { profile: await this.profiles.find(auth.userId) };
+    return {
+      profile: await this.profiles.find(auth.userId),
+      admin: await this.profiles.isAdmin(auth.userId),
+    };
   }
 
   @Post('me/profile')

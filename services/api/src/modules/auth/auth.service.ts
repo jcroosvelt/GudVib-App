@@ -1,7 +1,9 @@
 import { ForbiddenException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
+import { ENV, type Env } from '../../config/env.js';
 import { PG_POOL } from '../../database/pg-pool.token.js';
+import { isAdminAddress } from '../admin/admin-access.js';
 import type { GoogleSignInBody, SessionResponse } from './dto.js';
 import { GOOGLE_VERIFIER, type GoogleVerifier } from './google-verifier.js';
 import { PinService } from './pin.service.js';
@@ -24,6 +26,7 @@ export class AuthService {
     @Inject(TokenService) private readonly tokens: TokenService,
     @Inject(ProfileService) private readonly profiles: ProfileService,
     @Inject(PinService) private readonly pins: PinService,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async signInWithGoogle(body: GoogleSignInBody): Promise<SessionResponse> {
@@ -33,8 +36,18 @@ export class AuthService {
     await this.secondFactor(identity.subject, body);
     const signIn = () =>
       this.transaction(async (db) => {
-        const account = await this.findOrCreate(db, identity.subject);
-        if (account.status !== 'active') throw new ForbiddenException();
+        const admin = isAdminAddress(identity.email, this.env.ADMIN_EMAILS);
+        const account = await this.findOrCreate(db, identity.subject, admin);
+        if (account.status !== 'active') {
+          throw new ForbiddenException({ reason: 'account_suspended' });
+        }
+        // Follows the list at every sign-in: taken back once the address leaves it.
+        await db.query(
+          admin
+            ? 'INSERT INTO admin_accounts (user_id) VALUES ($1) ON CONFLICT DO NOTHING'
+            : 'DELETE FROM admin_accounts WHERE user_id = $1',
+          [account.id],
+        );
         if (identity.email) {
           await db.query(
             `UPDATE auth_identities SET email_hash = $2
@@ -141,7 +154,7 @@ export class AuthService {
     );
   }
 
-  private async findOrCreate(db: pg.PoolClient, subject: string): Promise<Account> {
+  private async findOrCreate(db: pg.PoolClient, subject: string, admin: boolean): Promise<Account> {
     const existing = await db.query<Account>(
       `SELECT u.id, u.status, u.security_version
          FROM auth_identities a JOIN users u ON u.id = a.user_id
@@ -149,6 +162,10 @@ export class AuthService {
       [subject],
     );
     if (existing.rows[0]) return existing.rows[0];
+    const closed = await db.query(
+      `SELECT 1 FROM feature_flags WHERE key = 'signups.closed' AND enabled`,
+    );
+    if (closed.rowCount && !admin) throw new ForbiddenException({ reason: 'signups_closed' });
     const { rows } = await db.query<Account>(
       'INSERT INTO users DEFAULT VALUES RETURNING id, status, security_version',
     );
