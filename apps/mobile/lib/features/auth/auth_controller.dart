@@ -10,6 +10,7 @@ import '../../core/network/api_client.dart';
 import '../../demo/demo_mode.dart';
 import '../account/account_repository.dart';
 import '../keys/device_keys.dart';
+import 'data/account_slots.dart';
 import 'data/auth_repository.dart';
 import 'data/demo_auth_repository.dart';
 import 'data/google_token_source.dart';
@@ -58,12 +59,17 @@ class SignedIn extends AuthState {
 
 const _googleClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 
+/// Where the list of accounts and each session are kept.
+final accountStoreProvider = Provider<SessionStore>(
+  (ref) => const SecureSessionStore(),
+);
+
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   if (ref.watch(demoModeProvider)) return DemoAuthRepository();
   return RemoteAuthRepository(
     api: ref.watch(apiClientProvider),
     google: PluginGoogleTokenSource(_googleClientId),
-    store: const SecureSessionStore(),
+    store: SlotStore(ref.watch(accountStoreProvider)),
     platform: kIsWeb
         ? 'web'
         : defaultTargetPlatform == TargetPlatform.iOS
@@ -125,6 +131,7 @@ class AuthController extends Notifier<AuthState> {
     final account = session.account;
     if (account == null) return NeedsUsername(session.suggestedName);
     _publishKeys();
+    _remember(account);
     return session.needsPin ? NeedsNewPin(account) : SignedIn(account);
   }
 
@@ -211,14 +218,60 @@ class AuthController extends Notifier<AuthState> {
 
   /// The account is gone from the server: this device forgets it too.
   Future<void> accountDeleted() async {
+    // Wiping the device would take the other accounts with it.
+    final alone =
+        _repository is! RemoteAuthRepository || (await accounts()).length <= 1;
     await signOut();
+    if (!alone) return;
     if (!ref.read(demoModeProvider)) await wipeDevice();
     await ref.read(lockProvider.notifier).remove();
   }
 
+  SessionStore get _accountStore => ref.read(accountStoreProvider);
+
+  Future<void> _remember(Account account) async {
+    if (_repository is! RemoteAuthRepository) return;
+    try {
+      await rememberAccount(
+        _accountStore,
+        account.username,
+        account.displayName,
+      );
+    } on Exception {
+      // The list is then only missing this one.
+    }
+  }
+
+  Future<List<DeviceAccount>> accounts() => deviceAccounts(_accountStore);
+
+  /// Changes to another account without signing this one out.
+  Future<void> switchTo(int slot) async {
+    await useSlot(_accountStore, slot);
+    ref.invalidate(authRepositoryProvider);
+  }
+
+  /// Opens the sign-in for one more account, keeping the others.
+  Future<void> addAccount() async {
+    final repository = _repository;
+    if (repository is RemoteAuthRepository && repository.google.isSupported) {
+      // Otherwise Google would give the same account again.
+      await repository.google.signOut();
+    }
+    await switchTo(await freeSlot(_accountStore));
+  }
+
+  /// Signs the active account out; another one still signed in takes over.
   Future<void> signOut() async {
     await _repository.signOut();
-    state = const SignedOut();
+    DeviceAccount? next;
+    if (_repository is RemoteAuthRepository) {
+      next = await forgetActiveAccount(_accountStore);
+    }
+    if (next != null) {
+      await switchTo(next.slot);
+    } else {
+      state = const SignedOut();
+    }
   }
 }
 

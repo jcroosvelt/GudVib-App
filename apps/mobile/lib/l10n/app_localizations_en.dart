@@ -1834,4 +1834,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewPhoto => 'View photo';
+
+  @override
+  String get accountsHint =>
+      'Notifications only arrive for the account in view.';
+
+  @override
+  String get switchAccount => 'Switch account';
+
+  @override
+  String get accountPin => 'Password (PIN)';
+
+  @override
+  String get accountRecovery => 'Account recovery';
+
+  @override
+  String get accountRecoveryHint => 'Through your Google account';
+
+  @override
+  String get accountRecoveryText =>
+      'You recover your GudVib account by signing in with the same Google address: keep access to it. On a new phone GudVib also asks for your PIN; if you forgot it, the PIN screen offers to reset it. Messages come back from your backup.';
+
+  @override
+  String get addAccount => 'Add an account';
 }

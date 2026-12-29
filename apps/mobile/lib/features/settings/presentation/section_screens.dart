@@ -18,6 +18,7 @@ import '../../account/account_repository.dart';
 import '../../account/edit_profile_screen.dart';
 import '../language.dart';
 import '../preferences.dart';
+import 'accounts_sheet.dart';
 import 'settings_widgets.dart';
 import 'wallpaper_picker.dart';
 
@@ -64,13 +65,37 @@ class AccountSection extends ConsumerWidget {
             value: value.isEmpty ? l10n.notSpecified : value,
             onTap: edit,
           ),
-        if (demo)
+        if (!demo) ...[
           SettingsRow(
             icon: Icons.switch_account,
-            label: 'Ajouter un compte',
-            value: 'Voir les comptes connectés',
-            onTap: () => openPreview(context, const AccountSwitcherPreview()),
+            label: l10n.switchAccount,
+            value: l10n.addAccount,
+            onTap: () => showAccounts(context, ref),
           ),
+          SettingsRow(
+            icon: Icons.password,
+            label: l10n.accountPin,
+            onTap: () => changeAccountPin(context, ref),
+          ),
+          SettingsRow(
+            icon: Icons.mark_email_read_outlined,
+            label: l10n.accountRecovery,
+            value: l10n.accountRecoveryHint,
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (dialog) => AlertDialog(
+                title: Text(l10n.accountRecovery),
+                content: Text(l10n.accountRecoveryText),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialog),
+                    child: Text(MaterialLocalizations.of(dialog).okButtonLabel),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
         SettingsRow(
           icon: Icons.logout,
           label: l10n.menuSignOut,

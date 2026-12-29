@@ -765,5 +765,12 @@
   "captureStatuses": "Autoriser les captures de mes statuts",
   "captureProfile": "Autoriser les captures de mon profil",
   "captureHint": "Le blocage n’agit que sur les téléphones Android, et n’empêche pas de photographier l’écran avec un autre appareil. Pour une discussion, il s’applique dès votre prochain message.",
-  "viewPhoto": "Voir la photo"
+  "viewPhoto": "Voir la photo",
+  "accountsHint": "Les notifications n’arrivent que pour le compte affiché.",
+  "switchAccount": "Changer de compte",
+  "accountPin": "Mot de passe (PIN)",
+  "accountRecovery": "Récupération du compte",
+  "accountRecoveryHint": "Par votre compte Google",
+  "accountRecoveryText": "Votre compte GudVib se récupère en vous connectant avec la même adresse Google : gardez-la accessible. Sur un nouveau téléphone, GudVib demande aussi votre PIN ; s’il est oublié, sa réinitialisation est proposée à l’écran du PIN. Les messages, eux, se récupèrent avec la sauvegarde.",
+  "addAccount": "Ajouter un compte"
 }

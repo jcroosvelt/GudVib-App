@@ -76,6 +76,8 @@ class ChatsController extends Notifier<ChatsState> {
   ChatsState build() {
     // A new sign-in starts over.
     ref.watch(authProvider.select((state) => state is SignedIn));
+    // Another account has another repository, and other conversations.
+    ref.watch(authRepositoryProvider);
     ref.onDispose(_stop);
     _stop();
     if (ref.read(authProvider) is! SignedIn) {

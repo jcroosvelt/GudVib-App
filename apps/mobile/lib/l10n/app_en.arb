@@ -699,5 +699,12 @@
   "captureStatuses": "Allow captures of my statuses",
   "captureProfile": "Allow captures of my profile",
   "captureHint": "Blocking only works on Android phones, and cannot stop a photo taken with another device. In a chat it applies from your next message.",
-  "viewPhoto": "View photo"
+  "viewPhoto": "View photo",
+  "accountsHint": "Notifications only arrive for the account in view.",
+  "switchAccount": "Switch account",
+  "accountPin": "Password (PIN)",
+  "accountRecovery": "Account recovery",
+  "accountRecoveryHint": "Through your Google account",
+  "accountRecoveryText": "You recover your GudVib account by signing in with the same Google address: keep access to it. On a new phone GudVib also asks for your PIN; if you forgot it, the PIN screen offers to reset it. Messages come back from your backup.",
+  "addAccount": "Add an account"
 }

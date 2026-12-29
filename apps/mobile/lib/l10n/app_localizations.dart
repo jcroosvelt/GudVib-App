@@ -3458,6 +3458,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir la photo'**
   String get viewPhoto;
+
+  /// No description provided for @accountsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les notifications n’arrivent que pour le compte affiché.'**
+  String get accountsHint;
+
+  /// No description provided for @switchAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer de compte'**
+  String get switchAccount;
+
+  /// No description provided for @accountPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe (PIN)'**
+  String get accountPin;
+
+  /// No description provided for @accountRecovery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récupération du compte'**
+  String get accountRecovery;
+
+  /// No description provided for @accountRecoveryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par votre compte Google'**
+  String get accountRecoveryHint;
+
+  /// No description provided for @accountRecoveryText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte GudVib se récupère en vous connectant avec la même adresse Google : gardez-la accessible. Sur un nouveau téléphone, GudVib demande aussi votre PIN ; s’il est oublié, sa réinitialisation est proposée à l’écran du PIN. Les messages, eux, se récupèrent avec la sauvegarde.'**
+  String get accountRecoveryText;
+
+  /// No description provided for @addAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un compte'**
+  String get addAccount;
 }
 
 class _AppLocalizationsDelegate

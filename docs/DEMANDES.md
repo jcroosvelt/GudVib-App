@@ -7,9 +7,9 @@ Une case n'est cochée que lorsque la fonction marche vraiment et qu'elle est te
 - [x] Compte : nom, prénom, nom affiché, pseudo, bio, date de naissance, e-mail, ville, situation, déconnexion
 - [x] Compte : retirer « Modifier le profil » (on modifie depuis « Mon profil », sous la photo)
 - [x] Photo de profil : « Voir la photo » ou « Changer la photo »
-- [ ] Compte : changer de compte sans se déconnecter
-- [ ] Compte : mot de passe (le PIN de l'inscription)
-- [ ] Compte : e-mail de récupération
+- [x] Compte : changer de compte sans se déconnecter
+- [x] Compte : mot de passe (le PIN de l'inscription)
+- [x] Compte : récupération du compte (par le compte Google ; aucun e-mail n’est envoyé par GudVib pour l’instant)
 
 ## Confidentialité
 - [x] Accusés de lecture et indicateur de saisie activés par défaut
@@ -39,6 +39,9 @@ Une case n'est cochée que lorsque la fonction marche vraiment et qu'elle est te
 - [ ] Sauvegarde des discussions
 - [ ] Utilisation du réseau
 - [ ] Proxy
+
+## À faire ensuite
+- [ ] Rechercher toutes les fonctionnalités oubliées (cahier des charges et toutes les demandes)
 
 ## Autres
 - [x] Broadcast (liste de diffusion, 200 personnes)

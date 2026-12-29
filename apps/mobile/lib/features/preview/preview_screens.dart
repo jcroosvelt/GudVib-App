@@ -472,32 +472,3 @@ class _LivePreviewState extends State<LivePreview> {
     ),
   );
 }
-
-class AccountSwitcherPreview extends StatelessWidget {
-  const AccountSwitcherPreview({super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Mes comptes')),
-    body: ListView(
-      children: [
-        for (final (name, username, active) in const [
-          ('Alex Démo', '@alexdemo', true),
-          ('Alex Travail', '@alex.pro', false),
-        ])
-          ListTile(
-            leading: Avatar(name, photo: false),
-            title: Text(name),
-            subtitle: Text(username),
-            trailing: active ? const Icon(Icons.check_circle) : null,
-            onTap: () => comingSoon(context),
-          ),
-        ListTile(
-          leading: const Icon(Icons.add),
-          title: const Text('Ajouter un compte'),
-          onTap: () => comingSoon(context),
-        ),
-      ],
-    ),
-  );
-}

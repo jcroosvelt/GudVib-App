@@ -1843,4 +1843,26 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get viewPhoto => 'Ver a foto';
+
+  @override
+  String get accountsHint => 'As notificações só chegam para a conta ativa.';
+
+  @override
+  String get switchAccount => 'Trocar de conta';
+
+  @override
+  String get accountPin => 'Senha (PIN)';
+
+  @override
+  String get accountRecovery => 'Recuperação da conta';
+
+  @override
+  String get accountRecoveryHint => 'Pela sua conta Google';
+
+  @override
+  String get accountRecoveryText =>
+      'Você recupera a conta GudVib entrando com o mesmo endereço Google: mantenha o acesso a ele. Num telefone novo o GudVib também pede o PIN; se esqueceu, a tela do PIN permite redefini-lo. As mensagens voltam pelo backup.';
+
+  @override
+  String get addAccount => 'Adicionar conta';
 }
