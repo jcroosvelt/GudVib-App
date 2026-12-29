@@ -2946,7 +2946,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsClosedHint.
   ///
   /// In fr, this message translates to:
-  /// **'Application fermée, le téléphone affiche seulement « Nouveau message » ou « Appel entrant », sans nom ni contenu (rien avec une icône discrète). Les sons choisis ici agissent quand GudVib est ouvert.'**
+  /// **'Application fermée, le téléphone affiche seulement « Nouveau message » ou « Appel entrant », sans nom ni contenu (rien avec une icône discrète). Les sons choisis ici sont aussi ceux de ces notifications.'**
   String get notificationsClosedHint;
 
   /// No description provided for @notificationsAlerts.

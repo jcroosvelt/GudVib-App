@@ -502,7 +502,7 @@
   "saveContact": "Añadir a mis contactos",
   "removeContact": "Quitar de mis contactos",
   "moreOptions": "Más opciones",
-  "notificationsClosedHint": "Con la aplicación cerrada, el teléfono solo muestra «Mensaje nuevo» o «Llamada entrante», sin nombre ni contenido (nada con un icono discreto). Los sonidos elegidos aquí se aplican con GudVib abierto.",
+  "notificationsClosedHint": "Con la aplicación cerrada, el teléfono solo muestra «Mensaje nuevo» o «Llamada entrante», sin nombre ni contenido (nada con un icono discreto). Los sonidos elegidos aquí son también los de estas notificaciones.",
   "notificationsAlerts": "Alertas",
   "notifyChats": "Mensajes privados",
   "notifyGroups": "Mensajes de grupo",

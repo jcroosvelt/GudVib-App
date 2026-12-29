@@ -614,7 +614,7 @@
   "saveContact": "Add to my contacts",
   "removeContact": "Remove from my contacts",
   "moreOptions": "More options",
-  "notificationsClosedHint": "When the app is closed, the phone only shows “New message” or “Incoming call”, with no name or content (nothing with a discreet icon). The sounds chosen here apply while GudVib is open.",
+  "notificationsClosedHint": "When the app is closed, the phone only shows “New message” or “Incoming call”, with no name or content (nothing with a discreet icon). The sounds chosen here are also those of these notifications.",
   "notificationsAlerts": "Alerts",
   "notifyChats": "Private messages",
   "notifyGroups": "Group messages",

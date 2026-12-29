@@ -1564,7 +1564,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsClosedHint =>
-      'When the app is closed, the phone only shows “New message” or “Incoming call”, with no name or content (nothing with a discreet icon). The sounds chosen here apply while GudVib is open.';
+      'When the app is closed, the phone only shows “New message” or “Incoming call”, with no name or content (nothing with a discreet icon). The sounds chosen here are also those of these notifications.';
 
   @override
   String get notificationsAlerts => 'Alerts';

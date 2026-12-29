@@ -1579,7 +1579,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notificationsClosedHint =>
-      'Con la aplicación cerrada, el teléfono solo muestra «Mensaje nuevo» o «Llamada entrante», sin nombre ni contenido (nada con un icono discreto). Los sonidos elegidos aquí se aplican con GudVib abierto.';
+      'Con la aplicación cerrada, el teléfono solo muestra «Mensaje nuevo» o «Llamada entrante», sin nombre ni contenido (nada con un icono discreto). Los sonidos elegidos aquí son también los de estas notificaciones.';
 
   @override
   String get notificationsAlerts => 'Alertas';
