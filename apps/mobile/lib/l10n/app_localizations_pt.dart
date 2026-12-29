@@ -2227,10 +2227,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pelo menos 3 caracteres: nome completo, usuário, e-mail ou número (+…).';
 
   @override
-  String get requestSend => 'Enviar pedido';
+  String get requestSend => 'Enviar pedido de conexão';
 
   @override
-  String get requestSent => 'Pedido enviado';
+  String get requestSent => 'Pedido de conexão enviado';
 
   @override
   String get requestCancel => 'Cancelar o pedido';
@@ -2242,8 +2242,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get requestRefuse => 'Recusar';
 
   @override
-  String get requestAccepted => 'Aceito: agora vocês podem se comunicar.';
+  String get requestAccepted =>
+      'Conexão aceita: agora vocês podem se comunicar.';
 
   @override
-  String get requestsTitle => 'Pedidos recebidos';
+  String get requestsTitle => 'Pedidos de conexão';
 }

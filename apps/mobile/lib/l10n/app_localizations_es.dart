@@ -2233,10 +2233,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Al menos 3 caracteres: nombre completo, usuario, correo o número (+…).';
 
   @override
-  String get requestSend => 'Enviar solicitud';
+  String get requestSend => 'Enviar solicitud de conexión';
 
   @override
-  String get requestSent => 'Solicitud enviada';
+  String get requestSent => 'Solicitud de conexión enviada';
 
   @override
   String get requestCancel => 'Cancelar la solicitud';
@@ -2248,8 +2248,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get requestRefuse => 'Rechazar';
 
   @override
-  String get requestAccepted => 'Aceptada: ya podéis comunicaros.';
+  String get requestAccepted => 'Conexión aceptada: ya podéis comunicaros.';
 
   @override
-  String get requestsTitle => 'Solicitudes recibidas';
+  String get requestsTitle => 'Solicitudes de conexión';
 }

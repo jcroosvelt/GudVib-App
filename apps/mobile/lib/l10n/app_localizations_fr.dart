@@ -2238,10 +2238,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Au moins 3 caractères : nom complet, pseudo, adresse e-mail ou numéro (+…).';
 
   @override
-  String get requestSend => 'Envoyer une demande';
+  String get requestSend => 'Envoyer une demande de connexion';
 
   @override
-  String get requestSent => 'Demande envoyée';
+  String get requestSent => 'Demande de connexion envoyée';
 
   @override
   String get requestCancel => 'Annuler la demande';
@@ -2253,8 +2253,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get requestRefuse => 'Refuser';
 
   @override
-  String get requestAccepted => 'Demande acceptée : vous pouvez communiquer.';
+  String get requestAccepted => 'Connexion acceptée : vous pouvez communiquer.';
 
   @override
-  String get requestsTitle => 'Demandes reçues';
+  String get requestsTitle => 'Demandes de connexion';
 }

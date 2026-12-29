@@ -2218,10 +2218,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'At least 3 characters: full name, username, email or number (+…).';
 
   @override
-  String get requestSend => 'Send a request';
+  String get requestSend => 'Send a connection request';
 
   @override
-  String get requestSent => 'Request sent';
+  String get requestSent => 'Connection request sent';
 
   @override
   String get requestCancel => 'Cancel the request';
@@ -2233,8 +2233,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestRefuse => 'Refuse';
 
   @override
-  String get requestAccepted => 'Accepted: you can now communicate.';
+  String get requestAccepted => 'Connection accepted: you can now communicate.';
 
   @override
-  String get requestsTitle => 'Requests received';
+  String get requestsTitle => 'Connection requests';
 }

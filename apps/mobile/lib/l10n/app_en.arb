@@ -814,11 +814,11 @@
   "searchGroupsSection": "My groups",
   "searchChannelsSection": "Channels",
   "searchHelp": "At least 3 characters: full name, username, email or number (+…).",
-  "requestSend": "Send a request",
-  "requestSent": "Request sent",
+  "requestSend": "Send a connection request",
+  "requestSent": "Connection request sent",
   "requestCancel": "Cancel the request",
   "requestAccept": "Accept",
   "requestRefuse": "Refuse",
-  "requestAccepted": "Accepted: you can now communicate.",
-  "requestsTitle": "Requests received"
+  "requestAccepted": "Connection accepted: you can now communicate.",
+  "requestsTitle": "Connection requests"
 }

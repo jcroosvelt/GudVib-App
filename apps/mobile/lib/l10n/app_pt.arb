@@ -702,11 +702,11 @@
   "searchGroupsSection": "Meus grupos",
   "searchChannelsSection": "Canais",
   "searchHelp": "Pelo menos 3 caracteres: nome completo, usuário, e-mail ou número (+…).",
-  "requestSend": "Enviar pedido",
-  "requestSent": "Pedido enviado",
+  "requestSend": "Enviar pedido de conexão",
+  "requestSent": "Pedido de conexão enviado",
   "requestCancel": "Cancelar o pedido",
   "requestAccept": "Aceitar",
   "requestRefuse": "Recusar",
-  "requestAccepted": "Aceito: agora vocês podem se comunicar.",
-  "requestsTitle": "Pedidos recebidos"
+  "requestAccepted": "Conexão aceita: agora vocês podem se comunicar.",
+  "requestsTitle": "Pedidos de conexão"
 }

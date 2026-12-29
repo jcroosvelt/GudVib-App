@@ -908,11 +908,11 @@
   "searchGroupsSection": "Mes groupes",
   "searchChannelsSection": "Canaux",
   "searchHelp": "Au moins 3 caractères : nom complet, pseudo, adresse e-mail ou numéro (+…).",
-  "requestSend": "Envoyer une demande",
-  "requestSent": "Demande envoyée",
+  "requestSend": "Envoyer une demande de connexion",
+  "requestSent": "Demande de connexion envoyée",
   "requestCancel": "Annuler la demande",
   "requestAccept": "Accepter",
   "requestRefuse": "Refuser",
-  "requestAccepted": "Demande acceptée : vous pouvez communiquer.",
-  "requestsTitle": "Demandes reçues"
+  "requestAccepted": "Connexion acceptée : vous pouvez communiquer.",
+  "requestsTitle": "Demandes de connexion"
 }

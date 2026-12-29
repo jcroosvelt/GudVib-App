@@ -4146,13 +4146,13 @@ abstract class AppLocalizations {
   /// No description provided for @requestSend.
   ///
   /// In fr, this message translates to:
-  /// **'Envoyer une demande'**
+  /// **'Envoyer une demande de connexion'**
   String get requestSend;
 
   /// No description provided for @requestSent.
   ///
   /// In fr, this message translates to:
-  /// **'Demande envoyée'**
+  /// **'Demande de connexion envoyée'**
   String get requestSent;
 
   /// No description provided for @requestCancel.
@@ -4176,13 +4176,13 @@ abstract class AppLocalizations {
   /// No description provided for @requestAccepted.
   ///
   /// In fr, this message translates to:
-  /// **'Demande acceptée : vous pouvez communiquer.'**
+  /// **'Connexion acceptée : vous pouvez communiquer.'**
   String get requestAccepted;
 
   /// No description provided for @requestsTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Demandes reçues'**
+  /// **'Demandes de connexion'**
   String get requestsTitle;
 }
 
