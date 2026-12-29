@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase's file is not versioned. Without it the application is built all the
+// same, with no notification while closed.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.gudvib.app"
     compileSdk = flutter.compileSdkVersion

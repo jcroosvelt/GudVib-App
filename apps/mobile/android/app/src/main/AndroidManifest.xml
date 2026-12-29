@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <!-- Asked once signed in (Android 13 and later). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
         android:label="GudVib"
@@ -27,6 +29,14 @@
         android:fullBackupContent="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Notifications shown by the phone while the application is closed. -->
+        <!-- Phones are addressed by their Firebase installation identifier. -->
+        <meta-data android:name="firebase_messaging_installation_id_enabled"
+            android:value="true"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="messages"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -147,6 +147,30 @@ void main() {
       expect(await ben.statuses(), isEmpty);
     });
 
+    test('only what there is to read is announced to closed phones', () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final chat = await ann.open('ben');
+      relay.announced.clear();
+
+      await ann.send(chat, 'salut');
+      expect(relay.announced, [true]);
+      await ben.sync();
+      final id = (await ben.conversations()).single.messages.single.id;
+
+      relay.announced.clear();
+      await ben.react(chat, id, '👍');
+      await ann.sendCall(
+        chat,
+        '0b9d6a52-1111-4222-8333-944455556666',
+        newCallKey(),
+        video: false,
+      );
+      // A call is rung by the server itself.
+      expect(relay.announced, [false, false]);
+    });
+
     test('a call rings once, with a key the server never sees', () async {
       final relay = FakeRelay();
       final ann = await person(relay, 'ann');

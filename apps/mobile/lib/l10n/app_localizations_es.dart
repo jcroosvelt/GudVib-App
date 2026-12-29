@@ -1572,7 +1572,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notificationsClosedHint =>
-      'Estos ajustes actúan con GudVib abierto. Las notificaciones con la aplicación cerrada aún no están disponibles.';
+      'Con la aplicación cerrada, el teléfono solo muestra «Mensaje nuevo» o «Llamada entrante», sin nombre ni contenido (nada con un icono discreto). Los sonidos elegidos aquí se aplican con GudVib abierto.';
 
   @override
   String get notificationsAlerts => 'Alertas';
@@ -1676,7 +1676,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get faqNotificationsA =>
-      'Las notificaciones con la app cerrada aún no están disponibles. Tus mensajes esperan hasta que la abras, 30 días como máximo.';
+      'Con la aplicación cerrada, su teléfono muestra «Mensaje nuevo» o «Llamada entrante», si permitió las notificaciones. Los canales y los grupos públicos aún no avisan. Los mensajes le esperan 30 días como máximo.';
 
   @override
   String get faqNewPhoneQ => '¿Qué pasa si cambio de teléfono?';

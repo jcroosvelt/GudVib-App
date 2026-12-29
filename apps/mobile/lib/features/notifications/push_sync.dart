@@ -1,0 +1,147 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/router.dart';
+import '../../core/network/api_client.dart';
+import '../auth/auth_controller.dart';
+import '../auth/data/remote_auth_repository.dart';
+import '../chats/chats_controller.dart';
+import '../settings/preferences.dart';
+import 'data/push.dart';
+
+/// Icons that hide what the application is: a notification would say it.
+const _discreet = {'Notes', 'Calc', 'Weather'};
+
+final _uuid = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+);
+
+/// What the server must know to notify this phone, or null if it must not.
+Map<String, Object?>? pushRegistration(
+  Preferences prefs,
+  String token,
+  String language,
+) {
+  if (_discreet.contains(prefs.appIcon)) return null;
+  if (!prefs.notifyChats && !prefs.notifyGroups) return null;
+  return {
+    'token': token,
+    'language': const {'fr', 'en', 'es', 'pt'}.contains(language)
+        ? language
+        : 'fr',
+    'direct': prefs.notifyChats,
+    'groups': prefs.notifyGroups,
+    'muted': prefs.mutedChats.where(_uuid.hasMatch).take(1000).toList(),
+  };
+}
+
+/// Keeps the server told of this phone, and opens what a notification is about.
+class PushSync extends ConsumerStatefulWidget {
+  const PushSync({required this.router, required this.child, super.key});
+
+  final GoRouter router;
+  final Widget child;
+
+  @override
+  ConsumerState<PushSync> createState() => _PushSyncState();
+}
+
+class _PushSyncState extends ConsumerState<PushSync> {
+  StreamSubscription<String>? _renewed;
+  StreamSubscription<String>? _opened;
+
+  /// What the server was last told, and for which session.
+  Object? _session;
+  String? _told;
+  var _busy = false;
+  var _again = false;
+  var _listening = false;
+
+  @override
+  void dispose() {
+    _renewed?.cancel();
+    _opened?.cancel();
+    super.dispose();
+  }
+
+  void _open(String chatId) {
+    if (_uuid.hasMatch(chatId)) widget.router.push(Routes.chat(chatId));
+  }
+
+  Future<void> _listen(PushPhone phone) async {
+    _listening = true;
+    _renewed = phone.renewed.listen((_) => _sync());
+    _opened = phone.opened.listen(_open);
+    final first = await phone.openedWith();
+    if (first != null && mounted) _open(first);
+  }
+
+  Future<void> _sync() async {
+    if (_busy) {
+      _again = true;
+      return;
+    }
+    _busy = true;
+    try {
+      do {
+        _again = false;
+        await _tell();
+      } while (_again && mounted);
+    } on Exception {
+      // Offline or signed out: said again at the next change.
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _tell() async {
+    final session = ref.read(chatsProvider).messaging;
+    final client = ref.read(apiClientProvider);
+    final auth = ref.read(authRepositoryProvider);
+    if (session == null || client == null || auth is! RemoteAuthRepository) {
+      return;
+    }
+    final language = Localizations.localeOf(
+      widget.router.routerDelegate.navigatorKey.currentContext ?? context,
+    ).languageCode;
+    final phone = await ref.read(pushPhoneProvider.future);
+    if (phone == null || !mounted) return;
+    if (!_listening) await _listen(phone);
+    if (!identical(session, _session)) {
+      _session = session;
+      _told = null;
+    }
+    final allowed = await phone.allow();
+    final address = allowed ? await phone.address() : null;
+    if (!mounted) return;
+    final wanted = address == null
+        ? null
+        : pushRegistration(ref.read(preferencesProvider), address, language);
+    final told = jsonEncode(wanted);
+    if (told == _told) return;
+    await auth.authorised(
+      (access) => wanted == null
+          ? client.deleteJson('me/device/push', token: access)
+          : client.putJson('me/device/push', token: access, body: wanted),
+    );
+    _told = told;
+    if (mounted) ref.read(pushActiveProvider.notifier).set(wanted != null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(chatsProvider.select((s) => s.messaging), (_, _) => _sync());
+    ref.listen(
+      preferencesProvider.select(
+        (p) =>
+            (p.appIcon, p.notifyChats, p.notifyGroups, p.mutedChats.join(',')),
+      ),
+      (_, _) => _sync(),
+    );
+    return widget.child;
+  }
+}

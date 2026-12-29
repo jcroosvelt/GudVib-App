@@ -4,6 +4,7 @@
 - Un titre « GudVib » et l'une de ces phrases : « Nouveau message », « Appel entrant »,
   « Appel manqué » (dans la langue de l'application).
 - L'identifiant technique de la discussion, pour l'ouvrir au toucher.
+- Avec une icône discrète (Notes, Calculatrice, Météo), rien n'est envoyé.
 - Jamais de nom, de pseudo, ni de contenu.
 
 ## Quand
@@ -21,6 +22,7 @@ d'un compte de service qui n'a **que** le rôle « Administrateur de l'API Fireb
 Messaging ». `GET /v1/health/push` répond `ok` ou dit quoi corriger.
 
 ## Application Android
+Le téléphone est désigné par son identifiant d'installation Firebase.
 `apps/mobile/android/app/google-services.json` (fichier de Firebase, **non versionné**,
 partie `com.gudvib.app` seulement). Sans lui, l'application se compile et les
 notifications restent éteintes.

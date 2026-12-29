@@ -2934,7 +2934,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsClosedHint.
   ///
   /// In fr, this message translates to:
-  /// **'Ces réglages agissent quand GudVib est ouvert. Les notifications application fermée ne sont pas encore disponibles.'**
+  /// **'Application fermée, le téléphone affiche seulement « Nouveau message » ou « Appel entrant », sans nom ni contenu (rien avec une icône discrète). Les sons choisis ici agissent quand GudVib est ouvert.'**
   String get notificationsClosedHint;
 
   /// No description provided for @notificationsAlerts.
@@ -3132,7 +3132,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqNotificationsA.
   ///
   /// In fr, this message translates to:
-  /// **'Les notifications application fermée ne sont pas encore disponibles. Vos messages vous attendent à l’ouverture, pendant 30 jours au plus.'**
+  /// **'Application fermée, votre téléphone affiche « Nouveau message » ou « Appel entrant », si vous avez autorisé les notifications. Les canaux et les groupes publics ne préviennent pas encore. Les messages vous attendent 30 jours au plus.'**
   String get faqNotificationsA;
 
   /// No description provided for @faqNewPhoneQ.

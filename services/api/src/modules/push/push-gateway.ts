@@ -81,7 +81,8 @@ export class FcmGateway implements PushGateway {
   async send(message: PushMessage) {
     const response = await this.post({
       message: {
-        token: message.token,
+        // The installation identifier; `token` is its retired form.
+        fid: message.token,
         notification: { title: 'GudVib', body: message.body },
         data: message.data,
         android: {

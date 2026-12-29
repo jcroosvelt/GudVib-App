@@ -1,7 +1,12 @@
 package com.gudvib.app
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.os.Build
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -11,6 +16,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        createNotificationChannels()
         // Refuses screenshots and recordings while a protected screen is shown.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/screen")
             .setMethodCallHandler { call, result ->
@@ -38,6 +44,32 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(null)
                 }
             }
+    }
+
+    // Named on the server's notifications: messages, and calls which ring.
+    private fun createNotificationChannels() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(
+                "messages",
+                getString(R.string.channel_messages),
+                NotificationManager.IMPORTANCE_HIGH,
+            ),
+        )
+        val calls = NotificationChannel(
+            "calls",
+            getString(R.string.channel_calls),
+            NotificationManager.IMPORTANCE_HIGH,
+        )
+        calls.setSound(
+            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                .build(),
+        )
+        calls.enableVibration(true)
+        manager.createNotificationChannel(calls)
     }
 
     private val icons = listOf("Default", "Night", "Violet", "Notes", "Calc", "Weather")

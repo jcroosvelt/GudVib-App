@@ -600,8 +600,9 @@ class Messaging {
     String chatId,
     int epoch,
     String messageId,
-    Map<String, Object?> content,
-  ) async {
+    Map<String, Object?> content, {
+    bool notify = false,
+  }) async {
     final encrypted = await mls.run({
       'op': 'encrypt',
       'groupId': _group(chatId),
@@ -611,6 +612,8 @@ class Messaging {
       'clientMessageId': messageId,
       'epoch': epoch,
       'ciphertext': encrypted['message'],
+      // Something to read: the server may tell phones whose app is closed.
+      if (notify) 'notify': true,
     });
   }
 
@@ -864,7 +867,7 @@ class Messaging {
                 if (parts > 1) ...{'part': part, 'parts': parts},
               },
             if (timerAt > 0) 'timer': {'seconds': timer, 'at': timerAt},
-          });
+          }, notify: call == null && part == parts - 1);
           break;
         } on AuthFailure catch (error) {
           if (error.status == 404) {

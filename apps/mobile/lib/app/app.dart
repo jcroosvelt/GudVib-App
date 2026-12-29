@@ -7,6 +7,7 @@ import '../features/calls/data/calls_repository.dart';
 import '../features/calls/presentation/call_screen.dart';
 import '../features/lock/lock_screen.dart';
 import '../features/notifications/in_app_alerts.dart';
+import '../features/notifications/push_sync.dart';
 import '../features/settings/language.dart';
 import '../features/settings/preferences.dart';
 import '../l10n/app_localizations.dart';
@@ -58,10 +59,13 @@ class GudVibApp extends ConsumerWidget {
           child: demo
               ? DemoFrame(child: child!)
               : LockGate(
-                  child: InAppAlerts(
-                    messenger: _messenger,
+                  child: PushSync(
                     router: router,
-                    child: child!,
+                    child: InAppAlerts(
+                      messenger: _messenger,
+                      router: router,
+                      child: child!,
+                    ),
                   ),
                 ),
         );

@@ -42,6 +42,9 @@ class FakeRelay {
 
   /// Who said they have each file.
   final received = <String, Set<String>>{};
+
+  /// For each message sent, whether phones may be told of it.
+  final announced = <bool>[];
   final _owners = <String, String>{};
 
   /// Every request body received.
@@ -244,6 +247,7 @@ class FakeRelay {
           for (final d in others) {
             _queue(d, chat, 'message', body['ciphertext']! as String);
           }
+          announced.add(body['notify'] == true);
           return ok({});
       }
     });

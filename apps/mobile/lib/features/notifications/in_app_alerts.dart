@@ -11,6 +11,7 @@ import '../calls/data/call_tone.dart';
 import '../chats/chats_controller.dart';
 import '../chats/data/chat_models.dart';
 import '../settings/preferences.dart';
+import 'data/push.dart';
 
 /// Conversations of [after] with a message that was not there in [before] and
 /// that the settings let us announce.
@@ -59,6 +60,13 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
   }
 
   void _signal(Preferences prefs, bool group) {
+    // Out of sight, the phone's own notification already rings.
+    final seen = WidgetsBinding.instance.lifecycleState;
+    if (ref.read(pushActiveProvider) &&
+        seen != null &&
+        seen != AppLifecycleState.resumed) {
+      return;
+    }
     unawaited(playMessageTone(group ? prefs.toneGroups : prefs.toneChats));
     if (group ? prefs.vibrateGroups : prefs.notifyVibrate) {
       unawaited(HapticFeedback.vibrate());

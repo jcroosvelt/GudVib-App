@@ -43,7 +43,7 @@ describe('the Firebase gateway', () => {
     expect(signedIn).toBe(1);
     expect(sent[0]).toMatchObject({
       message: {
-        token: 'phone',
+        fid: 'phone',
         notification: { title: 'GudVib', body: 'Nouveau message' },
         android: { priority: 'HIGH', notification: { channel_id: 'messages', tag: 'chat' } },
       },

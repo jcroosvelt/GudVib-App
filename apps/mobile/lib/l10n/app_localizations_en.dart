@@ -1557,7 +1557,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsClosedHint =>
-      'These settings apply while GudVib is open. Notifications with the app closed are not available yet.';
+      'When the app is closed, the phone only shows “New message” or “Incoming call”, with no name or content (nothing with a discreet icon). The sounds chosen here apply while GudVib is open.';
 
   @override
   String get notificationsAlerts => 'Alerts';
@@ -1661,7 +1661,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqNotificationsA =>
-      'Notifications with the app closed are not available yet. Your messages wait until you open it, for up to 30 days.';
+      'When the app is closed, your phone shows “New message” or “Incoming call”, if you allowed notifications. Channels and public groups do not notify yet. Messages wait for you for up to 30 days.';
 
   @override
   String get faqNewPhoneQ => 'What happens if I change phones?';

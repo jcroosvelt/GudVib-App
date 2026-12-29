@@ -57,7 +57,8 @@ Faisables sans rien attendre :
 - [ ] Synchroniser les contacts du téléphone (démo seulement ; à confirmer, le cahier des charges ne l’exige pas)
 
 En attente du propriétaire :
-- [ ] Notifications application fermée (compte Firebase)
+- [ ] Notifications application fermée : messages et appels à deux (codées, clé Firebase acceptée ; à essayer sur un téléphone, avec une nouvelle APK)
+- [ ] Notifications des canaux, des groupes publics, des statuts et des demandes de connexion
 - [ ] Photos, vidéos et fichiers en ligne (R2 branché le 29/12 ; à essayer sur un téléphone)
 - [ ] Appels à deux et réunions (LiveKit branché le 29/12 ; à essayer sur un téléphone)
 - [ ] Directs audio et vidéo (écran de démonstration seulement, à coder)
