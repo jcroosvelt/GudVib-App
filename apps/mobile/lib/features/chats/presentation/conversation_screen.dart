@@ -16,6 +16,7 @@ import '../../../core/widgets/menu_item.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/avatars.dart';
 import '../../account/failure_message.dart';
+import '../../auth/auth_controller.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../settings/preferences.dart';
 import '../../presence/presence.dart';
@@ -47,6 +48,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _recover());
     // A group may have changed since this device last looked.
     Future.microtask(() async {
       final chat = ref.read(chatsProvider).byId(widget.chatId);
@@ -167,7 +169,24 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   }
 
   Future<void> _attach() async {
-    final picked = await composeMedia(context);
+    final picked = await composeMedia(context, chatId: widget.chatId);
+    await _sendPicked(picked);
+  }
+
+  /// A photo taken just before Android closed the application.
+  Future<void> _recover() async {
+    final store = ref.read(accountStoreProvider);
+    try {
+      if (await store.read(pendingCaptureKey) != widget.chatId) return;
+      await store.delete(pendingCaptureKey);
+    } on Exception {
+      return;
+    }
+    if (!mounted) return;
+    await _sendPicked(await recoverCapture(context));
+  }
+
+  Future<void> _sendPicked(ComposedMedia? picked) async {
     if (picked == null || !mounted) return;
     await _deliver(
       () => ref
@@ -587,6 +606,19 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         child: SafeArea(
           child: Column(
             children: [
+              if ((ref.read(chatsProvider).messaging?.away.contains(chat.id) ??
+                      false) &&
+                  chat.messages.any((m) => m.waiting))
+                Material(
+                  color: scheme.surfaceContainerHigh,
+                  child: ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.schedule, size: 20),
+                    title: Text(
+                      group ? l10n.awayGroup : l10n.awayPeer(chat.displayName),
+                    ),
+                  ),
+                ),
               if (pinned != null)
                 Material(
                   color: scheme.surfaceContainerHigh,

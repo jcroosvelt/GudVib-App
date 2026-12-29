@@ -1129,5 +1129,10 @@
   "channelPhoto": "Photo du canal",
   "requestReceived": "{username} vous demande de vous connecter",
   "@requestReceived": {"placeholders": {"username": {"type": "String"}}},
-  "profile": "Profil"
+  "profile": "Profil",
+  "awayPeer": "{name} n’est pas connecté à GudVib. Vos messages partiront dès son retour.",
+  "@awayPeer": {"placeholders": {"name": {"type": "String"}}},
+  "awayGroup": "Aucun autre membre n’est connecté. Vos messages partiront dès que possible.",
+  "preparingPhoto": "Préparation de la photo…",
+  "cameraDenied": "Autorisez l’appareil photo pour GudVib dans les réglages du téléphone."
 }

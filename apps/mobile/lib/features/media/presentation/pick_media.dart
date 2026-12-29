@@ -1,12 +1,14 @@
 // Choosing a photo or a video, and looking at it before it leaves.
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/auth_controller.dart';
 import '../data/crop.dart';
 import '../data/gallery.dart';
 import '../data/media_models.dart';
@@ -20,16 +22,26 @@ enum _Source { gallery, photo, video, camera, camcorder, file }
 
 typedef ComposedMedia = ({MediaDraft draft, String caption, bool download});
 
+/// Where the photo being taken is meant to go: Android may close the
+/// application while the camera is open.
+const pendingCaptureKey = 'gudvib.capture';
+
+/// The largest side asked of the camera: the phone reduces it itself, quickly
+/// and without filling its memory.
+const _cameraSide = 4096.0;
+
 /// The menu, the gallery or the camera of the system, then the preview. Null
 /// when given up or refused; the reason is then said.
 Future<ComposedMedia?> composeMedia(
   BuildContext context, {
   bool status = false,
+  String? chatId,
 }) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
-  final gallery = ProviderScope.containerOf(context).read(galleryProvider);
+  final container = ProviderScope.containerOf(context);
+  final gallery = container.read(galleryProvider);
   final source = await showModalBottomSheet<_Source>(
     context: context,
     useRootNavigator: true,
@@ -140,22 +152,26 @@ Future<ComposedMedia?> composeMedia(
       video = item.seconds != null;
       file = await item.file();
     } else {
-      final from = source == _Source.photo || source == _Source.video
-          ? ImageSource.gallery
-          : ImageSource.camera;
-      file = video
-          ? await picker.pickVideo(source: from)
-          // At its full size: the preview screen offers to send it in HD.
-          : await picker.pickImage(source: from);
+      final camera = source == _Source.camera || source == _Source.camcorder;
+      final from = camera ? ImageSource.camera : ImageSource.gallery;
+      final store = container.read(accountStoreProvider);
+      if (camera && chatId != null) {
+        await store.write(pendingCaptureKey, chatId);
+      }
+      try {
+        file = video
+            ? await picker.pickVideo(source: from)
+            : await picker.pickImage(
+                source: from,
+                maxWidth: camera ? _cameraSide : null,
+                maxHeight: camera ? _cameraSide : null,
+              );
+      } finally {
+        if (camera && chatId != null) await store.delete(pendingCaptureKey);
+      }
     }
     if (file == null) return null;
-    draft = video
-        ? await _whilePreparing(
-            navigator,
-            l10n,
-            (progress) => prepareVideo(file!, onProgress: progress),
-          )
-        : await preparePhoto(file);
+    draft = await _prepare(navigator, l10n, file, video: video);
   } on MediaError catch (error) {
     messenger.showSnackBar(
       SnackBar(
@@ -166,8 +182,19 @@ Future<ComposedMedia?> composeMedia(
       ),
     );
     return null;
-  } on Exception {
-    // Camera or gallery refused.
+  } on PlatformException catch (error) {
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          error.code.contains('access_denied')
+              ? l10n.cameraDenied
+              : l10n.mediaUnsupported,
+        ),
+      ),
+    );
+    return null;
+  } catch (_) {
+    // Also a picture too large for the memory of the phone.
     messenger.showSnackBar(SnackBar(content: Text(l10n.mediaUnsupported)));
     return null;
   }
@@ -182,10 +209,47 @@ Future<ComposedMedia?> composeMedia(
   );
 }
 
+/// What was taken just before Android closed the application, if anything.
+Future<ComposedMedia?> recoverCapture(BuildContext context) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+  final l10n = AppLocalizations.of(context);
+  final navigator = Navigator.of(context, rootNavigator: true);
+  try {
+    final lost = await ImagePicker().retrieveLostData();
+    final file = lost.file;
+    if (file == null) return null;
+    final draft = await _prepare(
+      navigator,
+      l10n,
+      file,
+      video: lost.type == RetrieveType.video,
+    );
+    return await navigator.push(
+      MaterialPageRoute<ComposedMedia>(
+        builder: (_) => _Preview(draft, status: false),
+      ),
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<MediaDraft> _prepare(
+  NavigatorState navigator,
+  AppLocalizations l10n,
+  XFile file, {
+  required bool video,
+}) => _whilePreparing(
+  navigator,
+  video ? l10n.preparingVideo : l10n.preparingPhoto,
+  (progress) =>
+      video ? prepareVideo(file, onProgress: progress) : preparePhoto(file),
+);
+
 /// A compression takes a while: says so, over a screen that cannot be left.
 Future<T> _whilePreparing<T>(
   NavigatorState navigator,
-  AppLocalizations l10n,
+  String title,
   Future<T> Function(void Function(double)) work,
 ) async {
   final progress = ValueNotifier<double?>(null);
@@ -195,7 +259,7 @@ Future<T> _whilePreparing<T>(
     builder: (context) => PopScope(
       canPop: false,
       child: AlertDialog(
-        title: Text(l10n.preparingVideo),
+        title: Text(title),
         content: ValueListenableBuilder(
           valueListenable: progress,
           builder: (context, value, _) => LinearProgressIndicator(value: value),

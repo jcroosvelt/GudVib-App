@@ -75,6 +75,14 @@ extension MessagingOutbox on Messaging {
           await _drop(chatId, id);
           rethrow;
         }
+      } on ChatFailure catch (error) {
+        // Signed out for now: the message waits for their return.
+        if (error.problem != ChatProblem.peerNotReady) {
+          await _drop(chatId, id);
+          rethrow;
+        }
+        away.add(chatId);
+        onHeld?.call();
       } catch (_) {
         await _drop(chatId, id);
         rethrow;
@@ -120,6 +128,7 @@ extension MessagingOutbox on Messaging {
           await _giveUp(chat.id, message.id);
         } on ChatFailure catch (error) {
           // The other side is not ready: this conversation waits.
+          if (error.problem == ChatProblem.peerNotReady) away.add(chat.id);
           if (error.problem != ChatProblem.adminsOnly &&
               error.problem != ChatProblem.notAMember) {
             break;

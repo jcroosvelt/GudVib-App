@@ -4940,6 +4940,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Profil'**
   String get profile;
+
+  /// No description provided for @awayPeer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} n’est pas connecté à GudVib. Vos messages partiront dès son retour.'**
+  String awayPeer(String name);
+
+  /// No description provided for @awayGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun autre membre n’est connecté. Vos messages partiront dès que possible.'**
+  String get awayGroup;
+
+  /// No description provided for @preparingPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation de la photo…'**
+  String get preparingPhoto;
+
+  /// No description provided for @cameraDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez l’appareil photo pour GudVib dans les réglages du téléphone.'**
+  String get cameraDenied;
 }
 
 class _AppLocalizationsDelegate

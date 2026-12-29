@@ -35,6 +35,8 @@ class Wallpaper extends ConsumerWidget {
         dark: switch (choice) {
           'dark' => true,
           'light' => false,
+          // A conversation is white until another background is chosen.
+          '' when chat != null => false,
           _ => Theme.of(context).brightness == Brightness.dark,
         },
         photo: photo,

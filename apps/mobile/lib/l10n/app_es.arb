@@ -834,5 +834,9 @@
   "renameChannel": "Cambiar el nombre del canal",
   "channelPhoto": "Foto del canal",
   "requestReceived": "{username} quiere conectar contigo",
-  "profile": "Perfil"
+  "profile": "Perfil",
+  "awayPeer": "{name} no tiene la sesión abierta en GudVib. Tus mensajes saldrán cuando vuelva.",
+  "awayGroup": "Ningún otro miembro está conectado. Tus mensajes saldrán en cuanto sea posible.",
+  "preparingPhoto": "Preparando la foto…",
+  "cameraDenied": "Permite la cámara a GudVib en los ajustes del teléfono."
 }

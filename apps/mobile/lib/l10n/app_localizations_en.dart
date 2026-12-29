@@ -2693,4 +2693,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profile => 'Profile';
+
+  @override
+  String awayPeer(String name) {
+    return '$name is not signed in to GudVib. Your messages will leave once they are back.';
+  }
+
+  @override
+  String get awayGroup =>
+      'No other member is signed in. Your messages will leave as soon as possible.';
+
+  @override
+  String get preparingPhoto => 'Preparing the photo…';
+
+  @override
+  String get cameraDenied =>
+      'Allow the camera for GudVib in the phone settings.';
 }

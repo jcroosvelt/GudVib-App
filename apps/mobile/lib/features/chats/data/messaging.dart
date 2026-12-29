@@ -109,6 +109,10 @@ class Messaging {
   /// Called as soon as a message is kept here before being sent.
   void Function()? onHeld;
 
+  /// Conversations where nobody can receive for now: what is written there
+  /// waits for their return.
+  final away = <String>{};
+
   /// Messages received and not yet acknowledged to their author.
   final _toAcknowledge = <String, List<String>>{};
   var _fetching = false;
@@ -1044,6 +1048,7 @@ class Messaging {
     )) {
       throw ChatFailure(ChatProblem.peerNotReady);
     }
+    away.remove(chatId);
 
     var group = await _members(chatId);
     if (group != null && serverEpoch == 0) {

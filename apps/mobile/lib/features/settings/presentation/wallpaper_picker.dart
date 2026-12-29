@@ -50,7 +50,8 @@ class WallpaperPicker extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final prefs = ref.watch(preferencesProvider);
     final chosen = chat.isEmpty
-        ? prefs.wallpaper
+        // « Light » was once a choice of its own: it is now the default.
+        ? (prefs.wallpaper == 'light' ? '' : prefs.wallpaper)
         : prefs.chatWallpapers[chat] ?? '';
     final photo = ref.watch(wallpaperPhotoProvider(chat)).value;
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -60,9 +61,15 @@ class WallpaperPicker extends ConsumerWidget {
         spacing: 8,
         children: [
           for (final (value, label) in [
-            ('', chat.isEmpty ? l10n.wallpaperAuto : l10n.wallpaperDefault),
-            ('light', l10n.wallpaperLight),
-            ('dark', l10n.wallpaperDark),
+            if (chat.isEmpty) ...[
+              ('', l10n.wallpaperLight),
+              ('dark', l10n.wallpaperDark),
+              ('auto', l10n.wallpaperAuto),
+            ] else ...[
+              ('', l10n.wallpaperDefault),
+              ('light', l10n.wallpaperLight),
+              ('dark', l10n.wallpaperDark),
+            ],
             ('photo', l10n.wallpaperPhoto),
           ])
             Expanded(
@@ -79,7 +86,14 @@ class WallpaperPicker extends ConsumerWidget {
                       Container(
                         height: 110,
                         decoration: wallpaperDecoration(
-                          dark: value == 'dark' || value == '' && dark,
+                          // « General » looks like the choice for all.
+                          dark: switch (value.isEmpty && chat.isNotEmpty
+                              ? prefs.wallpaper
+                              : value) {
+                            'dark' => true,
+                            'auto' || 'photo' => dark,
+                            _ => false,
+                          },
                           photo: value == 'photo' ? photo : null,
                         ),
                         foregroundDecoration: BoxDecoration(

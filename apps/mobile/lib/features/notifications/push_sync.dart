@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../media/presentation/pick_media.dart';
 import '../../app/router.dart';
 import '../../core/network/api_client.dart';
 import '../auth/auth_controller.dart';
@@ -71,6 +72,22 @@ class _PushSyncState extends ConsumerState<PushSync> {
   void initState() {
     super.initState();
     _resumed;
+    _backToCapture();
+  }
+
+  /// Android closed the application while the camera was open: go back to the
+  /// conversation, which takes the photo.
+  Future<void> _backToCapture() async {
+    try {
+      final chatId = await ref
+          .read(accountStoreProvider)
+          .read(pendingCaptureKey);
+      if (chatId != null && _uuid.hasMatch(chatId) && mounted) {
+        widget.router.push(Routes.chat(chatId));
+      }
+    } on Exception {
+      // No store, as in a test.
+    }
   }
 
   @override

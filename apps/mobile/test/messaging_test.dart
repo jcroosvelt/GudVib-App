@@ -611,11 +611,23 @@ void main() {
     expect((await ann.conversations()).single.invited, isEmpty);
   });
 
-  test('nobody to receive: the message is not kept as sent', () async {
+  test('nobody to receive: the message waits for their return', () async {
     final relay = FakeRelay();
     final ann = await person(relay, 'ann');
     final chat = await ann.open('carl');
-    await expectLater(ann.send(chat, 'allô'), throwsA(isA<ChatFailure>()));
-    expect((await ann.conversations()).single.messages, isEmpty);
+    expect(await ann.send(chat, 'allô'), isTrue);
+    expect(ann.away, {chat});
+    var kept = (await ann.conversations()).single.messages.single;
+    expect(kept.waiting, isTrue);
+    await ann.flush();
+    expect(await ann.hasWaiting(), isTrue);
+
+    final carl = await person(relay, 'carl');
+    await ann.flush();
+    expect(ann.away, isEmpty);
+    kept = (await ann.conversations()).single.messages.single;
+    expect(kept.waiting, isFalse);
+    await carl.sync();
+    expect((await carl.conversations()).single.messages.single.text, 'allô');
   });
 }

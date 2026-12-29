@@ -21,6 +21,7 @@ void main() {
         UncontrolledProviderScope(
           container: container,
           child: MaterialApp(
+            theme: ThemeData.dark(),
             home: Wallpaper(chat: chat, child: const SizedBox()),
           ),
         ),
@@ -37,5 +38,9 @@ void main() {
 
     expect(await background('other'), const Color(0xFF121214));
     expect(await background('own'), Colors.white);
+
+    // Nothing chosen: white, even when the application is dark.
+    prefs.change(const Preferences());
+    expect(await background('new'), Colors.white);
   });
 }

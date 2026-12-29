@@ -2705,4 +2705,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get profile => 'Perfil';
+
+  @override
+  String awayPeer(String name) {
+    return '$name não tem sessão iniciada no GudVib. As suas mensagens partem quando voltar.';
+  }
+
+  @override
+  String get awayGroup =>
+      'Nenhum outro membro está ligado. As suas mensagens partem assim que possível.';
+
+  @override
+  String get preparingPhoto => 'A preparar a foto…';
+
+  @override
+  String get cameraDenied =>
+      'Autorize a câmara para o GudVib nas definições do telefone.';
 }

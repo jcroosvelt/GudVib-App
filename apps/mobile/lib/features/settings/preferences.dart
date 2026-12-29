@@ -69,7 +69,7 @@ class Preferences {
   /// Colour of my bubbles in conversations without one of their own.
   final int chatTheme;
 
-  /// '' follows the mode, else 'light', 'dark' or 'photo'.
+  /// '' is white, 'auto' follows the mode, else 'dark', 'photo' or a colour.
   final String wallpaper;
 
   /// Conversations that chose their own.

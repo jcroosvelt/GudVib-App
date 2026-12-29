@@ -2713,4 +2713,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profile => 'Profil';
+
+  @override
+  String awayPeer(String name) {
+    return '$name n’est pas connecté à GudVib. Vos messages partiront dès son retour.';
+  }
+
+  @override
+  String get awayGroup =>
+      'Aucun autre membre n’est connecté. Vos messages partiront dès que possible.';
+
+  @override
+  String get preparingPhoto => 'Préparation de la photo…';
+
+  @override
+  String get cameraDenied =>
+      'Autorisez l’appareil photo pour GudVib dans les réglages du téléphone.';
 }
