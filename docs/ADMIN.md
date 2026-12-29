@@ -26,7 +26,9 @@ L'administration ne lit aucune discussion, aucun groupe privé, fichier ni statu
 sont chiffrés sur les appareils. Les canaux et groupes publics ne le sont pas. Un administrateur ne peut pas en suspendre un autre.
 
 ## Mise en ligne
-1. Migration `0020_admin.sql` sur la base (`pnpm migrate:up`) **avant** le nouveau serveur.
+1. Migration `0020_admin.sql` sur la base (`pnpm migrate:up`) **avant** de fusionner dans
+   `main` : sans elle, plus personne ne peut se connecter au nouveau serveur. Au
+   29/12/2026, **elle n'est pas encore appliquée** à la base Neon.
 2. Déployer le serveur (branche `main`).
 3. Compiler et signer un nouvel APK ([runbook](runbooks/apk.md)).
 4. Se déconnecter puis se reconnecter avec le compte du propriétaire.
