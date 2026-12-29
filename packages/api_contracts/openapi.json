@@ -29,6 +29,20 @@
         ]
       }
     },
+    "/v1/health/push": {
+      "get": {
+        "operationId": "HealthController_push_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
     "/v1/health/live": {
       "get": {
         "operationId": "HealthController_live_v1",
@@ -3172,6 +3186,52 @@
           "media"
         ]
       }
+    },
+    "/v1/me/device/push": {
+      "put": {
+        "operationId": "PushController_register_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      },
+      "delete": {
+        "operationId": "PushController_remove_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
     }
   },
   "info": {
@@ -4208,6 +4268,9 @@
           },
           "ciphertext": {
             "type": "string"
+          },
+          "notify": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5025,6 +5088,42 @@
         "required": [
           "url",
           "byteSize"
+        ]
+      },
+      "PushBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "en",
+              "es",
+              "pt"
+            ]
+          },
+          "direct": {
+            "type": "boolean"
+          },
+          "groups": {
+            "type": "boolean"
+          },
+          "muted": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "token",
+          "language",
+          "direct",
+          "groups",
+          "muted"
         ]
       }
     }

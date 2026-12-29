@@ -538,6 +538,10 @@ erDiagram
 | revoked_at | timestamp with time zone | oui |  |  |
 | expires_at | timestamp with time zone | non | `(now() + '90 days'::interval)` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| language | text | non | `'fr'::text` |  |
+| notify_direct | boolean | non | `true` |  |
+| notify_groups | boolean | non | `true` |  |
+| muted_chats | uuid[] | non | `'{}'::uuid[]` |  |
 
 ### notification_preferences
 

@@ -1,0 +1,239 @@
+import 'reflect-metadata';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose';
+import { randomBytes, randomUUID } from 'node:crypto';
+import pg from 'pg';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { AppModule } from '../src/app.module.js';
+import { MEDIA_ROOMS } from '../src/modules/meetings/media-rooms.js';
+import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
+import { configureApp } from '../src/setup.js';
+import { PUSH_GATEWAY, type PushMessage } from '../src/modules/push/push-gateway.js';
+import { befriend } from './support/befriend.js';
+
+// Test values only: no media server is contacted to sign a token.
+process.env.COMMUNICATION_MODULES = 'calls';
+process.env.LIVEKIT_URL = 'wss://media.example.test';
+process.env.LIVEKIT_API_KEY = 'APItest';
+process.env.LIVEKIT_API_SECRET = 'test-secret-that-is-long-enough-for-hmac';
+
+const CLIENT_ID = 'test-client.apps.googleusercontent.com';
+// Unique per run, so that the searches below only meet this run's accounts.
+const run = `p${randomBytes(4).toString('hex')}`;
+
+describe('Notifications (real PostgreSQL)', () => {
+  let app: NestExpressApplication;
+  let privateKey: CryptoKey;
+  const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  const subjects: string[] = [];
+  const asked: string[] = [];
+  const sent: PushMessage[] = [];
+  const gone = new Set<string>();
+
+  const http = () => request(app.getHttpServer());
+
+  async function signIn(name: string, deviceId?: string) {
+    const subject = `${run}-${name}`;
+    subjects.push(subject);
+    const idToken = await new SignJWT({ name })
+      .setProtectedHeader({ alg: 'RS256' })
+      .setSubject(subject)
+      .setIssuer('https://accounts.google.com')
+      .setAudience(CLIENT_ID)
+      .setExpirationTime('5m')
+      .sign(privateKey);
+    const response = await http()
+      .post('/v1/auth/google')
+      .send({ idToken, platform: 'android', deviceId })
+      .expect(200);
+    return response.body as { accessToken: string; refreshToken: string; deviceId: string };
+  }
+
+  const call = (token: string) => ({
+    get: (url: string) => http().get(url).auth(token, { type: 'bearer' }),
+    post: (url: string) => http().post(url).auth(token, { type: 'bearer' }),
+    put: (url: string) => http().put(url).auth(token, { type: 'bearer' }),
+    patch: (url: string) => http().patch(url).auth(token, { type: 'bearer' }),
+  });
+
+  /** Every account of this file is connected to the others. */
+  const known: string[] = [];
+
+  async function account(name: string) {
+    const session = await signIn(name);
+    const username = `p${name}${run.replace(/\W/g, '').slice(-8)}`.toLowerCase();
+    await call(session.accessToken)
+      .post('/v1/me/profile')
+      .send({ username, displayName: name })
+      .expect(201);
+    known.push(username);
+    await befriend(known);
+    return { ...session, username };
+  }
+
+  beforeAll(async () => {
+    const pair = await generateKeyPair('RS256');
+    privateKey = pair.privateKey;
+    const jwks = createLocalJWKSet({
+      keys: [{ ...(await exportJWK(pair.publicKey)), alg: 'RS256' }],
+    });
+    Object.assign(process.env, {
+      NODE_ENV: 'test',
+      PURGE_INTERVAL_SECONDS: '0',
+      RATE_LIMIT_PER_MINUTE: '1000',
+      AUTH_TOKEN_SECRET: randomBytes(32).toString('hex'),
+      GOOGLE_CLIENT_IDS: CLIENT_ID,
+    });
+    const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(GOOGLE_VERIFIER)
+      .useValue(new GoogleVerifier([CLIENT_ID], jwks))
+      .overrideProvider(MEDIA_ROOMS)
+      .useValue({
+        close: async () => void asked.push('close'),
+        remove: async (_room: string, identity: string) => void asked.push(identity),
+      })
+      .overrideProvider(PUSH_GATEWAY)
+      .useValue({
+        send: async (message: PushMessage) => {
+          if (gone.has(message.token)) return 'gone' as const;
+          sent.push(message);
+          return 'sent' as const;
+        },
+        check: async () => 'ok',
+      })
+      .compile();
+    app = module.createNestApplication<NestExpressApplication>({ bodyParser: false });
+    configureApp(app);
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await db.query(
+      `DELETE FROM users WHERE id IN
+         (SELECT user_id FROM auth_identities WHERE provider_subject = ANY($1))`,
+      [subjects],
+    );
+    await db.end();
+    await app.close();
+  });
+
+  type Person = Awaited<ReturnType<typeof account>>;
+
+  async function directChat(from: Person, to: Person) {
+    const { body } = await call(from.accessToken)
+      .post('/v1/chats/direct')
+      .send({ username: to.username })
+      .expect(200);
+    return body.id as string;
+  }
+
+  const ring = async (from: Person, chatId: string, media = 'audio') =>
+    (await call(from.accessToken).post('/v1/calls').send({ chatId, media }).expect(201)).body as {
+      id: string;
+      url: string;
+      token: string;
+    };
+
+  const register = (who: Person, token: string, more: Record<string, unknown> = {}) =>
+    call(who.accessToken)
+      .put('/v1/me/device/push')
+      .send({ token, language: 'fr', direct: true, groups: true, muted: [], ...more });
+
+  async function publish(who: Person, seed: number) {
+    await call(who.accessToken)
+      .put('/v1/me/device/keys')
+      .send({
+        identityKey: Buffer.alloc(32, seed).toString('base64'),
+        keyPackages: [Buffer.from(`package ${seed}`).toString('base64')],
+      })
+      .expect(200);
+  }
+
+  const write = (from: Person, chatId: string, notify?: boolean) =>
+    call(from.accessToken)
+      .post(`/v1/chats/${chatId}/messages`)
+      .send({
+        clientMessageId: randomUUID(),
+        epoch: 1,
+        ciphertext: Buffer.from('sealed').toString('base64'),
+        notify,
+      })
+      .expect(204);
+
+  /** Sending happens behind the answer. */
+  const received = async (token: string) => {
+    await vi.waitFor(() => expect(sent.some((m) => m.token === token)).toBe(true));
+    return sent.filter((m) => m.token === token);
+  };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
+
+  it('tells the other phone of a message, in neutral words, and only of a real one', async () => {
+    const nora = await account('nora');
+    const omar = await account('omar');
+    await publish(nora, 1);
+    await publish(omar, 2);
+    const chatId = await directChat(nora, omar);
+    await db.query('INSERT INTO group_key_epochs (chat_id, epoch) VALUES ($1, 1)', [chatId]);
+    await register(nora, `${run}-nora`).expect(204);
+    await register(omar, `${run}-omar`, { language: 'es' }).expect(204);
+
+    // A receipt or a reaction: nothing to announce.
+    await write(nora, chatId);
+    await settle();
+    expect(sent).toEqual([]);
+
+    await write(nora, chatId, true);
+    const [message] = await received(`${run}-omar`);
+    expect(message).toMatchObject({
+      body: 'Mensaje nuevo',
+      channel: 'messages',
+      data: { kind: 'message', chat: chatId },
+    });
+    expect(JSON.stringify(message)).not.toContain('nora"');
+    await settle();
+    expect(sent).toHaveLength(1);
+
+    // Muted, switched off, or removed: silence.
+    for (const change of [{ muted: [chatId] }, { direct: false }]) {
+      sent.length = 0;
+      await register(omar, `${run}-omar`, change).expect(204);
+      await write(nora, chatId, true);
+      await settle();
+      expect(sent).toEqual([]);
+    }
+    await register(omar, `${run}-omar`).expect(204);
+    await call(omar.accessToken).post('/v1/me/device/push').expect(404);
+    await http()
+      .delete('/v1/me/device/push')
+      .auth(omar.accessToken, { type: 'bearer' })
+      .expect(204);
+    await write(nora, chatId, true);
+    await settle();
+    expect(sent).toEqual([]);
+
+    // A token Firebase no longer knows is forgotten.
+    await register(omar, `${run}-old`).expect(204);
+    gone.add(`${run}-old`);
+    await write(nora, chatId, true);
+    await vi.waitFor(async () => {
+      const left = await db.query('SELECT 1 FROM push_tokens WHERE token = $1', [`${run}-old`]);
+      expect(left.rowCount).toBe(0);
+    });
+  });
+
+  it('rings a closed phone, then says the call was missed', async () => {
+    sent.length = 0;
+    const pia = await account('pia');
+    const rui = await account('rui');
+    const chatId = await directChat(pia, rui);
+    await register(rui, `${run}-rui`).expect(204);
+    const { id } = await ring(pia, chatId);
+    const [ringing] = await received(`${run}-rui`);
+    expect(ringing).toMatchObject({ body: 'Appel entrant', channel: 'calls', seconds: 60 });
+    await call(pia.accessToken).post(`/v1/calls/${id}/end`).expect(204);
+    await vi.waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1]).toMatchObject({ body: 'Appel manqué', channel: 'messages', tag: ringing!.tag });
+  });
+});
