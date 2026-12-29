@@ -2650,4 +2650,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get presenceHint =>
       '“Contacts” means your connections. If you hide it from everyone, you no longer see other people’s.';
+
+  @override
+  String get offlineBanner =>
+      'Waiting for network. Your messages will be sent when it returns.';
+
+  @override
+  String get waitingNetwork => 'Waiting for network…';
 }

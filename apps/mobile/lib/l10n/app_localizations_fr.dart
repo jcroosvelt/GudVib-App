@@ -2671,4 +2671,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get presenceHint =>
       '« Contacts » désigne vos connexions. Si vous la masquez à tous, vous ne verrez plus celle des autres.';
+
+  @override
+  String get offlineBanner =>
+      'En attente du réseau. Vos messages partiront dès son retour.';
+
+  @override
+  String get waitingNetwork => 'En attente du réseau…';
 }

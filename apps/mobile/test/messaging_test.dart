@@ -2,6 +2,7 @@
 // real encryption library.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/core/storage/blob_store.dart';
@@ -11,6 +12,7 @@ import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
 import 'package:gudvib/features/chats/data/chat_models.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
 import 'package:gudvib/features/keys/device_keys.dart';
+import 'package:gudvib/features/media/data/media_models.dart';
 
 import 'support/fake_relay.dart';
 import 'support/fakes.dart';
@@ -59,6 +61,75 @@ void main() {
       defaultTimer: () => usualTimer,
     );
   }
+
+  test('what is written without a network leaves once it is back', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    await ann.send(chat, 'avant');
+    await ben.sync();
+
+    Future<List<ChatMessage>> mine() async =>
+        (await ann.conversations()).single.messages;
+    relay.down.add('ann');
+    // What was there stays readable.
+    expect((await mine()).single.text, 'avant');
+    expect(await ann.send(chat, 'un'), isTrue);
+    expect(await ann.send(chat, 'à retirer'), isTrue);
+    final sound = Voice(List.filled(900, 7), 'audio/webm', 3);
+    expect(await ann.sendVoice(chat, sound), isTrue);
+    final picture = MediaDraft(
+      bytes: Uint8List.fromList(List.generate(4000, (i) => i % 251)),
+      mime: 'image/jpeg',
+      width: 40,
+      height: 40,
+    );
+    expect(await ann.sendMedia(chat, picture), isTrue);
+    var held = await mine();
+    expect(held.map((m) => m.waiting), [false, true, true, true, true]);
+    expect(await ann.mediaBytes(held.last.media!), picture.bytes);
+    // Changed or taken back before it left: nothing to tell anyone.
+    await ann.correct(chat, held[1].id, 'un, corrigé');
+    await ann.deleteForAll(chat, held[2].id);
+    await ann.flush();
+    held = await mine();
+    expect(held.map((m) => m.waiting), [false, true, true, true]);
+
+    relay.down.remove('ann');
+    // Written after: it goes behind those that wait.
+    expect(await ann.send(chat, 'dernier'), isTrue);
+    await ann.flush();
+    held = await mine();
+    expect(held.any((m) => m.waiting || m.failed), isFalse);
+    await ben.sync();
+    final theirs = (await ben.conversations()).single.messages;
+    expect(theirs.map((m) => m.text), [
+      'avant',
+      'un, corrigé',
+      sound.label,
+      '📷 Photo',
+      'dernier',
+    ]);
+    expect(await ben.voice(theirs[2]), isNotNull);
+    expect(await ben.mediaBytes(theirs[3].media!), picture.bytes);
+    // Sending again does not double anything.
+    await ann.flush();
+    await ben.sync();
+    expect((await ben.conversations()).single.messages, hasLength(5));
+  });
+
+  test('the keys of this device open without the server', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    relay.down.add('ann');
+    final keys = DeviceKeys(
+      session: ann.session,
+      engine: engine,
+      store: ann.store,
+    );
+    expect((await keys.local())?.identity, ann.mls.identity);
+  });
 
   test('voice notes leave the device after the chosen time', () async {
     final relay = FakeRelay();

@@ -69,6 +69,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
     api: ref.watch(apiClientProvider),
     google: PluginGoogleTokenSource(googleServerClientId),
     store: SlotStore(ref.watch(accountStoreProvider)),
+    cache: deviceBlobs(const SecureSessionStore()),
     platform: kIsWeb
         ? 'web'
         : defaultTargetPlatform == TargetPlatform.iOS
@@ -185,7 +186,11 @@ class AuthController extends Notifier<AuthState> {
   Future<void> choosePin(String pin) async {
     final current = state;
     if (current is! NeedsNewPin) return;
-    await _repository.setPin(pin);
+    final repository = _repository;
+    await repository.setPin(pin);
+    if (repository is RemoteAuthRepository) {
+      await repository.remember(current.account);
+    }
     state = SignedIn(current.account);
   }
 

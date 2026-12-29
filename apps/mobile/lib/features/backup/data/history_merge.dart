@@ -7,7 +7,8 @@ List<Map<String, Object?>> historyForBackup(Iterable<Conversation> chats) => [
     chat.toJson()
       ..['messages'] = [
         for (final message in chat.messages)
-          if (message.expiresAt == null) message.toJson(),
+          // What has not left stays on the device that will send it.
+          if (message.expiresAt == null && !message.waiting) message.toJson(),
       ],
 ];
 

@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/large_text.dart';
-import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../l10n/app_localizations.dart';
@@ -78,14 +76,6 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
         builder: (context, devices) => ListView(
           padding: const EdgeInsets.symmetric(vertical: Spacing.m),
           children: [
-            ListTile(
-              leading: const Icon(Icons.cloud_sync_outlined),
-              title: Text(l10n.backupTitle),
-              subtitle: Text(l10n.backupSubtitle),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(Routes.backup),
-            ),
-            const Divider(),
             for (final device in devices) ...[
               ListTile(
                 leading: Icon(

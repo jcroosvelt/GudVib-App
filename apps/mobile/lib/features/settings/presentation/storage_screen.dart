@@ -91,6 +91,7 @@ class StorageScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.cloud_upload_outlined),
             title: Text(l10n.chatBackup),
+            subtitle: Text(l10n.transferChatsHint),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(Routes.backup),
           ),

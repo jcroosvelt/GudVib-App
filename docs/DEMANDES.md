@@ -113,3 +113,10 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Vidéos compressées en 720p ou moins (à juger sur un vrai téléphone)
 - [x] Pas de limite pour les comptes gratuits
 
+
+## Hors ligne et doublons (29/12/2026)
+
+- [x] L'application s'ouvre sans internet (compte, discussions et listes gardés sur le téléphone)
+- [x] Messages écrits sans réseau mis en file d'envoi, puis envoyés dans l'ordre au retour de la connexion, tant que l'application est ouverte
+- [ ] Envoi de la file quand l'application est complètement fermée
+- [x] Une même fonction à un seul endroit : doublons retirés des réglages, du profil, de la sécurité, des appareils, de l'aide et des statuts

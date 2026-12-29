@@ -1,9 +1,7 @@
 // The statuses tab, outside the demo.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/status_preview.dart';
@@ -216,17 +214,6 @@ class RealStories extends ConsumerWidget {
                 ),
               ),
           ],
-        ),
-        Positioned(
-          right: Spacing.m,
-          bottom: Spacing.m,
-          child: FloatingActionButton.extended(
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
-            icon: const Icon(Icons.lock_person_outlined),
-            label: Text(l10n.statusPrivacy),
-            onPressed: () => context.push(Routes.statusAudience),
-          ),
         ),
       ],
     );

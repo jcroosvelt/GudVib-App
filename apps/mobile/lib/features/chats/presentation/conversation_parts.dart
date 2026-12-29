@@ -23,6 +23,8 @@ class Bubble extends StatelessWidget {
     this.textScale = 1,
     this.textColor,
     this.seen = false,
+    this.waiting = false,
+    this.failed = false,
     this.edited,
     this.faded = false,
     this.preview,
@@ -42,6 +44,12 @@ class Bubble extends StatelessWidget {
 
   /// The other side has read it.
   final bool seen;
+
+  /// Not sent yet: there was no network.
+  final bool waiting;
+
+  /// It can no longer be sent.
+  final bool failed;
 
   /// Word shown beside the time of a corrected message.
   final String? edited;
@@ -116,8 +124,14 @@ class Bubble extends StatelessWidget {
         if (mine) ...[
           const SizedBox(width: 3),
           Icon(
-            received || seen ? Icons.done_all : Icons.done,
-            size: 15,
+            failed
+                ? Icons.error_outline
+                : waiting
+                ? Icons.schedule
+                : received || seen
+                ? Icons.done_all
+                : Icons.done,
+            size: waiting || failed ? 13 : 15,
             color: seen ? const Color(0xFF53D8FB) : color,
           ),
         ],

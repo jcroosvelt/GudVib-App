@@ -12,6 +12,7 @@ const _sessionKeys = {
   'gudvib.refresh',
   'gudvib.device',
   'gudvib.device_secret',
+  'gudvib.profile',
 };
 
 /// An account signed in on this device.

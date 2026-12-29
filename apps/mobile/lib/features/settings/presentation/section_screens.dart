@@ -9,15 +9,12 @@ import '../../../app/router.dart';
 import '../../../demo/demo_mode.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../auth/auth_controller.dart';
 import '../../auth/presentation/pin_screen.dart';
 import '../../chats/presentation/chat_options.dart';
 import '../../lock/app_lock.dart';
 import '../../lock/biometrics.dart';
 import '../../lock/lock_screen.dart';
 import '../../preview/preview_screens.dart';
-import '../../account/account_repository.dart';
-import '../../account/edit_profile_screen.dart';
 import '../language.dart';
 import '../preferences.dart';
 import 'accounts_sheet.dart';
@@ -36,78 +33,39 @@ class AccountSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final demo = ref.watch(demoModeProvider);
-    final auth = ref.watch(authProvider);
-    final mine = auth is SignedIn ? auth.account : null;
-    final details = demo
-        ? const Details()
-        : ref.watch(detailsProvider).value ?? const Details();
-    // The profile is edited from "Mon profil", under the photo.
-    void edit() => _go(context, Routes.profile);
-    // Everything the account holds, each line opening the form that edits it.
-    final lines = <(IconData, String, String)>[
-      (Icons.badge_outlined, l10n.firstName, details.firstName),
-      (Icons.badge_outlined, l10n.lastName, details.lastName),
-      (Icons.person_outline, l10n.displayNameLabel, mine?.displayName ?? ''),
-      (Icons.alternate_email, l10n.usernameLabel, mine?.username ?? ''),
-      (Icons.info_outline, l10n.bio, mine?.bio ?? ''),
-      (Icons.cake_outlined, l10n.birthDate, details.birthDate),
-      (Icons.mail_outline, l10n.email, details.contactEmail),
-      (Icons.location_on_outlined, l10n.city, details.city),
-      (
-        Icons.favorite_outline,
-        l10n.situation,
-        details.situation.isEmpty ? '' : situationName(l10n, details.situation),
-      ),
-    ];
+    // The profile is edited from « Mon profil », and only there; signing out
+    // is at the foot of the menu, and only there.
     return SectionPage(
       title: l10n.account,
       children: [
-        for (final (icon, label, value) in lines)
-          SettingsRow(
-            icon: icon,
-            label: label,
-            value: value.isEmpty ? l10n.notSpecified : value,
-            onTap: edit,
-          ),
-        if (!demo) ...[
-          SettingsRow(
-            icon: Icons.switch_account,
-            label: l10n.switchAccount,
-            value: l10n.addAccount,
-            onTap: () => showAccounts(context, ref),
-          ),
-          SettingsRow(
-            icon: Icons.password,
-            label: l10n.accountPin,
-            onTap: () => changeAccountPin(context, ref),
-          ),
-          SettingsRow(
-            icon: Icons.mark_email_read_outlined,
-            label: l10n.accountRecovery,
-            value: l10n.accountRecoveryHint,
-            onTap: () => showDialog<void>(
-              context: context,
-              builder: (dialog) => AlertDialog(
-                title: Text(l10n.accountRecovery),
-                content: Text(l10n.accountRecoveryText),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(dialog),
-                    child: Text(MaterialLocalizations.of(dialog).okButtonLabel),
-                  ),
-                ],
-              ),
+        SettingsRow(
+          icon: Icons.switch_account,
+          label: l10n.switchAccount,
+          value: l10n.addAccount,
+          onTap: () => showAccounts(context, ref),
+        ),
+        SettingsRow(
+          icon: Icons.password,
+          label: l10n.accountPin,
+          onTap: () => changeAccountPin(context, ref),
+        ),
+        SettingsRow(
+          icon: Icons.mark_email_read_outlined,
+          label: l10n.accountRecovery,
+          value: l10n.accountRecoveryHint,
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (dialog) => AlertDialog(
+              title: Text(l10n.accountRecovery),
+              content: Text(l10n.accountRecoveryText),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialog),
+                  child: Text(MaterialLocalizations.of(dialog).okButtonLabel),
+                ),
+              ],
             ),
           ),
-        ],
-        SettingsRow(
-          icon: Icons.logout,
-          label: l10n.menuSignOut,
-          onTap: () {
-            Navigator.of(context, rootNavigator: true).pop();
-            ref.read(authProvider.notifier).signOut();
-          },
         ),
       ],
     );
@@ -151,12 +109,6 @@ class ChatsSection extends ConsumerWidget {
             icon: Icons.history,
             label: l10n.chatHistory,
             onTap: () => _open(context, const HistoryScreen()),
-          ),
-          SettingsRow(
-            icon: Icons.phonelink_ring_outlined,
-            label: l10n.transferChats,
-            value: l10n.transferChatsHint,
-            onTap: () => _go(context, Routes.backup),
           ),
         ],
         if (!demo)
@@ -472,17 +424,7 @@ class PrivacySection extends ConsumerWidget {
             label: l10n.appLock,
             onTap: () => manageLock(context, ref),
           ),
-          SettingsRow(
-            icon: Icons.verified_user,
-            label: l10n.twoFactor,
-            onTap: () => changeAccountPin(context, ref),
-          ),
         ],
-        SettingsRow(
-          icon: Icons.desktop_windows_outlined,
-          label: l10n.menuDevices,
-          onTap: () => _go(context, Routes.devices),
-        ),
         SettingsRow(
           icon: Icons.shield_outlined,
           label: l10n.menuSecurity,

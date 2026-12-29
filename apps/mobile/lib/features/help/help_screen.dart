@@ -1,10 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../account/account_repository.dart';
@@ -69,10 +67,6 @@ class HelpScreen extends ConsumerWidget {
             await Clipboard.setData(ClipboardData(text: '$privacyPolicy'));
             messenger.showSnackBar(SnackBar(content: Text(l10n.copied)));
           }
-        }),
-        row(Icons.info_outline, l10n.menuAbout, () {
-          final router = GoRouter.of(context);
-          router.push(Routes.about);
         }),
       ],
     );

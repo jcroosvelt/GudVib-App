@@ -47,6 +47,9 @@ class FakeRelay {
   final announced = <bool>[];
   final _owners = <String, String>{};
 
+  /// Accounts whose device has no network.
+  final down = <String>{};
+
   /// Every request body received.
   String get everything => _seen.toString();
 
@@ -65,6 +68,7 @@ class FakeRelay {
   MockClient client(String user) {
     _Device? device;
     return MockClient((request) async {
+      if (down.contains(user)) throw http.ClientException('offline');
       final path = request.url.path.replaceFirst('/v1/', '').split('/');
       http.Response ok(Object? value) => http.Response(jsonEncode(value), 200);
       // The links to the storage carry bytes, not JSON.

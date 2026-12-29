@@ -136,6 +136,19 @@ class MediaRef {
 
   bool get video => seconds != null;
 
+  /// The same file under the id the server gave it.
+  MediaRef withId(String id) => MediaRef(
+    id: id,
+    key: key,
+    mime: mime,
+    size: size,
+    width: width,
+    height: height,
+    seconds: seconds,
+    thumb: thumb,
+    name: name,
+  );
+
   /// What lists, quotes and exports show.
   String get label {
     if (name != null) return '📄 $name';

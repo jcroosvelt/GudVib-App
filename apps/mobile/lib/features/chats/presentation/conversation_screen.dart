@@ -571,7 +571,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final group = chat.isGroup;
     final calls = !group && ref.watch(callsRepositoryProvider) != null;
     final presence = group ? null : ref.watch(presenceProvider)[chat.username];
-    final handle = group
+    final offline =
+        ref.watch(chatsProvider).failure == AuthFailureReason.offline;
+    final handle = offline
+        ? l10n.waitingNetwork
+        : group
         ? chat.members.values.map((m) => m.displayName).join(', ')
         : presenceText(context, presence, DateTime.now()) ??
               '@${chat.username}';
@@ -781,6 +785,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         author: group && !message.mine
                             ? chat.authorOf(message)
                             : null,
+                        waiting: message.waiting,
+                        failed: message.failed,
                         received: message.status >= ChatMessage.delivered,
                         seen: message.status >= ChatMessage.read,
                         edited: message.edited && !message.deleted

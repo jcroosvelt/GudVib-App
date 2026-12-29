@@ -275,7 +275,8 @@ class RemoteAccountRepository implements AccountRepository {
 
   @override
   Future<Details> details() async => Details.fromJson(
-    await _session.authorised(
+    await _session.cached(
+      'details',
       (token) => _api.getJson('me/details', token: token),
     ),
   );
@@ -403,13 +404,16 @@ class RemoteAccountRepository implements AccountRepository {
         body: {'displayName': displayName, 'username': username, 'bio': bio},
       ),
     );
-    return Account.fromJson(body) ??
-        (throw AuthFailure(AuthFailureReason.server));
+    final account =
+        Account.fromJson(body) ?? (throw AuthFailure(AuthFailureReason.server));
+    await _session.remember(account);
+    return account;
   }
 
   @override
   Future<Privacy> privacy() async => Privacy(
-    await _session.authorised(
+    await _session.cached(
+      'privacy',
       (token) => _api.getJson('me/privacy', token: token),
     ),
   );
@@ -448,9 +452,12 @@ class RemoteAccountRepository implements AccountRepository {
     String path, [
     Map<String, String>? query,
   ]) async {
-    final body = await _session.authorised(
-      (token) => _api.getJson(path, query: query, token: token),
-    );
+    Future<Map<String, Object?>> ask(String token) =>
+        _api.getJson(path, query: query, token: token);
+    // The people one talks with stay readable without a network.
+    final body = path == 'me/contacts' || path == 'me/requests'
+        ? await _session.cached(path, ask)
+        : await _session.authorised(ask);
     final items = body['items'];
     if (items is! List) throw AuthFailure(AuthFailureReason.server);
     return items;

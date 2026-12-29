@@ -17,6 +17,8 @@ import '../../settings/preferences.dart';
 import '../../lock/app_lock.dart';
 import '../../lock/lock_screen.dart';
 import '../../presence/presence.dart';
+import '../../../core/widgets/offline_banner.dart';
+import '../../auth/data/auth_repository.dart';
 import '../chats_controller.dart';
 import 'encryption_repair.dart';
 import '../data/chat_models.dart';
@@ -309,6 +311,7 @@ class ConversationList extends ConsumerWidget {
     }
 
     final ready = state.messaging != null;
+    final offline = state.failure == AuthFailureReason.offline;
     final presence = ref.watch(presenceProvider);
     final stories = {for (final s in sortStories(state).others) s.key: s};
     String when(DateTime at) => DateUtils.isSameDay(at, DateTime.now())
@@ -322,6 +325,7 @@ class ConversationList extends ConsumerWidget {
           // Statuses stay above, even with nothing to list.
           Column(
             children: [
+              if (offline) const OfflineBanner(),
               const StoryStrip(),
               ?header,
               Expanded(
@@ -342,6 +346,7 @@ class ConversationList extends ConsumerWidget {
           ListView(
             padding: const EdgeInsets.only(bottom: 88),
             children: [
+              if (offline) const OfflineBanner(),
               if (!archived) const StoryStrip(),
               if (!groups && !archived) const AnnouncementBanner(),
               ?header,
@@ -462,6 +467,12 @@ class ConversationList extends ConsumerWidget {
                               label: Text('${chat.unread}'),
                               backgroundColor: scheme.primary,
                               textColor: scheme.onPrimary,
+                            )
+                          else if (chat.messages.lastOrNull?.waiting ?? false)
+                            Icon(
+                              Icons.schedule,
+                              size: 18,
+                              color: scheme.onSurfaceVariant,
                             )
                           else
                             const SizedBox(height: 18),

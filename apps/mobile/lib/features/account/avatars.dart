@@ -8,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/avatar.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/auth_controller.dart';
 import '../auth/data/auth_repository.dart';
+import '../auth/data/remote_auth_repository.dart';
 import '../media/data/gallery.dart';
 import '../media/presentation/pick_picture.dart';
 import 'account_repository.dart';
@@ -20,10 +22,26 @@ final avatarProvider = FutureProvider.family<Uint8List?, String>((
   username,
 ) async {
   if (username.isEmpty) return null;
+  final account = ref.watch(accountRepositoryProvider);
+  final session = ref.watch(authRepositoryProvider);
+  // Photos already seen stay there without a network.
+  final kept = session is RemoteAuthRepository ? session.cache : null;
+  final key = 'gudvib.avatar.$username';
   try {
-    return await ref.watch(accountRepositoryProvider).avatar(username);
-  } on AuthFailure {
-    return null;
+    final photo = await account.avatar(username);
+    try {
+      photo == null ? await kept?.delete(key) : await kept?.put(key, photo);
+    } on Exception {
+      // Only missing the next time there is no network.
+    }
+    return photo;
+  } on AuthFailure catch (error) {
+    if (!error.unreachable) return null;
+    try {
+      return await kept?.get(key);
+    } on Exception {
+      return null;
+    }
   }
 }, retry: (_, _) => null);
 

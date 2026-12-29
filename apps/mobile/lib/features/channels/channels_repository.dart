@@ -199,12 +199,15 @@ class ChannelsRepository {
   final RemoteAuthRepository _session;
   final BlobStore _blobs;
 
-  Future<Map<String, Object?>> _get(
-    String path, [
-    Map<String, String>? query,
-  ]) => _session.authorised(
-    (token) => _session.client.getJson(path, query: query, token: token),
-  );
+  Future<Map<String, Object?>> _get(String path, [Map<String, String>? query]) {
+    Future<Map<String, Object?>> ask(String token) =>
+        _session.client.getJson(path, query: query, token: token);
+    // What was read stays readable without a network. Searches and the
+    // passing links to files are not worth keeping.
+    return query == null && !path.startsWith('media/')
+        ? _session.cached(path, ask)
+        : _session.authorised(ask);
+  }
 
   Future<Map<String, Object?>> _post(
     String path, [

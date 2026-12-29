@@ -824,5 +824,7 @@
   "lastSeenToday": "Visto hoje às {time}",
   "lastSeenYesterday": "Visto ontem às {time}",
   "lastSeenOn": "Visto em {date}",
-  "presenceHint": "“Contatos” são as suas conexões. Se ocultar de todos, deixará de ver a dos outros."
+  "presenceHint": "“Contatos” são as suas conexões. Se ocultar de todos, deixará de ver a dos outros.",
+  "offlineBanner": "Aguardando a rede. Suas mensagens serão enviadas quando ela voltar.",
+  "waitingNetwork": "Aguardando a rede…"
 }

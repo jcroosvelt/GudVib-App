@@ -114,7 +114,8 @@ class CallsRepository {
   }
 
   Future<List<CallRecord>> history() async {
-    final body = await _auth.authorised(
+    final body = await _auth.cached(
+      'calls',
       (token) => _client.getJson('calls', token: token),
     );
     return switch (body) {

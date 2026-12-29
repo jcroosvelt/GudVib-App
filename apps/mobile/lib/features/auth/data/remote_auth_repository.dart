@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
+
 import '../../../core/network/api_client.dart';
+import '../../../core/storage/blob_store.dart';
 import 'auth_repository.dart';
 import 'google_token_source.dart';
 import 'session_store.dart';
@@ -6,6 +10,7 @@ import 'session_store.dart';
 const _refreshKey = 'gudvib.refresh';
 const _deviceKey = 'gudvib.device';
 const _secretKey = 'gudvib.device_secret';
+const _profileKey = 'gudvib.profile';
 
 /// Sign-in against the GudVib API.
 class RemoteAuthRepository implements AuthRepository {
@@ -14,7 +19,11 @@ class RemoteAuthRepository implements AuthRepository {
     required this.google,
     required this.store,
     required this.platform,
+    this.cache,
   });
+
+  /// Where the last answers are kept, to show them without a network.
+  final BlobStore? cache;
 
   final ApiClient? api;
   final GoogleTokenSource google;
@@ -37,8 +46,70 @@ class RemoteAuthRepository implements AuthRepository {
   ApiClient get client =>
       api ?? (throw AuthFailure(AuthFailureReason.notConfigured));
 
+  /// The account kept on the device opens the application at once, network or
+  /// not. The server is then asked behind: only it can end a session.
   @override
-  Future<AuthSession?> restore() => _refresh();
+  Future<AuthSession?> restore() async {
+    final kept = await _keptAccount();
+    if (kept == null || await store.read(_refreshKey) == null) {
+      return _refresh();
+    }
+    unawaited(_confirm());
+    return AuthSession(account: kept);
+  }
+
+  Future<void> _confirm() async {
+    try {
+      if (await _refresh() == null) onSessionEnded?.call();
+    } on Exception {
+      // No network or no server: the next call asks again.
+    }
+  }
+
+  Future<Account?> _keptAccount() async {
+    final raw = await store.read(_profileKey);
+    if (raw == null) return null;
+    final saved = jsonDecode(raw);
+    return saved is Map<String, Object?> ? Account.fromJson(saved) : null;
+  }
+
+  /// Notes who is signed in, for the next start without a network.
+  Future<void> remember(Account account) => store.write(
+    _profileKey,
+    jsonEncode({
+      'username': account.username,
+      'displayName': account.displayName,
+      'bio': account.bio,
+    }),
+  );
+
+  /// The device this account is registered as.
+  Future<String?> deviceId() => store.read(_deviceKey);
+
+  /// A call whose answer is kept on the device and given back while the server
+  /// cannot be reached.
+  Future<Map<String, Object?>> cached(
+    String name,
+    Future<Map<String, Object?>> Function(String token) call,
+  ) async {
+    final kept = cache;
+    if (kept == null) return authorised(call);
+    final key = 'gudvib.cache.${await deviceId()}.$name';
+    try {
+      final answer = await authorised(call);
+      try {
+        await kept.put(key, utf8.encode(jsonEncode(answer)));
+      } on Exception {
+        // Only missing the next time there is no network.
+      }
+      return answer;
+    } on AuthFailure catch (error) {
+      if (!error.unreachable) rethrow;
+      final saved = await kept.get(key);
+      if (saved == null) rethrow;
+      return jsonDecode(utf8.decode(saved)) as Map<String, Object?>;
+    }
+  }
 
   @override
   Future<AuthSession> signInWithGoogle({
@@ -122,6 +193,7 @@ class RemoteAuthRepository implements AuthRepository {
     }
     _accessToken = null;
     await store.delete(_refreshKey);
+    await store.delete(_profileKey);
     if (google.isSupported) await google.signOut();
   }
 
@@ -143,6 +215,7 @@ class RemoteAuthRepository implements AuthRepository {
         throw AuthFailure(AuthFailureReason.server);
       }
       await store.delete(_refreshKey);
+      await store.delete(_profileKey);
       return null;
     }
   }
@@ -161,10 +234,17 @@ class RemoteAuthRepository implements AuthRepository {
     if (secret is String) await store.write(_secretKey, secret);
     final profile = body['profile'];
     final suggested = body['suggestedName'];
+    final account = profile is Map<String, Object?>
+        ? Account.fromJson(profile)
+        : null;
+    // An account that must still choose its code is not opened from here.
+    if (body['hasPin'] == false) {
+      await store.delete(_profileKey);
+    } else if (account != null) {
+      await remember(account);
+    }
     return AuthSession(
-      account: profile is Map<String, Object?>
-          ? Account.fromJson(profile)
-          : null,
+      account: account,
       suggestedName: suggested is String ? suggested : null,
       needsPin: body['hasPin'] == false,
     );

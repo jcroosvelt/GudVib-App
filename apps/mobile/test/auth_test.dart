@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/features/auth/auth_controller.dart';
 import 'package:gudvib/core/network/api_client.dart';
 import 'package:gudvib/features/auth/data/auth_repository.dart';
 import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
@@ -122,6 +124,50 @@ void main() {
       ),
     );
     expect(store.values['gudvib.refresh'], 'keep');
+  });
+
+  test('opens from the device without a network', () async {
+    final store = MemoryStore();
+    var down = false;
+    Future<http.Response> server(http.Request request) async {
+      if (down) throw http.ClientException('offline');
+      return request.url.path == '/v1/auth/refresh'
+          ? _json(
+              _session(
+                2,
+                profile: {'username': 'marie', 'displayName': 'Marie'},
+              ),
+            )
+          : _json({'items': <Object>[]});
+    }
+
+    store.values['gudvib.refresh'] = 'r';
+    await _repository(store, server).restore();
+    down = true;
+    final repository = _repository(store, server);
+    final container = ProviderContainer(
+      overrides: [authRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    container.listen(authProvider, (_, _) {});
+    await pumpEventQueue();
+    final state = container.read(authProvider);
+    expect(state, isA<SignedIn>());
+    expect((state as SignedIn).account.username, 'marie');
+    expect(store.values['gudvib.refresh'], isNotNull);
+  });
+
+  test('the server can still end a session opened from the device', () async {
+    final store = MemoryStore()
+      ..values['gudvib.refresh'] = 'old'
+      ..values['gudvib.profile'] = '{"username":"marie","displayName":"M"}';
+    final repository = _repository(store, (_) async => _json({}, 401));
+    var ended = false;
+    repository.onSessionEnded = () => ended = true;
+    expect((await repository.restore())?.account?.username, 'marie');
+    await pumpEventQueue();
+    expect(ended, isTrue);
+    expect(store.values, isEmpty);
   });
 
   testWidgets('a build without configuration says so', (tester) async {

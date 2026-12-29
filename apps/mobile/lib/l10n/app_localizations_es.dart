@@ -2665,4 +2665,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get presenceHint =>
       '“Contactos” son sus conexiones. Si la oculta a todos, dejará de ver la de los demás.';
+
+  @override
+  String get offlineBanner =>
+      'Esperando la red. Sus mensajes saldrán cuando vuelva.';
+
+  @override
+  String get waitingNetwork => 'Esperando la red…';
 }

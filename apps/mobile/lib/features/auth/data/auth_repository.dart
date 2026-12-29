@@ -19,6 +19,10 @@ class AuthFailure implements Exception {
 
   /// HTTP status of the refusal, when the server answered.
   final int? status;
+
+  /// No network, or a server that is down: worth trying again as it is.
+  bool get unreachable =>
+      reason == AuthFailureReason.offline || (status ?? 0) >= 500;
 }
 
 class Account {

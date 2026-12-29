@@ -1117,5 +1117,7 @@
   "presenceHint": "« Contacts » désigne vos connexions. Si vous la masquez à tous, vous ne verrez plus celle des autres.",
   "@lastSeenToday": {"placeholders": {"time": {"type": "String"}}},
   "@lastSeenYesterday": {"placeholders": {"time": {"type": "String"}}},
-  "@lastSeenOn": {"placeholders": {"date": {"type": "String"}}}
+  "@lastSeenOn": {"placeholders": {"date": {"type": "String"}}},
+  "offlineBanner": "En attente du réseau. Vos messages partiront dès son retour.",
+  "waitingNetwork": "En attente du réseau…"
 }

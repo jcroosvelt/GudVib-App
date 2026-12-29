@@ -11,10 +11,26 @@ extension MessagingMedia on Messaging {
     List<String> chatIds, {
     bool status = false,
   }) async {
+    final (:sealed, :key) = await _seal(draft);
+    final id = await _store(sealed, chatIds, status: status);
+    await blobs.put(_mediaKey(id), sealed);
+    return _ref(id, key, draft);
+  }
+
+  Future<({Uint8List sealed, List<int> key})> _seal(MediaDraft draft) async {
     if (draft.bytes.length > maxMediaBytes) {
       throw AuthFailure(AuthFailureReason.server, 413);
     }
     final (:sealed, :key) = await sealMedia(draft.bytes);
+    return (sealed: sealed, key: key);
+  }
+
+  /// Hands the sealed file to the server, which gives it its id.
+  Future<String> _store(
+    Uint8List sealed,
+    List<String> chatIds, {
+    bool status = false,
+  }) async {
     final digest = await Sha256().hash(sealed);
     final answer = await _post('media', {
       'byteSize': sealed.length,
@@ -29,7 +45,10 @@ extension MessagingMedia on Messaging {
       'chatIds': chatIds,
       'digest': base64.encode(digest.bytes),
     });
-    await blobs.put(_mediaKey(id), sealed);
+    return id;
+  }
+
+  MediaRef _ref(String id, List<int> key, MediaDraft draft) {
     return MediaRef(
       id: id,
       key: base64.encode(key),
@@ -146,7 +165,7 @@ extension MessagingMedia on Messaging {
   }
 
   /// Sends a photo or a video, with an optional caption.
-  Future<void> sendMedia(
+  Future<bool> sendMedia(
     String chatId,
     MediaDraft draft, {
     String caption = '',
@@ -157,14 +176,27 @@ extension MessagingMedia on Messaging {
       throw ChatFailure(ChatProblem.adminsOnly);
     }
     // Uploaded before taking the turn: messages keep arriving meanwhile.
-    final ref = await _upload(draft, [chatId]);
-    await _locked(
-      () async => _send(
+    MediaRef ref;
+    var toUpload = false;
+    try {
+      ref = await _upload(draft, [chatId]);
+    } on AuthFailure catch (error) {
+      if (!error.unreachable) rethrow;
+      // Sealed now and kept here until it can go.
+      final (:sealed, :key) = await _seal(draft);
+      final id = newId();
+      await blobs.put(_mediaKey(id), sealed);
+      ref = _ref(id, key, draft);
+      toUpload = true;
+    }
+    return _locked(
+      () async => _sendOrHold(
         chatId,
         caption.isEmpty ? ref.label : caption,
         replyTo,
         null,
         media: ref,
+        toUpload: toUpload,
       ),
     );
   }

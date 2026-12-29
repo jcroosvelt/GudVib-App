@@ -22,6 +22,7 @@ import 'chat_models.dart';
 
 part 'messaging_lives.dart';
 part 'messaging_media.dart';
+part 'messaging_outbox.dart';
 part 'messaging_statuses.dart';
 
 /// One year: longer values from the other side are ignored.
@@ -635,6 +636,7 @@ class Messaging {
   Future<void> _control(String chatId, Map<String, Object?> change) =>
       _locked(() async {
         final content = {'v': 1, ...change};
+        if (await _changeUnsent(chatId, change)) return;
         for (var attempt = 0; ; attempt++) {
           try {
             await _receive();
@@ -776,19 +778,27 @@ class Messaging {
     }
   }
 
-  Future<void> send(
+  /// True when the message has to wait for the network.
+  Future<bool> send(
     String chatId,
     String text, {
     String? replyTo,
     StatusPost? about,
     LinkPreview? preview,
   }) => _locked(
-    () async =>
-        _send(chatId, text, replyTo, null, about: about, preview: preview),
+    () async => _sendOrHold(
+      chatId,
+      text,
+      replyTo,
+      null,
+      aboutId: about?.id,
+      quote: about?.excerpt,
+      preview: preview,
+    ),
   );
 
-  Future<void> sendVoice(String chatId, Voice voice, {String? replyTo}) =>
-      _locked(() async => _send(chatId, voice.label, replyTo, voice));
+  Future<bool> sendVoice(String chatId, Voice voice, {String? replyTo}) =>
+      _locked(() async => _sendOrHold(chatId, voice.label, replyTo, voice));
 
   /// Rings the other person: the key of the call travels like a message.
   Future<void> sendCall(
@@ -811,13 +821,16 @@ class Messaging {
     String text,
     String? replyTo,
     Voice? voice, {
-    StatusPost? about,
+    String? aboutId,
+    String? quote,
     MediaRef? media,
     Map<String, String>? call,
     LinkPreview? preview,
+    String? messageId,
+    DateTime? writtenAt,
   }) async {
-    final id = newId();
-    final sentAt = DateTime.now();
+    final id = messageId ?? newId();
+    final sentAt = writtenAt ?? DateTime.now();
     final parts = voice == null
         ? 1
         : (voice.bytes.length / voicePartBytes).ceil();
@@ -852,7 +865,7 @@ class Messaging {
             'text': text,
             'sentAt': sentAt.toUtc().toIso8601String(),
             'replyTo': ?replyTo,
-            'status': ?about?.id,
+            'status': ?aboutId,
             'media': ?media?.toJson(),
             'preview': ?preview?.toJson(),
             if (allowsCapture?.call() == false) 'noCapture': true,
@@ -889,22 +902,35 @@ class Messaging {
         ..timer = timer
         ..timerAt = timerAt;
     }
-    target?.messages.add(
-      ChatMessage(
+    if (target != null) {
+      final message = ChatMessage(
         id: id,
         text: text,
         sentAt: sentAt,
         mine: true,
         from: _userId,
         replyTo: replyTo,
-        statusQuote: about?.excerpt,
+        statusQuote: quote,
         voiceSeconds: voice?.seconds,
         media: media,
         call: call?['media'],
         preview: preview,
-        expiresAt: timer > 0 ? sentAt.add(Duration(seconds: timer)) : null,
-      ),
-    );
+        // A message that waited starts its time when it leaves.
+        expiresAt: timer > 0
+            ? DateTime.now().add(Duration(seconds: timer))
+            : null,
+      );
+      // One that waited takes its own place again.
+      final held = target.messages.indexWhere((m) => m.id == id);
+      if (held < 0) {
+        target.messages.add(message);
+      } else {
+        final before = target.messages[held];
+        target.messages[held] = message
+          ..starred = before.starred
+          ..pinned = before.pinned;
+      }
+    }
     if (voice != null) await _keepVoice(id, voice.bytes, voice.mime);
     await _save(chats);
   }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../account/account_repository.dart';
+import '../account/avatars.dart';
 import '../auth/auth_controller.dart';
 import '../browser/link_preview.dart';
 import '../keys/device_keys.dart';
@@ -68,6 +69,9 @@ class ChatsState {
 class ChatsController extends Notifier<ChatsState> {
   Timer? _timer;
   Future<bool>? _refreshing;
+
+  /// False while the keys of this device still have to reach the server.
+  var _published = true;
 
   /// Who is writing, and when to stop showing it.
   final _typing = <String, Timer>{};
@@ -150,7 +154,9 @@ class ChatsController extends Notifier<ChatsState> {
   Future<void> _start() async {
     try {
       final keys = await ref.read(deviceKeysProvider.future);
-      final mls = await keys?.ensurePublished();
+      // What is already here is shown without waiting for the server.
+      final kept = await keys?.local();
+      final mls = kept ?? await keys?.ensurePublished();
       if (!ref.mounted) return;
       if (keys == null || mls == null) {
         state = const ChatsState(
@@ -180,6 +186,7 @@ class ChatsController extends Notifier<ChatsState> {
         loading: false,
       );
       _timer = Timer.periodic(_sweep, (_) => refresh());
+      _published = kept == null;
       await refresh();
       unawaited(_listen(messaging));
       unawaited(_backUp(messaging));
@@ -236,6 +243,14 @@ class ChatsController extends Notifier<ChatsState> {
     while (current()) {
       var ok = false;
       try {
+        // Without a network, only the sync tells when it is back.
+        if (state.failure != null) {
+          ok = await refresh();
+          await Future<void>.delayed(
+            ok ? const Duration(milliseconds: 200) : _retry,
+          );
+          continue;
+        }
         final asked = DateTime.now();
         final news = await messaging.waitForNews();
         if (!current()) return;
@@ -276,12 +291,16 @@ class ChatsController extends Notifier<ChatsState> {
     AuthFailureReason? failure;
     try {
       await messaging.sync();
+      await messaging.flush();
     } on AuthFailure catch (error) {
       failure = error.reason;
     } on Exception {
       failure = AuthFailureReason.server;
     }
+    final back = failure == null && state.failure != null;
     await _reload(failure);
+    if (back) ref.invalidate(avatarProvider);
+    if (failure == null && !_published) unawaited(_publishLater());
     // Files come in behind: nothing waits for them.
     unawaited(
       messaging
@@ -290,6 +309,16 @@ class ChatsController extends Notifier<ChatsState> {
           .catchError((Object _) {}),
     );
     return failure == null;
+  }
+
+  /// The server is told this device's keys once it can be reached.
+  Future<void> _publishLater() async {
+    _published = true;
+    try {
+      await (await ref.read(deviceKeysProvider.future))?.ensurePublished();
+    } on Exception {
+      _published = false;
+    }
   }
 
   Future<void> _reload([AuthFailureReason? failure]) async {
@@ -322,7 +351,7 @@ class ChatsController extends Notifier<ChatsState> {
 
   Future<String> open(String username) async {
     final id = await state.messaging!.open(username);
-    await _reload();
+    await _reload(state.failure);
     return id;
   }
 
@@ -331,24 +360,32 @@ class ChatsController extends Notifier<ChatsState> {
 
   /// Throws [AuthFailure] or [ChatFailure]; nothing is added then.
   Future<void> send(String chatId, String text, {String? replyTo}) async {
-    try {
-      await state.messaging!.send(
+    await _leaves(
+      () async => state.messaging!.send(
         chatId,
         text,
         replyTo: replyTo,
         preview: await _preview(text),
-      );
+      ),
+    );
+  }
+
+  /// Sends, or keeps for later: a kept message is tried again at once, which
+  /// also tells whether the network is there.
+  Future<void> _leaves(Future<bool> Function() send) async {
+    var waits = false;
+    try {
+      waits = await send();
     } finally {
-      await _reload();
+      await _reload(state.failure);
     }
+    if (waits) unawaited(refresh());
   }
 
   Future<void> sendVoice(String chatId, Voice voice, {String? replyTo}) async {
-    try {
-      await state.messaging!.sendVoice(chatId, voice, replyTo: replyTo);
-    } finally {
-      await _reload();
-    }
+    await _leaves(
+      () => state.messaging!.sendVoice(chatId, voice, replyTo: replyTo),
+    );
   }
 
   Future<void> sendCall(
@@ -360,7 +397,7 @@ class ChatsController extends Notifier<ChatsState> {
     try {
       await state.messaging!.sendCall(chatId, callId, key, video: video);
     } finally {
-      await _reload();
+      await _reload(state.failure);
     }
   }
 
@@ -370,16 +407,14 @@ class ChatsController extends Notifier<ChatsState> {
     String caption = '',
     String? replyTo,
   }) async {
-    try {
-      await state.messaging!.sendMedia(
+    await _leaves(
+      () => state.messaging!.sendMedia(
         chatId,
         draft,
         caption: caption,
         replyTo: replyTo,
-      );
-    } finally {
-      await _reload();
-    }
+      ),
+    );
   }
 
   /// Sends what [message] of [from] holds to another conversation. False when
@@ -429,7 +464,7 @@ class ChatsController extends Notifier<ChatsState> {
     try {
       await action();
     } finally {
-      await _reload();
+      await _reload(state.failure);
     }
   }
 
@@ -441,7 +476,7 @@ class ChatsController extends Notifier<ChatsState> {
     try {
       return await state.messaging!.createGroup(name, usernames, photo: photo);
     } finally {
-      await _reload();
+      await _reload(state.failure);
     }
   }
 
@@ -520,7 +555,7 @@ class ChatsController extends Notifier<ChatsState> {
       );
       return result.reached;
     } finally {
-      await _reload();
+      await _reload(state.failure);
     }
   }
 
@@ -541,11 +576,8 @@ class ChatsController extends Notifier<ChatsState> {
       if (member == null) throw AuthFailure(AuthFailureReason.server, 404);
       chat = await open(member.username);
     }
-    try {
-      await state.messaging!.send(chat, text, about: post);
-    } finally {
-      await _reload();
-    }
+    final to = chat;
+    await _leaves(() => state.messaging!.send(to, text, about: post));
   }
 
   Future<void> removeVoices(String chatId) =>
@@ -587,17 +619,17 @@ class ChatsController extends Notifier<ChatsState> {
     void Function(Conversation chat) change,
   ) async {
     await state.messaging?.edit(chatId, change);
-    await _reload();
+    await _reload(state.failure);
   }
 
   Future<void> setTimer(String chatId, int seconds) async {
     await state.messaging?.setTimer(chatId, seconds);
-    await _reload();
+    await _reload(state.failure);
   }
 
   Future<void> markRead(String chatId) async {
     await state.messaging?.markRead(chatId);
-    await _reload();
+    await _reload(state.failure);
   }
 }
 

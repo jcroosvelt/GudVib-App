@@ -16,6 +16,10 @@ class ChatMessage {
     this.voiceSeconds,
     this.media,
     this.toFetch = false,
+    this.waiting = false,
+    this.toUpload = false,
+    this.failed = false,
+    this.aboutId,
     this.call,
     this.preview,
     this.expiresAt,
@@ -60,6 +64,18 @@ class ChatMessage {
 
   /// Its file is still to be brought to this device.
   bool toFetch;
+
+  /// Written without a network: it leaves when the network is back.
+  bool waiting;
+
+  /// Its file is only on this device so far.
+  bool toUpload;
+
+  /// It waited and can no longer be sent.
+  bool failed;
+
+  /// The status a waiting message answers.
+  final String? aboutId;
 
   /// What the first link leads to, as its sender saw it.
   LinkPreview? preview;
@@ -127,6 +143,10 @@ class ChatMessage {
     'voice': ?voiceSeconds,
     'media': ?media?.toJson(),
     if (toFetch) 'fetch': true,
+    if (waiting) 'waiting': true,
+    if (toUpload) 'upload': true,
+    if (failed) 'failed': true,
+    'about': ?aboutId,
     'call': ?call,
     'preview': ?preview?.toJson(),
     'expiresAt': ?expiresAt?.toUtc().toIso8601String(),
@@ -152,6 +172,10 @@ class ChatMessage {
     voiceSeconds: json['voice'] as int?,
     media: MediaRef.fromJson(json['media']),
     toFetch: json['fetch'] == true,
+    waiting: json['waiting'] == true,
+    toUpload: json['upload'] == true,
+    failed: json['failed'] == true,
+    aboutId: json['about'] as String?,
     call: json['call'] as String?,
     preview: LinkPreview.fromJson(json['preview']),
     expiresAt: DateTime.tryParse('${json['expiresAt']}'),

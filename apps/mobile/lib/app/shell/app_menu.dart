@@ -96,11 +96,12 @@ class AppMenu extends ConsumerWidget {
                   ),
                   const Divider(height: 8, indent: 22, endIndent: 22),
                 ],
-                tile(
-                  Icons.person_outline,
-                  l10n.account,
-                  () => section(const AccountSection()),
-                ),
+                if (!demo)
+                  tile(
+                    Icons.person_outline,
+                    l10n.account,
+                    () => section(const AccountSection()),
+                  ),
                 tile(
                   Icons.lock_outline,
                   l10n.privacySecurity,
