@@ -15,7 +15,7 @@ import '../data/call_tone.dart';
 import '../../settings/preferences.dart';
 import '../data/calls_repository.dart';
 
-const _back = [Color(0xFF0B1F66), Color(0xFF101426)];
+const _back = Color(0xFF101426);
 
 /// Only one call screen at a time on a device.
 bool _busy = false;
@@ -98,7 +98,7 @@ Widget _round(
   iconSize: size * 0.45,
   style: IconButton.styleFrom(
     backgroundColor: color ?? (on ? Colors.white : const Color(0x33FFFFFF)),
-    foregroundColor: on ? _back.last : Colors.white,
+    foregroundColor: on ? _back : Colors.white,
     minimumSize: Size.square(size),
   ),
   onPressed: onPressed,
@@ -188,14 +188,8 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: _back,
-          ),
-        ),
+      body: ColoredBox(
+        color: _back,
         child: SafeArea(
           child: Column(
             children: [
@@ -463,14 +457,8 @@ class _CallScreenState extends ConsumerState<CallScreen> {
             : l10n.callRinging);
     final full = theirs ?? (_answered ? null : mine);
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: _back,
-          ),
-        ),
+      body: ColoredBox(
+        color: _back,
         child: Stack(
           fit: StackFit.expand,
           children: [

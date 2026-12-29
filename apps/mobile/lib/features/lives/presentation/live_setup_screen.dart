@@ -59,30 +59,6 @@ class _LiveSetupScreenState extends State<LiveSetupScreen> {
       body: ListView(
         padding: const EdgeInsets.all(Spacing.m),
         children: [
-          Container(
-            height: 150,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: liveBack,
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 12,
-              children: [
-                Icon(
-                  _video ? Icons.videocam : Icons.mic,
-                  color: Colors.white,
-                  size: 52,
-                ),
-                const LiveBadge(),
-              ],
-            ),
-          ),
-          const SizedBox(height: Spacing.m),
           SegmentedButton<bool>(
             segments: [
               ButtonSegment(

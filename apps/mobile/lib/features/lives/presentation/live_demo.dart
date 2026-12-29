@@ -115,7 +115,11 @@ class _DemoLiveState extends State<DemoLive> {
           onRemove: () => setState(() => _guest = false),
         ),
       if (_stand == LiveStand.onStage)
-        LiveGuest(name: AppLocalizations.of(context).you, mic: _mic),
+        LiveGuest(
+          name: AppLocalizations.of(context).you,
+          avatar: const Avatar('Alex Demo', radius: 24),
+          mic: _mic,
+        ),
     ],
     asks: [
       if (_asking)

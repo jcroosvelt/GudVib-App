@@ -6,7 +6,7 @@ import '../../../core/widgets/avatar.dart';
 import '../../../l10n/app_localizations.dart';
 
 const liveRed = Color(0xFFE5364B);
-const liveBack = [Color(0xFF101A45), Color(0xFF0B45E6)];
+const liveBack = Color(0xFF101426);
 
 class LiveComment {
   const LiveComment(this.name, this.text);
@@ -271,14 +271,8 @@ class _LiveStageState extends State<LiveStage> {
         fit: StackFit.expand,
         children: [
           guest.picture ??
-              DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: liveBack,
-                  ),
-                ),
+              ColoredBox(
+                color: const Color(0xFF232943),
                 child: Center(
                   child: guest.avatar ?? Avatar(guest.name, radius: 24),
                 ),
@@ -337,7 +331,7 @@ class _LiveStageState extends State<LiveStage> {
   Widget _question(AppLocalizations l10n, LiveAsk ask) => Container(
     padding: const EdgeInsets.fromLTRB(14, 10, 10, 8),
     decoration: BoxDecoration(
-      color: const Color(0xD9101A45),
+      color: const Color(0xE6101426),
       borderRadius: BorderRadius.circular(18),
     ),
     child: Column(
@@ -440,19 +434,13 @@ class _LiveStageState extends State<LiveStage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: liveBack.first,
+      backgroundColor: liveBack,
       body: Stack(
         fit: StackFit.expand,
         children: [
           widget.picture ??
-              DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: liveBack,
-                  ),
-                ),
+              ColoredBox(
+                color: liveBack,
                 child: Align(
                   alignment: const Alignment(0, -.3),
                   child: Column(

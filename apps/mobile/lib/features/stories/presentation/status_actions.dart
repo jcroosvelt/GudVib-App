@@ -294,16 +294,9 @@ Widget _kind(
   String value,
   IconData icon,
   String label,
-  List<Color> colors,
+  Color color,
 ) => DecoratedBox(
-  decoration: BoxDecoration(
-    shape: BoxShape.circle,
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: colors,
-    ),
-  ),
+  decoration: BoxDecoration(shape: BoxShape.circle, color: color),
   child: IconButton(
     tooltip: label,
     iconSize: 30,
@@ -352,20 +345,26 @@ Future<void> addStatus(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _kind(sheet, 'text', Icons.text_fields, l10n.textStatus, const [
-                  Color(0xFF0B45E6),
-                  Color(0xFF29B6F6),
-                ]),
-                _kind(sheet, 'voice', Icons.mic, l10n.voiceStatus, const [
-                  Color(0xFFFB8C00),
-                  Color(0xFFE53935),
-                ]),
+                _kind(
+                  sheet,
+                  'text',
+                  Icons.text_fields,
+                  l10n.textStatus,
+                  const Color(0xFF0B45E6),
+                ),
+                _kind(
+                  sheet,
+                  'voice',
+                  Icons.mic,
+                  l10n.voiceStatus,
+                  const Color(0xFFFB8C00),
+                ),
                 _kind(
                   sheet,
                   'media',
                   Icons.photo_camera,
                   l10n.photoOrVideoStatus,
-                  const [Color(0xFF6A1B9A), Color(0xFFD81B60)],
+                  const Color(0xFF6A1B9A),
                 ),
               ],
             ),

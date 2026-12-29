@@ -33,24 +33,22 @@ class LiveStrip extends StatelessWidget {
   final List<LiveCard> cards;
   final VoidCallback onStart;
 
-  Widget _card(AppLocalizations l10n, LiveCard card) => Semantics(
-    button: true,
-    label: '${l10n.liveNow} : ${card.name}',
-    child: SizedBox(
-      width: 164,
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: liveBack,
-            ),
+  Widget _card(BuildContext context, LiveCard card) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      label: '${l10n.liveNow} : ${card.name}',
+      child: SizedBox(
+        width: 164,
+        child: Material(
+          color: scheme.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: scheme.outlineVariant),
           ),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
-            borderRadius: BorderRadius.circular(22),
             onTap: card.onTap,
             child: Padding(
               padding: const EdgeInsets.all(12),
@@ -63,7 +61,7 @@ class LiveStrip extends StatelessWidget {
                       const Spacer(),
                       Icon(
                         card.video ? Icons.videocam : Icons.mic,
-                        color: Colors.white,
+                        color: scheme.onSurfaceVariant,
                         size: 20,
                       ),
                     ],
@@ -75,18 +73,15 @@ class LiveStrip extends StatelessWidget {
                     card.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                   if (card.title.isNotEmpty)
                     Text(
                       card.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white70,
+                      style: TextStyle(
+                        color: scheme.onSurfaceVariant,
                         fontSize: 12,
                       ),
                     ),
@@ -96,8 +91,8 @@ class LiveStrip extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +129,7 @@ class LiveStrip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               itemCount: cards.length,
               separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (_, i) => _card(l10n, cards[i]),
+              itemBuilder: (context, i) => _card(context, cards[i]),
             ),
           ),
       ],

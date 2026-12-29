@@ -32,50 +32,40 @@ class _AttachTray extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     void pick(Object value) => Navigator.pop(context, value);
-    Widget tile(
-      IconData icon,
-      String label,
-      List<Color> colors,
-      Object value,
-    ) => Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        child: Material(
-          borderRadius: BorderRadius.circular(20),
-          clipBehavior: Clip.antiAlias,
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: colors,
-              ),
-            ),
-            child: InkWell(
-              onTap: () => pick(value),
-              child: SizedBox(
-                height: 84,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, color: Colors.white, size: 28),
-                    const SizedBox(height: 6),
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
+    Widget tile(IconData icon, String label, Color color, Object value) =>
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            child: Material(
+              borderRadius: BorderRadius.circular(20),
+              clipBehavior: Clip.antiAlias,
+              child: Ink(
+                color: color,
+                child: InkWell(
+                  onTap: () => pick(value),
+                  child: SizedBox(
+                    height: 84,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(icon, color: Colors.white, size: 28),
+                        const SizedBox(height: 6),
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
-    );
+        );
     return Material(
       color: scheme.surfaceContainerLowest,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
@@ -133,22 +123,30 @@ class _AttachTray extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  tile(Icons.photo_camera, 'Caméra', const [
-                    Color(0xFF0B3FE0),
-                    Color(0xFF2F6BFF),
-                  ], false),
-                  tile(Icons.description, 'Document', const [
-                    Color(0xFF5B2FD6),
-                    Color(0xFF8B5CF6),
-                  ], const DocumentPreview()),
-                  tile(Icons.graphic_eq, 'Audio', const [
-                    Color(0xFFE8740C),
-                    Color(0xFFFFA62B),
-                  ], false),
-                  tile(Icons.near_me, 'Position', const [
-                    Color(0xFF0593A8),
-                    Color(0xFF12C2D6),
-                  ], const LocationPreview()),
+                  tile(
+                    Icons.photo_camera,
+                    'Caméra',
+                    const Color(0xFF0B3FE0),
+                    false,
+                  ),
+                  tile(
+                    Icons.description,
+                    'Document',
+                    const Color(0xFF5B2FD6),
+                    const DocumentPreview(),
+                  ),
+                  tile(
+                    Icons.graphic_eq,
+                    'Audio',
+                    const Color(0xFFE8740C),
+                    false,
+                  ),
+                  tile(
+                    Icons.near_me,
+                    'Position',
+                    const Color(0xFF0593A8),
+                    const LocationPreview(),
+                  ),
                 ],
               ),
             ],

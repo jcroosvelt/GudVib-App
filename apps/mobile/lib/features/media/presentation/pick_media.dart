@@ -33,73 +33,65 @@ Future<ComposedMedia?> composeMedia(
     useRootNavigator: true,
     showDragHandle: true,
     builder: (sheet) {
-      Widget tile(
-        _Source value,
-        IconData icon,
-        String label,
-        List<Color> colors,
-      ) => Expanded(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          child: Material(
-            borderRadius: BorderRadius.circular(20),
-            clipBehavior: Clip.antiAlias,
-            child: Ink(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: colors,
-                ),
-              ),
-              child: InkWell(
-                onTap: () => Navigator.pop(sheet, value),
-                child: SizedBox(
-                  height: 84,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(icon, color: Colors.white, size: 28),
-                      const SizedBox(height: 6),
-                      Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
+      Widget tile(_Source value, IconData icon, String label, Color color) =>
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Material(
+                borderRadius: BorderRadius.circular(20),
+                clipBehavior: Clip.antiAlias,
+                child: Ink(
+                  color: color,
+                  child: InkWell(
+                    onTap: () => Navigator.pop(sheet, value),
+                    child: SizedBox(
+                      height: 84,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(icon, color: Colors.white, size: 28),
+                          const SizedBox(height: 6),
+                          Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ),
-      );
+          );
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(11, 0, 11, Spacing.m),
           child: Row(
             children: [
               if (gallery != null)
-                tile(_Source.gallery, Icons.photo_library, l10n.gallery, const [
-                  Color(0xFF0B45E6),
-                  Color(0xFF29B6F6),
-                ])
+                tile(
+                  _Source.gallery,
+                  Icons.photo_library,
+                  l10n.gallery,
+                  const Color(0xFF0B45E6),
+                )
               else ...[
                 tile(
                   _Source.photo,
                   Icons.photo_library,
                   l10n.mediaPhoto,
-                  const [Color(0xFF0B45E6), Color(0xFF29B6F6)],
+                  const Color(0xFF0B45E6),
                 ),
                 tile(
                   _Source.video,
                   Icons.video_library,
                   l10n.mediaVideo,
-                  const [Color(0xFF6A1B9A), Color(0xFFD81B60)],
+                  const Color(0xFF6A1B9A),
                 ),
               ],
               // A browser opens the same file window for these.
@@ -108,13 +100,13 @@ Future<ComposedMedia?> composeMedia(
                   _Source.camera,
                   Icons.photo_camera,
                   l10n.mediaCamera,
-                  const [Color(0xFFFB8C00), Color(0xFFE53935)],
+                  const Color(0xFFFB8C00),
                 ),
                 tile(
                   _Source.camcorder,
                   Icons.videocam,
                   l10n.mediaCamcorder,
-                  const [Color(0xFF00897B), Color(0xFF2E7D32)],
+                  const Color(0xFF00897B),
                 ),
               ],
               // A status shows pictures, not documents.
@@ -123,7 +115,7 @@ Future<ComposedMedia?> composeMedia(
                   _Source.file,
                   Icons.insert_drive_file,
                   l10n.mediaDocument,
-                  const [Color(0xFF455A64), Color(0xFF1E88E5)],
+                  const Color(0xFF455A64),
                 ),
             ],
           ),
