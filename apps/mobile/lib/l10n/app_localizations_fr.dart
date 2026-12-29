@@ -489,7 +489,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get encryptionCheck =>
-      'Comparez le numéro de sécurité (le cadenas en haut) avec votre correspondant : s’il est identique, personne ne s’est glissé entre vous.';
+      'Comparez le numéro de sécurité (touchez le nom en haut) avec votre correspondant : s’il est identique, personne ne s’est glissé entre vous.';
 
   @override
   String get encryptionLimitsTitle => 'Ce que cela ne protège pas';
@@ -2710,4 +2710,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String requestReceived(String username) {
     return '$username vous demande de vous connecter';
   }
+
+  @override
+  String get profile => 'Profil';
 }

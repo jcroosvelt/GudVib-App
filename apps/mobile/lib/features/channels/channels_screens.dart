@@ -15,6 +15,7 @@ import '../../core/widgets/brand_scaffold.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/info_parts.dart';
 import '../../core/widgets/wallpaper.dart';
+import '../../core/widgets/menu_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../account/failure_message.dart';
 import '../auth/data/auth_repository.dart';
@@ -720,54 +721,36 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     }
   }
 
-  Future<void> _actions(ChannelPost post) async {
+  /// What may be done with one publication.
+  List<PopupMenuEntry<String>> _choices(ChannelPost post) {
     final l10n = AppLocalizations.of(context);
     final channel = _channel!;
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      useRootNavigator: true,
-      showDragHandle: true,
-      builder: (sheet) {
-        Widget item(String id, IconData icon, String label) => ListTile(
-          leading: Icon(icon),
-          title: Text(label),
-          onTap: () => Navigator.pop(sheet, id),
-        );
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (channel.forwardingAllowed || channel.runs) ...[
-                item('copy', Icons.copy, l10n.copy),
-                item('share', Icons.ios_share, l10n.share),
-              ],
-              // In a group, each rewrites only their own words.
-              if (channel.group ? post.mine : channel.runs)
-                item('edit', Icons.edit_outlined, l10n.channelEdit),
-              if (channel.runs)
-                item(
-                  'pin',
-                  Icons.push_pin_outlined,
-                  post.pinned ? l10n.unpin : l10n.pin,
-                ),
-              if (channel.runs && !channel.group && channel.commentsEnabled)
-                item(
-                  'comments',
-                  Icons.mode_comment_outlined,
-                  post.commentsEnabled ? l10n.closeComments : l10n.openComments,
-                ),
-              if (channel.runs || (channel.group && post.mine))
-                item('delete', Icons.delete_outline, l10n.delete),
-              if (channel.group && channel.runs && !post.mine)
-                item('expel', Icons.person_remove_outlined, l10n.groupExpel),
-              if (!channel.runs && !post.mine && channel.official == null)
-                item('report', Icons.flag_outlined, l10n.channelReport),
-            ],
-          ),
-        );
-      },
-    );
-    if (choice == null || !mounted) return;
+    return [
+      if (channel.forwardingAllowed || channel.runs) ...[
+        menuItem('copy', l10n.copy),
+        menuItem('share', l10n.share),
+      ],
+      // In a group, each rewrites only their own words.
+      if (channel.group ? post.mine : channel.runs)
+        menuItem('edit', l10n.channelEdit),
+      if (channel.runs) menuItem('pin', post.pinned ? l10n.unpin : l10n.pin),
+      if (channel.runs && !channel.group && channel.commentsEnabled)
+        menuItem(
+          'comments',
+          post.commentsEnabled ? l10n.closeComments : l10n.openComments,
+        ),
+      if (channel.runs || (channel.group && post.mine))
+        menuItem('delete', l10n.delete),
+      if (channel.group && channel.runs && !post.mine)
+        menuItem('expel', l10n.groupExpel),
+      if (!channel.runs && !post.mine && channel.official == null)
+        menuItem('report', l10n.channelReport),
+    ];
+  }
+
+  Future<void> _act(ChannelPost post, String choice) async {
+    final l10n = AppLocalizations.of(context);
+    final channel = _channel!;
     // A shared publication says where it comes from.
     final shared =
         '${post.text}\n\n— ${channel.name}'
@@ -862,10 +845,12 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                     style: small,
                   ),
                 ),
-                IconButton(
+                PopupMenuButton<String>(
                   tooltip: l10n.channelPostMenu,
                   icon: const Icon(Icons.more_vert, size: 18),
-                  onPressed: () => _actions(post),
+                  constraints: menuWidth,
+                  onSelected: (choice) => _act(post, choice),
+                  itemBuilder: (context) => _choices(post),
                 ),
               ],
             ),

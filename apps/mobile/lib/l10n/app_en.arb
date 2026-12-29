@@ -156,7 +156,7 @@
   "encryptionServerTitle": "What about GudVib?",
   "encryptionServer": "Our servers carry the message without being able to read it, and delete it once received. They do know who writes to whom, and when.",
   "encryptionCheckTitle": "Check it",
-  "encryptionCheck": "Compare the safety number (the padlock above) with the other person: if it matches, nobody slipped in between you.",
+  "encryptionCheck": "Compare the safety number (tap the name above) with the other person: if it matches, nobody slipped in between you.",
   "encryptionLimitsTitle": "What it does not protect",
   "encryptionLimits": "{name} can copy or share your messages. Anyone who unlocks your phone can read them. The web version protects less than the app.",
   "timerOff": "Off",
@@ -945,5 +945,6 @@
   "groupDescriptionAdd": "Add a description",
   "renameChannel": "Rename channel",
   "channelPhoto": "Channel picture",
-  "requestReceived": "{username} wants to connect"
+  "requestReceived": "{username} wants to connect",
+  "profile": "Profile"
 }

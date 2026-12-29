@@ -483,7 +483,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get encryptionCheck =>
-      'Compare the safety number (the padlock above) with the other person: if it matches, nobody slipped in between you.';
+      'Compare the safety number (tap the name above) with the other person: if it matches, nobody slipped in between you.';
 
   @override
   String get encryptionLimitsTitle => 'What it does not protect';
@@ -2690,4 +2690,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String requestReceived(String username) {
     return '$username wants to connect';
   }
+
+  @override
+  String get profile => 'Profile';
 }

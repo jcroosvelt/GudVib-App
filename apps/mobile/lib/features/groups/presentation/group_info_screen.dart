@@ -17,9 +17,8 @@ import '../../browser/link_text.dart';
 import '../../chats/chats_controller.dart';
 import '../../chats/data/chat_models.dart';
 import '../../chats/data/messaging.dart';
+import '../../chats/presentation/chat_info_actions.dart';
 import '../../chats/presentation/chat_options.dart';
-import '../../lock/app_lock.dart';
-import '../../lock/lock_screen.dart';
 import 'group_photo.dart';
 import 'group_photo_button.dart';
 import 'person_search.dart';
@@ -209,16 +208,6 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
     });
   }
 
-  Future<void> _lock(Conversation chat) async {
-    if (chat.locked) {
-      // Unlocking needs the code, as from the list.
-      if (!await askPin(context, ref)) return;
-    } else if (!ref.read(lockProvider).hasPin) {
-      if (!await choosePin(context, ref)) return;
-    }
-    await _chats.edit(chat.id, (c) => c.locked = !chat.locked);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -297,24 +286,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                     label: l10n.quickStatus,
                     onTap: () => addStatus(context, ref, group: chat),
                   ),
-                QuickAction(
-                  icon: chat.pinned ? Icons.push_pin : Icons.push_pin_outlined,
-                  label: chat.pinned ? l10n.quickUnpin : l10n.quickPin,
-                  onTap: () =>
-                      _chats.edit(chat.id, (c) => c.pinned = !chat.pinned),
-                ),
-                QuickAction(
-                  icon: chat.favorite ? Icons.star : Icons.star_outline,
-                  label: l10n.quickFavorite,
-                  selected: chat.favorite,
-                  onTap: () =>
-                      _chats.edit(chat.id, (c) => c.favorite = !chat.favorite),
-                ),
-                QuickAction(
-                  icon: chat.locked ? Icons.lock : Icons.lock_open,
-                  label: chat.locked ? l10n.quickUnlock : l10n.quickLock,
-                  onTap: () => _lock(chat),
-                ),
+                ...chatShortcuts(context, ref, chat),
               ],
             ),
           ),
@@ -343,6 +315,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                   style: const TextStyle(fontSize: 14),
                 ),
               ),
+              ...chatRows(context, ref, chat),
             ],
           ),
           if (admin)

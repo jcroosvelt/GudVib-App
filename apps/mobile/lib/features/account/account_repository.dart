@@ -267,6 +267,9 @@ abstract interface class AccountRepository {
 
   Future<List<Person>> blocked();
 
+  /// The public profile of one account, null when it cannot be seen.
+  Future<Person?> person(String username);
+
   Future<void> block(String username);
 
   Future<void> unblock(String username);
@@ -459,6 +462,14 @@ class RemoteAccountRepository implements AccountRepository {
   }
 
   @override
+  Future<Person?> person(String username) async => Person.fromJson(
+    await _session.authorised(
+      (token) =>
+          _api.getJson('users/${Uri.encodeComponent(username)}', token: token),
+    ),
+  );
+
+  @override
   Future<List<Person>> blocked() => _people('me/blocks');
 
   Future<List<Person>> _people(
@@ -622,6 +633,10 @@ class DemoAccountRepository implements AccountRepository {
           !_blocked.contains(person.username))
         person,
   ];
+
+  @override
+  Future<Person?> person(String username) async =>
+      _people.where((p) => p.username == username).firstOrNull;
 
   @override
   Future<List<Person>> blocked() async => [

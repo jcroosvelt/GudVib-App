@@ -12,9 +12,9 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../demo/demo_data.dart';
 import '../../../core/widgets/premium_badge.dart';
+import '../../../core/widgets/menu_item.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/avatars.dart';
-import '../../account/account_repository.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../settings/preferences.dart';
@@ -32,7 +32,6 @@ import '../../calls/presentation/call_screen.dart';
 import '../../media/presentation/media_views.dart';
 import '../../media/presentation/pick_media.dart';
 import 'voice_player.dart';
-import 'shared_media_screen.dart';
 
 /// A real, end-to-end encrypted conversation.
 class ConversationScreen extends ConsumerStatefulWidget {
@@ -208,46 +207,6 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     }
   }
 
-  Future<void> _showSafetyNumber() async {
-    final l10n = AppLocalizations.of(context);
-    final number = await ref
-        .read(chatsProvider)
-        .messaging
-        ?.safetyNumber(widget.chatId);
-    if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.safetyNumber),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (number != null) ...[
-              SelectableText(
-                [
-                  for (var i = 0; i < number.length; i += 5)
-                    number.substring(i, i + 5),
-                ].join('  '),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18, height: 1.8),
-              ),
-              const SizedBox(height: Spacing.m),
-            ],
-            Text(
-              number == null ? l10n.safetyNumberLater : l10n.safetyNumberHelp,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.close),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _edit(void Function(Conversation chat) change) =>
       ref.read(chatsProvider.notifier).edit(widget.chatId, change);
 
@@ -361,8 +320,6 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         messenger.showSnackBar(SnackBar(content: Text(l10n.copied)));
       case 'star':
         onMessage((m) => m.starred = !message.starred);
-      case 'pin':
-        onMessage((m) => m.pinned = !message.pinned);
       case 'delete':
         await _edit(
           (chat) => chat.messages.removeWhere((m) => m.id == message.id),
@@ -416,36 +373,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         ),
       );
 
-  Future<void> _block(Conversation chat) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    if (!await confirm(
-      context,
-      l10n.block,
-      l10n.blockQuestion(chat.username),
-      l10n.block,
-    )) {
-      return;
-    }
-    try {
-      await ref.read(accountRepositoryProvider).block(chat.username);
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.blockedDone(chat.username))),
-      );
-    } on AuthFailure catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(failureMessage(l10n, error.reason))),
-      );
-    }
-  }
-
   Future<void> _option(String option, Conversation chat) async {
     final l10n = AppLocalizations.of(context);
     switch (option) {
       case 'search':
         setState(() => _search = '');
-      case 'safety':
-        await _showSafetyNumber();
       case 'timer':
         final seconds = await _choose<int>(l10n.disappearing, [
           for (final value in chatTimers)
@@ -472,12 +404,6 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         );
       case 'pin':
         await _edit((c) => c.pinned = !chat.pinned);
-      case 'favorite':
-        await _edit((c) => c.favorite = !chat.favorite);
-      case 'media':
-        await Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute<void>(builder: (_) => SharedMediaScreen(chat.id)),
-        );
       case 'archive':
         await _edit((c) => c.archived = !chat.archived);
       case 'export':
@@ -494,47 +420,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             c.unread = 0;
           });
         }
-      case 'block':
-        await _block(chat);
     }
-  }
-
-  Future<void> _showProfile(Conversation chat) async {
-    final l10n = AppLocalizations.of(context);
-    final block = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Avatar(
-              chat.displayName,
-              radius: 48,
-              photo: false,
-              group: chat.isGroup,
-              image: chat.photoBytes,
-            ),
-            const SizedBox(height: Spacing.m),
-            Text(
-              chat.displayName,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            Text('@${chat.username}'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.block),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.close),
-          ),
-        ],
-      ),
-    );
-    if (block == true && mounted) await _block(chat);
   }
 
   @override
@@ -585,15 +471,6 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final bubbleColor = chatThemes.elementAtOrNull(
       chat.theme == 0 ? prefs.chatTheme : chat.theme,
     );
-    PopupMenuItem<String> option(String value, IconData icon, String label) =>
-        PopupMenuItem(
-          value: value,
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(icon),
-            title: Text(label),
-          ),
-        );
     return Scaffold(
       appBar: search != null
           ? AppBar(
@@ -618,9 +495,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               backgroundColor: scheme.surface,
               surfaceTintColor: Colors.transparent,
               title: InkWell(
-                onTap: () => group
-                    ? context.push(Routes.groupInfo(chat.id))
-                    : _showProfile(chat),
+                onTap: () => context.push(
+                  group
+                      ? Routes.groupInfo(chat.id)
+                      : Routes.contactInfo(chat.id),
+                ),
                 child: Row(
                   children: [
                     Avatar(
@@ -679,58 +558,26 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       onPressed: () =>
                           startCall(context, chat.id, video: video),
                     )
-                else ...[
+                else
                   IconButton(
                     tooltip: l10n.search,
                     icon: const Icon(Icons.search),
                     onPressed: () => setState(() => _search = ''),
                   ),
-                  IconButton(
-                    tooltip: l10n.safetyNumber,
-                    color: scheme.primary,
-                    icon: const Icon(Icons.lock_outline),
-                    onPressed: _showSafetyNumber,
-                  ),
-                ],
                 PopupMenuButton<String>(
                   tooltip: l10n.more,
+                  constraints: menuWidth,
                   onSelected: (value) => _option(value, chat),
                   itemBuilder: (context) => [
-                    if (calls) ...[
-                      option('search', Icons.search, l10n.search),
-                      option('safety', Icons.lock_outline, l10n.safetyNumber),
-                    ],
-                    option('timer', Icons.timer_outlined, l10n.disappearing),
-                    option('theme', Icons.palette_outlined, l10n.chatTheme),
-                    option(
-                      'pin',
-                      Icons.push_pin_outlined,
-                      chat.pinned ? l10n.unpinChat : l10n.pinChat,
-                    ),
-                    option(
-                      'favorite',
-                      chat.favorite ? Icons.star : Icons.star_outline,
-                      chat.favorite ? l10n.removeFavorite : l10n.addFavorite,
-                    ),
-                    option(
-                      'media',
-                      Icons.perm_media_outlined,
-                      l10n.sharedMedia,
-                    ),
-                    option(
+                    if (calls) menuItem('search', l10n.search),
+                    menuItem('timer', l10n.disappearing),
+                    menuItem('theme', l10n.chatTheme),
+                    menuItem(
                       'archive',
-                      chat.archived
-                          ? Icons.unarchive_outlined
-                          : Icons.archive_outlined,
                       chat.archived ? l10n.unarchive : l10n.archive,
                     ),
-                    option('export', Icons.ios_share, l10n.exportChat),
-                    option(
-                      'clear',
-                      Icons.delete_sweep_outlined,
-                      l10n.clearChat,
-                    ),
-                    if (!group) option('block', Icons.block, l10n.block),
+                    menuItem('export', l10n.exportChat),
+                    menuItem('clear', l10n.clearChat),
                   ],
                 ),
               ],

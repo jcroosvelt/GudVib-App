@@ -996,7 +996,7 @@ abstract class AppLocalizations {
   /// No description provided for @encryptionCheck.
   ///
   /// In fr, this message translates to:
-  /// **'Comparez le numéro de sécurité (le cadenas en haut) avec votre correspondant : s’il est identique, personne ne s’est glissé entre vous.'**
+  /// **'Comparez le numéro de sécurité (touchez le nom en haut) avec votre correspondant : s’il est identique, personne ne s’est glissé entre vous.'**
   String get encryptionCheck;
 
   /// No description provided for @encryptionLimitsTitle.
@@ -4934,6 +4934,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{username} vous demande de vous connecter'**
   String requestReceived(String username);
+
+  /// No description provided for @profile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get profile;
 }
 
 class _AppLocalizationsDelegate

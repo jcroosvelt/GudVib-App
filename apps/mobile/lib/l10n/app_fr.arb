@@ -184,7 +184,7 @@
   "encryptionServerTitle": "Et GudVib ?",
   "encryptionServer": "Nos serveurs transportent le message sans pouvoir le lire, puis l’effacent une fois reçu. Ils savent toutefois qui écrit à qui, et quand.",
   "encryptionCheckTitle": "Vérifier",
-  "encryptionCheck": "Comparez le numéro de sécurité (le cadenas en haut) avec votre correspondant : s’il est identique, personne ne s’est glissé entre vous.",
+  "encryptionCheck": "Comparez le numéro de sécurité (touchez le nom en haut) avec votre correspondant : s’il est identique, personne ne s’est glissé entre vous.",
   "encryptionLimitsTitle": "Ce que cela ne protège pas",
   "encryptionLimits": "{name} peut copier ou partager vos messages. Toute personne qui ouvre votre téléphone peut les lire. La version web protège moins bien que l’application.",
   "@encryptionLimits": {
@@ -1128,5 +1128,6 @@
   "renameChannel": "Renommer le canal",
   "channelPhoto": "Photo du canal",
   "requestReceived": "{username} vous demande de vous connecter",
-  "@requestReceived": {"placeholders": {"username": {"type": "String"}}}
+  "@requestReceived": {"placeholders": {"username": {"type": "String"}}},
+  "profile": "Profil"
 }

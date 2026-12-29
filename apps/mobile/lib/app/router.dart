@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/widgets/wallpaper.dart';
 import '../demo/demo_data.dart';
 import '../demo/demo_mode.dart';
+import '../features/chats/presentation/contact_info_screen.dart';
 import '../features/presence/presence.dart';
 import '../features/account/devices_screen.dart';
 import '../features/account/my_data_screen.dart';
@@ -65,6 +66,7 @@ abstract final class Routes {
   static const favorites = '/favorites';
   static String chat(String id) => '/chat/$id';
   static String groupInfo(String id) => '/chat/$id/info';
+  static String contactInfo(String id) => '/chat/$id/contact';
   static const newGroup = '/new-group';
   static const notifications = '/notifications';
   static const help = '/help';
@@ -228,6 +230,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: 'info',
               builder: (context, state) =>
                   GroupInfoScreen(chatId: state.pathParameters['id']!),
+            ),
+            GoRoute(
+              path: 'contact',
+              builder: (context, state) =>
+                  ContactInfoScreen(chatId: state.pathParameters['id']!),
             ),
           ],
         ),

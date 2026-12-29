@@ -93,6 +93,23 @@ abstract final class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
       drawerTheme: DrawerThemeData(backgroundColor: scheme.surface),
+      popupMenuTheme: PopupMenuThemeData(
+        position: PopupMenuPosition.under,
+        color: scheme.brightness == Brightness.light
+            ? Colors.white
+            : scheme.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        elevation: 4,
+        menuPadding: const EdgeInsets.symmetric(vertical: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(
+            fontSize: 14.5,
+            fontWeight: FontWeight.w500,
+            color: scheme.onSurface,
+          ),
+        ),
+      ),
       // Short confirmations float above the bottom bar, in the brand colour.
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
