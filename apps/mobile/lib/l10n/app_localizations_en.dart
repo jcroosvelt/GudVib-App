@@ -1366,7 +1366,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupExplain =>
-      'The text of your chats is encrypted on this device with a key only you hold, then kept on the server, which cannot read it. Photos, videos and voice messages are not included, nor disappearing messages. Once on, a copy is made once a day.';
+      'The text of your chats is encrypted on this device with a key that only you hold, then kept where you choose, where nobody can read it without the key. Photos, videos and voice messages are not included, nor are disappearing messages. Once turned on, the copy is made once a day.';
 
   @override
   String get backupEnable => 'Turn on encrypted backup';
@@ -1388,7 +1388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupDeleteQuestion =>
-      'The copy kept on the server will be erased. Your chats stay on this device.';
+      'The backup copy will be erased. Your chats stay on this device.';
 
   @override
   String get backupReplaceQuestion =>
@@ -1438,6 +1438,25 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get backupWhere => 'Where to keep the copy';
+
+  @override
+  String get backupOnServer => 'GudVib server';
+
+  @override
+  String get backupOnServerHint => '1 MB at most: the most recent messages';
+
+  @override
+  String get backupOnDriveHint =>
+      'In your Drive, in a folder reserved for GudVib';
+
+  @override
+  String get backupDriveAllow => 'Allow Google Drive';
+
+  @override
+  String get backupDriveDenied => 'Google Drive was not allowed.';
 
   @override
   String newDeviceText(String platform) {

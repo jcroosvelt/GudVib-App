@@ -60,6 +60,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           BackupProblem.wrongKey => l10n.backupWrongKey,
           BackupProblem.none => l10n.backupNone,
           BackupProblem.unavailable => l10n.backupFailed,
+          BackupProblem.denied => l10n.backupDriveDenied,
         });
       }
     } on Exception {
@@ -176,7 +177,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               padding: const EdgeInsets.all(Spacing.l),
               children: [
                 Icon(
-                  status.enabled
+                  status.enabled && !status.needsAccess
                       ? Icons.cloud_done_outlined
                       : Icons.cloud_off_outlined,
                   size: 64,
@@ -196,8 +197,51 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 const SizedBox(height: Spacing.m),
                 Text(l10n.backupExplain, textAlign: TextAlign.center),
                 const SizedBox(height: Spacing.l),
+                if (ref.watch(driveOfferedProvider)) ...[
+                  Text(
+                    l10n.backupWhere,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  for (final (place, icon, name, hint) in [
+                    (
+                      BackupPlace.server,
+                      Icons.dns_outlined,
+                      l10n.backupOnServer,
+                      l10n.backupOnServerHint,
+                    ),
+                    (
+                      BackupPlace.drive,
+                      Icons.add_to_drive,
+                      'Google Drive',
+                      l10n.backupOnDriveHint,
+                    ),
+                  ])
+                    ListTile(
+                      leading: Icon(icon),
+                      title: Text(name),
+                      subtitle: Text(hint),
+                      selected: status.place == place,
+                      trailing: Icon(
+                        status.place == place
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_off,
+                      ),
+                      onTap: _busy || status.place == place
+                          ? null
+                          : () => _run((b) => b.choose(place)),
+                    ),
+                  const SizedBox(height: Spacing.m),
+                ],
                 if (_busy) const LinearProgressIndicator(),
-                if (status.enabled) ...[
+                if (status.needsAccess)
+                  FilledButton.icon(
+                    onPressed: _busy
+                        ? null
+                        : () => _run((b) => b.choose(BackupPlace.drive)),
+                    icon: const Icon(Icons.add_to_drive),
+                    label: Text(l10n.backupDriveAllow),
+                  )
+                else if (status.enabled) ...[
                   FilledButton.icon(
                     onPressed: _busy ? null : () => _run((b) => b.backupNow()),
                     icon: const Icon(Icons.backup_outlined),
@@ -219,6 +263,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   ),
                 if (status.savedAt != null)
                   ListTile(
+                    enabled: !status.needsAccess,
                     leading: const Icon(Icons.restore),
                     title: Text(l10n.backupRestore),
                     onTap: _busy ? null : _restore,

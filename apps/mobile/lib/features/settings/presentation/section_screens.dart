@@ -732,27 +732,10 @@ class DataSection extends ConsumerWidget {
             'Économie de données',
           ]),
           const DemoChoice('Proxy', ['Désactivé']),
-          const SectionTitle('Sauvegarde'),
-          const SettingsRow(
-            icon: Icons.backup,
-            label: 'Google Drive (compte Gmail)',
-            value: 'Jamais sauvegardé',
-          ),
-          const SettingsRow(
-            icon: Icons.cloud_outlined,
-            label: 'iCloud (iPhone)',
-            value: 'Jamais sauvegardé',
-          ),
-          const DemoChoice('Fréquence', [
-            'Jamais',
-            'Chaque jour',
-            'Chaque semaine',
-            'Chaque mois',
-          ]),
-          const DemoSwitch('Inclure les vidéos', initial: false),
-          const DemoSwitch(
-            'Chiffrer la sauvegarde de bout en bout',
-            hint: 'Ni Google, ni Apple, ni GudVib ne pourront la lire.',
+          SettingsRow(
+            icon: Icons.cloud_upload_outlined,
+            label: l10n.backupTitle,
+            onTap: () => _go(context, Routes.backup),
           ),
         ],
       ],

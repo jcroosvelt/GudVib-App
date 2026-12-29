@@ -214,11 +214,7 @@ class ChatsController extends Notifier<ChatsState> {
   /// The daily copy, when the person has turned it on.
   Future<void> _backUp(Messaging messaging) async {
     try {
-      await Backups(
-        remote: ApiBackupRemote(messaging.session),
-        store: messaging.store,
-        messaging: messaging,
-      ).backupIfDue();
+      await backupsFor(messaging, messaging.store).backupIfDue();
     } on Exception {
       // The backup screen says when the last copy was made.
     }

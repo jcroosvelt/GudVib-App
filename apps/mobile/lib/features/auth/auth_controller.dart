@@ -58,8 +58,6 @@ class SignedIn extends AuthState {
   final Account account;
 }
 
-const _googleClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
-
 /// Where the list of accounts and each session are kept.
 final accountStoreProvider = Provider<SessionStore>(
   (ref) => const SecureSessionStore(),
@@ -69,7 +67,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   if (ref.watch(demoModeProvider)) return DemoAuthRepository();
   return RemoteAuthRepository(
     api: ref.watch(apiClientProvider),
-    google: PluginGoogleTokenSource(_googleClientId),
+    google: PluginGoogleTokenSource(googleServerClientId),
     store: SlotStore(ref.watch(accountStoreProvider)),
     platform: kIsWeb
         ? 'web'

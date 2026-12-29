@@ -1378,7 +1378,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupExplain =>
-      'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé sur le serveur, qui ne peut pas le lire. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.';
+      'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé à l’endroit choisi, où personne ne peut le lire sans la clé. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.';
 
   @override
   String get backupEnable => 'Activer la sauvegarde chiffrée';
@@ -1400,7 +1400,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupDeleteQuestion =>
-      'La copie gardée sur le serveur sera effacée. Vos discussions restent sur cet appareil.';
+      'La copie de sauvegarde sera effacée. Vos discussions restent sur cet appareil.';
 
   @override
   String get backupReplaceQuestion =>
@@ -1450,6 +1450,26 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get backupWhere => 'Où garder la copie';
+
+  @override
+  String get backupOnServer => 'Serveur GudVib';
+
+  @override
+  String get backupOnServerHint =>
+      '1 Mo au plus : les messages les plus récents';
+
+  @override
+  String get backupOnDriveHint =>
+      'Dans votre Drive, dans un dossier réservé à GudVib';
+
+  @override
+  String get backupDriveAllow => 'Autoriser Google Drive';
+
+  @override
+  String get backupDriveDenied => 'Google Drive n’a pas été autorisé.';
 
   @override
   String newDeviceText(String platform) {

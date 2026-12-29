@@ -236,7 +236,13 @@ fusion. Sans la clé, personne ne peut l’ouvrir.
 
 Limites : ni photos, ni vidéos, ni vocaux, ni messages éphémères dans la sauvegarde ;
 l’alerte n’arrive que l’application ouverte (push à venir) ; pas de sauvegarde
-Google Drive ou iCloud ; jamais essayé sur un téléphone ; format non relu par un tiers.
+iCloud ; jamais essayé sur un téléphone ; format non relu par un tiers.
+
+**Google Drive** (29/12/2026, Android) : la même copie scellée peut être gardée dans le
+dossier privé de l'application (`appDataFolder`, portée `drive.appdata`), jusqu'à
+50 Mo. Changer d'emplacement écrit la nouvelle copie puis efface l'ancienne. Essayé
+avec un Drive simulé seulement. Réglage côté Google Cloud : activer l'API Google
+Drive et ajouter la portée `drive.appdata` à l'écran de consentement.
 
 ## Réunions (lot 8, commencé le 26/12/2026)
 

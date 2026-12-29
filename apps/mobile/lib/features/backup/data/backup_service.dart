@@ -1,15 +1,16 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../demo/demo_mode.dart';
-import '../../auth/auth_controller.dart';
+import '../../auth/data/google_token_source.dart';
 import '../../auth/data/remote_auth_repository.dart';
 import '../../auth/data/session_store.dart';
 import '../../chats/chats_controller.dart';
 import '../../chats/data/messaging.dart';
 import 'backup_crypto.dart';
+import 'drive_backup.dart';
 
 enum BackupProblem {
   /// The key does not open the copy kept on the server.
@@ -20,7 +21,13 @@ enum BackupProblem {
 
   /// No conversations on this device yet, or no network.
   unavailable,
+
+  /// Google Drive was not allowed.
+  denied,
 }
+
+/// Where the sealed copy is kept.
+enum BackupPlace { server, drive }
 
 class BackupError implements Exception {
   const BackupError(this.problem);
@@ -32,8 +39,12 @@ typedef BackupStatus = ({
   /// This device holds a key and keeps the copy up to date.
   bool enabled,
 
-  /// When the copy on the server was last written, null without one.
+  /// When the copy was last written, null without one.
   DateTime? savedAt,
+  BackupPlace place,
+
+  /// Google Drive is chosen and must be allowed again.
+  bool needsAccess,
 });
 
 abstract interface class BackupRepository {
@@ -53,10 +64,23 @@ abstract interface class BackupRepository {
 
   /// The key of this device, to read it again.
   Future<String?> key();
+
+  /// Keeps the copy somewhere else, moving it there if the backup is on.
+  /// Also asks for Google Drive again.
+  Future<void> choose(BackupPlace place);
 }
 
-/// The server's side of it: one opaque block per account.
+/// One opaque block per account.
 abstract interface class BackupRemote {
+  /// Largest sealed copy this place takes.
+  int get maxBytes;
+
+  /// Whether it can be used without asking the person anything.
+  Future<bool> ready();
+
+  /// Asks for whatever it needs.
+  Future<void> allow();
+
   Future<({Uint8List? payload, DateTime? at})> read();
 
   Future<void> write(Uint8List payload);
@@ -68,6 +92,15 @@ class ApiBackupRemote implements BackupRemote {
   ApiBackupRemote(this.session);
 
   final RemoteAuthRepository session;
+
+  @override
+  int get maxBytes => maxBackupBytes;
+
+  @override
+  Future<bool> ready() async => true;
+
+  @override
+  Future<void> allow() async {}
 
   @override
   Future<({Uint8List? payload, DateTime? at})> read() async {
@@ -98,13 +131,14 @@ class ApiBackupRemote implements BackupRemote {
 
 class Backups implements BackupRepository {
   Backups({
-    required this.remote,
+    required this.remotes,
     required this.store,
     required this.messaging,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
-  final BackupRemote remote;
+  /// The server is always there; Google Drive only where it can be.
+  final Map<BackupPlace, BackupRemote> remotes;
   final SessionStore store;
   final Messaging messaging;
   final DateTime Function() _now;
@@ -112,6 +146,15 @@ class Backups implements BackupRepository {
   String get _account => messaging.userId;
   String get _keyName => 'gudvib.backup.key.$_account';
   String get _lastName => 'gudvib.backup.last.$_account';
+  String get _placeName => 'gudvib.backup.place.$_account';
+
+  Future<BackupPlace> _place() async =>
+      await store.read(_placeName) == BackupPlace.drive.name &&
+          remotes.containsKey(BackupPlace.drive)
+      ? BackupPlace.drive
+      : BackupPlace.server;
+
+  Future<BackupRemote> _remote() async => remotes[await _place()]!;
 
   Future<Uint8List?> _key() async {
     final text = await store.read(_keyName);
@@ -123,25 +166,52 @@ class Backups implements BackupRepository {
 
   @override
   Future<BackupStatus> status() async {
-    final there = await remote.read();
-    return (enabled: await _key() != null, savedAt: there.at);
+    final place = await _place();
+    final remote = remotes[place]!;
+    final ready = await remote.ready();
+    return (
+      enabled: await _key() != null,
+      savedAt: ready ? (await remote.read()).at : null,
+      place: place,
+      needsAccess: !ready,
+    );
+  }
+
+  @override
+  Future<void> choose(BackupPlace place) async {
+    final next = remotes[place]!;
+    await next.allow();
+    final before = await _place();
+    final key = await _key();
+    // The new copy is written before the old one goes.
+    if (place != before && key != null) {
+      await _upload(key, next);
+    }
+    await store.write(_placeName, place.name);
+    if (place != before && key != null) {
+      try {
+        await remotes[before]!.remove();
+      } on Exception {
+        // The old copy stays; it is sealed and can be deleted later.
+      }
+    }
   }
 
   @override
   Future<String> enable() async {
     final key = newBackupKey();
-    await _upload(key);
+    await _upload(key, await _remote());
     final text = formatBackupKey(key);
     await store.write(_keyName, text);
     return text;
   }
 
-  Future<void> _upload(Uint8List key) async {
+  Future<void> _upload(Uint8List key, BackupRemote remote) async {
     final history = await messaging.exportHistory();
     var sealed = await sealBackup(history, key, _account);
     // Too large: the oldest half of each conversation is left out, again and
     // again until it fits.
-    while (sealed.length > maxBackupBytes) {
+    while (sealed.length > remote.maxBytes) {
       var cut = false;
       for (final chat in history) {
         final messages = chat['messages']! as List;
@@ -160,17 +230,19 @@ class Backups implements BackupRepository {
   Future<void> backupNow() async {
     final key = await _key();
     if (key == null) return;
+    final remote = await _remote();
     final there = (await remote.read()).payload;
     // Another device started a new copy under another key: leave it alone.
     if (there != null && await openBackup(there, key, _account) == null) {
       throw const BackupError(BackupProblem.wrongKey);
     }
-    await _upload(key);
+    await _upload(key, remote);
   }
 
   /// Once a day, when the backup is on.
   Future<void> backupIfDue() async {
-    if (await _key() == null) return;
+    // Never asks for anything by itself.
+    if (await _key() == null || !await (await _remote()).ready()) return;
     final last = DateTime.tryParse(await store.read(_lastName) ?? '');
     if (last != null && _now().difference(last) < const Duration(days: 1)) {
       return;
@@ -182,7 +254,7 @@ class Backups implements BackupRepository {
   Future<int> restore(String keyText) async {
     final key = parseBackupKey(keyText);
     if (key == null) throw const BackupError(BackupProblem.wrongKey);
-    final there = (await remote.read()).payload;
+    final there = (await (await _remote()).read()).payload;
     if (there == null) throw const BackupError(BackupProblem.none);
     final history = await openBackup(there, key, _account);
     if (history == null) throw const BackupError(BackupProblem.wrongKey);
@@ -193,7 +265,7 @@ class Backups implements BackupRepository {
 
   @override
   Future<void> disable() async {
-    await remote.remove();
+    await (await _remote()).remove();
     await store.delete(_keyName);
     await store.delete(_lastName);
   }
@@ -203,9 +275,14 @@ class Backups implements BackupRepository {
 class DemoBackups implements BackupRepository {
   String? _key;
   DateTime? _at;
+  var _place = BackupPlace.server;
 
   @override
-  Future<BackupStatus> status() async => (enabled: _key != null, savedAt: _at);
+  Future<BackupStatus> status() async =>
+      (enabled: _key != null, savedAt: _at, place: _place, needsAccess: false);
+
+  @override
+  Future<void> choose(BackupPlace place) async => _place = place;
 
   @override
   Future<String> enable() async {
@@ -231,16 +308,34 @@ class DemoBackups implements BackupRepository {
   Future<String?> key() async => _key;
 }
 
+/// Google Drive is offered on Android builds set up for Google.
+bool get driveOffered =>
+    !kIsWeb &&
+    defaultTargetPlatform == TargetPlatform.android &&
+    googleServerClientId.isNotEmpty;
+
+Backups backupsFor(Messaging messaging, SessionStore store) => Backups(
+  remotes: {
+    BackupPlace.server: ApiBackupRemote(messaging.session),
+    if (driveOffered)
+      BackupPlace.drive: DriveBackupRemote(
+        GoogleDriveAccess(),
+        messaging.userId,
+      ),
+  },
+  store: store,
+  messaging: messaging,
+);
+
+/// Whether the screen shows the choice.
+final driveOfferedProvider = Provider<bool>(
+  (ref) => ref.watch(demoModeProvider) || driveOffered,
+);
+
 /// Null until the conversations of this device are ready.
 final backupProvider = Provider<BackupRepository?>((ref) {
   if (ref.watch(demoModeProvider)) return DemoBackups();
   final messaging = ref.watch(chatsProvider.select((s) => s.messaging));
   if (messaging == null) return null;
-  return Backups(
-    remote: ApiBackupRemote(
-      ref.watch(authRepositoryProvider) as RemoteAuthRepository,
-    ),
-    store: const SecureSessionStore(),
-    messaging: messaging,
-  );
+  return backupsFor(messaging, const SecureSessionStore());
 });

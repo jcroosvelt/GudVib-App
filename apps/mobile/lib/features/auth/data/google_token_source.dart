@@ -2,6 +2,15 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import 'auth_repository.dart';
 
+/// OAuth "Web" client id of this build.
+const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+
+Future<void>? _initialised;
+
+/// The plugin is set up once, whoever asks first (sign-in or backup).
+Future<void> initialiseGoogle([String clientId = googleServerClientId]) =>
+    _initialised ??= GoogleSignIn.instance.initialize(serverClientId: clientId);
+
 /// Gets an ID token from Google. Behind an interface so tests need no device.
 abstract interface class GoogleTokenSource {
   bool get isSupported;
@@ -16,10 +25,8 @@ class PluginGoogleTokenSource implements GoogleTokenSource {
 
   /// OAuth "Web" client id: the audience the server checks.
   final String serverClientId;
-  Future<void>? _initialised;
 
-  Future<void> _initialise() => _initialised ??= GoogleSignIn.instance
-      .initialize(serverClientId: serverClientId);
+  Future<void> _initialise() => initialiseGoogle(serverClientId);
 
   @override
   bool get isSupported =>
