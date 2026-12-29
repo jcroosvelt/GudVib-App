@@ -776,14 +776,6 @@
   "messageSound": "Son des messages",
   "callSound": "Son des appels",
   "soundNone": "Aucun",
-  "soundNumber": "Son {number}",
-  "@soundNumber": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "reminders": "Rappels",
   "remindersHint": "Tant qu’un message reste non lu, GudVib le redit trois fois, toutes les deux minutes (application ouverte).",
   "chatBackup": "Sauvegarde des discussions",

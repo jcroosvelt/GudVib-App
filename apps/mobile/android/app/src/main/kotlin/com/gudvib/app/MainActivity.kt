@@ -6,8 +6,12 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.graphics.Paint
 import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -50,6 +54,32 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(asked.map { it is String && paint.hasGlyph(it) })
                 }
             }
+        // The ringtones and message sounds of the resources.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/sound")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "play" -> result.success(
+                        play(
+                            call.argument<String>("name") ?: "",
+                            call.argument<Boolean>("loop") ?: false,
+                            call.argument<Boolean>("ring") ?: false,
+                            call.argument<Int>("limit"),
+                        ),
+                    )
+                    "stop" -> {
+                        stopRinging()
+                        result.success(true)
+                    }
+                    "channels" -> {
+                        useSounds(
+                            call.argument<Map<String, String>>("messages") ?: emptyMap(),
+                            call.argument<Map<String, String>>("calls") ?: emptyMap(),
+                        )
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/icon")
             .setMethodCallHandler { call, result ->
                 val wanted = call.arguments as? String
@@ -88,6 +118,92 @@ class MainActivity : FlutterFragmentActivity() {
         )
         calls.enableVibration(true)
         manager.createNotificationChannel(calls)
+    }
+
+    // The ringtone being played: only one at a time.
+    private var ringing: MediaPlayer? = null
+
+    private fun soundUri(name: String): Uri =
+        Uri.parse("android.resource://$packageName/raw/$name")
+
+    // The ringer's volume and silent mode apply, not the media's.
+    private fun soundUse(ring: Boolean): AudioAttributes = AudioAttributes.Builder()
+        .setUsage(
+            if (ring) AudioAttributes.USAGE_NOTIFICATION_RINGTONE
+            else AudioAttributes.USAGE_NOTIFICATION,
+        )
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    private fun play(name: String, loop: Boolean, ring: Boolean, limit: Int?): Boolean {
+        val player = MediaPlayer()
+        try {
+            player.setAudioAttributes(soundUse(ring))
+            player.setDataSource(this, soundUri(name))
+            player.isLooping = loop
+            player.prepare()
+        } catch (error: Exception) {
+            player.release()
+            return false
+        }
+        if (ring) {
+            stopRinging()
+            ringing = player
+        }
+        player.setOnCompletionListener {
+            if (ringing === it) ringing = null
+            it.release()
+        }
+        player.start()
+        if (limit != null) {
+            Handler(Looper.getMainLooper()).postDelayed(
+                { if (ringing === player) stopRinging() },
+                limit.toLong(),
+            )
+        }
+        return true
+    }
+
+    private fun stopRinging() {
+        ringing?.release()
+        ringing = null
+    }
+
+    override fun onDestroy() {
+        stopRinging()
+        super.onDestroy()
+    }
+
+    // A notification's sound belongs to its channel and cannot be changed: one
+    // channel for each chosen sound, named by the server after what the phone
+    // told it. The others are taken away.
+    private fun useSounds(messages: Map<String, String>, calls: Map<String, String>) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NotificationManager::class.java)
+        val wanted = mutableSetOf<String>()
+        fun add(kind: String, label: Int, file: String, chosen: Map<String, String>) {
+            for ((tone, title) in chosen) {
+                val id = "${kind}_$tone"
+                wanted.add(id)
+                val name =
+                    if (title.isEmpty()) getString(label) else "${getString(label)} · $title"
+                val channel =
+                    NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH)
+                if (tone == "0") {
+                    channel.setSound(null, null)
+                } else {
+                    channel.setSound(soundUri("$file$tone"), soundUse(kind == "calls"))
+                }
+                if (kind == "calls") channel.enableVibration(true)
+                manager.createNotificationChannel(channel)
+            }
+        }
+        add("messages", R.string.channel_messages, "tone_", messages)
+        add("calls", R.string.channel_calls, "ring_", calls)
+        manager.notificationChannels
+            .map { it.id }
+            .filter { (it.startsWith("messages_") || it.startsWith("calls_")) && it !in wanted }
+            .forEach { manager.deleteNotificationChannel(it) }
     }
 
     private val icons = listOf("Default", "Night", "Violet", "Notes", "Calc", "Weather")

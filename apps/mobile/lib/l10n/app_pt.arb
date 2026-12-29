@@ -598,7 +598,6 @@
   "messageSound": "Som das mensagens",
   "callSound": "Som das chamadas",
   "soundNone": "Nenhum",
-  "soundNumber": "Som {number}",
   "reminders": "Lembretes",
   "remindersHint": "Enquanto uma mensagem ficar sem ler, o GudVib avisa mais três vezes, a cada dois minutos (app aberto).",
   "chatBackup": "Backup das conversas",

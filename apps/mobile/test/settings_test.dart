@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/core/network/net_client.dart';
 import 'package:gudvib/features/calls/data/call_tone.dart';
@@ -51,11 +53,15 @@ void main() {
     expect(bytesReceived, 50);
   });
 
-  test('every ringtone has its own sound', () {
-    final sounds = {
-      for (var i = 1; i <= ringtones; i++)
-        toneWave(Tone.incoming, ringtone: i).join(','),
-    };
-    expect(sounds, hasLength(ringtones));
+  test('every sound that can be chosen is in the Android resources', () {
+    for (final (prefix, names) in [
+      ('ring', ringtoneNames),
+      ('tone', messageToneNames),
+    ]) {
+      for (var i = 1; i <= names.length; i++) {
+        final file = File('android/app/src/main/res/raw/${prefix}_$i.ogg');
+        expect(file.existsSync(), isTrue, reason: file.path);
+      }
+    }
   });
 }

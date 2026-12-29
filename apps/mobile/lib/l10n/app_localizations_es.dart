@@ -1885,11 +1885,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get soundNone => 'Ninguno';
 
   @override
-  String soundNumber(int number) {
-    return 'Sonido $number';
-  }
-
-  @override
   String get reminders => 'Recordatorios';
 
   @override

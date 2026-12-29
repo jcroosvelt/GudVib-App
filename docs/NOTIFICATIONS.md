@@ -7,6 +7,13 @@
 - Avec une icône discrète (Notes, Calculatrice, Météo), rien n'est envoyé.
 - Jamais de nom, de pseudo, ni de contenu.
 
+## Sons
+- Les sons choisis dans « Notifications » sont dans les ressources Android (`raw/tone_*`,
+  `raw/ring_*`), tirés de lomiri-sounds (CC BY-SA 3.0, CC BY 4.0, CC0).
+- Android fige le son d'un canal : l'application crée un canal par son choisi
+  (`messages_3`, `calls_2`) et le dit au serveur (`PUT me/device/push/sounds`). Un
+  téléphone qui n'a rien dit reste sur `messages` et `calls`.
+
 ## Quand
 - Messages : seulement ceux à lire (`notify` envoyé par l'application) ; ni les accusés,
   ni les réactions, ni les corrections.

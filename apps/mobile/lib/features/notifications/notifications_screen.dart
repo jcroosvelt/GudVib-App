@@ -36,7 +36,7 @@ class NotificationsScreen extends ConsumerWidget {
     Widget sound(
       String label,
       int value,
-      int count,
+      List<String> names,
       Future<void> Function(int) play,
       ValueChanged<int> change,
     ) => ListTile(
@@ -44,12 +44,12 @@ class NotificationsScreen extends ConsumerWidget {
       leading: const Icon(Icons.music_note_outlined),
       title: Text(label),
       trailing: DropdownButton<int>(
-        value: value.clamp(0, count),
+        value: value.clamp(0, names.length),
         underline: const SizedBox(),
         items: [
           DropdownMenuItem(value: 0, child: Text(l10n.soundNone)),
-          for (var i = 1; i <= count; i++)
-            DropdownMenuItem(value: i, child: Text(l10n.soundNumber(i))),
+          for (final (i, name) in names.indexed)
+            DropdownMenuItem(value: i + 1, child: Text(name)),
         ],
         onChanged: (chosen) {
           if (chosen == null) return;
@@ -84,7 +84,7 @@ class NotificationsScreen extends ConsumerWidget {
         sound(
           l10n.messageSound,
           prefs.toneChats,
-          messageTones,
+          messageToneNames,
           playMessageTone,
           (tone) => set(prefs.copyWith(toneChats: tone)),
         ),
@@ -104,7 +104,7 @@ class NotificationsScreen extends ConsumerWidget {
         sound(
           l10n.messageSound,
           prefs.toneGroups,
-          messageTones,
+          messageToneNames,
           playMessageTone,
           (tone) => set(prefs.copyWith(toneGroups: tone)),
         ),
@@ -118,7 +118,7 @@ class NotificationsScreen extends ConsumerWidget {
         sound(
           l10n.callSound,
           prefs.ringtone,
-          ringtones,
+          ringtoneNames,
           previewRingtone,
           (tone) => set(prefs.copyWith(ringtone: tone)),
         ),

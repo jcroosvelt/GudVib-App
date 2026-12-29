@@ -710,7 +710,6 @@
   "messageSound": "Message sound",
   "callSound": "Call sound",
   "soundNone": "None",
-  "soundNumber": "Sound {number}",
   "reminders": "Reminders",
   "remindersHint": "While a message stays unread, GudVib says it again three times, two minutes apart (app open).",
   "chatBackup": "Chat backup",

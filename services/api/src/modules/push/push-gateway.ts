@@ -7,7 +7,8 @@ export const PUSH_GATEWAY = Symbol('PUSH_GATEWAY');
 export interface PushMessage {
   token: string;
   body: string;
-  channel: 'messages' | 'calls';
+  /** The Android channel, followed by the sound when the phone chose one. */
+  channel: string;
   /** A newer notification with the same tag replaces the older one. */
   tag: string;
   data: Record<string, string>;

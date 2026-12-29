@@ -1878,11 +1878,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get soundNone => 'Nenhum';
 
   @override
-  String soundNumber(int number) {
-    return 'Som $number';
-  }
-
-  @override
   String get reminders => 'Lembretes';
 
   @override

@@ -194,6 +194,32 @@ describe('Notifications (real PostgreSQL)', () => {
     expect(sent).toEqual([]);
   });
 
+  it('rings with the sounds the phone chose', async () => {
+    const lea = await account('lea');
+    const max = await account('max');
+    await publish(lea, 11);
+    await publish(max, 12);
+    const chatId = await directChat(lea, max);
+    await db.query('INSERT INTO group_key_epochs (chat_id, epoch) VALUES ($1, 1)', [chatId]);
+    await register(max, `${run}-max`).expect(204);
+    const sounds = (body: object) =>
+      call(max.accessToken).put('/v1/me/device/push/sounds').send(body);
+    await sounds({ direct: 99, groups: 1, ringtone: 1 }).expect(400);
+    await sounds({ direct: 3, groups: 0, ringtone: 5 }).expect(204);
+    await write(lea, chatId, true);
+    const [message] = await received(`${run}-max`);
+    expect(message).toMatchObject({ channel: 'messages_3' });
+    // Registering again keeps them.
+    sent.length = 0;
+    await register(max, `${run}-max`).expect(204);
+    await ring(lea, chatId);
+    const [ringing] = await received(`${run}-max`);
+    expect(ringing).toMatchObject({ channel: 'calls_5' });
+    // Nothing of this one is left for the next.
+    await settle();
+    sent.length = 0;
+  });
+
   it('tells the other phone of a message, in neutral words, and only of a real one', async () => {
     const nora = await account('nora');
     const omar = await account('omar');

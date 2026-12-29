@@ -9,6 +9,7 @@ import '../media/presentation/pick_media.dart';
 import '../../app/router.dart';
 import '../../core/network/api_client.dart';
 import '../auth/auth_controller.dart';
+import '../calls/data/call_tone.dart';
 import '../auth/data/remote_auth_repository.dart';
 import '../chats/chats_controller.dart';
 import '../contacts/requests.dart';
@@ -73,6 +74,16 @@ class _PushSyncState extends ConsumerState<PushSync> {
     super.initState();
     _resumed;
     _backToCapture();
+    _useSounds();
+  }
+
+  void _useSounds() {
+    final prefs = ref.read(preferencesProvider);
+    useNotificationSounds(
+      direct: prefs.toneChats,
+      groups: prefs.toneGroups,
+      ringtone: prefs.ringtone,
+    ).ignore();
   }
 
   /// Android closed the application while the camera was open: go back to the
@@ -161,7 +172,13 @@ class _PushSyncState extends ConsumerState<PushSync> {
     final wanted = address == null
         ? null
         : pushRegistration(ref.read(preferencesProvider), address, language);
-    final told = jsonEncode(wanted);
+    final prefs = ref.read(preferencesProvider);
+    final sounds = {
+      'direct': prefs.toneChats,
+      'groups': prefs.toneGroups,
+      'ringtone': prefs.ringtone,
+    };
+    final told = jsonEncode([wanted, sounds]);
     if (told == _told) return;
     await auth.authorised(
       (access) => wanted == null
@@ -170,6 +187,21 @@ class _PushSyncState extends ConsumerState<PushSync> {
     );
     _told = told;
     if (mounted) ref.read(pushActiveProvider.notifier).set(wanted != null);
+    if (wanted != null) {
+      // Which sounds its notifications ring with.
+      try {
+        await auth.authorised(
+          (access) => client.putJson(
+            'me/device/push/sounds',
+            token: access,
+            body: sounds,
+          ),
+        );
+      } on Exception {
+        // Said again at the next change; the notifications arrive anyway.
+        _told = null;
+      }
+    }
   }
 
   @override
@@ -181,6 +213,15 @@ class _PushSyncState extends ConsumerState<PushSync> {
             (p.appIcon, p.notifyChats, p.notifyGroups, p.mutedChats.join(',')),
       ),
       (_, _) => _sync(),
+    );
+    ref.listen(
+      preferencesProvider.select(
+        (p) => (p.toneChats, p.toneGroups, p.ringtone),
+      ),
+      (_, _) {
+        _useSounds();
+        _sync();
+      },
     );
     return widget.child;
   }

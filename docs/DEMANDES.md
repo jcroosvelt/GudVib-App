@@ -30,8 +30,8 @@ Une case n'est cochée que lorsque la fonction marche vraiment et qu'elle est te
 - [x] Couleur principale de l'application
 
 ## Notifications (discussions, groupes ; canaux à faire)
-- [ ] Son des messages (codé, application ouverte ; à écouter sur un téléphone)
-- [ ] Son des appels (codé, 3 sonneries ; à écouter sur un téléphone)
+- [ ] Son des messages (codé, 8 sons, aussi application fermée ; à écouter sur un téléphone)
+- [ ] Son des appels (codé, 6 sonneries ; à écouter sur un téléphone)
 - [x] Rappels (application ouverte)
 - [ ] Vibreur (codé ; à vérifier sur un téléphone)
 
@@ -119,7 +119,7 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Écran d'ouverture : le logo apparaît en entier
 - [x] On n'ajoute plus de statut depuis Discussions ni Groupes (on les voit seulement)
 - [x] Recherche (bouton du haut et bouton « écrire ») : mes contacts, mes groupes, mes canaux, recherche globale
-- [ ] Sonneries libres de droits pour les notifications
+- [x] Sonneries libres de droits (lomiri-sounds, auteurs cités dans « À propos »)
 - [x] Compte : toucher un champ (Prénom…) ouvre directement sa saisie
 - [x] Le faux message « La messagerie chiffrée… pas encore disponible » est retiré
 - [x] Visibilité des médias activée par défaut

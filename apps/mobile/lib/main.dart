@@ -14,6 +14,17 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks([
       'emojibase-data',
     ], await rootBundle.loadString('assets/emoji/LICENSE'));
+    yield const LicenseEntryWithLineBreaks(
+      ['lomiri-sounds'],
+      'Sonneries et sons de message : Xylo, Rhodes, Mallet, Slick, Soft delay, '
+      'Positive, Blip, Marimbach, Harp arp, Harmonics, Bliss, Melody piano — '
+      'Canonical Ltd., licence CC BY-SA 3.0 ; Sintonia — Mauricio Duarte, '
+      'licence CC BY 4.0 ; Call me — auteur anonyme, CC0 1.0. Convertis en '
+      'mono pour GudVib.\n'
+      'https://gitlab.com/ubports/core/lomiri-sounds\n'
+      'https://creativecommons.org/licenses/by-sa/3.0/\n'
+      'https://creativecommons.org/licenses/by/4.0/',
+    );
   });
   LicenseRegistry.addLicense(() async* {
     for (final font in const [

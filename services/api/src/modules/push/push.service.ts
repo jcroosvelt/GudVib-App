@@ -3,7 +3,7 @@ import { waitUntil } from '@vercel/functions';
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { PUSH_GATEWAY, type PushGateway, type PushMessage } from './push-gateway.js';
-import type { PushBody } from './dto.js';
+import type { PushBody, PushSoundsBody } from './dto.js';
 
 export type PushKind = 'message' | 'call' | 'missed' | 'live' | 'request';
 
@@ -66,7 +66,12 @@ interface Target {
   id: string;
   token: string;
   language: string;
+  /** The sound chosen for this kind of notification, if the phone said. */
+  tone: number | null;
 }
+
+const channelOf = (kind: 'messages' | 'calls', tone: number | null) =>
+  tone === null ? kind : `${kind}_${tone}`;
 
 @Injectable()
 export class PushService {
@@ -86,6 +91,14 @@ export class PushService {
          SET token = $2, language = $3, notify_direct = $4, notify_groups = $5,
              muted_chats = $6, revoked_at = NULL, expires_at = now() + interval '90 days'`,
       [deviceId, body.token, body.language, body.direct, body.groups, body.muted],
+    );
+  }
+
+  async sounds(deviceId: string, body: PushSoundsBody): Promise<void> {
+    await this.pool.query(
+      `UPDATE push_tokens SET tone_direct = $2, tone_groups = $3, ringtone = $4
+        WHERE device_id = $1`,
+      [deviceId, body.direct, body.groups, body.ringtone],
     );
   }
 
@@ -116,7 +129,7 @@ export class PushService {
 
   private async ring(userId: string) {
     const { rows } = await this.pool.query<Target>(
-      `SELECT t.id, t.token, t.language, '' AS chat
+      `SELECT t.id, t.token, t.language, '' AS chat, t.tone_direct AS tone
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
         WHERE d.user_id = $1 AND t.notify_direct
@@ -128,7 +141,7 @@ export class PushService {
     await this.deliver(rows, (target) => ({
       token: target.token,
       body: (TEXT[target.language] ?? TEXT.fr!).request,
-      channel: 'messages',
+      channel: channelOf('messages', target.tone),
       tag: 'request',
       data: { kind: 'request' },
       seconds: SECONDS.request,
@@ -147,7 +160,7 @@ export class PushService {
 
   private async broadcast(channelId: string, from: string) {
     const { rows } = await this.pool.query<Target>(
-      `SELECT t.id, t.token, t.language, $1::uuid AS chat
+      `SELECT t.id, t.token, t.language, $1::uuid AS chat, t.tone_direct AS tone
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
         WHERE d.user_id <> $2
@@ -161,7 +174,7 @@ export class PushService {
     await this.deliver(rows, (target) => ({
       token: target.token,
       body: (TEXT[target.language] ?? TEXT.fr!).message,
-      channel: 'messages',
+      channel: channelOf('messages', target.tone),
       tag: target.chat,
       data: { kind: 'official', chat: target.chat },
       seconds: SECONDS.message,
@@ -170,7 +183,9 @@ export class PushService {
 
   private async notify(alert: Alert) {
     const { rows } = await this.pool.query<Target>(
-      `SELECT t.id, t.token, t.language, c.id AS chat
+      `SELECT t.id, t.token, t.language, c.id AS chat,
+              CASE WHEN $5::boolean THEN t.ringtone
+                   WHEN c.kind = 'direct' THEN t.tone_direct ELSE t.tone_groups END AS tone
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
          JOIN chats c ON c.id = COALESCE($1::uuid, (
@@ -188,13 +203,19 @@ export class PushService {
           AND CASE WHEN c.kind = 'direct' THEN t.notify_direct ELSE t.notify_groups END
           AND EXISTS (SELECT 1 FROM device_sessions s
                        WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())`,
-      [alert.chatId ?? null, alert.from, alert.devices ?? [], alert.users ?? []],
+      [
+        alert.chatId ?? null,
+        alert.from,
+        alert.devices ?? [],
+        alert.users ?? [],
+        alert.kind === 'call',
+      ],
     );
     const call = alert.kind === 'call' || alert.kind === 'missed';
     await this.deliver(rows, (target) => ({
       token: target.token,
       body: (TEXT[target.language] ?? TEXT.fr!)[alert.kind],
-      channel: alert.kind === 'call' ? 'calls' : 'messages',
+      channel: channelOf(alert.kind === 'call' ? 'calls' : 'messages', target.tone),
       tag: call
         ? `call-${target.chat}`
         : alert.kind === 'live'

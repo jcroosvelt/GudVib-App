@@ -4,10 +4,13 @@ import {
   IsArray,
   IsBoolean,
   IsIn,
+  IsInt,
   IsString,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
+  Min,
 } from 'class-validator';
 
 export class PushBody {
@@ -37,4 +40,25 @@ export class PushBody {
   @ArrayMaxSize(1000)
   @IsUUID('all', { each: true })
   muted: string[];
+}
+
+/** The sounds chosen on a phone; 0 is silent. */
+export class PushSoundsBody {
+  @ApiProperty()
+  @IsInt()
+  @Min(0)
+  @Max(20)
+  direct: number;
+
+  @ApiProperty()
+  @IsInt()
+  @Min(0)
+  @Max(20)
+  groups: number;
+
+  @ApiProperty()
+  @IsInt()
+  @Min(0)
+  @Max(20)
+  ringtone: number;
 }

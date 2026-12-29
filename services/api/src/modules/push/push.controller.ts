@@ -2,7 +2,7 @@ import { Body, Controller, Delete, HttpCode, Inject, Put, UseGuards } from '@nes
 import { ApiBearerAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
-import { PushBody } from './dto.js';
+import { PushBody, PushSoundsBody } from './dto.js';
 import { PushService } from './push.service.js';
 
 @ApiTags('notifications')
@@ -17,6 +17,14 @@ export class PushController {
   @ApiNoContentResponse()
   register(@Auth() auth: AccessClaims, @Body() body: PushBody): Promise<void> {
     return this.push.register(auth.deviceId, body);
+  }
+
+  /** Apart from the registration, which older servers refuse to have grow. */
+  @Put('sounds')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  sounds(@Auth() auth: AccessClaims, @Body() body: PushSoundsBody): Promise<void> {
+    return this.push.sounds(auth.deviceId, body);
   }
 
   @Delete()

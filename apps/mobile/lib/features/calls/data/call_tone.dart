@@ -1,92 +1,96 @@
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 /// Which side of a ringing call is heard.
 enum Tone {
-  /// The phone being called: two short rings.
+  /// The phone being called: the chosen ringtone.
   incoming,
 
   /// The one calling: a long, soft beep.
   outgoing,
 }
 
+/// The sounds one can choose, after silence, by their titles. Their files are
+/// in the Android resources (`ring_1`…, `tone_1`…), where the notifications
+/// find them too.
+const ringtoneNames = [
+  'Marimbach',
+  'Harp',
+  'Harmonics',
+  'Bliss',
+  'Piano',
+  'Call me',
+];
+const messageToneNames = [
+  'Xylo',
+  'Rhodes',
+  'Mallet',
+  'Slick',
+  'Delay',
+  'Positive',
+  'Blip',
+  'Sintonia',
+];
+
+/// The phone's own player, for the sounds of its resources.
+const _device = MethodChannel('gudvib/sound');
+
+Future<bool> _tell(String method, [Map<String, Object?>? arguments]) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
+  try {
+    return await _device.invokeMethod<bool>(method, arguments) ?? false;
+  } on PlatformException {
+    return false;
+  } on MissingPluginException {
+    // In the background, or in a test: nothing to hear.
+    return false;
+  }
+}
+
+/// Plays the sound of a new message once; 0 is silent.
+Future<void> playMessageTone(int tone) async {
+  if (tone < 1 || tone > messageToneNames.length) return;
+  await _tell('play', {'name': 'tone_$tone'});
+}
+
+/// Plays the start of a ringtone, to choose it.
+Future<void> previewRingtone(int ringtone) async {
+  if (ringtone < 1 || ringtone > ringtoneNames.length) {
+    await _tell('stop');
+    return;
+  }
+  await _tell('play', {'name': 'ring_$ringtone', 'ring': true, 'limit': 6000});
+}
+
+/// Gives the notifications received while the application is closed the sounds
+/// chosen here: Android keeps a sound with each kind of notification.
+Future<void> useNotificationSounds({
+  required int direct,
+  required int groups,
+  required int ringtone,
+}) async {
+  String title(List<String> names, int tone) =>
+      tone < 1 || tone > names.length ? '' : names[tone - 1];
+  await _tell('channels', {
+    'messages': {
+      for (final tone in {direct, groups})
+        '$tone': title(messageToneNames, tone),
+    },
+    'calls': {'$ringtone': title(ringtoneNames, ringtone)},
+  });
+}
+
 const _rate = 8000;
 
-typedef _Sound = ({
-  double seconds,
-  List<(double, double, List<double>)> notes,
-  double loud,
-});
-
-/// The ringtones one can choose, after silence.
-const ringtones = 3;
-const _ringtones = <_Sound>[
-  // Two short rings.
-  (
-    seconds: 3.0,
-    notes: [
-      (0.0, 0.4, [440.0, 554.0]),
-      (0.6, 1.0, [440.0, 554.0]),
-    ],
-    loud: 0.45,
-  ),
-  // Rising chime.
-  (
-    seconds: 2.6,
-    notes: [
-      (0.0, 0.25, [523.0]),
-      (0.25, 0.5, [659.0]),
-      (0.5, 0.75, [784.0]),
-      (0.75, 1.3, [1046.0]),
-    ],
-    loud: 0.4,
-  ),
-  // Soft pulse.
-  (
-    seconds: 2.4,
-    notes: [
-      (0.0, 0.18, [660.0]),
-      (0.28, 0.46, [660.0]),
-      (0.56, 0.74, [660.0]),
-      (0.9, 1.4, [495.0]),
-    ],
-    loud: 0.35,
-  ),
-];
-
-/// The message sounds one can choose, after silence.
-const messageTones = 3;
-const _messageTones = <_Sound>[
-  (
-    seconds: 0.45,
-    notes: [
-      (0.0, 0.1, [740.0]),
-      (0.1, 0.35, [988.0]),
-    ],
-    loud: 0.35,
-  ),
-  (
-    seconds: 0.7,
-    notes: [
-      (0.0, 0.6, [1046.0, 1318.0]),
-    ],
-    loud: 0.3,
-  ),
-  (
-    seconds: 0.35,
-    notes: [
-      (0.0, 0.08, [1200.0]),
-      (0.08, 0.2, [600.0]),
-    ],
-    loud: 0.35,
-  ),
-];
-
-/// The sound as a WAV file, made here: nothing to download.
-Uint8List _wave(_Sound sound) {
-  final count = (sound.seconds * _rate).round();
+/// The beep heard while calling, as a WAV file made here.
+Uint8List ringingBackWave() {
+  const seconds = 5.0;
+  const beep = 1.5;
+  const frequency = 425.0;
+  final count = (seconds * _rate).round();
   final data = ByteData(44 + count * 2);
   void text(int at, String value) {
     for (var i = 0; i < value.length; i++) {
@@ -110,62 +114,14 @@ Uint8List _wave(_Sound sound) {
   for (var i = 0; i < count; i++) {
     final at = i / _rate;
     var value = 0.0;
-    for (final (start, end, frequencies) in sound.notes) {
-      if (at < start || at >= end) continue;
+    if (at < beep) {
       // Faded in and out, so that it does not click.
-      final fade = min(1.0, min(at - start, end - at) / 0.02);
-      for (final frequency in frequencies) {
-        value += sin(2 * pi * frequency * at) / frequencies.length;
-      }
-      value *= fade * sound.loud;
+      final fade = min(1.0, min(at, beep - at) / 0.02);
+      value = sin(2 * pi * frequency * at) * fade * 0.18;
     }
     data.setInt16(44 + i * 2, (value * 32767).round(), Endian.little);
   }
   return data.buffer.asUint8List();
-}
-
-/// One cycle of a call's tone; [ringtone] picks among [ringtones].
-Uint8List toneWave(Tone tone, {int ringtone = 1}) => _wave(
-  tone == Tone.incoming
-      ? _ringtones[(ringtone - 1).clamp(0, ringtones - 1)]
-      : (
-          seconds: 5.0,
-          notes: const [
-            (0.0, 1.5, [425.0]),
-          ],
-          loud: 0.18,
-        ),
-);
-
-/// Plays the sound of a new message once; 0 is silent.
-Future<void> playMessageTone(int tone) async {
-  if (tone < 1 || tone > messageTones) return;
-  try {
-    final player = AudioPlayer();
-    player.onPlayerComplete.first.then((_) => player.dispose()).ignore();
-    await player.play(
-      BytesSource(_wave(_messageTones[tone - 1]), mimeType: 'audio/wav'),
-    );
-  } catch (_) {
-    // A device that cannot stays silent: the banner is there.
-  }
-}
-
-/// Plays a ringtone once, to choose it.
-Future<void> previewRingtone(int ringtone) async {
-  if (ringtone < 1 || ringtone > ringtones) return;
-  try {
-    final player = AudioPlayer();
-    player.onPlayerComplete.first.then((_) => player.dispose()).ignore();
-    await player.play(
-      BytesSource(
-        toneWave(Tone.incoming, ringtone: ringtone),
-        mimeType: 'audio/wav',
-      ),
-    );
-  } catch (_) {
-    // As above.
-  }
 }
 
 /// Plays a tone in a loop until stopped. A device that cannot (a browser that
@@ -173,16 +129,24 @@ Future<void> previewRingtone(int ringtone) async {
 class CallTone {
   AudioPlayer? _player;
   var _stopped = false;
+  var _rings = false;
 
   Future<void> play(Tone tone, {int ringtone = 1}) async {
-    if (tone == Tone.incoming && ringtone == 0) return;
+    if (tone == Tone.incoming) {
+      if (ringtone < 1 || ringtone > ringtoneNames.length) return;
+      _rings = await _tell('play', {
+        'name': 'ring_$ringtone',
+        'ring': true,
+        'loop': true,
+      });
+      if (_stopped && _rings) await _tell('stop');
+      return;
+    }
     try {
       final player = _player = AudioPlayer();
       await player.setReleaseMode(ReleaseMode.loop);
       if (_stopped) return;
-      await player.play(
-        BytesSource(toneWave(tone, ringtone: ringtone), mimeType: 'audio/wav'),
-      );
+      await player.play(BytesSource(ringingBackWave(), mimeType: 'audio/wav'));
       if (_stopped) await player.stop();
     } catch (_) {
       // Silent, see above.
@@ -192,6 +156,7 @@ class CallTone {
   void stop() {
     if (_stopped) return;
     _stopped = true;
+    if (_rings) _tell('stop').ignore();
     final player = _player;
     player?.stop().catchError((_) {}).whenComplete(player.dispose).ignore();
   }

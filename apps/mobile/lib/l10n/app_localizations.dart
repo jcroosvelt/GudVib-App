@@ -3519,12 +3519,6 @@ abstract class AppLocalizations {
   /// **'Aucun'**
   String get soundNone;
 
-  /// No description provided for @soundNumber.
-  ///
-  /// In fr, this message translates to:
-  /// **'Son {number}'**
-  String soundNumber(int number);
-
   /// No description provided for @reminders.
   ///
   /// In fr, this message translates to:

@@ -1884,11 +1884,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get soundNone => 'Aucun';
 
   @override
-  String soundNumber(int number) {
-    return 'Son $number';
-  }
-
-  @override
   String get reminders => 'Rappels';
 
   @override
