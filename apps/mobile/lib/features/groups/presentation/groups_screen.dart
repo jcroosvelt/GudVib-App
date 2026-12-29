@@ -11,6 +11,7 @@ import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../channels/channels_screens.dart';
 import '../../chats/chats_controller.dart';
 import '../../chats/data/chat_models.dart';
 import '../../../l10n/app_localizations.dart';
@@ -102,6 +103,8 @@ class _Groups extends ConsumerStatefulWidget {
 }
 
 class _GroupsState extends ConsumerState<_Groups> {
+  var _channels = false;
+
   @override
   void initState() {
     super.initState();
@@ -167,7 +170,29 @@ class _GroupsState extends ConsumerState<_Groups> {
               ),
             ),
           ),
-        const Expanded(child: ConversationList(groups: true)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.m,
+            Spacing.s,
+            Spacing.m,
+            0,
+          ),
+          child: SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: false, label: Text(l10n.tabGroups)),
+              ButtonSegment(value: true, label: Text(l10n.channels)),
+            ],
+            selected: {_channels},
+            onSelectionChanged: (chosen) =>
+                setState(() => _channels = chosen.first),
+          ),
+        ),
+        Expanded(
+          child: _channels
+              ? const ChannelsList()
+              : const ConversationList(groups: true),
+        ),
       ],
     );
   }

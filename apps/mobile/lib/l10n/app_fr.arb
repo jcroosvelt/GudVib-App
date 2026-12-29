@@ -819,5 +819,93 @@
   "iconCalculator": "Calculatrice",
   "iconWeather": "Météo",
   "wallpaperLight": "Clair",
-  "wallpaperDark": "Sombre"
+  "wallpaperDark": "Sombre",
+  "channels": "Canaux",
+  "createChannel": "Créer un canal",
+  "findChannels": "Trouver des canaux",
+  "noChannels": "Vous ne suivez aucun canal. Créez le vôtre ou cherchez-en un.",
+  "channelsFailed": "Les canaux ne se chargent pas.",
+  "channelName": "Nom du canal",
+  "channelAbout": "Description",
+  "channelPublic": "Canal public",
+  "channelPublicHint": "Tout le monde peut le trouver et le suivre.",
+  "channelPrivateHint": "Seules les personnes à qui vous donnez le code y entrent.",
+  "channelHandle": "Identifiant du canal",
+  "channelHandleTaken": "Cet identifiant est déjà pris.",
+  "channelFieldsError": "Donnez un nom, et pour un canal public un identifiant de 3 à 30 lettres, chiffres, points ou _ commençant par une lettre.",
+  "channelNotEncrypted": "Un canal n’est pas chiffré de bout en bout : c’est une diffusion publique que GudVib peut lire et modérer. Vos discussions et groupes restent chiffrés.",
+  "channelNotEncryptedShort": "non chiffré de bout en bout",
+  "channelSearchHint": "Nom ou @identifiant",
+  "channelCode": "Code d’invitation",
+  "channelJoin": "Rejoindre",
+  "noChannelFound": "Aucun canal trouvé.",
+  "channelGone": "Ce canal n’existe plus ou est privé.",
+  "channelNoPost": "Aucune publication pour le moment.",
+  "channelOlder": "Voir les précédentes",
+  "channelSubscribe": "S’abonner",
+  "channelUnsubscribe": "Ne plus suivre ce canal",
+  "channelInfo": "Infos du canal",
+  "channelSign": "Signer",
+  "channelAllowComments": "Commentaires",
+  "channelAllowReactions": "Réactions",
+  "channelAllowSharing": "Autoriser le partage",
+  "channelSchedule": "Programmer",
+  "channelScheduled": "programmée",
+  "channelEdited": "modifiée",
+  "channelWrite": "Écrire une publication",
+  "channelPublish": "Publier",
+  "channelEdit": "Modifier",
+  "channelDeletePost": "Supprimer cette publication pour tous ?",
+  "channelPostMenu": "Options de la publication",
+  "channelAddReaction": "Réagir",
+  "channelComments": "Commentaires",
+  "channelComment": "Commenter",
+  "channelSubscribeToComment": "Abonnez-vous pour commenter.",
+  "channelReport": "Signaler",
+  "channelReported": "Signalement envoyé. Merci.",
+  "reasonSpam": "Spam",
+  "reasonAbuse": "Harcèlement ou haine",
+  "reasonIllegal": "Contenu illégal",
+  "reasonSexual": "Contenu sexuel",
+  "reasonViolence": "Violence",
+  "reasonOther": "Autre",
+  "channelMute": "Mettre en sourdine",
+  "channelNewCode": "Changer le code",
+  "channelNewCodeHint": "L’ancien ne fonctionnera plus.",
+  "channelAdmins": "Administrateurs",
+  "channelAdminUsername": "Pseudo d’un abonné",
+  "channelMakeAdmin": "Nommer",
+  "channelRemoveAdmin": "Retirer",
+  "channelAdminSaved": "Enregistré",
+  "channelDelete": "Supprimer le canal",
+  "channelDeleteQuestion": "Le canal et toutes ses publications seront supprimés pour tout le monde.",
+  "subscriberCount": "{count, plural, =0{aucun abonné} =1{1 abonné} other{{count} abonnés}}",
+  "@subscriberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelCommentCount": "{count, plural, =0{Commenter} =1{1 commentaire} other{{count} commentaires}}",
+  "@channelCommentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelInvite": "Rejoignez le canal « {name} » sur GudVib avec ce code : {code}",
+  "@channelInvite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "share": "Partager",
+  "delete": "Supprimer"
 }

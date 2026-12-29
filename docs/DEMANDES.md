@@ -53,4 +53,6 @@ Une case n'est cochée que lorsque la fonction marche vraiment et qu'elle est te
 - [x] Chiffrement indisponible : cause affichée, « Réessayer » ou « Réparer »
 - [x] Inviter une personne : carte avec QR code
 - [x] Aide & Support
-- [ ] Canaux (mélange Telegram et chaînes WhatsApp)
+- [x] Canaux : créer (public ou privé par code), trouver, suivre, publier (signer, programmer, modifier, épingler, supprimer), vues, réactions, commentaires avec réponses, sourdine, administrateurs, signalement
+- [ ] Canaux : photos, vidéos, fichiers, vocaux et sondages (les fichiers attendent l’activation de R2)
+- [ ] Canaux : approbation des entrées dans un canal privé, publier sans notification, statistiques détaillées

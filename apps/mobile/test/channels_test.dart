@@ -1,0 +1,103 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/core/network/api_client.dart';
+import 'package:gudvib/features/auth/auth_controller.dart';
+import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
+import 'package:gudvib/features/channels/channels_screens.dart';
+import 'package:gudvib/l10n/app_localizations.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/fakes.dart';
+
+void main() {
+  testWidgets('a subscriber reads, reacts and may not publish', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final asked = <String>[];
+    final post = {
+      'id': 'p1',
+      'text': 'Bonjour à tous',
+      'author': null,
+      'publishAt': '2026-12-29T10:00:00Z',
+      'scheduled': false,
+      'edited': false,
+      'pinned': false,
+      'views': 12,
+      'comments': 2,
+      'commentsEnabled': true,
+      'reactions': [
+        {'emoji': '👍', 'count': 3},
+      ],
+      'myReaction': '',
+    };
+    final client = MockClient((request) async {
+      final path = request.url.path;
+      asked.add('${request.method} $path');
+      Object body = {
+        'id': 'c1',
+        'handle': 'infos',
+        'name': 'Infos',
+        'description': '',
+        'commentsEnabled': true,
+        'reactionsEnabled': true,
+        'forwardingAllowed': true,
+        'subscribers': 1200,
+        'role': 'subscriber',
+      };
+      if (path.endsWith('/auth/google')) {
+        body = {
+          'accessToken': 'a',
+          'refreshToken': 'r',
+          'deviceId': 'd',
+          'hasPin': true,
+        };
+      } else if (path.endsWith('/posts')) {
+        body = {
+          'posts': [post],
+          'more': false,
+        };
+      } else if (path.endsWith('/reaction')) {
+        body = {...post, 'myReaction': '👍'};
+      }
+      return http.Response.bytes(
+        utf8.encode(jsonEncode(body)),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
+    final session = RemoteAuthRepository(
+      api: ApiClient(client, Uri.parse('https://api.example')),
+      google: FakeGoogle(),
+      store: MemoryStore(),
+      platform: 'android',
+    );
+    await session.signInWithGoogle();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(session)],
+        child: const MaterialApp(
+          locale: Locale('fr'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: ChannelScreen('c1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Bonjour à tous'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    expect(find.textContaining('non chiffré'), findsOneWidget);
+    expect(find.byTooltip('Publier'), findsNothing);
+    await tester.tap(find.text('👍 3'));
+    await tester.pumpAndSettle();
+    expect(asked, contains('PUT /v1/channels/c1/posts/p1/reaction'));
+  });
+}

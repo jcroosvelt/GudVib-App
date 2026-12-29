@@ -2007,4 +2007,221 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wallpaperDark => 'Sombre';
+
+  @override
+  String get channels => 'Canaux';
+
+  @override
+  String get createChannel => 'Créer un canal';
+
+  @override
+  String get findChannels => 'Trouver des canaux';
+
+  @override
+  String get noChannels =>
+      'Vous ne suivez aucun canal. Créez le vôtre ou cherchez-en un.';
+
+  @override
+  String get channelsFailed => 'Les canaux ne se chargent pas.';
+
+  @override
+  String get channelName => 'Nom du canal';
+
+  @override
+  String get channelAbout => 'Description';
+
+  @override
+  String get channelPublic => 'Canal public';
+
+  @override
+  String get channelPublicHint => 'Tout le monde peut le trouver et le suivre.';
+
+  @override
+  String get channelPrivateHint =>
+      'Seules les personnes à qui vous donnez le code y entrent.';
+
+  @override
+  String get channelHandle => 'Identifiant du canal';
+
+  @override
+  String get channelHandleTaken => 'Cet identifiant est déjà pris.';
+
+  @override
+  String get channelFieldsError =>
+      'Donnez un nom, et pour un canal public un identifiant de 3 à 30 lettres, chiffres, points ou _ commençant par une lettre.';
+
+  @override
+  String get channelNotEncrypted =>
+      'Un canal n’est pas chiffré de bout en bout : c’est une diffusion publique que GudVib peut lire et modérer. Vos discussions et groupes restent chiffrés.';
+
+  @override
+  String get channelNotEncryptedShort => 'non chiffré de bout en bout';
+
+  @override
+  String get channelSearchHint => 'Nom ou @identifiant';
+
+  @override
+  String get channelCode => 'Code d’invitation';
+
+  @override
+  String get channelJoin => 'Rejoindre';
+
+  @override
+  String get noChannelFound => 'Aucun canal trouvé.';
+
+  @override
+  String get channelGone => 'Ce canal n’existe plus ou est privé.';
+
+  @override
+  String get channelNoPost => 'Aucune publication pour le moment.';
+
+  @override
+  String get channelOlder => 'Voir les précédentes';
+
+  @override
+  String get channelSubscribe => 'S’abonner';
+
+  @override
+  String get channelUnsubscribe => 'Ne plus suivre ce canal';
+
+  @override
+  String get channelInfo => 'Infos du canal';
+
+  @override
+  String get channelSign => 'Signer';
+
+  @override
+  String get channelAllowComments => 'Commentaires';
+
+  @override
+  String get channelAllowReactions => 'Réactions';
+
+  @override
+  String get channelAllowSharing => 'Autoriser le partage';
+
+  @override
+  String get channelSchedule => 'Programmer';
+
+  @override
+  String get channelScheduled => 'programmée';
+
+  @override
+  String get channelEdited => 'modifiée';
+
+  @override
+  String get channelWrite => 'Écrire une publication';
+
+  @override
+  String get channelPublish => 'Publier';
+
+  @override
+  String get channelEdit => 'Modifier';
+
+  @override
+  String get channelDeletePost => 'Supprimer cette publication pour tous ?';
+
+  @override
+  String get channelPostMenu => 'Options de la publication';
+
+  @override
+  String get channelAddReaction => 'Réagir';
+
+  @override
+  String get channelComments => 'Commentaires';
+
+  @override
+  String get channelComment => 'Commenter';
+
+  @override
+  String get channelSubscribeToComment => 'Abonnez-vous pour commenter.';
+
+  @override
+  String get channelReport => 'Signaler';
+
+  @override
+  String get channelReported => 'Signalement envoyé. Merci.';
+
+  @override
+  String get reasonSpam => 'Spam';
+
+  @override
+  String get reasonAbuse => 'Harcèlement ou haine';
+
+  @override
+  String get reasonIllegal => 'Contenu illégal';
+
+  @override
+  String get reasonSexual => 'Contenu sexuel';
+
+  @override
+  String get reasonViolence => 'Violence';
+
+  @override
+  String get reasonOther => 'Autre';
+
+  @override
+  String get channelMute => 'Mettre en sourdine';
+
+  @override
+  String get channelNewCode => 'Changer le code';
+
+  @override
+  String get channelNewCodeHint => 'L’ancien ne fonctionnera plus.';
+
+  @override
+  String get channelAdmins => 'Administrateurs';
+
+  @override
+  String get channelAdminUsername => 'Pseudo d’un abonné';
+
+  @override
+  String get channelMakeAdmin => 'Nommer';
+
+  @override
+  String get channelRemoveAdmin => 'Retirer';
+
+  @override
+  String get channelAdminSaved => 'Enregistré';
+
+  @override
+  String get channelDelete => 'Supprimer le canal';
+
+  @override
+  String get channelDeleteQuestion =>
+      'Le canal et toutes ses publications seront supprimés pour tout le monde.';
+
+  @override
+  String subscriberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count abonnés',
+      one: '1 abonné',
+      zero: 'aucun abonné',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelCommentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commentaires',
+      one: '1 commentaire',
+      zero: 'Commenter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String channelInvite(String name, String code) {
+    return 'Rejoignez le canal « $name » sur GudVib avec ce code : $code';
+  }
+
+  @override
+  String get share => 'Partager';
+
+  @override
+  String get delete => 'Supprimer';
 }

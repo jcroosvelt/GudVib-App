@@ -3740,6 +3740,390 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sombre'**
   String get wallpaperDark;
+
+  /// No description provided for @channels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canaux'**
+  String get channels;
+
+  /// No description provided for @createChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un canal'**
+  String get createChannel;
+
+  /// No description provided for @findChannels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouver des canaux'**
+  String get findChannels;
+
+  /// No description provided for @noChannels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne suivez aucun canal. Créez le vôtre ou cherchez-en un.'**
+  String get noChannels;
+
+  /// No description provided for @channelsFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les canaux ne se chargent pas.'**
+  String get channelsFailed;
+
+  /// No description provided for @channelName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du canal'**
+  String get channelName;
+
+  /// No description provided for @channelAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get channelAbout;
+
+  /// No description provided for @channelPublic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canal public'**
+  String get channelPublic;
+
+  /// No description provided for @channelPublicHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout le monde peut le trouver et le suivre.'**
+  String get channelPublicHint;
+
+  /// No description provided for @channelPrivateHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seules les personnes à qui vous donnez le code y entrent.'**
+  String get channelPrivateHint;
+
+  /// No description provided for @channelHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant du canal'**
+  String get channelHandle;
+
+  /// No description provided for @channelHandleTaken.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet identifiant est déjà pris.'**
+  String get channelHandleTaken;
+
+  /// No description provided for @channelFieldsError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un nom, et pour un canal public un identifiant de 3 à 30 lettres, chiffres, points ou _ commençant par une lettre.'**
+  String get channelFieldsError;
+
+  /// No description provided for @channelNotEncrypted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un canal n’est pas chiffré de bout en bout : c’est une diffusion publique que GudVib peut lire et modérer. Vos discussions et groupes restent chiffrés.'**
+  String get channelNotEncrypted;
+
+  /// No description provided for @channelNotEncryptedShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'non chiffré de bout en bout'**
+  String get channelNotEncryptedShort;
+
+  /// No description provided for @channelSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom ou @identifiant'**
+  String get channelSearchHint;
+
+  /// No description provided for @channelCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code d’invitation'**
+  String get channelCode;
+
+  /// No description provided for @channelJoin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoindre'**
+  String get channelJoin;
+
+  /// No description provided for @noChannelFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun canal trouvé.'**
+  String get noChannelFound;
+
+  /// No description provided for @channelGone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce canal n’existe plus ou est privé.'**
+  String get channelGone;
+
+  /// No description provided for @channelNoPost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune publication pour le moment.'**
+  String get channelNoPost;
+
+  /// No description provided for @channelOlder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les précédentes'**
+  String get channelOlder;
+
+  /// No description provided for @channelSubscribe.
+  ///
+  /// In fr, this message translates to:
+  /// **'S’abonner'**
+  String get channelSubscribe;
+
+  /// No description provided for @channelUnsubscribe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne plus suivre ce canal'**
+  String get channelUnsubscribe;
+
+  /// No description provided for @channelInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Infos du canal'**
+  String get channelInfo;
+
+  /// No description provided for @channelSign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signer'**
+  String get channelSign;
+
+  /// No description provided for @channelAllowComments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaires'**
+  String get channelAllowComments;
+
+  /// No description provided for @channelAllowReactions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactions'**
+  String get channelAllowReactions;
+
+  /// No description provided for @channelAllowSharing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser le partage'**
+  String get channelAllowSharing;
+
+  /// No description provided for @channelSchedule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programmer'**
+  String get channelSchedule;
+
+  /// No description provided for @channelScheduled.
+  ///
+  /// In fr, this message translates to:
+  /// **'programmée'**
+  String get channelScheduled;
+
+  /// No description provided for @channelEdited.
+  ///
+  /// In fr, this message translates to:
+  /// **'modifiée'**
+  String get channelEdited;
+
+  /// No description provided for @channelWrite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire une publication'**
+  String get channelWrite;
+
+  /// No description provided for @channelPublish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get channelPublish;
+
+  /// No description provided for @channelEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get channelEdit;
+
+  /// No description provided for @channelDeletePost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette publication pour tous ?'**
+  String get channelDeletePost;
+
+  /// No description provided for @channelPostMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options de la publication'**
+  String get channelPostMenu;
+
+  /// No description provided for @channelAddReaction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réagir'**
+  String get channelAddReaction;
+
+  /// No description provided for @channelComments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaires'**
+  String get channelComments;
+
+  /// No description provided for @channelComment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commenter'**
+  String get channelComment;
+
+  /// No description provided for @channelSubscribeToComment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnez-vous pour commenter.'**
+  String get channelSubscribeToComment;
+
+  /// No description provided for @channelReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get channelReport;
+
+  /// No description provided for @channelReported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalement envoyé. Merci.'**
+  String get channelReported;
+
+  /// No description provided for @reasonSpam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Spam'**
+  String get reasonSpam;
+
+  /// No description provided for @reasonAbuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Harcèlement ou haine'**
+  String get reasonAbuse;
+
+  /// No description provided for @reasonIllegal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu illégal'**
+  String get reasonIllegal;
+
+  /// No description provided for @reasonSexual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu sexuel'**
+  String get reasonSexual;
+
+  /// No description provided for @reasonViolence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Violence'**
+  String get reasonViolence;
+
+  /// No description provided for @reasonOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get reasonOther;
+
+  /// No description provided for @channelMute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre en sourdine'**
+  String get channelMute;
+
+  /// No description provided for @channelNewCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le code'**
+  String get channelNewCode;
+
+  /// No description provided for @channelNewCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’ancien ne fonctionnera plus.'**
+  String get channelNewCodeHint;
+
+  /// No description provided for @channelAdmins.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administrateurs'**
+  String get channelAdmins;
+
+  /// No description provided for @channelAdminUsername.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pseudo d’un abonné'**
+  String get channelAdminUsername;
+
+  /// No description provided for @channelMakeAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nommer'**
+  String get channelMakeAdmin;
+
+  /// No description provided for @channelRemoveAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get channelRemoveAdmin;
+
+  /// No description provided for @channelAdminSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré'**
+  String get channelAdminSaved;
+
+  /// No description provided for @channelDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer le canal'**
+  String get channelDelete;
+
+  /// No description provided for @channelDeleteQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le canal et toutes ses publications seront supprimés pour tout le monde.'**
+  String get channelDeleteQuestion;
+
+  /// No description provided for @subscriberCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucun abonné} =1{1 abonné} other{{count} abonnés}}'**
+  String subscriberCount(int count);
+
+  /// No description provided for @channelCommentCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Commenter} =1{1 commentaire} other{{count} commentaires}}'**
+  String channelCommentCount(int count);
+
+  /// No description provided for @channelInvite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoignez le canal « {name} » sur GudVib avec ce code : {code}'**
+  String channelInvite(String name, String code);
+
+  /// No description provided for @share.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get share;
+
+  /// No description provided for @delete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get delete;
 }
 
 class _AppLocalizationsDelegate

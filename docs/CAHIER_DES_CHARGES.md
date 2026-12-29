@@ -11,8 +11,7 @@ L’onglet « Groupes » réunit les groupes et les canaux sous un seul nom (cho
 
 ## Canaux (ajouté le 28/12/2026)
 
-Demande : réunir les canaux de Telegram et les chaînes de WhatsApp. **Pas encore
-codé.** Fonctions demandées et propositions validées le 28/12/2026.
+Demande : réunir les canaux de Telegram et les chaînes de WhatsApp. **Première version codée le 29/12/2026** (reste : voir DEMANDES.md). Fonctions demandées et propositions validées le 28/12/2026.
 
 ### Demandé
 - Abonnés sans limite.

@@ -1,0 +1,265 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../demo/demo_mode.dart';
+import '../auth/auth_controller.dart';
+import '../auth/data/remote_auth_repository.dart';
+
+/// A public broadcast. Not encrypted end to end: the server reads it.
+class Channel {
+  Channel.fromJson(Map<String, Object?> json)
+    : id = json['id']! as String,
+      handle = json['handle'] as String?,
+      name = json['name']! as String,
+      description = json['description'] as String? ?? '',
+      verified = json['verified'] == true,
+      commentsEnabled = json['commentsEnabled'] == true,
+      reactionsEnabled = json['reactionsEnabled'] == true,
+      forwardingAllowed = json['forwardingAllowed'] == true,
+      subscribers = json['subscribers'] as int? ?? 0,
+      role = json['role'] as String?,
+      muted = json['muted'] == true,
+      unread = json['unread'] as int? ?? 0,
+      inviteCode = json['inviteCode'] as String?;
+
+  final String id;
+
+  /// Null for a private channel.
+  final String? handle;
+  final String name;
+  final String description;
+  final bool verified;
+  final bool commentsEnabled;
+  final bool reactionsEnabled;
+  final bool forwardingAllowed;
+  final int subscribers;
+
+  /// `owner`, `admin`, `subscriber`, or null before subscribing.
+  final String? role;
+  final bool muted;
+  final int unread;
+  final String? inviteCode;
+
+  bool get runs => role == 'owner' || role == 'admin';
+}
+
+class ChannelPost {
+  ChannelPost.fromJson(Map<String, Object?> json)
+    : id = json['id']! as String,
+      text = json['text']! as String,
+      author = json['author'] as String?,
+      publishAt = DateTime.parse(json['publishAt']! as String).toLocal(),
+      scheduled = json['scheduled'] == true,
+      edited = json['edited'] == true,
+      pinned = json['pinned'] == true,
+      views = json['views'] as int? ?? 0,
+      comments = json['comments'] as int? ?? 0,
+      commentsEnabled = json['commentsEnabled'] == true,
+      reactions = [
+        for (final r in json['reactions'] as List? ?? const [])
+          ((r as Map)['emoji'] as String, r['count'] as int),
+      ],
+      myReaction = json['myReaction'] as String? ?? '';
+
+  final String id;
+  final String text;
+
+  /// Who signed it, if it is signed.
+  final String? author;
+  final DateTime publishAt;
+  final bool scheduled;
+  final bool edited;
+  final bool pinned;
+  final int views;
+  final int comments;
+  final bool commentsEnabled;
+  final List<(String, int)> reactions;
+  final String myReaction;
+}
+
+class ChannelComment {
+  ChannelComment.fromJson(Map<String, Object?> json)
+    : id = json['id']! as String,
+      author = json['author']! as String,
+      username = json['username']! as String,
+      text = json['text']! as String,
+      replyTo = json['replyTo'] as String?,
+      mine = json['mine'] == true;
+
+  final String id;
+  final String author;
+  final String username;
+  final String text;
+  final String? replyTo;
+  final bool mine;
+}
+
+const channelReactions = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+const channelReportReasons = [
+  'spam',
+  'abuse',
+  'illegal',
+  'sexual',
+  'violence',
+  'other',
+];
+
+/// The channels of the server. Calls throw [AuthFailure].
+class ChannelsRepository {
+  ChannelsRepository(this._session);
+
+  final RemoteAuthRepository _session;
+
+  Future<Map<String, Object?>> _get(
+    String path, [
+    Map<String, String>? query,
+  ]) => _session.authorised(
+    (token) => _session.client.getJson(path, query: query, token: token),
+  );
+
+  Future<Map<String, Object?>> _post(
+    String path, [
+    Map<String, Object?>? body,
+  ]) => _session.authorised(
+    (token) => _session.client.postJson(path, body: body, token: token),
+  );
+
+  Future<Map<String, Object?>> _patch(String path, Map<String, Object?> body) =>
+      _session.authorised(
+        (token) => _session.client.patchJson(path, body: body, token: token),
+      );
+
+  Future<Map<String, Object?>> _put(String path, Map<String, Object?> body) =>
+      _session.authorised(
+        (token) => _session.client.putJson(path, body: body, token: token),
+      );
+
+  Future<void> _delete(String path) => _session.authorised(
+    (token) => _session.client.deleteJson(path, token: token),
+  );
+
+  static List<Channel> _channels(Map<String, Object?> json) => [
+    for (final c in json['channels'] as List? ?? const [])
+      Channel.fromJson((c as Map).cast()),
+  ];
+
+  static List<ChannelComment> _comments(Map<String, Object?> json) => [
+    for (final c in json['comments'] as List? ?? const [])
+      ChannelComment.fromJson((c as Map).cast()),
+  ];
+
+  Future<List<Channel>> mine() async => _channels(await _get('channels'));
+
+  Future<List<Channel>> discover(String query) async =>
+      _channels(await _get('channels/discover', {'q': query}));
+
+  Future<Channel> read(String id) async =>
+      Channel.fromJson(await _get('channels/$id'));
+
+  /// Without a [handle] the channel is private.
+  Future<Channel> create(
+    String name,
+    String description,
+    String? handle,
+  ) async => Channel.fromJson(
+    await _post('channels', {
+      'name': name,
+      'description': description,
+      'handle': ?handle,
+    }),
+  );
+
+  Future<Channel> update(String id, Map<String, Object?> changes) async =>
+      Channel.fromJson(await _patch('channels/$id', changes));
+
+  Future<void> remove(String id) => _delete('channels/$id');
+
+  Future<Channel> subscribe(String id) async =>
+      Channel.fromJson(await _post('channels/$id/subscription'));
+
+  Future<void> unsubscribe(String id) => _delete('channels/$id/subscription');
+
+  Future<Channel> join(String code) async =>
+      Channel.fromJson(await _post('channels/join', {'code': code}));
+
+  Future<Channel> renewCode(String id) async =>
+      Channel.fromJson(await _post('channels/$id/invite-code'));
+
+  Future<void> mute(String id, bool muted) =>
+      _put('channels/$id/mute', {'muted': muted});
+
+  Future<void> setRole(String id, String username, String role) => _put(
+    'channels/$id/members/${Uri.encodeComponent(username)}/role',
+    {'role': role},
+  );
+
+  /// The newest first; [before] asks for older ones.
+  Future<(List<ChannelPost>, bool)> posts(String id, [DateTime? before]) async {
+    final json = await _get(
+      'channels/$id/posts',
+      before == null ? null : {'before': before.toUtc().toIso8601String()},
+    );
+    return (
+      [
+        for (final p in json['posts'] as List? ?? const [])
+          ChannelPost.fromJson((p as Map).cast()),
+      ],
+      json['more'] == true,
+    );
+  }
+
+  Future<void> publish(
+    String id,
+    String text, {
+    required bool signed,
+    required bool comments,
+    DateTime? at,
+  }) => _post('channels/$id/posts', {
+    'text': text,
+    'signed': signed,
+    'commentsEnabled': comments,
+    'publishAt': ?at?.toUtc().toIso8601String(),
+  });
+
+  Future<void> edit(String id, String post, {String? text, bool? pinned}) =>
+      _patch('channels/$id/posts/$post', {'text': ?text, 'pinned': ?pinned});
+
+  Future<void> deletePost(String id, String post) =>
+      _delete('channels/$id/posts/$post');
+
+  Future<ChannelPost> react(String id, String post, String emoji) async =>
+      ChannelPost.fromJson(
+        await _put('channels/$id/posts/$post/reaction', {'emoji': emoji}),
+      );
+
+  Future<List<ChannelComment>> comments(String id, String post) async =>
+      _comments(await _get('channels/$id/posts/$post/comments'));
+
+  Future<List<ChannelComment>> comment(
+    String id,
+    String post,
+    String text, [
+    String? replyTo,
+  ]) async => _comments(
+    await _post('channels/$id/posts/$post/comments', {
+      'text': text,
+      'replyTo': ?replyTo,
+    }),
+  );
+
+  Future<void> deleteComment(String id, String comment) =>
+      _delete('channels/$id/comments/$comment');
+
+  Future<void> report(String id, String reason, [String? post]) =>
+      _post('channels/$id/reports', {'reason': reason, 'postId': ?post});
+}
+
+/// Null without a server session (demonstration).
+final channelsRepositoryProvider = Provider<ChannelsRepository?>((ref) {
+  if (ref.watch(demoModeProvider)) return null;
+  final session = ref.watch(authRepositoryProvider);
+  return session is RemoteAuthRepository ? ChannelsRepository(session) : null;
+});
+
+final myChannelsProvider = FutureProvider.autoDispose<List<Channel>>(
+  (ref) async => await ref.watch(channelsRepositoryProvider)?.mine() ?? [],
+);
