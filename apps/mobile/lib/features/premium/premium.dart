@@ -79,6 +79,9 @@ abstract interface class PremiumRepository {
 
   /// Asks the server to confirm an order with the provider.
   Future<PremiumState> check(String order);
+
+  /// Uses a gift code given by the operator.
+  Future<PremiumState> redeem(String code);
 }
 
 class RemotePremiumRepository implements PremiumRepository {
@@ -114,6 +117,14 @@ class RemotePremiumRepository implements PremiumRepository {
   }
 
   @override
+  Future<PremiumState> redeem(String code) async => PremiumState.fromJson(
+    await _session.authorised(
+      (token) =>
+          _api.postJson('premium/redeem', token: token, body: {'code': code}),
+    ),
+  );
+
+  @override
   Future<PremiumState> check(String order) async => PremiumState.fromJson(
     await _session.authorised(
       (token) => _api.postJson(
@@ -142,6 +153,10 @@ class DemoPremiumRepository implements PremiumRepository {
 
   @override
   Future<PremiumState> check(String order) async => shown;
+
+  @override
+  Future<PremiumState> redeem(String code) async =>
+      throw AuthFailure(AuthFailureReason.notConfigured);
 }
 
 /// Null without a signed-in account on a server.
@@ -171,6 +186,12 @@ class PremiumController extends AsyncNotifier<PremiumState> {
     maxMediaBytes = value.active ? premiumMediaBytes : freeMediaBytes;
     maxBroadcast = value.active ? premiumBroadcast : freeBroadcast;
     return value;
+  }
+
+  Future<void> redeem(String code) async {
+    state = AsyncData(
+      _apply(await ref.read(premiumRepositoryProvider)!.redeem(code)),
+    );
   }
 
   Future<PremiumState> check(String order) async {

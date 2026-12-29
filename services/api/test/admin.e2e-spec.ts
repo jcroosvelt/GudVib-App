@@ -152,11 +152,13 @@ describe('Administration (real PostgreSQL)', () => {
     const find = async (username: string) =>
       (
         (await call(boss.token).get(`/v1/admin/users?q=${username}`).expect(200)).body as {
-          id: string;
-          username: string;
-          premiumUntil: string | null;
-        }[]
-      )[0]!;
+          items: {
+            id: string;
+            username: string;
+            premiumUntil: string | null;
+          }[];
+        }
+      ).items[0]!;
     const target = await find(bad.username);
     const own = await find(boss.username);
     const act = (id: string, body: object) =>
@@ -175,10 +177,14 @@ describe('Administration (real PostgreSQL)', () => {
       .post(`/v1/users/${bad.username}/report`)
       .send({ reason: 'spam', details: 'Messages répétés' })
       .expect(201);
-    const reports = (await call(boss.token).get('/v1/admin/reports').expect(200)).body as {
-      id: string;
-      target: string;
-    }[];
+    const reports = (
+      (await call(boss.token).get('/v1/admin/reports').expect(200)).body as {
+        items: {
+          id: string;
+          target: string;
+        }[];
+      }
+    ).items;
     const report = reports.find((r) => r.target === `@${bad.username}`)!;
     await call(boss.token)
       .post(`/v1/admin/reports/account/${report.id}`)
@@ -201,10 +207,14 @@ describe('Administration (real PostgreSQL)', () => {
       .post(`/v1/admin/channels/${channel.id}`)
       .send({ verified: true })
       .expect(204);
-    const listed = (await call(boss.token).get(`/v1/admin/channels?q=${run}`).expect(200)).body as {
-      verified: boolean;
-      members: number;
-    }[];
+    const listed = (
+      (await call(boss.token).get(`/v1/admin/channels?q=${run}`).expect(200)).body as {
+        items: {
+          verified: boolean;
+          members: number;
+        }[];
+      }
+    ).items;
     expect(listed[0]).toMatchObject({ verified: true, members: 1 });
     await call(boss.token)
       .post(`/v1/admin/channels/${channel.id}`)
@@ -251,10 +261,14 @@ describe('Administration (real PostgreSQL)', () => {
       .post('/v1/admin/announcements')
       .send({ title: `Annonce ${run}`, body: 'Bonjour à tous.', days: 2 })
       .expect(204);
-    const read = (await call(reporter.token).get('/v1/announcements').expect(200)).body as {
-      id: string;
-      title: string;
-    }[];
+    const read = (
+      (await call(reporter.token).get('/v1/announcements').expect(200)).body as {
+        items: {
+          id: string;
+          title: string;
+        }[];
+      }
+    ).items;
     const mine = read.find((a) => a.title === `Annonce ${run}`)!;
     await call(boss.token).delete(`/v1/admin/announcements/${mine.id}`).expect(204);
 
@@ -288,10 +302,14 @@ describe('Administration (real PostgreSQL)', () => {
       database: string;
     };
     expect(services.database).toBe('ok');
-    const journal = (await call(boss.token).get('/v1/admin/journal').expect(200)).body as {
-      admin: string;
-      action: string;
-    }[];
+    const journal = (
+      (await call(boss.token).get('/v1/admin/journal').expect(200)).body as {
+        items: {
+          admin: string;
+          action: string;
+        }[];
+      }
+    ).items;
     expect(journal.map((e) => e.action)).toEqual(
       expect.arrayContaining(['user.suspend', 'gift.create', 'settings.change']),
     );

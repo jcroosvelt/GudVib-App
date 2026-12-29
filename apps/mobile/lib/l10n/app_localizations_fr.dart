@@ -2611,4 +2611,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get premiumYear => '1 an';
+
+  @override
+  String get administration => 'Administration';
+
+  @override
+  String get giftCode => 'Code cadeau';
+
+  @override
+  String get giftHave => 'J’ai un code cadeau';
+
+  @override
+  String get giftUse => 'Activer';
+
+  @override
+  String get giftDone => 'Code accepté, Premium est activé.';
+
+  @override
+  String get giftInvalid => 'Ce code n’existe pas ou n’est plus valable.';
+
+  @override
+  String get giftUsed => 'Vous avez déjà utilisé ce code.';
 }

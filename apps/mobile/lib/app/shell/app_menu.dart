@@ -17,6 +17,8 @@ import '../../features/auth/data/auth_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../router.dart';
 import '../theme/app_theme.dart';
+import '../../features/admin/admin_repository.dart';
+import '../../features/admin/admin_screen.dart';
 
 /// Side menu of the mock-ups. Security, devices, storage and reporting are
 /// reached through the settings. Outside demo mode, an entry without a screen
@@ -85,6 +87,15 @@ class AppMenu extends ConsumerWidget {
                   demo: demo,
                   onTap: () => open(Routes.profile),
                 ),
+                if (ref.watch(isAdminProvider).value ?? false) ...[
+                  tile(
+                    Icons.admin_panel_settings_outlined,
+                    l10n.administration,
+                    () => section(const AdminScreen()),
+                    theme.colorScheme.primary,
+                  ),
+                  const Divider(height: 8, indent: 22, endIndent: 22),
+                ],
                 tile(
                   Icons.person_outline,
                   l10n.account,

@@ -20,16 +20,16 @@ import type { AccessClaims } from '../auth/token.service.js';
 import { AdminGuard } from './admin.guard.js';
 import { AdminToolsService } from './admin.service.js';
 import {
-  AdminChannel,
-  AdminEntry,
+  AdminChannelList,
+  AdminEntryList,
   AdminOverview,
   AdminPremium,
-  AdminReport,
+  AdminReportList,
   AdminServices,
   AdminSettings,
-  AdminUser,
-  Announcement,
+  AdminUserList,
   AnnouncementBody,
+  AnnouncementList,
   ChannelActionBody,
   GiftBody,
   GiftCodeParam,
@@ -48,9 +48,9 @@ export class AnnouncementsController {
   constructor(@Inject(AdminToolsService) private readonly tools: AdminToolsService) {}
 
   @Get()
-  @ApiOkResponse({ type: [Announcement] })
-  list(): Promise<Announcement[]> {
-    return this.tools.announcements();
+  @ApiOkResponse({ type: AnnouncementList })
+  async list(): Promise<AnnouncementList> {
+    return { items: await this.tools.announcements() };
   }
 }
 
@@ -74,9 +74,9 @@ export class AdminController {
   }
 
   @Get('users')
-  @ApiOkResponse({ type: [AdminUser] })
-  users(@Query() query: SearchQuery): Promise<AdminUser[]> {
-    return this.tools.users(query.q);
+  @ApiOkResponse({ type: AdminUserList })
+  async users(@Query() query: SearchQuery): Promise<AdminUserList> {
+    return { items: await this.tools.users(query.q) };
   }
 
   @Post('users/:id/action')
@@ -90,9 +90,9 @@ export class AdminController {
   }
 
   @Get('reports')
-  @ApiOkResponse({ type: [AdminReport] })
-  reports(): Promise<AdminReport[]> {
-    return this.tools.reports();
+  @ApiOkResponse({ type: AdminReportList })
+  async reports(): Promise<AdminReportList> {
+    return { items: await this.tools.reports() };
   }
 
   @Post('reports/:kind/:id')
@@ -108,9 +108,9 @@ export class AdminController {
   }
 
   @Get('channels')
-  @ApiOkResponse({ type: [AdminChannel] })
-  channels(@Query() query: SearchQuery): Promise<AdminChannel[]> {
-    return this.tools.channels(query.q);
+  @ApiOkResponse({ type: AdminChannelList })
+  async channels(@Query() query: SearchQuery): Promise<AdminChannelList> {
+    return { items: await this.tools.channels(query.q) };
   }
 
   @Post('channels/:id')
@@ -177,8 +177,8 @@ export class AdminController {
   }
 
   @Get('journal')
-  @ApiOkResponse({ type: [AdminEntry] })
-  journal(): Promise<AdminEntry[]> {
-    return this.tools.journal();
+  @ApiOkResponse({ type: AdminEntryList })
+  async journal(): Promise<AdminEntryList> {
+    return { items: await this.tools.journal() };
   }
 }

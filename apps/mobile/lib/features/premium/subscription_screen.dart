@@ -62,6 +62,44 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     }
   }
 
+  /// A code given by the operator, in place of a payment.
+  Future<void> _gift() async {
+    final l10n = AppLocalizations.of(context);
+    final input = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.giftCode),
+        content: TextField(
+          controller: input,
+          autofocus: true,
+          maxLength: 16,
+          textCapitalization: TextCapitalization.characters,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, input.text),
+            child: Text(l10n.giftUse),
+          ),
+        ],
+      ),
+    );
+    final typed = code?.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
+    if (typed == null || typed.isEmpty || !mounted) return;
+    try {
+      await ref.read(premiumProvider.notifier).redeem(typed);
+      if (mounted) _say(l10n.giftDone);
+    } on AuthFailure catch (error) {
+      if (mounted) {
+        _say(error.status == 409 ? l10n.giftUsed : l10n.giftInvalid);
+      }
+    }
+  }
+
   /// Asks the server. [quiet] says nothing while the payment has not come.
   Future<void> _verify({bool quiet = true}) async {
     if (!mounted) return;
@@ -255,6 +293,13 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                 ),
               ),
             ],
+            Center(
+              child: TextButton.icon(
+                onPressed: _gift,
+                icon: const Icon(Icons.card_giftcard),
+                label: Text(l10n.giftHave),
+              ),
+            ),
             included('Premium', [
               l10n.premiumBadge,
               l10n.premiumVideo,

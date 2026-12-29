@@ -3617,10 +3617,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Announcement"
-                  }
+                  "$ref": "#/components/schemas/AnnouncementList"
                 }
               }
             }
@@ -3700,10 +3697,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AdminUser"
-                  }
+                  "$ref": "#/components/schemas/AdminUserList"
                 }
               }
             }
@@ -3767,10 +3761,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AdminReport"
-                  }
+                  "$ref": "#/components/schemas/AdminReportList"
                 }
               }
             }
@@ -3851,10 +3842,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AdminChannel"
-                  }
+                  "$ref": "#/components/schemas/AdminChannelList"
                 }
               }
             }
@@ -4173,10 +4161,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/AdminEntry"
-                  }
+                  "$ref": "#/components/schemas/AdminEntryList"
                 }
               }
             }
@@ -6265,6 +6250,20 @@
           "endsAt"
         ]
       },
+      "AnnouncementList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Announcement"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "AdminDay": {
         "type": "object",
         "properties": {
@@ -6396,6 +6395,20 @@
           "reports"
         ]
       },
+      "AdminUserList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUser"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "UserActionBody": {
         "type": "object",
         "properties": {
@@ -6457,6 +6470,20 @@
           "at"
         ]
       },
+      "AdminReportList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReport"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "ReportDecisionBody": {
         "type": "object",
         "properties": {
@@ -6510,6 +6537,20 @@
           "members",
           "verified",
           "suspended"
+        ]
+      },
+      "AdminChannelList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminChannel"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "ChannelActionBody": {
@@ -6765,6 +6806,20 @@
           "action",
           "target",
           "at"
+        ]
+      },
+      "AdminEntryList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminEntry"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       }
     }

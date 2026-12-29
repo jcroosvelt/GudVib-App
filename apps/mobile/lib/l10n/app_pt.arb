@@ -807,5 +807,12 @@
   "payNotYet": "O pagamento ainda não foi confirmado.",
   "payFailed": "Não foi possível abrir o pagamento. Tente novamente.",
   "statusDays": "{count, plural, =1{24 h} other{{count} dias}}",
-  "premiumYear": "1 ano"
+  "premiumYear": "1 ano",
+  "administration": "Administração",
+  "giftCode": "Código de presente",
+  "giftHave": "Tenho um código de presente",
+  "giftUse": "Ativar",
+  "giftDone": "Código aceite, o Premium está ativo.",
+  "giftInvalid": "Este código não existe ou já não é válido.",
+  "giftUsed": "Já usou este código."
 }

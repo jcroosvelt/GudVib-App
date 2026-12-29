@@ -246,3 +246,23 @@ export class AdminEntry {
   @ApiProperty() target: string;
   @ApiProperty({ format: 'date-time' }) at: string;
 }
+
+export class AnnouncementList {
+  @ApiProperty({ type: [Announcement] }) items: Announcement[];
+}
+
+export class AdminUserList {
+  @ApiProperty({ type: [AdminUser] }) items: AdminUser[];
+}
+
+export class AdminReportList {
+  @ApiProperty({ type: [AdminReport] }) items: AdminReport[];
+}
+
+export class AdminChannelList {
+  @ApiProperty({ type: [AdminChannel] }) items: AdminChannel[];
+}
+
+export class AdminEntryList {
+  @ApiProperty({ type: [AdminEntry] }) items: AdminEntry[];
+}

@@ -21,6 +21,7 @@ import 'encryption_repair.dart';
 import '../data/chat_models.dart';
 import '../../stories/presentation/status_actions.dart';
 import 'chat_options.dart';
+import '../../admin/announcement_banner.dart';
 
 class ChatsScreen extends ConsumerStatefulWidget {
   const ChatsScreen({super.key});
@@ -47,6 +48,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
           padding: const EdgeInsets.only(bottom: 88),
           children: [
             const StoryStrip(),
+            const AnnouncementBanner(),
             SearchField(
               hint: l10n.searchChats,
               onChanged: (value) => setState(() => _query = value),
@@ -324,6 +326,7 @@ class ConversationList extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 88),
             children: [
               if (!archived) const StoryStrip(),
+              if (!groups && !archived) const AnnouncementBanner(),
               ?header,
               ?archive,
               ..._inOrder([

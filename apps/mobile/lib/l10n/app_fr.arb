@@ -1097,5 +1097,12 @@
       }
     }
   },
-  "premiumYear": "1 an"
+  "premiumYear": "1 an",
+  "administration": "Administration",
+  "giftCode": "Code cadeau",
+  "giftHave": "J’ai un code cadeau",
+  "giftUse": "Activer",
+  "giftDone": "Code accepté, Premium est activé.",
+  "giftInvalid": "Ce code n’existe pas ou n’est plus valable.",
+  "giftUsed": "Vous avez déjà utilisé ce code."
 }

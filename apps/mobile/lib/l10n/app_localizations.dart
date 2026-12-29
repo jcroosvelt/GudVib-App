@@ -4778,6 +4778,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'1 an'**
   String get premiumYear;
+
+  /// No description provided for @administration.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administration'**
+  String get administration;
+
+  /// No description provided for @giftCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code cadeau'**
+  String get giftCode;
+
+  /// No description provided for @giftHave.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai un code cadeau'**
+  String get giftHave;
+
+  /// No description provided for @giftUse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer'**
+  String get giftUse;
+
+  /// No description provided for @giftDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code accepté, Premium est activé.'**
+  String get giftDone;
+
+  /// No description provided for @giftInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce code n’existe pas ou n’est plus valable.'**
+  String get giftInvalid;
+
+  /// No description provided for @giftUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà utilisé ce code.'**
+  String get giftUsed;
 }
 
 class _AppLocalizationsDelegate

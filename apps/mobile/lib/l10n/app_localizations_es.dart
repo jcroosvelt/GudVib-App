@@ -2605,4 +2605,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get premiumYear => '1 año';
+
+  @override
+  String get administration => 'Administración';
+
+  @override
+  String get giftCode => 'Código de regalo';
+
+  @override
+  String get giftHave => 'Tengo un código de regalo';
+
+  @override
+  String get giftUse => 'Activar';
+
+  @override
+  String get giftDone => 'Código aceptado, Premium está activo.';
+
+  @override
+  String get giftInvalid => 'Este código no existe o ya no es válido.';
+
+  @override
+  String get giftUsed => 'Ya ha usado este código.';
 }

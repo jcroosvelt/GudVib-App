@@ -2591,4 +2591,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumYear => '1 year';
+
+  @override
+  String get administration => 'Administration';
+
+  @override
+  String get giftCode => 'Gift code';
+
+  @override
+  String get giftHave => 'I have a gift code';
+
+  @override
+  String get giftUse => 'Activate';
+
+  @override
+  String get giftDone => 'Code accepted, Premium is active.';
+
+  @override
+  String get giftInvalid => 'This code does not exist or is no longer valid.';
+
+  @override
+  String get giftUsed => 'You have already used this code.';
 }
