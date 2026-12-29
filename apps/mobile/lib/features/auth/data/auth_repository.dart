@@ -9,6 +9,9 @@ enum AuthFailureReason {
   pinWrong,
   pinLocked,
   pinResetPending,
+  accountSuspended,
+  signupsClosed,
+  featurePaused,
   server,
 }
 

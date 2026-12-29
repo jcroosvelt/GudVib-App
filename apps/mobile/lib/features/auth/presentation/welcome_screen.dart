@@ -99,6 +99,9 @@ class WelcomeScreen extends ConsumerWidget {
                           AuthFailureReason.notConfigured =>
                             l10n.signInNotConfigured,
                           AuthFailureReason.offline => l10n.serverOffline,
+                          AuthFailureReason.accountSuspended =>
+                            l10n.accountSuspended,
+                          AuthFailureReason.signupsClosed => l10n.signupsClosed,
                           _ => l10n.signInFailed,
                         },
                         style: TextStyle(

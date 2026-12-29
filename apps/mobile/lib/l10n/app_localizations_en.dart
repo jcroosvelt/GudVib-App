@@ -2237,4 +2237,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requestsTitle => 'Requests received';
+
+  @override
+  String get accountSuspended => 'This account is suspended.';
+
+  @override
+  String get signupsClosed => 'Sign-ups are closed for now.';
+
+  @override
+  String get featurePaused => 'This feature is paused for now.';
+
+  @override
+  String get myRequests => 'My requests';
+
+  @override
+  String get noRequests => 'No request yet.';
+
+  @override
+  String get teamReply => 'Reply from the team';
+
+  @override
+  String get requestWaiting => 'Awaiting a reply';
+
+  @override
+  String get requestHandled => 'Handled';
+
+  @override
+  String get dismissAnnouncement => 'Hide the announcement';
 }

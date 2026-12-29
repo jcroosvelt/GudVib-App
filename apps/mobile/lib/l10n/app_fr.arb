@@ -914,5 +914,14 @@
   "requestAccept": "Accepter",
   "requestRefuse": "Refuser",
   "requestAccepted": "Demande acceptée : vous pouvez communiquer.",
-  "requestsTitle": "Demandes reçues"
+  "requestsTitle": "Demandes reçues",
+  "accountSuspended": "Ce compte est suspendu.",
+  "signupsClosed": "Les inscriptions sont fermées pour le moment.",
+  "featurePaused": "Cette fonction est momentanément suspendue.",
+  "myRequests": "Mes demandes",
+  "noRequests": "Aucune demande pour l’instant.",
+  "teamReply": "Réponse de l’équipe",
+  "requestWaiting": "En attente de réponse",
+  "requestHandled": "Traitée",
+  "dismissAnnouncement": "Masquer l’annonce"
 }

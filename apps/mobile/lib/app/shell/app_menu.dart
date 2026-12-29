@@ -9,6 +9,7 @@ import '../../demo/demo_data.dart';
 import '../../core/widgets/menu_font.dart';
 import '../../demo/demo_mode.dart';
 import '../../features/account/avatars.dart';
+import '../../features/admin/admin_entry.dart';
 import '../../features/contacts/presentation/invite_sheet.dart';
 import '../../features/settings/presentation/section_screens.dart';
 import '../../features/settings/presentation/settings_widgets.dart';
@@ -85,6 +86,7 @@ class AppMenu extends ConsumerWidget {
                   demo: demo,
                   onTap: () => open(Routes.profile),
                 ),
+                const AdminEntry(),
                 tile(
                   Icons.person_outline,
                   l10n.account,

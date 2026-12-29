@@ -14,5 +14,8 @@ String failureMessage(AppLocalizations l10n, AuthFailureReason reason) =>
       AuthFailureReason.offline => l10n.serverOffline,
       AuthFailureReason.usernameTaken => l10n.usernameTaken,
       AuthFailureReason.tooManyRequests => l10n.errorTooSoon,
+      AuthFailureReason.accountSuspended => l10n.accountSuspended,
+      AuthFailureReason.signupsClosed => l10n.signupsClosed,
+      AuthFailureReason.featurePaused => l10n.featurePaused,
       _ => l10n.serverError,
     };

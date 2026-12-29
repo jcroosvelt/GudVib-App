@@ -708,5 +708,14 @@
   "requestAccept": "Aceitar",
   "requestRefuse": "Recusar",
   "requestAccepted": "Aceito: agora vocês podem se comunicar.",
-  "requestsTitle": "Pedidos recebidos"
+  "requestsTitle": "Pedidos recebidos",
+  "accountSuspended": "Esta conta está suspensa.",
+  "signupsClosed": "As inscrições estão fechadas por agora.",
+  "featurePaused": "Esta função está em pausa por agora.",
+  "myRequests": "Os meus pedidos",
+  "noRequests": "Ainda não há pedidos.",
+  "teamReply": "Resposta da equipa",
+  "requestWaiting": "A aguardar resposta",
+  "requestHandled": "Tratado",
+  "dismissAnnouncement": "Ocultar o anúncio"
 }

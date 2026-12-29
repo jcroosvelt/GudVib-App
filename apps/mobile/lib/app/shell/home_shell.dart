@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../core/widgets/coming_soon.dart';
 import '../../demo/demo_mode.dart';
+import '../../features/admin/announcement_banner.dart';
 import '../../l10n/app_localizations.dart';
 import '../router.dart';
 import '../theme/app_theme.dart';
@@ -90,7 +91,12 @@ class HomeShell extends ConsumerWidget {
           ? const _HomeTitle()
           : Text([l10n.tabSpaces, l10n.tabStories, l10n.tabCalls][index - 1]),
       drawer: const AppMenu(),
-      body: navigationShell,
+      body: Column(
+        children: [
+          if (!demo) const AnnouncementBanner(),
+          Expanded(child: navigationShell),
+        ],
+      ),
       bottomNavigationBar: BrandNavBar(
         index: index,
         onSelected: (i) =>

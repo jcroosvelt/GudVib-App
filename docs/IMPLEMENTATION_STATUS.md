@@ -384,3 +384,8 @@ Publics ou privés par code, publications (texte), vues, réactions, commentaire
 programmation, administrateurs, sourdine, signalement. **Non chiffrés de bout en bout**
 (diffusion publique, annoncé dans l’application et la politique de confidentialité).
 Migrations 0015 et 0016 appliquées. Jamais essayés sur un téléphone.
+
+## Espace d'administration (29/12/2026) : CODÉ ET TESTÉ EN LOCAL
+
+Voir [ADMIN.md](ADMIN.md). Tests : `services/api/test/admin.e2e-spec.ts` et
+`apps/mobile/test/admin_test.dart`. Pas encore dans un APK.

@@ -4184,6 +4184,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Demandes reçues'**
   String get requestsTitle;
+
+  /// No description provided for @accountSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte est suspendu.'**
+  String get accountSuspended;
+
+  /// No description provided for @signupsClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les inscriptions sont fermées pour le moment.'**
+  String get signupsClosed;
+
+  /// No description provided for @featurePaused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonction est momentanément suspendue.'**
+  String get featurePaused;
+
+  /// No description provided for @myRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes demandes'**
+  String get myRequests;
+
+  /// No description provided for @noRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande pour l’instant.'**
+  String get noRequests;
+
+  /// No description provided for @teamReply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse de l’équipe'**
+  String get teamReply;
+
+  /// No description provided for @requestWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de réponse'**
+  String get requestWaiting;
+
+  /// No description provided for @requestHandled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traitée'**
+  String get requestHandled;
+
+  /// No description provided for @dismissAnnouncement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer l’annonce'**
+  String get dismissAnnouncement;
 }
 
 class _AppLocalizationsDelegate
