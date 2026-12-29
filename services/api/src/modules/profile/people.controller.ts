@@ -84,6 +84,12 @@ export class PeopleController {
     return { items: await this.people.contacts(auth.userId) };
   }
 
+  @Get('me/requests')
+  @ApiOkResponse({ type: ContactList })
+  async requests(@Auth() auth: AccessClaims): Promise<ContactList> {
+    return { items: await this.people.requests(auth.userId) };
+  }
+
   @Put('me/contacts/:username')
   @HttpCode(204)
   @Throttle(CHANGES)

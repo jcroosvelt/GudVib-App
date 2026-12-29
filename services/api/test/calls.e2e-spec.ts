@@ -10,6 +10,7 @@ import { AppModule } from '../src/app.module.js';
 import { MEDIA_ROOMS } from '../src/modules/meetings/media-rooms.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
 import { configureApp } from '../src/setup.js';
+import { befriend } from './support/befriend.js';
 
 // Test values only: no media server is contacted to sign a token.
 process.env.COMMUNICATION_MODULES = 'calls';
@@ -54,6 +55,9 @@ describe('Calls (real PostgreSQL)', () => {
     patch: (url: string) => http().patch(url).auth(token, { type: 'bearer' }),
   });
 
+  /** Every account of this file is connected to the others. */
+  const known: string[] = [];
+
   async function account(name: string) {
     const session = await signIn(name);
     const username = `c${name}${run.replace(/\W/g, '').slice(-8)}`.toLowerCase();
@@ -61,6 +65,8 @@ describe('Calls (real PostgreSQL)', () => {
       .post('/v1/me/profile')
       .send({ username, displayName: name })
       .expect(201);
+    known.push(username);
+    await befriend(known);
     return { ...session, username };
   }
 

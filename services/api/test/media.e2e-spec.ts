@@ -12,6 +12,7 @@ import { AppModule } from '../src/app.module.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
 import { MediaService } from '../src/modules/media/media.service.js';
 import { configureApp } from '../src/setup.js';
+import { befriend } from './support/befriend.js';
 
 const CLIENT_ID = 'test-client.apps.googleusercontent.com';
 const run = `m${randomBytes(4).toString('hex')}`;
@@ -30,6 +31,9 @@ describe('Encrypted files (real PostgreSQL, local storage)', () => {
     delete: (url: string) => http().delete(url).auth(token, { type: 'bearer' }),
   });
 
+  /** Every account of this file is connected to the others. */
+  const known: string[] = [];
+
   async function account(name: string) {
     const subject = `${run}-${name}`;
     subjects.push(subject);
@@ -47,6 +51,8 @@ describe('Encrypted files (real PostgreSQL, local storage)', () => {
     const token = (body as { accessToken: string }).accessToken;
     const username = `m${name}${run.slice(-8)}`.toLowerCase();
     await call(token).post('/v1/me/profile').send({ username, displayName: name }).expect(201);
+    known.push(username);
+    await befriend(known);
     return { token, username };
   }
 

@@ -89,3 +89,12 @@ les canaux ; fiche contact réunissant pseudo, nom, numéro et e-mail.
 Fait. Choix pris : le serveur ne garde qu'une empreinte du numéro et de l'adresse
 Google ; la fiche contact reste sur l'appareil ; les groupes, chiffrés, sont
 cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
+
+## Demandes à accepter, groupes et canaux (29/12/2026)
+
+- [x] On communique seulement après une demande acceptée (comme Facebook) ; plus de fiche contact
+- [ ] Nom original pour « demande » (ne pas dire « demande d'ami ») : à choisir
+- [x] Canaux ouverts à tous, abonnés illimités ; les noms des administrateurs ne se voient qu'entre eux
+- [x] Groupes privés : on n'ajoute que ses contacts
+- [ ] Groupes publics (bouton « Rejoindre ») : choix du chiffrement à faire
+- [ ] Groupes jusqu'à 5 000 personnes (aujourd'hui 32)

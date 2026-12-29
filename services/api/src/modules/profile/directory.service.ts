@@ -21,7 +21,13 @@ const VISIBLE = `
   SELECT p.username_normalized AS username,
          p.display_name AS "displayName",
          CASE WHEN COALESCE(s.bio_visibility, 'contacts') = 'everyone' THEN p.bio END AS bio,
-         COALESCE(s.profile_capture_enabled, true) AS "captureAllowed"
+         COALESCE(s.profile_capture_enabled, true) AS "captureAllowed",
+         COALESCE((
+           SELECT CASE WHEN k.accepted_at IS NOT NULL THEN 'accepted'
+                       WHEN k.owner_id = $1 THEN 'sent' ELSE 'received' END
+             FROM user_contacts k
+            WHERE (k.owner_id = $1 AND k.contact_id = p.user_id)
+               OR (k.contact_id = $1 AND k.owner_id = p.user_id)), 'none') AS link
     FROM user_profiles p
     JOIN users u ON u.id = p.user_id AND u.status = 'active'
     LEFT JOIN user_privacy_settings s ON s.user_id = p.user_id
@@ -121,6 +127,12 @@ export class DirectoryService {
       [normalizeUsername(username), userId],
     );
     if (!rows[0]) throw new NotFoundException();
+    // Blocking ends the connection: unblocking does not bring it back.
+    await this.pool.query(
+      `DELETE FROM user_contacts
+        WHERE (owner_id = $1 AND contact_id = $2) OR (owner_id = $2 AND contact_id = $1)`,
+      [userId, rows[0].user_id],
+    );
     await this.pool.query(
       `INSERT INTO user_blocks (blocker_id, blocked_id) VALUES ($1, $2)
        ON CONFLICT (blocker_id, blocked_id) DO NOTHING`,
@@ -139,7 +151,7 @@ export class DirectoryService {
   async blocked(userId: string): Promise<PublicProfile[]> {
     const { rows } = await this.pool.query<PublicProfile>(
       `SELECT p.username_normalized AS username, p.display_name AS "displayName",
-              NULL AS bio, true AS "captureAllowed"
+              NULL AS bio, true AS "captureAllowed", 'none' AS link
          FROM user_blocks b
          JOIN user_profiles p ON p.user_id = b.blocked_id
         WHERE b.blocker_id = $1

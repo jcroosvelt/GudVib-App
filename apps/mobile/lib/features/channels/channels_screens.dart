@@ -229,7 +229,6 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
   final _name = TextEditingController();
   final _about = TextEditingController();
   final _handle = TextEditingController();
-  var _public = true;
   var _busy = false;
   String? _error;
 
@@ -247,8 +246,7 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
     if (repository == null || _busy) return;
     final name = _name.text.trim();
     final handle = _handle.text.trim().toLowerCase().replaceFirst('@', '');
-    if (name.isEmpty ||
-        (_public && !RegExp(r'^[a-z][a-z0-9_.]{2,29}$').hasMatch(handle))) {
+    if (name.isEmpty || !RegExp(r'^[a-z][a-z0-9_.]{2,29}$').hasMatch(handle)) {
       setState(() => _error = l10n.channelFieldsError);
       return;
     }
@@ -257,11 +255,7 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
       _error = null;
     });
     try {
-      final channel = await repository.create(
-        name,
-        _about.text.trim(),
-        _public ? handle : null,
-      );
+      final channel = await repository.create(name, _about.text.trim(), handle);
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(builder: (_) => ChannelScreen(channel.id)),
@@ -297,25 +291,17 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
             maxLines: 3,
             decoration: InputDecoration(labelText: l10n.channelAbout),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.channelPublic),
-            subtitle: Text(
-              _public ? l10n.channelPublicHint : l10n.channelPrivateHint,
+          TextField(
+            controller: _handle,
+            maxLength: 30,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: l10n.channelHandle,
+              helperText: l10n.channelPublicHint,
+              helperMaxLines: 2,
+              prefixText: '@',
             ),
-            value: _public,
-            onChanged: (on) => setState(() => _public = on),
           ),
-          if (_public)
-            TextField(
-              controller: _handle,
-              maxLength: 30,
-              autocorrect: false,
-              decoration: InputDecoration(
-                labelText: l10n.channelHandle,
-                prefixText: '@',
-              ),
-            ),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(Spacing.m),
@@ -341,7 +327,7 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
   }
 }
 
-/// Public channels by name, and private ones by their code.
+/// Channels by name: anyone may follow any of them.
 class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({super.key});
 
@@ -351,7 +337,6 @@ class DiscoverScreen extends ConsumerStatefulWidget {
 
 class _DiscoverState extends ConsumerState<DiscoverScreen> {
   final _query = TextEditingController();
-  final _code = TextEditingController();
   Timer? _wait;
   List<Channel>? _found;
 
@@ -365,7 +350,6 @@ class _DiscoverState extends ConsumerState<DiscoverScreen> {
   void dispose() {
     _wait?.cancel();
     _query.dispose();
-    _code.dispose();
     super.dispose();
   }
 
@@ -377,17 +361,6 @@ class _DiscoverState extends ConsumerState<DiscoverScreen> {
           const <Channel>[];
       if (mounted && asked == _query.text) setState(() => _found = found);
     });
-  }
-
-  Future<void> _join() async {
-    final repository = ref.read(channelsRepositoryProvider);
-    final code = _code.text.trim();
-    if (repository == null || code.isEmpty) return;
-    Channel? joined;
-    await _try(context, () async => joined = await repository.join(code));
-    if (joined != null && mounted) {
-      await _push(context, ChannelScreen(joined!.id));
-    }
   }
 
   @override
@@ -409,19 +382,6 @@ class _DiscoverState extends ConsumerState<DiscoverScreen> {
               _wait?.cancel();
               _wait = Timer(const Duration(milliseconds: 400), _search);
             },
-          ),
-          Row(
-            spacing: Spacing.s,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _code,
-                  autocorrect: false,
-                  decoration: InputDecoration(labelText: l10n.channelCode),
-                ),
-              ),
-              TextButton(onPressed: _join, child: Text(l10n.channelJoin)),
-            ],
           ),
           const SizedBox(height: Spacing.s),
           if (_found != null && _found!.isEmpty)
@@ -1034,7 +994,10 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
 
   Future<void> _load() => _try(context, () async {
     final channel = await _repository.read(widget.id);
-    final admins = await _repository.admins(widget.id);
+    // Followers are not told who runs a channel.
+    final admins = channel.role == 'owner' || channel.role == 'admin'
+        ? await _repository.admins(widget.id)
+        : const <ChannelAdmin>[];
     if (mounted) {
       setState(() {
         _channel = channel;
@@ -1109,11 +1072,7 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
       onTap: onTap,
     );
     void invite(Channel channel) => SharePlus.instance.share(
-      ShareParams(
-        text: channel.handle != null
-            ? '${channel.name} (@${channel.handle}) — GudVib'
-            : l10n.channelInvite(channel.name, channel.inviteCode!),
-      ),
+      ShareParams(text: '${channel.name} (@${channel.handle}) — GudVib'),
     );
     return BrandScaffold(
       title: Text(l10n.channelInfo),
@@ -1164,7 +1123,7 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                             () => _repository.mute(widget.id, !channel.muted),
                           ),
                         ),
-                      if (channel.handle != null || channel.inviteCode != null)
+                      if (channel.handle != null)
                         QuickAction(
                           icon: Icons.ios_share,
                           label: l10n.share,
@@ -1195,49 +1154,33 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                     ),
                   ],
                 ),
-                InfoCard(
-                  title: l10n.channelAdmins,
-                  children: [
-                    for (final admin in _admins)
-                      ListTile(
-                        leading: Avatar(
-                          admin.displayName,
-                          radius: 24,
-                          photo: false,
-                        ),
-                        title: Text(
-                          admin.displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                        subtitle: Text('@${admin.username}'),
-                        trailing: Text(
-                          admin.owner ? l10n.roleOwner : l10n.roleAdmin,
-                          style: TextStyle(
-                            color: scheme.primary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                if (_admins.isNotEmpty)
+                  InfoCard(
+                    title: l10n.channelAdmins,
+                    children: [
+                      for (final admin in _admins)
+                        ListTile(
+                          leading: Avatar(
+                            admin.displayName,
+                            radius: 24,
+                            photo: false,
+                          ),
+                          title: Text(
+                            admin.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          subtitle: Text('@${admin.username}'),
+                          trailing: Text(
+                            admin.owner ? l10n.roleOwner : l10n.roleAdmin,
+                            style: TextStyle(
+                              color: scheme.primary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-                if (channel.handle == null && channel.inviteCode != null)
-                  InfoCard(
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.key),
-                        title: Text(l10n.channelCode),
-                        subtitle: SelectableText(channel.inviteCode!),
-                      ),
-                      ListTile(
-                        leading: const Icon(Icons.autorenew),
-                        title: Text(l10n.channelNewCode),
-                        subtitle: Text(l10n.channelNewCodeHint),
-                        onTap: () =>
-                            _do(() => _repository.renewCode(widget.id)),
-                      ),
                     ],
                   ),
                 if (owner)

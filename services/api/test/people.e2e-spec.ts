@@ -131,6 +131,13 @@ describe('Photo, details, contacts and help (real PostgreSQL)', () => {
     await call(alice)
       .put(`/v1/me/contacts/${name('bob')}`)
       .expect(204);
+    // Asking is not enough: the other one accepts.
+    expect(await list()).toEqual([]);
+    const waiting = await call(bob).get('/v1/me/requests').expect(200);
+    expect(waiting.body.items).toMatchObject([{ username: name('alice') }]);
+    await call(bob)
+      .put(`/v1/me/contacts/${name('alice')}`)
+      .expect(204);
     expect(await list()).toEqual([{ username: name('bob'), displayName: 'bob', saved: true }]);
     await call(alice)
       .put(`/v1/me/contacts/${name('alice')}`)
@@ -167,6 +174,10 @@ describe('Photo, details, contacts and help (real PostgreSQL)', () => {
     await see(alice).expect(200);
     await call(alice)
       .put(`/v1/me/contacts/${name('bob')}`)
+      .expect(204);
+    await see(bob).expect(404);
+    await call(bob)
+      .put(`/v1/me/contacts/${name('alice')}`)
       .expect(204);
     await see(bob).expect(200);
     await call(alice).patch('/v1/me/privacy').send({ avatarVisibility: 'nobody' }).expect(200);

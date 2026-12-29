@@ -8,6 +8,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
 import { configureApp } from '../src/setup.js';
+import { befriend } from './support/befriend.js';
 
 const CLIENT_ID = 'test-client.apps.googleusercontent.com';
 // Unique per run, so that the searches below only meet this run's accounts.
@@ -46,6 +47,9 @@ describe('Account export and deletion (real PostgreSQL)', () => {
     delete: (url: string) => http().delete(url).auth(token, { type: 'bearer' }),
   });
 
+  /** Every account of this file is connected to the others. */
+  const known: string[] = [];
+
   async function account(name: string) {
     const session = await signIn(name);
     const username = `k${name}${run.replace(/\W/g, '').slice(-8)}`.toLowerCase();
@@ -53,6 +57,8 @@ describe('Account export and deletion (real PostgreSQL)', () => {
       .post('/v1/me/profile')
       .send({ username, displayName: name })
       .expect(201);
+    known.push(username);
+    await befriend(known);
     return { ...session, username };
   }
 

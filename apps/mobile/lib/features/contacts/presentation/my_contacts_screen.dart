@@ -15,8 +15,12 @@ import '../../auth/data/auth_repository.dart';
 import '../../broadcast/broadcast_screens.dart';
 import '../../calls/presentation/call_screen.dart';
 import '../../chats/chats_controller.dart';
-import '../contact_cards.dart';
 import 'invite_sheet.dart';
+
+final requestsProvider = FutureProvider.autoDispose<List<Contact>>(
+  (ref) => ref.watch(accountRepositoryProvider).requests(),
+  retry: (_, _) => null,
+);
 
 final contactsProvider = FutureProvider.autoDispose<List<Contact>>(
   (ref) => ref.watch(accountRepositoryProvider).contacts(),
@@ -83,7 +87,6 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
               contact.saved
                   ? ('remove', Icons.person_remove, l10n.removeContact)
                   : ('add', Icons.person_add, l10n.saveContact),
-              ('edit', Icons.edit_outlined, l10n.editContact),
               ('block', Icons.block, l10n.block),
               ('report', Icons.flag_outlined, l10n.report),
             ])
@@ -102,36 +105,12 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
       return;
     }
     final repository = ref.read(accountRepositoryProvider);
-    final cards = ref.read(contactCardsProvider.notifier);
-    if (choice == 'edit') {
-      final card = (await ref.read(
-        contactCardsProvider.future,
-      ))[contact.username];
-      if (!mounted) return;
-      final edited = await editContactCard(
-        context,
-        contact.username,
-        card ?? ContactCard(name: contact.displayName),
-      );
-      if (edited == null) return;
-      try {
-        if (!contact.saved) await repository.addContact(contact.username);
-        await cards.put(contact.username, edited);
-        ref.invalidate(contactsProvider);
-      } on AuthFailure catch (error) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(failureMessage(l10n, error.reason))),
-        );
-      }
-      return;
-    }
     try {
       switch (choice) {
         case 'add':
           await repository.addContact(contact.username);
         case 'remove':
           await repository.removeContact(contact.username);
-          await cards.put(contact.username, null);
         case 'block':
           await repository.block(contact.username);
           messenger.showSnackBar(
@@ -152,21 +131,29 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
     final scheme = Theme.of(context).colorScheme;
     final contacts = ref.watch(contactsProvider);
     final query = _query.toLowerCase().replaceFirst('@', '');
-    final cards = ref.watch(contactCardsProvider).value ?? const {};
-    String nameOf(Contact c) {
-      final own = cards[c.username]?.name ?? '';
-      return own.isEmpty ? c.displayName : own;
-    }
-
     final found = [
       for (final c in contacts.value ?? const <Contact>[])
-        if ([
-          c.username,
-          c.displayName,
-          ...?cards[c.username]?.toJson().values,
-        ].any((v) => v.toLowerCase().contains(query)))
+        if (c.displayName.toLowerCase().contains(query) ||
+            c.username.contains(query))
           c,
     ];
+    final requests = ref.watch(requestsProvider).value ?? const <Contact>[];
+
+    Future<void> answer(Contact asking, bool accept) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final repository = ref.read(accountRepositoryProvider);
+      try {
+        await (accept
+            ? repository.addContact(asking.username)
+            : repository.removeContact(asking.username));
+      } on AuthFailure catch (error) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(failureMessage(l10n, error.reason))),
+        );
+      }
+      ref.invalidate(requestsProvider);
+      ref.invalidate(contactsProvider);
+    }
 
     Widget action(IconData icon, String label, VoidCallback onTap) => ListTile(
       minVerticalPadding: 8,
@@ -189,7 +176,10 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
       leading: const BackButton(),
       title: Text(widget.forCall ? l10n.newCall : l10n.contactsTitle),
       body: RefreshIndicator(
-        onRefresh: () => ref.refresh(contactsProvider.future),
+        onRefresh: () {
+          ref.invalidate(requestsProvider);
+          return ref.refresh(contactsProvider.future);
+        },
         child: ListView(
           padding: const EdgeInsets.only(bottom: Spacing.m),
           children: [
@@ -229,6 +219,43 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
                 ),
               ),
             action(Icons.share, l10n.invite, () => invite(context, ref)),
+            if (requests.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Spacing.m,
+                  Spacing.m,
+                  Spacing.m,
+                  Spacing.s,
+                ),
+                child: Text(
+                  l10n.requestsTitle,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            for (final asking in requests)
+              ListTile(
+                leading: PersonAvatar(asking.username, asking.displayName),
+                title: Text(
+                  asking.displayName,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text('@${asking.username}'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton.filled(
+                      tooltip: l10n.requestAccept,
+                      icon: const Icon(Icons.check),
+                      onPressed: () => answer(asking, true),
+                    ),
+                    IconButton(
+                      tooltip: l10n.requestRefuse,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => answer(asking, false),
+                    ),
+                  ],
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 Spacing.m,
@@ -266,18 +293,12 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
               ),
             for (final contact in found)
               ListTile(
-                leading: PersonAvatar(contact.username, nameOf(contact)),
+                leading: PersonAvatar(contact.username, contact.displayName),
                 title: Text(
-                  nameOf(contact),
+                  contact.displayName,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                subtitle: Text(
-                  [
-                    '@${contact.username}',
-                    cards[contact.username]?.phone ?? '',
-                    cards[contact.username]?.email ?? '',
-                  ].where((v) => v.isNotEmpty).join(' · '),
-                ),
+                subtitle: Text('@${contact.username}'),
                 trailing: widget.forCall
                     ? Row(
                         mainAxisSize: MainAxisSize.min,

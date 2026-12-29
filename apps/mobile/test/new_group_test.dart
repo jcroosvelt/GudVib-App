@@ -9,7 +9,11 @@ class _Account implements AccountRepository {
   @override
   Future<List<Person>> search(String prefix) async => [
     if ('brunod'.startsWith(prefix))
-      const Person(username: 'brunod', displayName: 'Bruno Demo'),
+      const Person(
+        username: 'brunod',
+        displayName: 'Bruno Demo',
+        link: 'accepted',
+      ),
   ];
 
   @override

@@ -1553,9 +1553,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeContact => 'Remove from my contacts';
 
   @override
-  String get contactSaved => 'Added to your contacts';
-
-  @override
   String get moreOptions => 'More options';
 
   @override
@@ -2012,13 +2009,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelAbout => 'Description';
 
   @override
-  String get channelPublic => 'Public channel';
-
-  @override
   String get channelPublicHint => 'Anyone can find and follow it.';
-
-  @override
-  String get channelPrivateHint => 'Only those you give the code to can join.';
 
   @override
   String get channelHandle => 'Channel handle';
@@ -2039,12 +2030,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get channelSearchHint => 'Name or @handle';
-
-  @override
-  String get channelCode => 'Invite code';
-
-  @override
-  String get channelJoin => 'Join';
 
   @override
   String get noChannelFound => 'No channel found.';
@@ -2143,12 +2128,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelMute => 'Mute';
 
   @override
-  String get channelNewCode => 'Change the code';
-
-  @override
-  String get channelNewCodeHint => 'The old one will stop working.';
-
-  @override
   String get channelAdmins => 'Administrators';
 
   @override
@@ -2192,11 +2171,6 @@ class AppLocalizationsEn extends AppLocalizations {
       zero: 'Comment',
     );
     return '$_temp0';
-  }
-
-  @override
-  String channelInvite(String name, String code) {
-    return 'Join the channel “$name” on GudVib with this code: $code';
   }
 
   @override
@@ -2244,12 +2218,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'At least 3 characters: full name, username, email or number (+…).';
 
   @override
-  String get contactName => 'Contact name';
+  String get requestSend => 'Send a request';
 
   @override
-  String get contactCardPrivate =>
-      'The card (name, number, email) stays on this device.';
+  String get requestSent => 'Request sent';
 
   @override
-  String get editContact => 'Edit the card';
+  String get requestCancel => 'Cancel the request';
+
+  @override
+  String get requestAccept => 'Accept';
+
+  @override
+  String get requestRefuse => 'Refuse';
+
+  @override
+  String get requestAccepted => 'Accepted: you can now communicate.';
+
+  @override
+  String get requestsTitle => 'Requests received';
 }

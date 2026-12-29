@@ -667,7 +667,6 @@
   "contactsEmpty": "Aucun contact pour l’instant. Ajoutez quelqu’un avec son pseudo, ou invitez vos proches.",
   "saveContact": "Ajouter à mes contacts",
   "removeContact": "Retirer de mes contacts",
-  "contactSaved": "Ajouté à vos contacts",
   "moreOptions": "Plus d’options",
   "notificationsClosedHint": "Ces réglages agissent quand GudVib est ouvert. Les notifications application fermée ne sont pas encore disponibles.",
   "notificationsAlerts": "Alertes",
@@ -827,17 +826,13 @@
   "channelsFailed": "Les canaux ne se chargent pas.",
   "channelName": "Nom du canal",
   "channelAbout": "Description",
-  "channelPublic": "Canal public",
   "channelPublicHint": "Tout le monde peut le trouver et le suivre.",
-  "channelPrivateHint": "Seules les personnes à qui vous donnez le code y entrent.",
   "channelHandle": "Identifiant du canal",
   "channelHandleTaken": "Cet identifiant est déjà pris.",
   "channelFieldsError": "Donnez un nom, et pour un canal public un identifiant de 3 à 30 lettres, chiffres, points ou _ commençant par une lettre.",
   "channelNotEncrypted": "Un canal n’est pas chiffré de bout en bout : c’est une diffusion publique que GudVib peut lire et modérer. Vos discussions et groupes restent chiffrés.",
   "channelNotEncryptedShort": "non chiffré de bout en bout",
   "channelSearchHint": "Nom ou @identifiant",
-  "channelCode": "Code d’invitation",
-  "channelJoin": "Rejoindre",
   "noChannelFound": "Aucun canal trouvé.",
   "channelGone": "Ce canal n’existe plus ou est privé.",
   "channelNoPost": "Aucune publication pour le moment.",
@@ -870,8 +865,6 @@
   "reasonViolence": "Violence",
   "reasonOther": "Autre",
   "channelMute": "Mettre en sourdine",
-  "channelNewCode": "Changer le code",
-  "channelNewCodeHint": "L’ancien ne fonctionnera plus.",
   "channelAdmins": "Administrateurs",
   "channelAdminUsername": "Pseudo d’un abonné",
   "channelMakeAdmin": "Nommer",
@@ -895,17 +888,6 @@
       }
     }
   },
-  "channelInvite": "Rejoignez le canal « {name} » sur GudVib avec ce code : {code}",
-  "@channelInvite": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "code": {
-        "type": "String"
-      }
-    }
-  },
   "share": "Partager",
   "delete": "Supprimer",
   "channelFollower": "Abonné",
@@ -926,7 +908,11 @@
   "searchGroupsSection": "Mes groupes",
   "searchChannelsSection": "Canaux",
   "searchHelp": "Au moins 3 caractères : nom complet, pseudo, adresse e-mail ou numéro (+…).",
-  "contactName": "Nom du contact",
-  "contactCardPrivate": "La fiche (nom, numéro, e-mail) reste sur cet appareil.",
-  "editContact": "Modifier la fiche"
+  "requestSend": "Envoyer une demande",
+  "requestSent": "Demande envoyée",
+  "requestCancel": "Annuler la demande",
+  "requestAccept": "Accepter",
+  "requestRefuse": "Refuser",
+  "requestAccepted": "Demande acceptée : vous pouvez communiquer.",
+  "requestsTitle": "Demandes reçues"
 }

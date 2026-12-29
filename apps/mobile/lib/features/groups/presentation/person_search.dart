@@ -64,7 +64,11 @@ class _PersonSearchState extends ConsumerState<PersonSearch> {
         final found = await ref.read(accountRepositoryProvider).search(query);
         if (!mounted || query != _query) return;
         setState(() {
-          _results = found;
+          // Only contacts can be added.
+          _results = [
+            for (final person in found)
+              if (person.accepted) person,
+          ];
           _answered = query;
           _failure = null;
         });

@@ -45,8 +45,7 @@ const CHANNEL = `
          CASE WHEN m.id IS NULL THEN 0 ELSE
            (SELECT count(*)::int FROM channel_posts p
              WHERE p.channel_id = c.id AND p.publish_at > m.read_at AND p.publish_at <= now()
-               AND p.author_id IS DISTINCT FROM $1) END AS unread,
-         CASE WHEN m.role IN ('owner', 'admin') THEN c.invite_code END AS "inviteCode"
+               AND p.author_id IS DISTINCT FROM $1) END AS unread
     FROM channels c
     LEFT JOIN channel_members m ON m.channel_id = c.id AND m.user_id = $1`;
 
@@ -54,6 +53,9 @@ const CHANNEL = `
  * Channels: published once, read by any number of subscribers. Nothing here is
  * encrypted end to end, and subscribers are never listed to each other.
  */
+/** Who runs a channel: the only ones told the names of those who do. */
+const staff = (channel: Channel): boolean => channel.role === 'owner' || channel.role === 'admin';
+
 @Injectable()
 export class ChannelsService {
   constructor(@Inject(PG_POOL) private readonly pool: pg.Pool) {}
@@ -111,7 +113,7 @@ export class ChannelsService {
       const { rows } = await client.query<{ id: string }>(
         `INSERT INTO channels (owner_id, handle, invite_code, name, description)
          VALUES ($1, $2, $3, $4, $5) ON CONFLICT (handle) DO NOTHING RETURNING id`,
-        [userId, body.handle ?? null, code(), name, body.description?.trim() ?? ''],
+        [userId, body.handle, code(), name, body.description?.trim() ?? ''],
       );
       if (!rows[0]) throw new ConflictException('handle_taken');
       id = rows[0].id;
@@ -155,30 +157,10 @@ export class ChannelsService {
     await this.pool.query('DELETE FROM channels WHERE id = $1', [channelId]);
   }
 
-  /** Public channels only: a private one needs its code. */
+  /** Anyone may follow any channel. */
   async subscribe(userId: string, channelId: string): Promise<Channel> {
     await this.read(userId, channelId);
     await this.enter(userId, channelId);
-    return this.read(userId, channelId);
-  }
-
-  async join(userId: string, invite: string): Promise<Channel> {
-    const { rows } = await this.pool.query<{ id: string }>(
-      'SELECT id FROM channels WHERE invite_code = $1 AND NOT suspended',
-      [invite.trim()],
-    );
-    if (!rows[0]) throw new NotFoundException();
-    await this.enter(userId, rows[0].id);
-    return this.read(userId, rows[0].id);
-  }
-
-  /** The former code stops working. */
-  async renewCode(userId: string, channelId: string): Promise<Channel> {
-    await this.require(userId, channelId, ['owner', 'admin']);
-    await this.pool.query('UPDATE channels SET invite_code = $2 WHERE id = $1', [
-      channelId,
-      code(),
-    ]);
     return this.read(userId, channelId);
   }
 
@@ -347,6 +329,7 @@ export class ChannelsService {
 
   /** The only people of a channel who are ever named. */
   async admins(userId: string, channelId: string): Promise<ChannelAdmin[]> {
+    await this.require(userId, channelId, ['owner', 'admin']);
     await this.read(userId, channelId);
     const { rows } = await this.pool.query<ChannelAdmin>(
       `SELECT p.display_name AS "displayName", p.username_normalized AS username, m.role
@@ -413,7 +396,7 @@ export class ChannelsService {
   private async list(userId: string, ids: string[], channel: Channel): Promise<ChannelPost[]> {
     const { rows } = await this.pool.query<ChannelPost>(
       `SELECT p.id, p.public_text AS text,
-              CASE WHEN p.signed THEN a.display_name END AS author,
+              CASE WHEN p.signed AND $4 THEN a.display_name END AS author,
               p.publish_at AS "publishAt", p.publish_at > now() AS scheduled,
               p.edited_at IS NOT NULL AS edited, p.pinned, p.link_preview AS preview, p.view_count AS views,
               (SELECT count(*)::int FROM channel_comments k WHERE k.post_id = p.id) AS comments,
@@ -428,7 +411,7 @@ export class ChannelsService {
          LEFT JOIN user_profiles a ON a.user_id = p.author_id
         WHERE p.id = ANY($1)
         ORDER BY p.publish_at DESC`,
-      [ids, userId, channel.commentsEnabled],
+      [ids, userId, channel.commentsEnabled, staff(channel)],
     );
     return rows;
   }

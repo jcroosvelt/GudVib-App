@@ -122,7 +122,7 @@ void main() {
               }
             : path.endsWith('/discover')
             ? {'channels': <Object>[]}
-            : {'id': 'c1', 'name': 'Infos', 'role': 'subscriber'};
+            : {'id': 'c1', 'name': 'Infos', 'role': 'admin'};
         return http.Response.bytes(
           utf8.encode(jsonEncode(body)),
           200,

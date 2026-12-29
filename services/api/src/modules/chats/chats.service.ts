@@ -10,6 +10,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { KeysService } from '../keys/keys.service.js';
+import { CONNECTED } from '../profile/connections.js';
 import { Arrivals } from './arrivals.js';
 import type {
   Chat,
@@ -69,6 +70,11 @@ export class ChatsService {
   async openDirect(userId: string, username: string): Promise<Chat> {
     const peerId = await this.keys.contactable(userId, username);
     if (peerId === userId) throw new BadRequestException();
+    const { rowCount } = await this.pool.query(`SELECT 1 WHERE ${CONNECTED('$1', '$2')}`, [
+      userId,
+      peerId,
+    ]);
+    if (!rowCount) throw new ForbiddenException('not_connected');
     const pair = createHash('sha256').update([userId, peerId].sort().join(':')).digest();
     const id = await this.transaction(async (db) => {
       // The update is a no-op that returns the existing chat.
@@ -348,6 +354,13 @@ export class ChatsService {
       [chatId, userId],
     );
     if (rowCount) throw new ForbiddenException();
+    const strangers = await db.query(
+      `SELECT 1 FROM chats c
+         JOIN chat_members m ON m.chat_id = c.id AND m.user_id <> $2
+        WHERE c.id = $1 AND c.kind = 'direct' AND NOT ${CONNECTED('$2', 'm.user_id')}`,
+      [chatId, userId],
+    );
+    if (strangers.rowCount) throw new ForbiddenException('not_connected');
   }
 
   private async epoch(db: pg.Pool | pg.PoolClient, chatId: string): Promise<number> {

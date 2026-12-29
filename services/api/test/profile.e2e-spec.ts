@@ -129,6 +129,7 @@ describe('Profile, privacy and directory (real PostgreSQL)', () => {
       displayName: 'Alice A',
       bio: null,
       captureAllowed: true,
+      link: 'none',
     });
   });
 

@@ -16,7 +16,6 @@ import '../auth/data/auth_repository.dart';
 import '../channels/channels_repository.dart';
 import '../channels/channels_screens.dart';
 import '../chats/chats_controller.dart';
-import '../contacts/contact_cards.dart';
 import 'account_repository.dart';
 import 'avatars.dart';
 import 'failure_message.dart';
@@ -124,19 +123,35 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                   Text(person.bio!, textAlign: TextAlign.center),
                 ],
                 const SizedBox(height: Spacing.m),
-                if (canWrite) ...[
+                if (person.accepted && canWrite)
                   FilledButton.icon(
                     onPressed: () => Navigator.pop(context, 'write'),
                     icon: const Icon(Icons.chat_bubble_outline),
                     label: Text(l10n.write),
                   ),
-                  const SizedBox(height: Spacing.s),
+                if (person.link == 'none')
+                  FilledButton.icon(
+                    onPressed: () => Navigator.pop(context, 'save'),
+                    icon: const Icon(Icons.person_add),
+                    label: Text(l10n.requestSend),
+                  ),
+                if (person.link == 'received') ...[
+                  FilledButton.icon(
+                    onPressed: () => Navigator.pop(context, 'save'),
+                    icon: const Icon(Icons.check),
+                    label: Text(l10n.requestAccept),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, 'end'),
+                    child: Text(l10n.requestRefuse),
+                  ),
                 ],
-                OutlinedButton.icon(
-                  onPressed: () => Navigator.pop(context, 'save'),
-                  icon: const Icon(Icons.person_add),
-                  label: Text(l10n.saveContact),
-                ),
+                if (person.link == 'sent')
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.pop(context, 'end'),
+                    icon: const Icon(Icons.hourglass_top),
+                    label: Text(l10n.requestCancel),
+                  ),
                 const SizedBox(height: Spacing.s),
                 OutlinedButton.icon(
                   onPressed: () => Navigator.pop(context, 'block'),
@@ -159,22 +174,24 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
       await reportPerson(context, ref, person.username);
       return;
     }
-    if (choice == 'save') {
-      final cards = ref.read(contactCardsProvider.notifier);
-      final known = (await ref.read(
-        contactCardsProvider.future,
-      ))[person.username];
-      if (!mounted) return;
-      final card = await editContactCard(
-        context,
-        person.username,
-        known ?? ContactCard.found(person.displayName, _query),
-      );
-      if (card == null || !mounted) return;
+    if (choice == 'save' || choice == 'end') {
       try {
-        await ref.read(accountRepositoryProvider).addContact(person.username);
-        await cards.put(person.username, card);
-        messenger.showSnackBar(SnackBar(content: Text(l10n.contactSaved)));
+        final repository = ref.read(accountRepositoryProvider);
+        if (choice == 'end') {
+          await repository.removeContact(person.username);
+        } else {
+          await repository.addContact(person.username);
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                person.link == 'received'
+                    ? l10n.requestAccepted
+                    : l10n.requestSent,
+              ),
+            ),
+          );
+        }
+        await _search(_query);
       } on AuthFailure catch (error) {
         messenger.showSnackBar(
           SnackBar(content: Text(failureMessage(l10n, error.reason))),

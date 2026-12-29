@@ -9,6 +9,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
 import { configureApp } from '../src/setup.js';
+import { befriend } from './support/befriend.js';
 
 const CLIENT_ID = 'test-client.apps.googleusercontent.com';
 // Unique per run, so that the searches below only meet this run's accounts.
@@ -43,8 +44,12 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
     get: (url: string) => http().get(url).auth(token, { type: 'bearer' }),
     post: (url: string) => http().post(url).auth(token, { type: 'bearer' }),
     put: (url: string) => http().put(url).auth(token, { type: 'bearer' }),
+    delete: (url: string) => http().delete(url).auth(token, { type: 'bearer' }),
     patch: (url: string) => http().patch(url).auth(token, { type: 'bearer' }),
   });
+
+  /** Every account of this file is connected to the others. */
+  const known: string[] = [];
 
   async function account(name: string) {
     const session = await signIn(name);
@@ -53,6 +58,8 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
       .post('/v1/me/profile')
       .send({ username, displayName: name })
       .expect(201);
+    known.push(username);
+    await befriend(known);
     return { ...session, username };
   }
 
@@ -125,6 +132,14 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
     await call(eve.accessToken).get(`/v1/chats/${mine.body.id}`).expect(404);
     await send(eve.accessToken, mine.body.id, 1, 'x').expect(404);
     await open(ann.accessToken, ann.username).expect(400);
+
+    // Without an accepted request, nothing: neither opening nor writing.
+    await call(ann.accessToken).delete(`/v1/me/contacts/${ben.username}`).expect(204);
+    await open(ann.accessToken, ben.username).expect(403);
+    await call(ann.accessToken).put(`/v1/me/contacts/${ben.username}`).expect(204);
+    await open(ann.accessToken, ben.username).expect(403);
+    await call(ben.accessToken).put(`/v1/me/contacts/${ann.username}`).expect(204);
+    await open(ann.accessToken, ben.username).expect(200);
   });
 
   it('wakes a device that waits as soon as something arrives', async () => {

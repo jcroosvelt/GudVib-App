@@ -783,6 +783,32 @@
         ]
       }
     },
+    "/v1/me/requests": {
+      "get": {
+        "operationId": "PeopleController_requests_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
     "/v1/me/contacts/{username}": {
       "put": {
         "operationId": "PeopleController_addContact_v1",
@@ -1832,42 +1858,6 @@
         ]
       }
     },
-    "/v1/channels/join": {
-      "post": {
-        "operationId": "ChannelsController_join_v1",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/JoinChannelBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Channel"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "channels"
-        ]
-      }
-    },
     "/v1/channels/{id}": {
       "get": {
         "operationId": "ChannelsController_read_v1",
@@ -2105,41 +2095,6 @@
         "responses": {
           "204": {
             "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "channels"
-        ]
-      }
-    },
-    "/v1/channels/{id}/invite-code": {
-      "post": {
-        "operationId": "ChannelsController_renew_v1",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Channel"
-                }
-              }
-            }
           }
         },
         "security": [
@@ -3525,13 +3480,23 @@
           },
           "captureAllowed": {
             "type": "boolean"
+          },
+          "link": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sent",
+              "received",
+              "accepted"
+            ]
           }
         },
         "required": [
           "username",
           "displayName",
           "bio",
-          "captureAllowed"
+          "captureAllowed",
+          "link"
         ]
       },
       "PublicProfileList": {
@@ -4325,10 +4290,6 @@
           "unread": {
             "type": "number"
           },
-          "inviteCode": {
-            "type": "string",
-            "nullable": true
-          },
           "lastText": {
             "type": "string",
             "nullable": true
@@ -4351,7 +4312,6 @@
           "role",
           "muted",
           "unread",
-          "inviteCode",
           "lastText",
           "lastAt"
         ]
@@ -4384,18 +4344,8 @@
           }
         },
         "required": [
-          "name"
-        ]
-      },
-      "JoinChannelBody": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code"
+          "name",
+          "handle"
         ]
       },
       "UpdateChannelBody": {

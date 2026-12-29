@@ -28,7 +28,7 @@ class _Chats extends ChatsController {
 
 void main() {
   testWidgets(
-    'one search finds people, groups and channels, and saves a card',
+    'one search finds people, groups and channels, and sends a request',
     (tester) async {
       final asked = <String>[];
       final client = MockClient((request) async {
@@ -92,21 +92,14 @@ void main() {
 
       await tester.tap(find.text('Nadia Dorvil'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ajouter à mes contacts'));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Numéro de téléphone (facultatif)'),
-        '+509 3712 3456',
-      );
-      await tester.tap(
-        find.widgetWithText(FilledButton, 'Ajouter à mes contacts'),
-      );
+      // A stranger cannot be written to: only asked.
+      expect(find.text('Écrire'), findsNothing);
+      await tester.tap(find.text('Envoyer une demande'));
       await tester.pumpAndSettle();
       expect(
         asked,
-        contains(startsWith('PUT https://api.example/v1/me/contacts/')),
+        contains(startsWith('PUT https://api.example/v1/me/contacts/nadia')),
       );
-      expect(kept.values.values.single, contains('+509 3712 3456'));
     },
   );
 }

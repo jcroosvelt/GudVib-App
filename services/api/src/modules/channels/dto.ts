@@ -31,11 +31,10 @@ export class CreateChannelBody {
   @MaxLength(500)
   description?: string;
 
-  /** Given for a public channel, left out for a private one. */
-  @ApiPropertyOptional()
-  @IsOptional()
+  /** Every channel is open to anyone, under this name. */
+  @ApiProperty()
   @Matches(/^[a-z][a-z0-9_.]{2,29}$/)
-  handle?: string;
+  handle: string;
 }
 
 export class UpdateChannelBody {
@@ -66,13 +65,6 @@ export class UpdateChannelBody {
   @IsOptional()
   @IsBoolean()
   forwardingAllowed?: boolean;
-}
-
-export class JoinChannelBody {
-  @ApiProperty()
-  @IsString()
-  @MaxLength(40)
-  code: string;
 }
 
 export class PostPreview {
@@ -205,8 +197,6 @@ export class Channel {
   role: 'owner' | 'admin' | 'subscriber' | null;
   @ApiProperty() muted: boolean;
   @ApiProperty() unread: number;
-  /** For those who run a private channel: what to share to let people in. */
-  @ApiProperty({ type: String, nullable: true }) inviteCode: string | null;
   @ApiProperty({ type: String, nullable: true }) lastText: string | null;
   @ApiProperty({ type: String, nullable: true }) lastAt: string | null;
 }

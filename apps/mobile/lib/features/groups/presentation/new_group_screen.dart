@@ -185,7 +185,9 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
     ];
     final others = [
       for (final person in _found)
-        if (!contacts.any((c) => c.username == person.username)) person,
+        if (person.accepted &&
+            !contacts.any((c) => c.username == person.username))
+          person,
     ];
     Widget section(String title) => Padding(
       padding: const EdgeInsets.fromLTRB(Spacing.m, Spacing.m, Spacing.m, 4),

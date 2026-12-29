@@ -59,6 +59,7 @@ class Person {
     required this.displayName,
     this.bio,
     this.captureAllowed = true,
+    this.link = 'none',
   });
 
   final String username;
@@ -67,6 +68,11 @@ class Person {
 
   /// Whether they let their profile be captured.
   final bool captureAllowed;
+
+  /// `none`, `sent`, `received` or `accepted`: only the last may communicate.
+  final String link;
+
+  bool get accepted => link == 'accepted';
 
   static Person? fromJson(Object? json) {
     if (json is! Map<String, Object?>) return null;
@@ -79,6 +85,7 @@ class Person {
             displayName: name,
             bio: bio is String ? bio : null,
             captureAllowed: json['captureAllowed'] != false,
+            link: json['link'] as String? ?? 'none',
           )
         : null;
   }
@@ -215,6 +222,9 @@ abstract interface class AccountRepository {
 
   Future<List<Contact>> contacts();
 
+  /// Those waiting for this account's answer.
+  Future<List<Contact>> requests();
+
   Future<void> addContact(String username);
 
   Future<void> removeContact(String username);
@@ -316,6 +326,11 @@ class RemoteAccountRepository implements AccountRepository {
   @override
   Future<List<Contact>> contacts() async => [
     for (final item in await _items('me/contacts')) ?Contact.fromJson(item),
+  ];
+
+  @override
+  Future<List<Contact>> requests() async => [
+    for (final item in await _items('me/requests')) ?Contact.fromJson(item),
   ];
 
   @override
@@ -519,6 +534,9 @@ class DemoAccountRepository implements AccountRepository {
   ];
 
   @override
+  Future<List<Contact>> requests() async => const [];
+
+  @override
   Future<void> addContact(String username) async => _saved.add(username);
 
   @override
@@ -549,7 +567,7 @@ class DemoAccountRepository implements AccountRepository {
 
   static final _people = [
     for (final c in Demo.contacts)
-      Person(username: c.username, displayName: c.name),
+      Person(username: c.username, displayName: c.name, link: 'accepted'),
   ];
 
   @override

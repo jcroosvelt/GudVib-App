@@ -20,13 +20,11 @@ class Channel {
       role = json['role'] as String?,
       muted = json['muted'] == true,
       unread = json['unread'] as int? ?? 0,
-      inviteCode = json['inviteCode'] as String?,
       lastText = json['lastText'] as String?,
       lastAt = DateTime.tryParse(json['lastAt'] as String? ?? '')?.toLocal();
 
   final String id;
 
-  /// Null for a private channel.
   final String? handle;
   final String name;
   final String description;
@@ -40,7 +38,6 @@ class Channel {
   final String? role;
   final bool muted;
   final int unread;
-  final String? inviteCode;
 
   /// The latest publication, if any.
   final String? lastText;
@@ -185,16 +182,15 @@ class ChannelsRepository {
   Future<Channel> read(String id) async =>
       Channel.fromJson(await _get('channels/$id'));
 
-  /// Without a [handle] the channel is private.
   Future<Channel> create(
     String name,
     String description,
-    String? handle,
+    String handle,
   ) async => Channel.fromJson(
     await _post('channels', {
       'name': name,
       'description': description,
-      'handle': ?handle,
+      'handle': handle,
     }),
   );
 
@@ -207,12 +203,6 @@ class ChannelsRepository {
       Channel.fromJson(await _post('channels/$id/subscription'));
 
   Future<void> unsubscribe(String id) => _delete('channels/$id/subscription');
-
-  Future<Channel> join(String code) async =>
-      Channel.fromJson(await _post('channels/join', {'code': code}));
-
-  Future<Channel> renewCode(String id) async =>
-      Channel.fromJson(await _post('channels/$id/invite-code'));
 
   Future<void> mute(String id, bool muted) =>
       _put('channels/$id/mute', {'muted': muted});

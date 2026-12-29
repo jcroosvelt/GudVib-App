@@ -722,6 +722,7 @@ erDiagram
 | owner_id | uuid | non |  | users (CASCADE) |
 | contact_id | uuid | non |  | users (CASCADE) |
 | created_at | timestamp with time zone | non | `now()` |  |
+| accepted_at | timestamp with time zone | oui |  |  |
 
 ### support_requests
 

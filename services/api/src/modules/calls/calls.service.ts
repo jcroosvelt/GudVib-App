@@ -12,6 +12,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import type { AccessClaims } from '../auth/token.service.js';
 import { MEDIA_ROOMS, type MediaRooms } from '../meetings/media-rooms.js';
 import type { CallAccess, CallList, CallSummary, StartCallBody } from './dto.js';
+import { CONNECTED } from '../profile/connections.js';
 
 const TOKEN_TTL = '10m';
 /** A call nobody answered after this long is missed. */
@@ -63,6 +64,7 @@ export class CallsService {
          JOIN chat_members other ON other.chat_id = c.id AND other.user_id <> $2
                                 AND other.left_at IS NULL
         WHERE c.id = $1 AND c.kind = 'direct'
+          AND ${CONNECTED('$2', 'other.user_id')}
           AND NOT EXISTS (SELECT 1 FROM user_blocks b
                            WHERE (b.blocker_id = other.user_id AND b.blocked_id = $2)
                               OR (b.blocker_id = $2 AND b.blocked_id = other.user_id))`,

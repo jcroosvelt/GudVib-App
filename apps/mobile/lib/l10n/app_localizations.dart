@@ -2925,12 +2925,6 @@ abstract class AppLocalizations {
   /// **'Retirer de mes contacts'**
   String get removeContact;
 
-  /// No description provided for @contactSaved.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ajouté à vos contacts'**
-  String get contactSaved;
-
   /// No description provided for @moreOptions.
   ///
   /// In fr, this message translates to:
@@ -3783,23 +3777,11 @@ abstract class AppLocalizations {
   /// **'Description'**
   String get channelAbout;
 
-  /// No description provided for @channelPublic.
-  ///
-  /// In fr, this message translates to:
-  /// **'Canal public'**
-  String get channelPublic;
-
   /// No description provided for @channelPublicHint.
   ///
   /// In fr, this message translates to:
   /// **'Tout le monde peut le trouver et le suivre.'**
   String get channelPublicHint;
-
-  /// No description provided for @channelPrivateHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Seules les personnes à qui vous donnez le code y entrent.'**
-  String get channelPrivateHint;
 
   /// No description provided for @channelHandle.
   ///
@@ -3836,18 +3818,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nom ou @identifiant'**
   String get channelSearchHint;
-
-  /// No description provided for @channelCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Code d’invitation'**
-  String get channelCode;
-
-  /// No description provided for @channelJoin.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rejoindre'**
-  String get channelJoin;
 
   /// No description provided for @noChannelFound.
   ///
@@ -4041,18 +4011,6 @@ abstract class AppLocalizations {
   /// **'Mettre en sourdine'**
   String get channelMute;
 
-  /// No description provided for @channelNewCode.
-  ///
-  /// In fr, this message translates to:
-  /// **'Changer le code'**
-  String get channelNewCode;
-
-  /// No description provided for @channelNewCodeHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'L’ancien ne fonctionnera plus.'**
-  String get channelNewCodeHint;
-
   /// No description provided for @channelAdmins.
   ///
   /// In fr, this message translates to:
@@ -4106,12 +4064,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =0{Commenter} =1{1 commentaire} other{{count} commentaires}}'**
   String channelCommentCount(int count);
-
-  /// No description provided for @channelInvite.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rejoignez le canal « {name} » sur GudVib avec ce code : {code}'**
-  String channelInvite(String name, String code);
 
   /// No description provided for @share.
   ///
@@ -4191,23 +4143,47 @@ abstract class AppLocalizations {
   /// **'Au moins 3 caractères : nom complet, pseudo, adresse e-mail ou numéro (+…).'**
   String get searchHelp;
 
-  /// No description provided for @contactName.
+  /// No description provided for @requestSend.
   ///
   /// In fr, this message translates to:
-  /// **'Nom du contact'**
-  String get contactName;
+  /// **'Envoyer une demande'**
+  String get requestSend;
 
-  /// No description provided for @contactCardPrivate.
+  /// No description provided for @requestSent.
   ///
   /// In fr, this message translates to:
-  /// **'La fiche (nom, numéro, e-mail) reste sur cet appareil.'**
-  String get contactCardPrivate;
+  /// **'Demande envoyée'**
+  String get requestSent;
 
-  /// No description provided for @editContact.
+  /// No description provided for @requestCancel.
   ///
   /// In fr, this message translates to:
-  /// **'Modifier la fiche'**
-  String get editContact;
+  /// **'Annuler la demande'**
+  String get requestCancel;
+
+  /// No description provided for @requestAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get requestAccept;
+
+  /// No description provided for @requestRefuse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get requestRefuse;
+
+  /// No description provided for @requestAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande acceptée : vous pouvez communiquer.'**
+  String get requestAccepted;
+
+  /// No description provided for @requestsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes reçues'**
+  String get requestsTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -89,7 +89,7 @@ describe('Channels (real PostgreSQL)', () => {
     await reader.post('/v1/channels').send({ name: 'Autre', handle }).expect(409);
 
     const found = await reader.get(`/v1/channels/discover?q=${handle}`).expect(200);
-    expect(found.body).toMatchObject({ channels: [{ id, role: null, inviteCode: null }] });
+    expect(found.body).toMatchObject({ channels: [{ id, role: null }] });
     // Only those who run it publish.
     await reader.post(`/v1/channels/${id}/posts`).send({ text: 'non' }).expect(403);
     await reader.post(`/v1/channels/${id}/subscription`).expect(200);
@@ -129,7 +129,9 @@ describe('Channels (real PostgreSQL)', () => {
     expect(Object.keys(comment).sort()).toEqual(
       ['createdAt', 'id', 'mine', 'replyTo', 'staff', 'text'].sort(),
     );
-    const admins = await reader.get(`/v1/channels/${id}/admins`).expect(200);
+    // Followers are not told who runs the channel.
+    await reader.get(`/v1/channels/${id}/admins`).expect(403);
+    const admins = await owner.get(`/v1/channels/${id}/admins`).expect(200);
     expect((admins.body as { admins: { role: string }[] }).admins).toMatchObject([
       { role: 'owner' },
     ]);
@@ -144,22 +146,16 @@ describe('Channels (real PostgreSQL)', () => {
     await owner.delete(`/v1/channels/${id}`).expect(204);
   });
 
-  it('hides a private channel from those without its code', async () => {
+  it('is open to anyone, and lets the owner name administrators', async () => {
     const owner = await account('boss');
     const guest = await account('guest');
-    const made = await owner.post('/v1/channels').send({ name: 'Privé' }).expect(200);
-    const { id, inviteCode } = made.body as { id: string; inviteCode: string };
-    await guest.get(`/v1/channels/${id}`).expect(404);
-    await guest.get(`/v1/channels/${id}/posts`).expect(404);
-    await guest.post(`/v1/channels/${id}/subscription`).expect(404);
-    await owner.post(`/v1/channels/${id}/invite-code`).expect(200);
-    await guest.post('/v1/channels/join').send({ code: inviteCode }).expect(404);
-    const now = await owner.get(`/v1/channels/${id}`).expect(200);
-    const joined = await guest
-      .post('/v1/channels/join')
-      .send({ code: (now.body as { inviteCode: string }).inviteCode })
+    await owner.post('/v1/channels').send({ name: 'Sans nom public' }).expect(400);
+    const made = await owner
+      .post('/v1/channels')
+      .send({ name: 'Ouvert', handle: `open${run.slice(-8)}` })
       .expect(200);
-    expect(joined.body).toMatchObject({ role: 'subscriber', inviteCode: null });
+    const { id } = made.body as { id: string };
+    await guest.post(`/v1/channels/${id}/subscription`).expect(200);
     await owner
       .put(`/v1/channels/${id}/members/${guest.username}/role`)
       .send({ role: 'admin' })

@@ -30,7 +30,6 @@ import {
   CommentBody,
   CreateChannelBody,
   EditPostBody,
-  JoinChannelBody,
   MuteBody,
   PostBody,
   ReactionBody,
@@ -63,14 +62,6 @@ export class ChannelsController {
   @ApiOkResponse({ type: Channel })
   create(@Auth() auth: AccessClaims, @Body() body: CreateChannelBody): Promise<Channel> {
     return this.channels.create(auth.userId, body);
-  }
-
-  @Post('join')
-  @HttpCode(200)
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  @ApiOkResponse({ type: Channel })
-  join(@Auth() auth: AccessClaims, @Body() body: JoinChannelBody): Promise<Channel> {
-    return this.channels.join(auth.userId, body.code);
   }
 
   @Get(':id')
@@ -132,13 +123,6 @@ export class ChannelsController {
     @Body() body: ChannelRoleBody,
   ): Promise<void> {
     return this.channels.setRole(auth.userId, id, username, body.role);
-  }
-
-  @Post(':id/invite-code')
-  @HttpCode(200)
-  @ApiOkResponse({ type: Channel })
-  renew(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<Channel> {
-    return this.channels.renewCode(auth.userId, id);
   }
 
   @Get(':id/posts')

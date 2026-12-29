@@ -3,6 +3,7 @@ import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { normalizeUsername } from '../auth/username.js';
 import { TokenService } from '../auth/token.service.js';
+import { CONNECTED } from './connections.js';
 import { normalizePhone } from './phone.js';
 import type { Contact, Details, ReportBody, SupportBody, UpdateDetailsBody } from './people.dto.js';
 
@@ -13,15 +14,6 @@ const BLOCKED = (a: string, b: string): string => `EXISTS (
   SELECT 1 FROM user_blocks x
    WHERE (x.blocker_id = ${a} AND x.blocked_id = ${b})
       OR (x.blocker_id = ${b} AND x.blocked_id = ${a}))`;
-
-/** True when `them` kept `me` as a contact or has a conversation with them. */
-const KNOWS = (them: string, me: string): string => `(
-  EXISTS (SELECT 1 FROM user_contacts k WHERE k.owner_id = ${them} AND k.contact_id = ${me})
-  OR EXISTS (
-    SELECT 1 FROM chats c
-      JOIN chat_members m ON m.chat_id = c.id AND m.user_id = ${them}
-      JOIN chat_members n ON n.chat_id = c.id AND n.user_id = ${me}
-     WHERE c.kind = 'direct'))`;
 
 const DETAILS = `first_name AS "firstName", last_name AS "lastName",
   birth_date::text AS "birthDate", contact_email AS "contactEmail", city, situation,
@@ -121,7 +113,7 @@ export class PeopleService {
           AND (p.user_id = $1 OR (
             NOT ${BLOCKED('$1', 'p.user_id')}
             AND (COALESCE(s.avatar_visibility, 'everyone') = 'everyone'
-              OR (s.avatar_visibility = 'contacts' AND ${KNOWS('p.user_id', '$1')}))))`,
+              OR (s.avatar_visibility = 'contacts' AND ${CONNECTED('p.user_id', '$1')}))))`,
       [viewerId, normalizeUsername(username)],
     );
     const found = rows[0];
@@ -129,15 +121,13 @@ export class PeopleService {
     return { image: found.image.toString('base64'), version: found.version };
   }
 
-  /** Those kept, and those with a conversation; never anyone blocked. */
+  /** Those who accepted, or whom one accepted; never anyone blocked. */
   async contacts(userId: string): Promise<Contact[]> {
     const { rows } = await this.pool.query<Contact>(
-      `SELECT p.username_normalized AS username, p.display_name AS "displayName",
-              EXISTS (SELECT 1 FROM user_contacts k
-                       WHERE k.owner_id = $1 AND k.contact_id = p.user_id) AS saved
+      `SELECT p.username_normalized AS username, p.display_name AS "displayName", true AS saved
          FROM user_profiles p
          JOIN users u ON u.id = p.user_id AND u.status = 'active'
-        WHERE p.user_id <> $1 AND ${KNOWS('$1', 'p.user_id')}
+        WHERE p.user_id <> $1 AND ${CONNECTED('$1', 'p.user_id')}
           AND NOT ${BLOCKED('$1', 'p.user_id')}
         ORDER BY lower(p.display_name), p.username_normalized
         LIMIT 500`,
@@ -146,19 +136,45 @@ export class PeopleService {
     return rows;
   }
 
+  /** Those waiting for an answer from this account, newest first. */
+  async requests(userId: string): Promise<Contact[]> {
+    const { rows } = await this.pool.query<Contact>(
+      `SELECT p.username_normalized AS username, p.display_name AS "displayName", false AS saved
+         FROM user_contacts k
+         JOIN user_profiles p ON p.user_id = k.owner_id
+         JOIN users u ON u.id = p.user_id AND u.status = 'active'
+        WHERE k.contact_id = $1 AND k.accepted_at IS NULL
+          AND NOT ${BLOCKED('$1', 'p.user_id')}
+        ORDER BY k.created_at DESC
+        LIMIT 500`,
+      [userId],
+    );
+    return rows;
+  }
+
+  /** Asks to communicate, or accepts when the other one already asked. */
   async addContact(userId: string, username: string): Promise<void> {
     const contactId = await this.visibleId(userId, username);
+    const accepted = await this.pool.query(
+      `UPDATE user_contacts SET accepted_at = COALESCE(accepted_at, now())
+        WHERE owner_id = $2 AND contact_id = $1`,
+      [userId, contactId],
+    );
+    if (accepted.rowCount) return;
     await this.pool.query(
       `INSERT INTO user_contacts (owner_id, contact_id) VALUES ($1, $2)
-       ON CONFLICT (owner_id, contact_id) DO NOTHING`,
+       ON CONFLICT DO NOTHING`,
       [userId, contactId],
     );
   }
 
+  /** Refuses, cancels or ends, whoever asked. */
   async removeContact(userId: string, username: string): Promise<void> {
     await this.pool.query(
       `DELETE FROM user_contacts c USING user_profiles p
-        WHERE c.owner_id = $1 AND p.user_id = c.contact_id AND p.username_normalized = $2`,
+        WHERE p.username_normalized = $2
+          AND ((c.owner_id = $1 AND c.contact_id = p.user_id)
+            OR (c.contact_id = $1 AND c.owner_id = p.user_id))`,
       [userId, normalizeUsername(username)],
     );
   }
@@ -191,7 +207,9 @@ export class PeopleService {
         WHERE p.username_normalized = $2 AND p.user_id <> $1
           AND NOT ${BLOCKED('$1', 'p.user_id')}
           AND (COALESCE(s.discoverable_by, 'everyone') = 'everyone'
-               OR ${KNOWS('p.user_id', '$1')})`,
+               OR EXISTS (SELECT 1 FROM user_contacts k
+                            WHERE (k.owner_id = p.user_id AND k.contact_id = $1)
+                               OR (k.owner_id = $1 AND k.contact_id = p.user_id)))`,
       [userId, normalizeUsername(username)],
     );
     if (!rows[0]) throw new NotFoundException();

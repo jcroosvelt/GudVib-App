@@ -115,6 +115,10 @@ export class PublicProfile {
   /** Whether the viewer's app may capture the screen showing this profile. */
   @ApiProperty()
   captureAllowed: boolean;
+
+  /** Where the two accounts stand: only `accepted` can communicate. */
+  @ApiProperty({ enum: ['none', 'sent', 'received', 'accepted'] })
+  link: string;
 }
 
 export class PublicProfileList {

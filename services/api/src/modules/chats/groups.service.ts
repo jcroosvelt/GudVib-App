@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { KeysService } from '../keys/keys.service.js';
+import { CONNECTED } from '../profile/connections.js';
 import { Arrivals } from './arrivals.js';
 import { ChatsService, groupSettings } from './chats.service.js';
 import type { Chat, GroupSettings, Invitation, Peer } from './dto.js';
@@ -37,6 +38,7 @@ export class GroupsService {
     const others = new Map<string, boolean>();
     for (const username of usernames) {
       const found = await this.keys.reach(userId, username);
+      await this.onlyContacts(userId, found.userId);
       others.set(found.userId, found.direct);
     }
     others.delete(userId);
@@ -69,6 +71,7 @@ export class GroupsService {
 
   async add(userId: string, chatId: string, username: string): Promise<Chat> {
     const added = await this.keys.reach(userId, username);
+    await this.onlyContacts(userId, added.userId);
     await this.transaction(async (db) => {
       await this.requireAdder(db, userId, chatId);
       if (await this.present(db, chatId, added.userId)) return;
@@ -86,6 +89,15 @@ export class GroupsService {
     });
     if (!added.direct) await this.signal([added.userId], chatId);
     return this.chats.read(userId, chatId);
+  }
+
+  /** A private group only takes people from one's contacts. */
+  private async onlyContacts(userId: string, other: string): Promise<void> {
+    const { rowCount } = await this.pool.query(
+      `SELECT 1 WHERE $1::uuid = $2::uuid OR ${CONNECTED('$1', '$2')}`,
+      [userId, other],
+    );
+    if (!rowCount) throw new ForbiddenException('not_connected');
   }
 
   async invitations(userId: string): Promise<Invitation[]> {

@@ -1568,9 +1568,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get removeContact => 'Quitar de mis contactos';
 
   @override
-  String get contactSaved => 'Añadido a tus contactos';
-
-  @override
   String get moreOptions => 'Más opciones';
 
   @override
@@ -2027,13 +2024,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get channelAbout => 'Descripción';
 
   @override
-  String get channelPublic => 'Canal público';
-
-  @override
   String get channelPublicHint => 'Cualquiera puede encontrarlo y seguirlo.';
-
-  @override
-  String get channelPrivateHint => 'Solo entran quienes reciben tu código.';
 
   @override
   String get channelHandle => 'Identificador del canal';
@@ -2054,12 +2045,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get channelSearchHint => 'Nombre o @identificador';
-
-  @override
-  String get channelCode => 'Código de invitación';
-
-  @override
-  String get channelJoin => 'Unirse';
 
   @override
   String get noChannelFound => 'No se encontró ningún canal.';
@@ -2158,12 +2143,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get channelMute => 'Silenciar';
 
   @override
-  String get channelNewCode => 'Cambiar el código';
-
-  @override
-  String get channelNewCodeHint => 'El anterior dejará de funcionar.';
-
-  @override
   String get channelAdmins => 'Administradores';
 
   @override
@@ -2207,11 +2186,6 @@ class AppLocalizationsEs extends AppLocalizations {
       zero: 'Comentar',
     );
     return '$_temp0';
-  }
-
-  @override
-  String channelInvite(String name, String code) {
-    return 'Únete al canal «$name» en GudVib con este código: $code';
   }
 
   @override
@@ -2259,12 +2233,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Al menos 3 caracteres: nombre completo, usuario, correo o número (+…).';
 
   @override
-  String get contactName => 'Nombre del contacto';
+  String get requestSend => 'Enviar solicitud';
 
   @override
-  String get contactCardPrivate =>
-      'La ficha (nombre, número, correo) se queda en este dispositivo.';
+  String get requestSent => 'Solicitud enviada';
 
   @override
-  String get editContact => 'Editar la ficha';
+  String get requestCancel => 'Cancelar la solicitud';
+
+  @override
+  String get requestAccept => 'Aceptar';
+
+  @override
+  String get requestRefuse => 'Rechazar';
+
+  @override
+  String get requestAccepted => 'Aceptada: ya podéis comunicaros.';
+
+  @override
+  String get requestsTitle => 'Solicitudes recibidas';
 }
