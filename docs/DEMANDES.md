@@ -61,7 +61,7 @@ En attente du propriétaire :
 - [ ] Notifications des canaux, des groupes publics, des statuts et des demandes de connexion
 - [ ] Photos, vidéos et fichiers en ligne (R2 branché le 29/12 ; à essayer sur un téléphone)
 - [ ] Appels à deux et réunions (LiveKit branché le 29/12 ; à essayer sur un téléphone)
-- [ ] Directs audio et vidéo (écran de démonstration seulement, à coder)
+- [ ] Directs audio et vidéo, avec demande pour rejoindre (codés, essayés sur le Web ; à essayer sur un téléphone, avec une nouvelle APK)
 - [ ] Paiement Premium (Google Play)
 - [ ] Sauvegarde Google Drive / iCloud (autorisations Google, application iOS)
 - [ ] Essais sur de vrais téléphones, testeurs, revue de sécurité indépendante

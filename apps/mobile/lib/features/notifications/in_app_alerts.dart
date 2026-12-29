@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../calls/data/call_tone.dart';
 import '../chats/chats_controller.dart';
 import '../chats/data/chat_models.dart';
+import '../lives/presentation/live_screen.dart';
 import '../settings/preferences.dart';
 import 'data/push.dart';
 
@@ -52,6 +53,9 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
 
   Timer? _reminder;
   var _reminded = 0;
+
+  /// Broadcasts already known; null until the first look.
+  Set<String>? _lives;
 
   @override
   void dispose() {
@@ -97,11 +101,53 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
     });
   }
 
+  /// A banner for a broadcast that has just started.
+  void _announceLives(ChatsState state) {
+    final before = _lives;
+    _lives = {for (final live in state.lives) live.id};
+    if (before == null) return;
+    final prefs = ref.read(preferencesProvider);
+    for (final live in state.lives) {
+      final chat = state.byId(live.chatId);
+      if (before.contains(live.id) ||
+          DateTime.now().difference(live.at) > const Duration(minutes: 2) ||
+          chat == null ||
+          // A locked conversation gives nothing away.
+          chat.locked ||
+          !prefs.notifyChats ||
+          prefs.mutedChats.contains(chat.id) ||
+          prefs.statusMuted.contains(live.author)) {
+        continue;
+      }
+      final l10n = AppLocalizations.of(widget.messenger.currentContext!);
+      _signal(prefs, false);
+      widget.messenger.currentState
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l10n.liveStarted(chat.displayName)),
+            action: SnackBarAction(
+              label: l10n.liveWatch,
+              onPressed: () {
+                final context =
+                    widget.router.routerDelegate.navigatorKey.currentContext;
+                if (context != null) watchLive(context, live);
+              },
+            ),
+            persist: false,
+          ),
+        );
+      return;
+    }
+  }
+
   void _look(ChatsState state) {
     if (state.loading) {
       _unread = null;
+      _lives = null;
       return;
     }
+    _announceLives(state);
     final before = _unread;
     _unread = {for (final c in state.conversations) c.id: c.unread};
     if (before == null) return;

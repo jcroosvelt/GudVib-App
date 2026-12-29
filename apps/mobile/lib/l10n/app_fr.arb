@@ -701,7 +701,7 @@
   "faqEncryptionQ": "Mes messages sont-ils privés ?",
   "faqEncryptionA": "Les messages, vocaux, fichiers et statuts sont chiffrés sur votre appareil : le serveur ne peut pas les lire. La photo de profil et le pseudo ne le sont pas. Aucun système n’est inviolable.",
   "faqNotificationsQ": "Pourquoi rien n’arrive quand l’application est fermée ?",
-  "faqNotificationsA": "Application fermée, votre téléphone affiche « Nouveau message » ou « Appel entrant », si vous avez autorisé les notifications. Les canaux et les groupes publics ne préviennent pas encore. Les messages vous attendent 30 jours au plus.",
+  "faqNotificationsA": "Application fermée, votre téléphone affiche « Nouveau message », « Appel entrant » ou « Un direct a commencé », si vous avez autorisé les notifications. Les canaux et les groupes publics ne préviennent pas encore. Les messages vous attendent 30 jours au plus.",
   "faqNewPhoneQ": "Que se passe-t-il si je change de téléphone ?",
   "faqNewPhoneA": "Connectez-vous avec le même compte Google. Pour retrouver l’historique, activez la sauvegarde avant et gardez sa clé.",
   "faqPinQ": "J’ai oublié mon code à 4 chiffres",
@@ -970,6 +970,89 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "liveNow": "En direct",
+  "startLive": "Lancer un direct",
+  "liveSetupTitle": "Nouveau direct",
+  "liveVideo": "Vidéo",
+  "liveAudio": "Audio",
+  "liveTitleHint": "Titre (facultatif)",
+  "liveAudience": "{count, plural, =1{1 connexion sera prévenue} other{{count} connexions seront prévenues}}, selon votre confidentialité des statuts.",
+  "@liveAudience": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveNoAudience": "Personne ne recevrait ce direct : ajoutez une connexion ou changez la confidentialité des statuts.",
+  "liveEncrypted": "Chiffré de bout en bout. Rien n’est enregistré.",
+  "liveStartAction": "Démarrer le direct",
+  "liveBadge": "EN DIRECT",
+  "liveViewers": "{count, plural, =0{Aucun spectateur} =1{1 spectateur} other{{count} spectateurs}}",
+  "@liveViewers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveCommentHint": "Commenter…",
+  "liveSend": "Envoyer le commentaire",
+  "liveHeart": "J’aime",
+  "liveEndTitle": "Terminer le direct ?",
+  "liveEndBody": "Tous les spectateurs seront déconnectés.",
+  "liveEndAction": "Terminer le direct",
+  "liveLeave": "Quitter le direct",
+  "liveEnded": "Le direct est terminé",
+  "liveInterrupted": "Direct interrompu, en attente…",
+  "liveConnecting": "Connexion…",
+  "liveOff": "Les directs ne sont pas encore activés sur le serveur",
+  "liveFailed": "Impossible d’ouvrir le direct.",
+  "liveMediaRefused": "Micro ou caméra non autorisés.",
+  "liveUnreadable": "Le son et l’image ne peuvent pas être déchiffrés sur cet appareil.",
+  "liveStarted": "{name} est en direct",
+  "@liveStarted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "liveWatch": "Regarder",
+  "liveAsk": "Demander à rejoindre",
+  "liveAskBody": "Les autres spectateurs vous verront et vous entendront.",
+  "liveAskBodyVoice": "Les autres spectateurs vous entendront.",
+  "liveAskCamera": "Avec la caméra",
+  "liveAskVoice": "Voix seulement",
+  "liveAskCancel": "Annuler la demande",
+  "liveAsked": "Demande envoyée",
+  "liveWants": "{name} demande à rejoindre",
+  "liveWantsVoice": "{name} demande à parler",
+  "liveRefused": "Votre demande n’a pas été acceptée.",
+  "liveStageFull": "Scène complète",
+  "liveRemoveGuest": "Retirer {name} du direct",
+  "liveStepDown": "Quitter la scène",
+  "@liveWants": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@liveWantsVoice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@liveRemoveGuest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   }

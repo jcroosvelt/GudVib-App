@@ -93,6 +93,8 @@ describe('Live broadcasts (real PostgreSQL)', () => {
       .useValue({
         close: async () => void asked.push('close'),
         remove: async (_room: string, identity: string) => void asked.push(identity),
+        publish: async (_room: string, identity: string, on: boolean) =>
+          void asked.push(`${on ? 'up' : 'down'}:${identity}`),
       })
       .overrideProvider(PUSH_GATEWAY)
       .useValue({
@@ -211,6 +213,15 @@ describe('Live broadcasts (real PostgreSQL)', () => {
     });
     await watch(cid, live.id).expect(404);
     expect(await onAir(cid)).toEqual([]);
+
+    // Only the host brings someone up, or takes them down again.
+    const stage = (who: Person, on: boolean, identity = bob.deviceId) =>
+      call(who.accessToken).post(`/v1/lives/${live.id}/stage`).send({ identity, on });
+    await stage(bob, true).expect(404);
+    await stage(ana, true, ana.deviceId).expect(404);
+    await stage(ana, true).expect(204);
+    await stage(ana, false).expect(204);
+    expect(asked.splice(0)).toEqual([`up:${bob.deviceId}`, `down:${bob.deviceId}`]);
 
     // Only the author keeps it on air, or takes it off.
     await call(bob.accessToken).post(`/v1/lives/${live.id}/ping`).expect(404);

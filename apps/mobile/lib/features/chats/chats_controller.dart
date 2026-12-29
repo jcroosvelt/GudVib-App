@@ -13,6 +13,7 @@ import '../backup/data/backup_service.dart';
 import 'data/chat_models.dart';
 import '../calls/data/calls_repository.dart';
 import '../media/data/media_models.dart';
+import '../lives/data/live_invite.dart';
 import 'data/messaging.dart';
 import '../stories/data/status_models.dart';
 import '../../core/storage/blob_store.dart';
@@ -38,8 +39,12 @@ class ChatsState {
     this.failure,
     this.typing = const {},
     this.statuses = const [],
+    this.lives = const [],
     this.problem,
   });
+
+  /// Broadcasts announced to me that may still be on air.
+  final List<LiveInvite> lives;
 
   /// Why this device cannot encrypt, when it is not the network.
   final EncryptionProblem? problem;
@@ -138,6 +143,7 @@ class ChatsController extends Notifier<ChatsState> {
       failure: state.failure,
       typing: _typing.keys.toSet(),
       statuses: state.statuses,
+      lives: state.lives,
     );
   }
 
@@ -170,6 +176,7 @@ class ChatsController extends Notifier<ChatsState> {
         messaging: messaging,
         conversations: await messaging.conversations(),
         statuses: await messaging.statuses(),
+        lives: await messaging.lives(),
         loading: false,
       );
       _timer = Timer.periodic(_sweep, (_) => refresh());
@@ -297,6 +304,7 @@ class ChatsController extends Notifier<ChatsState> {
     }
     final conversations = await messaging.conversations();
     final statuses = await messaging.statuses();
+    final lives = await messaging.lives();
     if (!ref.mounted) return;
     // A message from someone ends their "writing".
     for (final chat in conversations) {
@@ -310,6 +318,7 @@ class ChatsController extends Notifier<ChatsState> {
       messaging: messaging,
       conversations: conversations,
       statuses: statuses,
+      lives: lives,
       loading: false,
       failure: failure,
     );

@@ -17,16 +17,22 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         createNotificationChannels()
-        // Refuses screenshots and recordings while a protected screen is shown.
+        // Refuses screenshots and recordings while a protected screen is shown,
+        // and keeps the screen lit during a live broadcast.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/screen")
             .setMethodCallHandler { call, result ->
-                if (call.method != "secure") {
+                val flag = when (call.method) {
+                    "secure" -> WindowManager.LayoutParams.FLAG_SECURE
+                    "keepOn" -> WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    else -> null
+                }
+                if (flag == null) {
                     result.notImplemented()
                 } else {
                     if (call.arguments == true) {
-                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        window.addFlags(flag)
                     } else {
-                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        window.clearFlags(flag)
                     }
                     result.success(null)
                 }

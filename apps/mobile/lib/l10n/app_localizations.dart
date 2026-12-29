@@ -3132,7 +3132,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqNotificationsA.
   ///
   /// In fr, this message translates to:
-  /// **'Application fermée, votre téléphone affiche « Nouveau message » ou « Appel entrant », si vous avez autorisé les notifications. Les canaux et les groupes publics ne préviennent pas encore. Les messages vous attendent 30 jours au plus.'**
+  /// **'Application fermée, votre téléphone affiche « Nouveau message », « Appel entrant » ou « Un direct a commencé », si vous avez autorisé les notifications. Les canaux et les groupes publics ne préviennent pas encore. Les messages vous attendent 30 jours au plus.'**
   String get faqNotificationsA;
 
   /// No description provided for @faqNewPhoneQ.
@@ -4448,6 +4448,252 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Archivées ({count})'**
   String archivedChats(int count);
+
+  /// No description provided for @liveNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'En direct'**
+  String get liveNow;
+
+  /// No description provided for @startLive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancer un direct'**
+  String get startLive;
+
+  /// No description provided for @liveSetupTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau direct'**
+  String get liveSetupTitle;
+
+  /// No description provided for @liveVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo'**
+  String get liveVideo;
+
+  /// No description provided for @liveAudio.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audio'**
+  String get liveAudio;
+
+  /// No description provided for @liveTitleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre (facultatif)'**
+  String get liveTitleHint;
+
+  /// No description provided for @liveAudience.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 connexion sera prévenue} other{{count} connexions seront prévenues}}, selon votre confidentialité des statuts.'**
+  String liveAudience(int count);
+
+  /// No description provided for @liveNoAudience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne ne recevrait ce direct : ajoutez une connexion ou changez la confidentialité des statuts.'**
+  String get liveNoAudience;
+
+  /// No description provided for @liveEncrypted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffré de bout en bout. Rien n’est enregistré.'**
+  String get liveEncrypted;
+
+  /// No description provided for @liveStartAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer le direct'**
+  String get liveStartAction;
+
+  /// No description provided for @liveBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'EN DIRECT'**
+  String get liveBadge;
+
+  /// No description provided for @liveViewers.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun spectateur} =1{1 spectateur} other{{count} spectateurs}}'**
+  String liveViewers(int count);
+
+  /// No description provided for @liveCommentHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commenter…'**
+  String get liveCommentHint;
+
+  /// No description provided for @liveSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le commentaire'**
+  String get liveSend;
+
+  /// No description provided for @liveHeart.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’aime'**
+  String get liveHeart;
+
+  /// No description provided for @liveEndTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer le direct ?'**
+  String get liveEndTitle;
+
+  /// No description provided for @liveEndBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les spectateurs seront déconnectés.'**
+  String get liveEndBody;
+
+  /// No description provided for @liveEndAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer le direct'**
+  String get liveEndAction;
+
+  /// No description provided for @liveLeave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter le direct'**
+  String get liveLeave;
+
+  /// No description provided for @liveEnded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le direct est terminé'**
+  String get liveEnded;
+
+  /// No description provided for @liveInterrupted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Direct interrompu, en attente…'**
+  String get liveInterrupted;
+
+  /// No description provided for @liveConnecting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion…'**
+  String get liveConnecting;
+
+  /// No description provided for @liveOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les directs ne sont pas encore activés sur le serveur'**
+  String get liveOff;
+
+  /// No description provided for @liveFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d’ouvrir le direct.'**
+  String get liveFailed;
+
+  /// No description provided for @liveMediaRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Micro ou caméra non autorisés.'**
+  String get liveMediaRefused;
+
+  /// No description provided for @liveUnreadable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le son et l’image ne peuvent pas être déchiffrés sur cet appareil.'**
+  String get liveUnreadable;
+
+  /// No description provided for @liveStarted.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est en direct'**
+  String liveStarted(String name);
+
+  /// No description provided for @liveWatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regarder'**
+  String get liveWatch;
+
+  /// No description provided for @liveAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander à rejoindre'**
+  String get liveAsk;
+
+  /// No description provided for @liveAskBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les autres spectateurs vous verront et vous entendront.'**
+  String get liveAskBody;
+
+  /// No description provided for @liveAskBodyVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les autres spectateurs vous entendront.'**
+  String get liveAskBodyVoice;
+
+  /// No description provided for @liveAskCamera.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec la caméra'**
+  String get liveAskCamera;
+
+  /// No description provided for @liveAskVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voix seulement'**
+  String get liveAskVoice;
+
+  /// No description provided for @liveAskCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la demande'**
+  String get liveAskCancel;
+
+  /// No description provided for @liveAsked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée'**
+  String get liveAsked;
+
+  /// No description provided for @liveWants.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} demande à rejoindre'**
+  String liveWants(String name);
+
+  /// No description provided for @liveWantsVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} demande à parler'**
+  String liveWantsVoice(String name);
+
+  /// No description provided for @liveRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande n’a pas été acceptée.'**
+  String get liveRefused;
+
+  /// No description provided for @liveStageFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scène complète'**
+  String get liveStageFull;
+
+  /// No description provided for @liveRemoveGuest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} du direct'**
+  String liveRemoveGuest(String name);
+
+  /// No description provided for @liveStepDown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter la scène'**
+  String get liveStepDown;
 }
 
 class _AppLocalizationsDelegate

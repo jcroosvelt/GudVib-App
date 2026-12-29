@@ -68,8 +68,12 @@ class _PushSyncState extends ConsumerState<PushSync> {
     super.dispose();
   }
 
-  void _open(String chatId) {
-    if (_uuid.hasMatch(chatId)) widget.router.push(Routes.chat(chatId));
+  void _open(String about) {
+    if (about == pushLive) {
+      widget.router.go(Routes.stories);
+    } else if (_uuid.hasMatch(about)) {
+      widget.router.push(Routes.chat(about));
+    }
   }
 
   Future<void> _listen(PushPhone phone) async {

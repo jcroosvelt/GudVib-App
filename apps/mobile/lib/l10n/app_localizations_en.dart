@@ -1661,7 +1661,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqNotificationsA =>
-      'When the app is closed, your phone shows “New message” or “Incoming call”, if you allowed notifications. Channels and public groups do not notify yet. Messages wait for you for up to 30 days.';
+      'When the app is closed, your phone shows “New message”, “Incoming call” or “A live has started”, if you allowed notifications. Channels and public groups do not notify yet. Messages wait for you for up to 30 days.';
 
   @override
   String get faqNewPhoneQ => 'What happens if I change phones?';
@@ -2377,4 +2377,154 @@ class AppLocalizationsEn extends AppLocalizations {
   String archivedChats(int count) {
     return 'Archived ($count)';
   }
+
+  @override
+  String get liveNow => 'Live now';
+
+  @override
+  String get startLive => 'Go live';
+
+  @override
+  String get liveSetupTitle => 'New live';
+
+  @override
+  String get liveVideo => 'Video';
+
+  @override
+  String get liveAudio => 'Audio';
+
+  @override
+  String get liveTitleHint => 'Title (optional)';
+
+  @override
+  String liveAudience(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count connections will be told',
+      one: '1 connection will be told',
+    );
+    return '$_temp0, following your status privacy.';
+  }
+
+  @override
+  String get liveNoAudience =>
+      'Nobody would receive this live: add a connection or change your status privacy.';
+
+  @override
+  String get liveEncrypted => 'End-to-end encrypted. Nothing is recorded.';
+
+  @override
+  String get liveStartAction => 'Start the live';
+
+  @override
+  String get liveBadge => 'LIVE';
+
+  @override
+  String liveViewers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count viewers',
+      one: '1 viewer',
+      zero: 'No viewers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveCommentHint => 'Comment…';
+
+  @override
+  String get liveSend => 'Send the comment';
+
+  @override
+  String get liveHeart => 'Like';
+
+  @override
+  String get liveEndTitle => 'End the live?';
+
+  @override
+  String get liveEndBody => 'All viewers will be disconnected.';
+
+  @override
+  String get liveEndAction => 'End the live';
+
+  @override
+  String get liveLeave => 'Leave the live';
+
+  @override
+  String get liveEnded => 'The live has ended';
+
+  @override
+  String get liveInterrupted => 'Live interrupted, waiting…';
+
+  @override
+  String get liveConnecting => 'Connecting…';
+
+  @override
+  String get liveOff => 'Lives are not switched on on the server yet';
+
+  @override
+  String get liveFailed => 'The live could not be opened.';
+
+  @override
+  String get liveMediaRefused => 'Microphone or camera not allowed.';
+
+  @override
+  String get liveUnreadable =>
+      'Sound and picture cannot be decrypted on this device.';
+
+  @override
+  String liveStarted(String name) {
+    return '$name is live';
+  }
+
+  @override
+  String get liveWatch => 'Watch';
+
+  @override
+  String get liveAsk => 'Ask to join';
+
+  @override
+  String get liveAskBody => 'Other viewers will see and hear you.';
+
+  @override
+  String get liveAskBodyVoice => 'Other viewers will hear you.';
+
+  @override
+  String get liveAskCamera => 'With camera';
+
+  @override
+  String get liveAskVoice => 'Voice only';
+
+  @override
+  String get liveAskCancel => 'Cancel request';
+
+  @override
+  String get liveAsked => 'Request sent';
+
+  @override
+  String liveWants(String name) {
+    return '$name wants to join';
+  }
+
+  @override
+  String liveWantsVoice(String name) {
+    return '$name wants to speak';
+  }
+
+  @override
+  String get liveRefused => 'Your request was not accepted.';
+
+  @override
+  String get liveStageFull => 'Stage is full';
+
+  @override
+  String liveRemoveGuest(String name) {
+    return 'Remove $name from the live';
+  }
+
+  @override
+  String get liveStepDown => 'Leave the stage';
 }

@@ -15,6 +15,15 @@ export class AnnounceLiveBody {
   userIds!: string[];
 }
 
+export class StageBody {
+  /** The person in the room, as the media server names them. */
+  @IsUUID('all')
+  identity!: string;
+
+  @IsBoolean()
+  on!: boolean;
+}
+
 export class LiveAccess {
   id!: string;
   /** Address of the media server. */

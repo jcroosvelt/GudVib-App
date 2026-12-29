@@ -1676,7 +1676,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get faqNotificationsA =>
-      'Application fermée, votre téléphone affiche « Nouveau message » ou « Appel entrant », si vous avez autorisé les notifications. Les canaux et les groupes publics ne préviennent pas encore. Les messages vous attendent 30 jours au plus.';
+      'Application fermée, votre téléphone affiche « Nouveau message », « Appel entrant » ou « Un direct a commencé », si vous avez autorisé les notifications. Les canaux et les groupes publics ne préviennent pas encore. Les messages vous attendent 30 jours au plus.';
 
   @override
   String get faqNewPhoneQ => 'Que se passe-t-il si je change de téléphone ?';
@@ -2398,4 +2398,155 @@ class AppLocalizationsFr extends AppLocalizations {
   String archivedChats(int count) {
     return 'Archivées ($count)';
   }
+
+  @override
+  String get liveNow => 'En direct';
+
+  @override
+  String get startLive => 'Lancer un direct';
+
+  @override
+  String get liveSetupTitle => 'Nouveau direct';
+
+  @override
+  String get liveVideo => 'Vidéo';
+
+  @override
+  String get liveAudio => 'Audio';
+
+  @override
+  String get liveTitleHint => 'Titre (facultatif)';
+
+  @override
+  String liveAudience(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count connexions seront prévenues',
+      one: '1 connexion sera prévenue',
+    );
+    return '$_temp0, selon votre confidentialité des statuts.';
+  }
+
+  @override
+  String get liveNoAudience =>
+      'Personne ne recevrait ce direct : ajoutez une connexion ou changez la confidentialité des statuts.';
+
+  @override
+  String get liveEncrypted => 'Chiffré de bout en bout. Rien n’est enregistré.';
+
+  @override
+  String get liveStartAction => 'Démarrer le direct';
+
+  @override
+  String get liveBadge => 'EN DIRECT';
+
+  @override
+  String liveViewers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spectateurs',
+      one: '1 spectateur',
+      zero: 'Aucun spectateur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveCommentHint => 'Commenter…';
+
+  @override
+  String get liveSend => 'Envoyer le commentaire';
+
+  @override
+  String get liveHeart => 'J’aime';
+
+  @override
+  String get liveEndTitle => 'Terminer le direct ?';
+
+  @override
+  String get liveEndBody => 'Tous les spectateurs seront déconnectés.';
+
+  @override
+  String get liveEndAction => 'Terminer le direct';
+
+  @override
+  String get liveLeave => 'Quitter le direct';
+
+  @override
+  String get liveEnded => 'Le direct est terminé';
+
+  @override
+  String get liveInterrupted => 'Direct interrompu, en attente…';
+
+  @override
+  String get liveConnecting => 'Connexion…';
+
+  @override
+  String get liveOff => 'Les directs ne sont pas encore activés sur le serveur';
+
+  @override
+  String get liveFailed => 'Impossible d’ouvrir le direct.';
+
+  @override
+  String get liveMediaRefused => 'Micro ou caméra non autorisés.';
+
+  @override
+  String get liveUnreadable =>
+      'Le son et l’image ne peuvent pas être déchiffrés sur cet appareil.';
+
+  @override
+  String liveStarted(String name) {
+    return '$name est en direct';
+  }
+
+  @override
+  String get liveWatch => 'Regarder';
+
+  @override
+  String get liveAsk => 'Demander à rejoindre';
+
+  @override
+  String get liveAskBody =>
+      'Les autres spectateurs vous verront et vous entendront.';
+
+  @override
+  String get liveAskBodyVoice => 'Les autres spectateurs vous entendront.';
+
+  @override
+  String get liveAskCamera => 'Avec la caméra';
+
+  @override
+  String get liveAskVoice => 'Voix seulement';
+
+  @override
+  String get liveAskCancel => 'Annuler la demande';
+
+  @override
+  String get liveAsked => 'Demande envoyée';
+
+  @override
+  String liveWants(String name) {
+    return '$name demande à rejoindre';
+  }
+
+  @override
+  String liveWantsVoice(String name) {
+    return '$name demande à parler';
+  }
+
+  @override
+  String get liveRefused => 'Votre demande n’a pas été acceptée.';
+
+  @override
+  String get liveStageFull => 'Scène complète';
+
+  @override
+  String liveRemoveGuest(String name) {
+    return 'Retirer $name du direct';
+  }
+
+  @override
+  String get liveStepDown => 'Quitter la scène';
 }

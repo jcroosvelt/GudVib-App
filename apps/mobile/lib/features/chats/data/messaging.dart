@@ -13,12 +13,14 @@ import '../../auth/data/session_store.dart';
 import '../../backup/data/history_merge.dart';
 import '../../browser/link_preview.dart';
 import '../../calls/data/calls_repository.dart';
+import '../../lives/data/live_invite.dart';
 import '../../media/data/media_cipher.dart';
 import '../../media/data/media_models.dart';
 import '../../media/data/media_source.dart';
 import '../../stories/data/status_models.dart';
 import 'chat_models.dart';
 
+part 'messaging_lives.dart';
 part 'messaging_media.dart';
 part 'messaging_statuses.dart';
 
@@ -1224,6 +1226,10 @@ class Messaging {
     if (type != null && type != 'call') {
       if (type is String && type.startsWith('status')) {
         await _applyStatus(conversation, sender, content);
+        return;
+      }
+      if (type == 'live') {
+        await _applyLive(conversation, sender, content);
         return;
       }
       await _apply(conversation, sender, content);

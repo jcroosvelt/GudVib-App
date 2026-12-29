@@ -3185,6 +3185,44 @@
         ]
       }
     },
+    "/v1/lives/{id}/stage": {
+      "post": {
+        "operationId": "LivesController_stage_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "lives"
+        ]
+      }
+    },
     "/v1/lives/{id}/end": {
       "post": {
         "operationId": "LivesController_end_v1",
@@ -5243,6 +5281,10 @@
         ]
       },
       "AnnounceLiveBody": {
+        "type": "object",
+        "properties": {}
+      },
+      "StageBody": {
         "type": "object",
         "properties": {}
       },

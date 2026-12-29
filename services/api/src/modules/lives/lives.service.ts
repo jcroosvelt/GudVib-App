@@ -37,7 +37,8 @@ export class LivesService {
     return { url, key, secret };
   }
 
-  /** The right for one device to enter one broadcast; only its author sends. */
+  /** The right for one device to enter one broadcast; only its author sends
+   * sound and picture, until it invites someone up. */
   private async access(auth: AccessClaims, id: string, host: boolean): Promise<LiveAccess> {
     const server = this.server();
     const { rows } = await this.pool.query<{ name: string }>(
@@ -47,6 +48,8 @@ export class LivesService {
     const token = new AccessToken(server.key, server.secret, {
       identity: auth.deviceId,
       name: rows[0]?.name ?? '',
+      // Tells the others who leads: nobody can change it from their device.
+      metadata: host ? 'host' : '',
       ttl: TOKEN_TTL,
     });
     token.addGrant({
@@ -133,6 +136,19 @@ export class LivesService {
     // Not told, ended, or blocked since: a broadcast that does not exist.
     if (!(await this.onAir(auth.userId, id)).length) throw new NotFoundException();
     return this.access(auth, id, false);
+  }
+
+  /** The host brings someone who asked onto the stage, or takes them off. */
+  async stage(auth: AccessClaims, id: string, identity: string, on: boolean): Promise<void> {
+    this.server();
+    const { rowCount } = await this.pool.query(
+      `SELECT 1 FROM lives l
+        WHERE l.id = $1 AND l.host_id = $2 AND l.device_id = $3 AND ${ALIVE}`,
+      [id, auth.userId, auth.deviceId],
+    );
+    // The host's own rights do not change.
+    if (!rowCount || identity === auth.deviceId) throw new NotFoundException();
+    await this.rooms.publish(id, identity, on);
   }
 
   /** Ends it for everyone. */

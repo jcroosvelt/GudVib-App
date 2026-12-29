@@ -9,7 +9,7 @@ Cadrage d'après le guide « Architecture LiveKit modulaire » remis par le prop
 |---|---|---|
 | `meetings` (réunions de groupe audio/vidéo) | Oui | Codé, essayé sur le Web |
 | `calls` (appels audio et vidéo à deux) | Oui | Codé, essayé sur le Web ; ne sonne que si l’application est ouverte |
-| Direct interactif (présentateurs, public) | Demandé | Pas commencé |
+| `lives` (directs audio et vidéo, public) | Oui | Codé, essayé sur le Web à deux |
 | Enregistrement (Egress) | Non | Non déployé, aucun jeton ne le permet |
 | OBS / RTMP (Ingress), diffusion à grande audience | Non | Non déployé |
 
@@ -61,6 +61,28 @@ Limites : sans notifications push, un appareil dont l'application est fermée ne
 pas ; aucune sonnerie sonore (vibration seulement) ; toute personne pouvant vous écrire
 peut vous appeler ; pas d'appel de groupe (voir les réunions). Jamais essayé sur un
 téléphone ni sur un vrai réseau.
+
+## Directs
+
+1. `POST /v1/lives` ouvre la salle ; seul l'appareil de l'auteur peut envoyer son et image.
+2. L'application tire une clé et l'envoie, avec le titre, dans un message chiffré (MLS)
+   à chaque connexion de l'audience des statuts, puis les annonce (`announce`). Seules
+   les personnes annoncées obtiennent un jeton (`watch`) ; leur téléphone fermé est prévenu.
+3. Commentaires et cœurs passent par le canal de données de la salle, chiffré avec la
+   même clé. Rien n'est enregistré.
+4. Un spectateur peut demander à monter (avec la caméra ou à la voix). L'auteur accepte
+   ou refuse ; `POST /v1/lives/:id/stage` donne ou retire le droit d'envoyer. L'application
+   n'allume micro et caméra que si la personne l'a demandé. Trois invités au plus.
+5. `ping` toutes les 30 secondes ; sans nouvelles pendant 90 secondes, le direct n'existe
+   plus. 6 heures au plus. Un seul direct à la fois par compte.
+
+Le serveur connaît : qui lance, quand, avec ou sans caméra, qui a été prévenu. Il ne
+connaît ni le titre, ni le son, ni l'image, ni les commentaires.
+
+Limites : les spectateurs voient le pseudo les uns des autres ; une personne bloquée
+pendant qu'elle regarde reste jusqu'à son départ ; la limite de trois invités est tenue
+par l'application de l'auteur ; l'application de l'auteur doit rester ouverte. Jamais
+essayé sur un téléphone.
 
 ## Mise en route
 

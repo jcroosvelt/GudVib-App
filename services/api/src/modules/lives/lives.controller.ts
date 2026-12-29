@@ -19,7 +19,7 @@ import {
 import { Throttle } from '../../common/rate-limit.js';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
-import { AnnounceLiveBody, LiveAccess, LiveList, StartLiveBody } from './dto.js';
+import { AnnounceLiveBody, LiveAccess, LiveList, StageBody, StartLiveBody } from './dto.js';
 import { LivesService } from './lives.service.js';
 
 @ApiTags('lives')
@@ -66,6 +66,17 @@ export class LivesController {
   @ApiOkResponse({ type: LiveAccess })
   watch(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<LiveAccess> {
     return this.lives.watch(auth, id);
+  }
+
+  @Post(':id/stage')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  stage(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: StageBody,
+  ): Promise<void> {
+    return this.lives.stage(auth, id, body.identity, body.on);
   }
 
   @Post(':id/end')

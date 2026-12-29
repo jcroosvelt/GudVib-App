@@ -3,10 +3,12 @@ import type { Env } from '../../config/env.js';
 
 export const MEDIA_ROOMS = Symbol('MEDIA_ROOMS');
 
-/** The two things the host may ask of the media server. */
+/** What a host may ask of the media server. */
 export interface MediaRooms {
   close(room: string): Promise<void>;
   remove(room: string, identity: string): Promise<void>;
+  /** Lets someone already in the room send sound and picture, or stops it. */
+  publish(room: string, identity: string, allowed: boolean): Promise<void>;
 }
 
 /** A room or a person that already left is not an error. */
@@ -24,6 +26,13 @@ export function liveKitRooms(env: Env): MediaRooms {
   return {
     close: (room) => client().deleteRoom(room).catch(gone),
     remove: (room, identity) => client().removeParticipant(room, identity).catch(gone),
+    publish: (room, identity, allowed) =>
+      client()
+        .updateParticipant(room, identity, {
+          permission: { canPublish: allowed, canSubscribe: true, canPublishData: true },
+        })
+        .then(() => undefined)
+        .catch(gone),
   };
 }
 

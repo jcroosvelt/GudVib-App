@@ -2,7 +2,7 @@
 
 ## Ce qui part vers Google
 - Un titre « GudVib » et l'une de ces phrases : « Nouveau message », « Appel entrant »,
-  « Appel manqué » (dans la langue de l'application).
+  « Appel manqué », « Un direct a commencé » (dans la langue de l'application).
 - L'identifiant technique de la discussion, pour l'ouvrir au toucher.
 - Avec une icône discrète (Notes, Calculatrice, Météo), rien n'est envoyé.
 - Jamais de nom, de pseudo, ni de contenu.
@@ -11,6 +11,7 @@
 - Messages : seulement ceux à lire (`notify` envoyé par l'application) ; ni les accusés,
   ni les réactions, ni les corrections.
 - Appels à deux : à la sonnerie (60 s), puis « Appel manqué » si l'appelant renonce.
+- Directs : une fois, à chaque personne annoncée (10 minutes) ; la toucher ouvre les statuts.
 - Jamais aux appareils de l'auteur, ni si la discussion est en sourdine, ni si le
   réglage correspondant est coupé, ni après une déconnexion.
 - Pas encore : publications des canaux et des groupes publics, statuts, demandes de

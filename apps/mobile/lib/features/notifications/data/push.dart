@@ -18,10 +18,11 @@ abstract interface class PushPhone {
 
   Stream<String> get renewed;
 
-  /// The conversation of the notification that started the application.
+  /// What the notification that started the application is about: a
+  /// conversation, or [pushLive].
   Future<String?> openedWith();
 
-  /// The conversations of the notifications touched while it runs.
+  /// The same for the notifications touched while it runs.
   Stream<String> get opened;
 }
 
@@ -78,17 +79,22 @@ class FirebasePhone implements PushPhone {
 
   @override
   Future<String?> openedWith() async =>
-      _chat(await _messaging.getInitialMessage());
+      _about(await _messaging.getInitialMessage());
 
   @override
   Stream<String> get opened => FirebaseMessaging.onMessageOpenedApp
-      .map(_chat)
+      .map(_about)
       .where((c) => c != null)
       .cast();
 
-  static String? _chat(RemoteMessage? message) =>
-      message?.data['chat'] as String?;
+  static String? _about(RemoteMessage? message) =>
+      message?.data['kind'] == pushLive
+      ? pushLive
+      : message?.data['chat'] as String?;
 }
+
+/// A notification about a live broadcast: they are listed with the statuses.
+const pushLive = 'live';
 
 final pushPhoneProvider = FutureProvider<PushPhone?>(
   (ref) => FirebasePhone.open(),

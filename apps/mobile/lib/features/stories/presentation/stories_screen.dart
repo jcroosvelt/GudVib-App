@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
-import '../../../core/widgets/coming_soon.dart';
 import '../../../core/widgets/premium_badge.dart';
 import '../../../core/widgets/status_viewer.dart';
 import '../../../demo/demo_data.dart';
 import '../../../demo/demo_mode.dart';
+import '../../lives/presentation/live_demo.dart';
+import '../../lives/presentation/live_section.dart';
 import '../../preview/preview_screens.dart';
 import 'my_stories.dart';
 
@@ -18,7 +19,6 @@ class StoriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(demoModeProvider)) return const RealStories();
     final scheme = Theme.of(context).colorScheme;
-    const red = Color(0xFFD92D3A);
 
     Widget title(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(18, Spacing.m, 18, Spacing.s),
@@ -38,66 +38,17 @@ class StoriesScreen extends ConsumerWidget {
       ),
     );
 
-    Widget live(String name, String subject, int viewers, bool video) =>
-        Expanded(
-          child: Material(
-            color: Colors.transparent,
-            child: Ink(
-              height: 132,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF101A45), Color(0xFF0B45E6)],
-                ),
-              ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(22),
-                onTap: () => comingSoon(context),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Avatar(name, radius: 18),
-                          const Spacer(),
-                          Badge(
-                            backgroundColor: red,
-                            largeSize: 20,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            label: Text(video ? 'VIDÉO' : 'AUDIO'),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      Text(
-                        subject,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      Text(
-                        '${name.split(' ').first} · $viewers en ligne',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
+    LiveCard live(String name, String subject, bool video) => LiveCard(
+      name: name,
+      title: subject,
+      video: video,
+      avatar: Avatar(name, radius: 20),
+      onTap: () => Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => DemoLive(name: name, title: subject, video: video),
+        ),
+      ),
+    );
 
     return ListView(
       padding: const EdgeInsets.only(top: Spacing.m, bottom: Spacing.l),
@@ -122,27 +73,12 @@ class StoriesScreen extends ConsumerWidget {
             onTap: () => openPreview(context, const StoryComposerPreview()),
           ),
         ),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            title('En direct'),
-            TextButton.icon(
-              onPressed: () => openPreview(context, const LivePreview()),
-              icon: const Icon(Icons.sensors),
-              label: const Text('Lancer un direct'),
-            ),
+        LiveStrip(
+          onStart: () => startDemoLive(context),
+          cards: [
+            live('Jean Baptiste', 'Coucher de soleil', true),
+            live('Sophia Joseph', 'On discute', false),
           ],
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              live('Jean Baptiste', 'Coucher de soleil', 128, true),
-              const SizedBox(width: 10),
-              live('Sophia Joseph', 'On discute', 34, false),
-            ],
-          ),
         ),
         title('Statuts récents'),
         card(

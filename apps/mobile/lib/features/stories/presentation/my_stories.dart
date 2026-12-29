@@ -12,6 +12,7 @@ import '../../account/avatars.dart';
 import '../../auth/auth_controller.dart';
 import '../../chats/chats_controller.dart';
 import '../../chats/presentation/encryption_repair.dart';
+import '../../lives/presentation/live_section.dart';
 import '../../settings/preferences.dart';
 import 'status_actions.dart';
 
@@ -154,6 +155,7 @@ class RealStories extends ConsumerWidget {
                     : viewMine(context, ref, mine),
               ),
             ),
+            const LiveSection(),
             if (recent.isNotEmpty) ...[
               title(l10n.recentStatuses),
               rows(recent),
