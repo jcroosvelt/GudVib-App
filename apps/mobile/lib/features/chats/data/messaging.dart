@@ -76,7 +76,11 @@ class Messaging {
     this.voiceDays,
     this.allowsCapture,
     this.allowsStatusCapture,
+    this.defaultTimer,
   });
+
+  /// Seconds my messages last where a conversation has no timer of its own.
+  final int Function()? defaultTimer;
 
   final bool Function()? allowsStatusCapture;
 
@@ -824,6 +828,12 @@ class Messaging {
             }
             timer = chat?.timer ?? 0;
             timerAt = chat?.timerAt ?? 0;
+            final usual = defaultTimer?.call() ?? 0;
+            // Only where nobody ever chose, and never for a group's rule.
+            if (timerAt == 0 && usual > 0 && chat != null && !chat.isGroup) {
+              timer = usual;
+              timerAt = DateTime.now().millisecondsSinceEpoch;
+            }
             epoch = await _alignDevices(chatId);
           }
           await _transmit(chatId, epoch, parts == 1 ? id : newId(), {
@@ -865,6 +875,11 @@ class Messaging {
     final chats = await _load();
     final target = chats[chatId];
     if (target != null && !target.isGroup) target.contact = true;
+    if (target != null && timerAt > target.timerAt) {
+      target
+        ..timer = timer
+        ..timerAt = timerAt;
+    }
     target?.messages.add(
       ChatMessage(
         id: id,

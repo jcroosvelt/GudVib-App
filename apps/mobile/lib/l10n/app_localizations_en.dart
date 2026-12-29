@@ -1857,4 +1857,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addAccount => 'Add an account';
+
+  @override
+  String get messageSound => 'Message sound';
+
+  @override
+  String get callSound => 'Call sound';
+
+  @override
+  String get soundNone => 'None';
+
+  @override
+  String soundNumber(int number) {
+    return 'Sound $number';
+  }
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get remindersHint =>
+      'While a message stays unread, GudVib says it again three times, two minutes apart (app open).';
+
+  @override
+  String get chatBackup => 'Chat backup';
+
+  @override
+  String get networkUsage => 'Network usage';
+
+  @override
+  String get bytesSent => 'Sent';
+
+  @override
+  String get bytesReceived => 'Received';
+
+  @override
+  String get bytesTotal => 'Total';
+
+  @override
+  String get networkUsageHint =>
+      'GudVib messages, photos and files. Calls and pages opened in the browser are not counted.';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get proxy => 'Proxy';
+
+  @override
+  String get proxyHint =>
+      'Send GudVib messages and files through a proxy server. Calls and the built-in browser do not use it.';
+
+  @override
+  String get proxyAddress => 'Address and port';
+
+  @override
+  String get proxyInvalid =>
+      'Write an address and a port, such as 192.168.1.10:8080.';
+
+  @override
+  String get proxyOn => 'Proxy on';
+
+  @override
+  String get proxyOff => 'Proxy off';
+
+  @override
+  String get proxyRemove => 'Remove the proxy';
+
+  @override
+  String get mediaVisibility => 'Media visibility';
+
+  @override
+  String get mediaVisibilityHint =>
+      'Photos and videos you open are also saved to the phone gallery.';
+
+  @override
+  String get chatHistory => 'Chat history';
+
+  @override
+  String get chatHistoryHint =>
+      'History is only on this device. Export a chat, or clear everything.';
+
+  @override
+  String get clearAllChats => 'Clear all chats';
+
+  @override
+  String get clearAllChatsQuestion =>
+      'All messages will be erased from this device. This cannot be undone.';
+
+  @override
+  String get transferChats => 'Transfer chats';
+
+  @override
+  String get transferChatsHint => 'Back up here, restore on the new phone';
+
+  @override
+  String get ephemeralHint =>
+      'For my one-to-one chats with no setting of their own.';
+
+  @override
+  String get appColor => 'App colour';
+
+  @override
+  String get bubbles => 'Chat bubbles';
 }

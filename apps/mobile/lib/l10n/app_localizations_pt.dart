@@ -1865,4 +1865,107 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get addAccount => 'Adicionar conta';
+
+  @override
+  String get messageSound => 'Som das mensagens';
+
+  @override
+  String get callSound => 'Som das chamadas';
+
+  @override
+  String get soundNone => 'Nenhum';
+
+  @override
+  String soundNumber(int number) {
+    return 'Som $number';
+  }
+
+  @override
+  String get reminders => 'Lembretes';
+
+  @override
+  String get remindersHint =>
+      'Enquanto uma mensagem ficar sem ler, o GudVib avisa mais três vezes, a cada dois minutos (app aberto).';
+
+  @override
+  String get chatBackup => 'Backup das conversas';
+
+  @override
+  String get networkUsage => 'Uso de rede';
+
+  @override
+  String get bytesSent => 'Enviado';
+
+  @override
+  String get bytesReceived => 'Recebido';
+
+  @override
+  String get bytesTotal => 'Total';
+
+  @override
+  String get networkUsageHint =>
+      'Mensagens, fotos e arquivos do GudVib. Chamadas e páginas do navegador não são contadas.';
+
+  @override
+  String get reset => 'Zerar';
+
+  @override
+  String get proxy => 'Proxy';
+
+  @override
+  String get proxyHint =>
+      'Envie mensagens e arquivos do GudVib por um proxy. Chamadas e o navegador não o usam.';
+
+  @override
+  String get proxyAddress => 'Endereço e porta';
+
+  @override
+  String get proxyInvalid =>
+      'Escreva um endereço e uma porta, como 192.168.1.10:8080.';
+
+  @override
+  String get proxyOn => 'Proxy ativado';
+
+  @override
+  String get proxyOff => 'Proxy desativado';
+
+  @override
+  String get proxyRemove => 'Remover o proxy';
+
+  @override
+  String get mediaVisibility => 'Visibilidade de mídia';
+
+  @override
+  String get mediaVisibilityHint =>
+      'Fotos e vídeos que você abrir também são salvos na galeria.';
+
+  @override
+  String get chatHistory => 'Histórico de conversas';
+
+  @override
+  String get chatHistoryHint =>
+      'O histórico fica só neste aparelho. Exporte uma conversa ou apague tudo.';
+
+  @override
+  String get clearAllChats => 'Apagar todas as conversas';
+
+  @override
+  String get clearAllChatsQuestion =>
+      'Todas as mensagens serão apagadas deste aparelho. Não há como desfazer.';
+
+  @override
+  String get transferChats => 'Transferir conversas';
+
+  @override
+  String get transferChatsHint =>
+      'Faça o backup aqui e restaure no novo telefone';
+
+  @override
+  String get ephemeralHint => 'Para as conversas a dois sem ajuste próprio.';
+
+  @override
+  String get appColor => 'Cor do app';
+
+  @override
+  String get bubbles => 'Balões de conversa';
 }

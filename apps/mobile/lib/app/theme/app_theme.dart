@@ -9,6 +9,24 @@ abstract final class BrandColors {
   static const sky = Color(0xFFA9C1FF);
 }
 
+/// A main colour of the application: the header gradient and, in dark mode,
+/// its pale tint.
+typedef Accent = ({Color main, Color deep, Color pale});
+
+const accents = <Accent>[
+  (main: BrandColors.royal, deep: BrandColors.royalDeep, pale: BrandColors.sky),
+  (main: Color(0xFF7B2FF7), deep: Color(0xFF5B1FC4), pale: Color(0xFFD2B8FF)),
+  (main: Color(0xFF0B8A6F), deep: Color(0xFF07634F), pale: Color(0xFF9FE5D1)),
+  (main: Color(0xFFD6246E), deep: Color(0xFFA81A55), pale: Color(0xFFFFB0CF)),
+  (main: Color(0xFFD9600A), deep: Color(0xFFAA4A05), pale: Color(0xFFFFC59A)),
+  (main: Color(0xFFC62828), deep: Color(0xFF931C1C), pale: Color(0xFFFFB4AB)),
+  (main: Color(0xFF00798C), deep: Color(0xFF005866), pale: Color(0xFF9BE3F0)),
+  (main: Color(0xFF37474F), deep: Color(0xFF232E33), pale: Color(0xFFC3D0D6)),
+];
+
+/// The one in use, set by the application from the preferences.
+var accent = accents.first;
+
 abstract final class Spacing {
   static const s = 8.0;
   static const m = 16.0;
@@ -20,14 +38,14 @@ abstract final class Spacing {
 /// backdrop of the rounded sheet below it join without a seam.
 LinearGradient brandGradient(Brightness brightness) => LinearGradient(
   colors: brightness == Brightness.light
-      ? const [BrandColors.royalDeep, BrandColors.royal]
-      : const [Color(0xFF0A2278), BrandColors.royalDeep],
+      ? [accent.deep, accent.main]
+      : [Color.lerp(accent.deep, Colors.black, 0.3)!, accent.deep],
 );
 
 abstract final class AppTheme {
-  static final light = _build(
-    ColorScheme.fromSeed(seedColor: BrandColors.royal).copyWith(
-      primary: BrandColors.royal,
+  static ThemeData light() => _build(
+    ColorScheme.fromSeed(seedColor: accent.main).copyWith(
+      primary: accent.main,
       onPrimary: Colors.white,
       surface: const Color(0xFFF9FAFF),
       surfaceContainerHigh: const Color(0xFFE9EBF7),
@@ -38,12 +56,12 @@ abstract final class AppTheme {
     ),
   );
 
-  static final dark = _build(
+  static ThemeData dark() => _build(
     ColorScheme.fromSeed(
-      seedColor: BrandColors.royal,
+      seedColor: accent.main,
       brightness: Brightness.dark,
     ).copyWith(
-      primary: BrandColors.sky,
+      primary: accent.pale,
       onPrimary: BrandColors.night,
       // Neutral blacks, those of the dark wallpaper.
       surface: BrandColors.nightSurface,

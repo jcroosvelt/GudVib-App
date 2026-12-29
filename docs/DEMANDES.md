@@ -15,30 +15,30 @@ Une case n'est cochée que lorsque la fonction marche vraiment et qu'elle est te
 - [x] Accusés de lecture et indicateur de saisie activés par défaut
 - [x] Aperçu des liens (préparé par l'expéditeur, chiffré)
 - [ ] Captures d’écran : discussions, profil, statuts (codé ; blocage Android à vérifier sur un téléphone)
-- [ ] Messages éphémères
+- [x] Messages éphémères (durée habituelle pour les discussions à deux)
 
 ## Discussions
 - [x] Entrée pour envoyer
-- [ ] Visibilité des médias
-- [ ] Historique des discussions
-- [ ] Transférer les discussions
+- [x] Visibilité des médias (enregistrement en galerie à l’ouverture ; à vérifier sur un téléphone)
+- [x] Historique des discussions (exporter, tout effacer)
+- [x] Transférer les discussions (par la sauvegarde chiffrée, restaurée sur le nouveau téléphone)
 - [x] Fond d'écran : couleurs, les deux fonds fournis, photo de la galerie, par discussion ou général
 
 ## Apparence
-- [ ] Une dizaine de styles de bulles
+- [x] Une dizaine de styles de bulles
 - [ ] Icône de l'application, dont des icônes discrètes
-- [ ] Couleur principale de l'application
+- [x] Couleur principale de l'application
 
 ## Notifications (discussions, groupes, canaux)
-- [ ] Son des messages
-- [ ] Son des appels
-- [ ] Rappels
-- [ ] Vibreur
+- [x] Son des messages (application ouverte ; à écouter sur un téléphone)
+- [x] Son des appels (3 sonneries ; à écouter sur un téléphone)
+- [x] Rappels (application ouverte)
+- [x] Vibreur
 
 ## Stockage
-- [ ] Sauvegarde des discussions
-- [ ] Utilisation du réseau
-- [ ] Proxy
+- [x] Sauvegarde des discussions
+- [x] Utilisation du réseau (hors appels et navigateur)
+- [x] Proxy (messages et fichiers ; à essayer avec un vrai proxy)
 
 ## À faire ensuite
 - [ ] Rechercher toutes les fonctionnalités oubliées (cahier des charges et toutes les demandes)

@@ -730,6 +730,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                             : null,
                         faded: message.deleted,
                         preview: message.preview,
+                        style: prefs.bubbleStyle,
                         reactions: message.reactions,
                         starred: message.starred,
                         color: bubbleColor,

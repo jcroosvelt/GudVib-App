@@ -772,5 +772,43 @@
   "accountRecovery": "Récupération du compte",
   "accountRecoveryHint": "Par votre compte Google",
   "accountRecoveryText": "Votre compte GudVib se récupère en vous connectant avec la même adresse Google : gardez-la accessible. Sur un nouveau téléphone, GudVib demande aussi votre PIN ; s’il est oublié, sa réinitialisation est proposée à l’écran du PIN. Les messages, eux, se récupèrent avec la sauvegarde.",
-  "addAccount": "Ajouter un compte"
+  "addAccount": "Ajouter un compte",
+  "messageSound": "Son des messages",
+  "callSound": "Son des appels",
+  "soundNone": "Aucun",
+  "soundNumber": "Son {number}",
+  "@soundNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "reminders": "Rappels",
+  "remindersHint": "Tant qu’un message reste non lu, GudVib le redit trois fois, toutes les deux minutes (application ouverte).",
+  "chatBackup": "Sauvegarde des discussions",
+  "networkUsage": "Utilisation du réseau",
+  "bytesSent": "Envoyé",
+  "bytesReceived": "Reçu",
+  "bytesTotal": "Total",
+  "networkUsageHint": "Messages, photos et fichiers de GudVib. Les appels et les pages ouvertes dans le navigateur ne sont pas comptés.",
+  "reset": "Remettre à zéro",
+  "proxy": "Proxy",
+  "proxyHint": "Faites passer les messages et fichiers de GudVib par un serveur proxy. Les appels et le navigateur intégré ne l’utilisent pas.",
+  "proxyAddress": "Adresse et port",
+  "proxyInvalid": "Écrivez une adresse suivie d’un port, par exemple 192.168.1.10:8080.",
+  "proxyOn": "Proxy activé",
+  "proxyOff": "Proxy désactivé",
+  "proxyRemove": "Retirer le proxy",
+  "mediaVisibility": "Visibilité des médias",
+  "mediaVisibilityHint": "Les photos et vidéos que vous ouvrez sont aussi enregistrées dans la galerie du téléphone.",
+  "chatHistory": "Historique des discussions",
+  "chatHistoryHint": "L’historique n’est que sur cet appareil. Exportez une discussion, ou videz tout.",
+  "clearAllChats": "Effacer toutes les discussions",
+  "clearAllChatsQuestion": "Tous les messages seront effacés de cet appareil. C’est définitif.",
+  "transferChats": "Transférer les discussions",
+  "transferChatsHint": "Sauvegardez ici, restaurez sur le nouveau téléphone",
+  "ephemeralHint": "Pour mes discussions à deux qui n’ont pas leur propre réglage.",
+  "appColor": "Thème de l’application",
+  "bubbles": "Bulles de discussion"
 }

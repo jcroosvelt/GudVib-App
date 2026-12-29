@@ -33,6 +33,17 @@ class Preferences {
     this.chatWallpapers = const {},
     this.enterSends = true,
     this.linkPreviews = true,
+    this.toneChats = 1,
+    this.toneGroups = 1,
+    this.vibrateGroups = true,
+    this.ringtone = 1,
+    this.vibrateCalls = true,
+    this.reminders = false,
+    this.ephemeral = 0,
+    this.saveMedia = false,
+    this.bubbleStyle = 0,
+    this.accent = 0,
+    this.proxy = '',
     this.chatCapture = true,
     this.statusCapture = true,
     this.reduceMotion = false,
@@ -67,6 +78,31 @@ class Preferences {
   /// Whether the other side may capture my chats and statuses on screen.
   final bool chatCapture;
   final bool statusCapture;
+
+  /// Sound of a new message (0 is silent), in chats and in groups.
+  final int toneChats;
+  final int toneGroups;
+  final bool vibrateGroups;
+
+  /// Sound of an incoming call, 0 is silent.
+  final int ringtone;
+  final bool vibrateCalls;
+
+  /// Say again, a little later, that something waits to be read.
+  final bool reminders;
+
+  /// Seconds my messages last in a conversation with no timer of its own.
+  final int ephemeral;
+
+  /// Keep what I open also in the phone's gallery.
+  final bool saveMedia;
+  final int bubbleStyle;
+
+  /// Main colour of the application, 0 is GudVib's blue.
+  final int accent;
+
+  /// `host:port` every request goes through, or empty.
+  final String proxy;
 
   /// Fetch what a link leads to before sending it.
   final bool linkPreviews;
@@ -106,6 +142,17 @@ class Preferences {
     Map<String, String>? chatWallpapers,
     bool? enterSends,
     bool? linkPreviews,
+    int? toneChats,
+    int? toneGroups,
+    bool? vibrateGroups,
+    int? ringtone,
+    bool? vibrateCalls,
+    bool? reminders,
+    int? ephemeral,
+    bool? saveMedia,
+    int? bubbleStyle,
+    int? accent,
+    String? proxy,
     bool? chatCapture,
     bool? statusCapture,
     bool? reduceMotion,
@@ -130,6 +177,17 @@ class Preferences {
     chatWallpapers: chatWallpapers ?? this.chatWallpapers,
     enterSends: enterSends ?? this.enterSends,
     linkPreviews: linkPreviews ?? this.linkPreviews,
+    toneChats: toneChats ?? this.toneChats,
+    toneGroups: toneGroups ?? this.toneGroups,
+    vibrateGroups: vibrateGroups ?? this.vibrateGroups,
+    ringtone: ringtone ?? this.ringtone,
+    vibrateCalls: vibrateCalls ?? this.vibrateCalls,
+    reminders: reminders ?? this.reminders,
+    ephemeral: ephemeral ?? this.ephemeral,
+    saveMedia: saveMedia ?? this.saveMedia,
+    bubbleStyle: bubbleStyle ?? this.bubbleStyle,
+    accent: accent ?? this.accent,
+    proxy: proxy ?? this.proxy,
     chatCapture: chatCapture ?? this.chatCapture,
     statusCapture: statusCapture ?? this.statusCapture,
     reduceMotion: reduceMotion ?? this.reduceMotion,
@@ -156,6 +214,17 @@ class Preferences {
     'chatWallpapers': chatWallpapers,
     'enterSends': enterSends,
     'linkPreviews': linkPreviews,
+    'toneChats': toneChats,
+    'toneGroups': toneGroups,
+    'vibrateGroups': vibrateGroups,
+    'ringtone': ringtone,
+    'vibrateCalls': vibrateCalls,
+    'reminders': reminders,
+    'ephemeral': ephemeral,
+    'saveMedia': saveMedia,
+    'bubbleStyle': bubbleStyle,
+    'accent': accent,
+    'proxy': proxy,
     'chatCapture': chatCapture,
     'statusCapture': statusCapture,
     'reduceMotion': reduceMotion,
@@ -184,6 +253,17 @@ class Preferences {
         (json['chatWallpapers'] as Map?)?.cast<String, String>() ?? const {},
     enterSends: json['enterSends'] != false,
     linkPreviews: json['linkPreviews'] != false,
+    toneChats: json['toneChats'] as int? ?? 1,
+    toneGroups: json['toneGroups'] as int? ?? 1,
+    vibrateGroups: json['vibrateGroups'] != false,
+    ringtone: json['ringtone'] as int? ?? 1,
+    vibrateCalls: json['vibrateCalls'] != false,
+    reminders: json['reminders'] == true,
+    ephemeral: json['ephemeral'] as int? ?? 0,
+    saveMedia: json['saveMedia'] == true,
+    bubbleStyle: json['bubbleStyle'] as int? ?? 0,
+    accent: json['accent'] as int? ?? 0,
+    proxy: json['proxy'] as String? ?? '',
     chatCapture: json['chatCapture'] != false,
     statusCapture: json['statusCapture'] != false,
     reduceMotion: json['reduceMotion'] == true,

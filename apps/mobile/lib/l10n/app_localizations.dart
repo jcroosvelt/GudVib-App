@@ -3500,6 +3500,192 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajouter un compte'**
   String get addAccount;
+
+  /// No description provided for @messageSound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son des messages'**
+  String get messageSound;
+
+  /// No description provided for @callSound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son des appels'**
+  String get callSound;
+
+  /// No description provided for @soundNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun'**
+  String get soundNone;
+
+  /// No description provided for @soundNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son {number}'**
+  String soundNumber(int number);
+
+  /// No description provided for @reminders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappels'**
+  String get reminders;
+
+  /// No description provided for @remindersHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tant qu’un message reste non lu, GudVib le redit trois fois, toutes les deux minutes (application ouverte).'**
+  String get remindersHint;
+
+  /// No description provided for @chatBackup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegarde des discussions'**
+  String get chatBackup;
+
+  /// No description provided for @networkUsage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisation du réseau'**
+  String get networkUsage;
+
+  /// No description provided for @bytesSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé'**
+  String get bytesSent;
+
+  /// No description provided for @bytesReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get bytesReceived;
+
+  /// No description provided for @bytesTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get bytesTotal;
+
+  /// No description provided for @networkUsageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages, photos et fichiers de GudVib. Les appels et les pages ouvertes dans le navigateur ne sont pas comptés.'**
+  String get networkUsageHint;
+
+  /// No description provided for @reset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre à zéro'**
+  String get reset;
+
+  /// No description provided for @proxy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proxy'**
+  String get proxy;
+
+  /// No description provided for @proxyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites passer les messages et fichiers de GudVib par un serveur proxy. Les appels et le navigateur intégré ne l’utilisent pas.'**
+  String get proxyHint;
+
+  /// No description provided for @proxyAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse et port'**
+  String get proxyAddress;
+
+  /// No description provided for @proxyInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez une adresse suivie d’un port, par exemple 192.168.1.10:8080.'**
+  String get proxyInvalid;
+
+  /// No description provided for @proxyOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proxy activé'**
+  String get proxyOn;
+
+  /// No description provided for @proxyOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proxy désactivé'**
+  String get proxyOff;
+
+  /// No description provided for @proxyRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer le proxy'**
+  String get proxyRemove;
+
+  /// No description provided for @mediaVisibility.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visibilité des médias'**
+  String get mediaVisibility;
+
+  /// No description provided for @mediaVisibilityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les photos et vidéos que vous ouvrez sont aussi enregistrées dans la galerie du téléphone.'**
+  String get mediaVisibilityHint;
+
+  /// No description provided for @chatHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des discussions'**
+  String get chatHistory;
+
+  /// No description provided for @chatHistoryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’historique n’est que sur cet appareil. Exportez une discussion, ou videz tout.'**
+  String get chatHistoryHint;
+
+  /// No description provided for @clearAllChats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer toutes les discussions'**
+  String get clearAllChats;
+
+  /// No description provided for @clearAllChatsQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les messages seront effacés de cet appareil. C’est définitif.'**
+  String get clearAllChatsQuestion;
+
+  /// No description provided for @transferChats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transférer les discussions'**
+  String get transferChats;
+
+  /// No description provided for @transferChatsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauvegardez ici, restaurez sur le nouveau téléphone'**
+  String get transferChatsHint;
+
+  /// No description provided for @ephemeralHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour mes discussions à deux qui n’ont pas leur propre réglage.'**
+  String get ephemeralHint;
+
+  /// No description provided for @appColor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thème de l’application'**
+  String get appColor;
+
+  /// No description provided for @bubbles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bulles de discussion'**
+  String get bubbles;
 }
 
 class _AppLocalizationsDelegate

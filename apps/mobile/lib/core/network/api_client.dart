@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import 'net_client.dart';
+
 import '../config/app_config.dart';
 
 /// The server could not be reached (network down, timeout, DNS, TLS).
@@ -165,7 +167,7 @@ class ApiClient {
 }
 
 final httpClientProvider = Provider<http.Client>((ref) {
-  final client = http.Client();
+  final client = MeteredClient();
   ref.onDispose(client.close);
   return client;
 });

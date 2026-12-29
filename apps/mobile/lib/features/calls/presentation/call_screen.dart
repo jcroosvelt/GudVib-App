@@ -12,6 +12,7 @@ import '../../account/avatars.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../chats/chats_controller.dart';
 import '../data/call_tone.dart';
+import '../../settings/preferences.dart';
 import '../data/calls_repository.dart';
 
 const _back = [Color(0xFF0B1F66), Color(0xFF101426)];
@@ -123,11 +124,12 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
   void initState() {
     super.initState();
     _busy = true;
-    HapticFeedback.vibrate();
-    _tone.play(Tone.incoming);
+    final prefs = ref.read(preferencesProvider);
+    if (prefs.vibrateCalls) HapticFeedback.vibrate();
+    _tone.play(Tone.incoming, ringtone: prefs.ringtone);
     _check = Timer.periodic(const Duration(seconds: 2), (_) async {
       _seconds += 2;
-      HapticFeedback.vibrate();
+      if (prefs.vibrateCalls) HapticFeedback.vibrate();
       try {
         final state =
             (await ref.read(callsRepositoryProvider)!.get(widget.call.id))

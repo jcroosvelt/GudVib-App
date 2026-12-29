@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/network/net_client.dart';
 import '../demo/demo_mode.dart';
 import '../features/calls/data/calls_repository.dart';
 import '../features/calls/presentation/call_screen.dart';
@@ -24,6 +25,8 @@ class GudVibApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(preferencesProvider);
+    proxyAddress = prefs.proxy;
+    accent = accents[prefs.accent.clamp(0, accents.length - 1)];
     final demo = ref.watch(demoModeProvider);
     final router = ref.watch(routerProvider);
     ref.listen(incomingCallProvider, (_, call) {
@@ -32,8 +35,8 @@ class GudVibApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'GudVib',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       themeMode: prefs.themeMode,
       locale: locale ?? ref.watch(languageProvider),
       supportedLocales: AppLocalizations.supportedLocales,

@@ -8,6 +8,80 @@ import '../../browser/link_card.dart';
 import '../../browser/link_preview.dart';
 import '../../browser/link_text.dart';
 
+const bubbleStyles = 10;
+
+/// The shape and the edge of a bubble, by style number.
+BoxDecoration bubbleDecoration(
+  int style, {
+  required bool mine,
+  required Color? fill,
+  required Color edge,
+}) {
+  BorderRadius corners(double all, {double? tail}) {
+    final r = Radius.circular(all);
+    final t = Radius.circular(tail ?? all);
+    return BorderRadius.only(
+      topLeft: r,
+      topRight: r,
+      bottomLeft: mine ? r : t,
+      bottomRight: mine ? t : r,
+    );
+  }
+
+  final shadow = [
+    const BoxShadow(
+      color: Color(0x33000000),
+      blurRadius: 6,
+      offset: Offset(0, 3),
+    ),
+  ];
+  return switch (style) {
+    1 => BoxDecoration(color: fill, borderRadius: corners(18, tail: 3)),
+    2 => BoxDecoration(color: fill, borderRadius: corners(30)),
+    3 => BoxDecoration(color: fill, borderRadius: corners(5)),
+    4 => BoxDecoration(
+      color: fill,
+      borderRadius: corners(18),
+      boxShadow: shadow,
+    ),
+    5 => BoxDecoration(
+      color: fill,
+      borderRadius: corners(18),
+      border: Border.all(color: edge, width: 1.5),
+    ),
+    6 => BoxDecoration(
+      color: fill,
+      borderRadius: BorderRadius.only(
+        topLeft: Radius.circular(mine ? 22 : 4),
+        bottomRight: Radius.circular(mine ? 4 : 22),
+        topRight: Radius.circular(mine ? 4 : 22),
+        bottomLeft: Radius.circular(mine ? 22 : 4),
+      ),
+    ),
+    7 => BoxDecoration(
+      gradient: fill == null
+          ? null
+          : LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [fill, Color.lerp(fill, edge, 0.35)!],
+            ),
+      borderRadius: corners(18),
+    ),
+    8 => BoxDecoration(
+      color: fill,
+      borderRadius: corners(10, tail: 0),
+      boxShadow: shadow,
+    ),
+    9 => BoxDecoration(
+      color: fill,
+      borderRadius: corners(24, tail: 8),
+      border: Border.all(color: edge.withValues(alpha: 0.5), width: 3),
+    ),
+    _ => BoxDecoration(color: fill, borderRadius: corners(18)),
+  };
+}
+
 class Bubble extends StatelessWidget {
   const Bubble(
     this.message, {
@@ -23,9 +97,13 @@ class Bubble extends StatelessWidget {
     this.edited,
     this.faded = false,
     this.preview,
+    this.style = 0,
     this.reactions = '',
     this.author,
   });
+
+  /// One of [bubbleStyles].
+  final int style;
 
   /// What the first link leads to.
   final LinkPreview? preview;
@@ -197,13 +275,15 @@ class Bubble extends StatelessWidget {
         padding: message.kind == MessageKind.photo
             ? EdgeInsets.zero
             : const EdgeInsets.fromLTRB(14, 9, 12, 7),
-        decoration: BoxDecoration(
-          color: voice
+        decoration: bubbleDecoration(
+          style,
+          mine: mine,
+          edge: scheme.outline,
+          fill: voice
               ? scheme.surfaceContainerLowest
               : mine
               ? (text ? color ?? scheme.primary : null)
               : scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(18),
         ),
         child: _signed(
           scheme,

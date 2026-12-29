@@ -1,3 +1,8 @@
+import '../../settings/preferences.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 // Photos and videos once sent: in a conversation, and full screen.
 import 'dart:typed_data';
 
@@ -283,6 +288,27 @@ class MediaContent extends StatelessWidget {
 
   final Color? captionColor;
 
+  /// Already saved since the app started.
+  static final _kept = <String>{};
+
+  /// When the person asked for what they open to show in their gallery.
+  Future<void> _keepInGallery(BuildContext context) async {
+    if (kIsWeb) return;
+    final wanted = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(preferencesProvider).saveMedia;
+    if (!wanted || !_kept.add(media.id)) return;
+    try {
+      final bytes = await load();
+      if (bytes == null || !await saveToDevice(bytes, media.mime)) {
+        _kept.remove(media.id);
+      }
+    } on Exception {
+      _kept.remove(media.id);
+    }
+  }
+
   final MediaRef media;
   final MediaLoader load;
   final String caption;
@@ -309,16 +335,19 @@ class MediaContent extends StatelessWidget {
                 ? AppLocalizations.of(context).mediaVideo
                 : AppLocalizations.of(context).mediaPhoto,
             child: GestureDetector(
-              onTap: () => Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => MediaViewer(
-                    media,
-                    load,
-                    caption: caption,
-                    source: source,
+              onTap: () {
+                _keepInGallery(context);
+                Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MediaViewer(
+                      media,
+                      load,
+                      caption: caption,
+                      source: source,
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
                 child: SizedBox(

@@ -1,19 +1,59 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/core/network/net_client.dart';
+import 'package:gudvib/features/calls/data/call_tone.dart';
 import 'package:gudvib/features/settings/preferences.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:gudvib/features/settings/presentation/network_screens.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 void main() {
-  test('preferences survive being written and read', () {
-    const chosen = Preferences(
-      themeMode: ThemeMode.dark,
-      messageScale: 1.3,
-      messageColor: 2,
-      chatTheme: 4,
-      enterSends: false,
-      reduceMotion: true,
-      boldText: true,
+  test('the new settings are kept', () {
+    final kept = Preferences.fromJson(
+      const Preferences(
+        toneChats: 2,
+        ringtone: 0,
+        reminders: true,
+        ephemeral: 604800,
+        bubbleStyle: 7,
+        accent: 3,
+        proxy: 'proxy.example:8080',
+        saveMedia: true,
+      ).toJson(),
     );
-    expect(Preferences.fromJson(chosen.toJson()).toJson(), chosen.toJson());
-    expect(Preferences.fromJson({}).enterSends, isTrue);
+    expect(kept.toneChats, 2);
+    expect(kept.ringtone, 0);
+    expect(kept.reminders, isTrue);
+    expect(kept.ephemeral, 604800);
+    expect(kept.bubbleStyle, 7);
+    expect(kept.accent, 3);
+    expect(kept.proxy, 'proxy.example:8080');
+    expect(kept.saveMedia, isTrue);
+  });
+
+  test('a proxy is an address and a port', () {
+    expect(isProxyAddress('192.168.1.10:8080'), isTrue);
+    expect(isProxyAddress('proxy.example:3128'), isTrue);
+    for (final bad in ['proxy', 'proxy:0', 'a b:80', 'x:70000', 'x:80; y']) {
+      expect(isProxyAddress(bad), isFalse, reason: bad);
+    }
+  });
+
+  test('bytes are counted both ways', () async {
+    bytesSent = 0;
+    bytesReceived = 0;
+    final client = MeteredClient(
+      MockClient((request) async => http.Response('x' * 50, 200)),
+    );
+    await client.post(Uri.parse('https://api.example'), body: 'y' * 20);
+    expect(bytesSent, 20);
+    expect(bytesReceived, 50);
+  });
+
+  test('every ringtone has its own sound', () {
+    final sounds = {
+      for (var i = 1; i <= ringtones; i++)
+        toneWave(Tone.incoming, ringtone: i).join(','),
+    };
+    expect(sounds, hasLength(ringtones));
   });
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 // The lines written directly in French belong to features that are not
 // connected yet: they only show in the demo.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../demo/demo_mode.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/presentation/pin_screen.dart';
@@ -19,6 +21,8 @@ import '../../account/edit_profile_screen.dart';
 import '../language.dart';
 import '../preferences.dart';
 import 'accounts_sheet.dart';
+import '../../chats/presentation/conversation_parts.dart';
+import 'history_screen.dart';
 import 'settings_widgets.dart';
 import 'wallpaper_picker.dart';
 
@@ -109,6 +113,11 @@ class AccountSection extends ConsumerWidget {
   }
 }
 
+Future<void> _open(BuildContext context, Widget screen) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push(MaterialPageRoute<void>(builder: (_) => screen));
+
 class ChatsSection extends ConsumerWidget {
   const ChatsSection({super.key});
 
@@ -128,6 +137,27 @@ class ChatsSection extends ConsumerWidget {
           value: prefs.enterSends,
           onChanged: (on) => set(prefs.copyWith(enterSends: on)),
         ),
+        if (!demo) ...[
+          if (!kIsWeb)
+            SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+              title: Text(l10n.mediaVisibility),
+              subtitle: Text(l10n.mediaVisibilityHint),
+              value: prefs.saveMedia,
+              onChanged: (on) => set(prefs.copyWith(saveMedia: on)),
+            ),
+          SettingsRow(
+            icon: Icons.history,
+            label: l10n.chatHistory,
+            onTap: () => _open(context, const HistoryScreen()),
+          ),
+          SettingsRow(
+            icon: Icons.phonelink_ring_outlined,
+            label: l10n.transferChats,
+            value: l10n.transferChatsHint,
+            onTap: () => _go(context, Routes.backup),
+          ),
+        ],
         if (!demo)
           SettingsRow(
             icon: Icons.star_outline,
@@ -175,6 +205,69 @@ class AppearanceSection extends ConsumerWidget {
           child: Wrap(
             spacing: 6,
             children: [
+              SectionTitle(l10n.appColor),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 26),
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (final (index, colour) in accents.indexed)
+                      Semantics(
+                        button: true,
+                        selected: prefs.accent == index,
+                        label: '${l10n.appColor} ${index + 1}',
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => set(prefs.copyWith(accent: index)),
+                          child: CircleAvatar(
+                            radius: 24,
+                            backgroundColor: colour.main,
+                            child: prefs.accent == index
+                                ? const Icon(Icons.check, color: Colors.white)
+                                : null,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              SectionTitle(l10n.bubbles),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 26),
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (var index = 0; index < bubbleStyles; index++)
+                      Semantics(
+                        button: true,
+                        selected: prefs.bubbleStyle == index,
+                        label: '${l10n.bubbles} ${index + 1}',
+                        child: InkWell(
+                          onTap: () => set(prefs.copyWith(bubbleStyle: index)),
+                          child: Container(
+                            width: 92,
+                            height: 44,
+                            alignment: Alignment.center,
+                            decoration: bubbleDecoration(
+                              index,
+                              mine: true,
+                              fill: accent.main,
+                              edge: Theme.of(context).colorScheme.outline,
+                            ),
+                            child: Icon(
+                              prefs.bubbleStyle == index
+                                  ? Icons.check
+                                  : Icons.more_horiz,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               for (var i = 0; i < colors.length; i++)
                 IconButton(
                   tooltip: '${i + 1}',
@@ -307,34 +400,6 @@ class PrivacySection extends ConsumerWidget {
     return SectionPage(
       title: l10n.privacySecurity,
       children: [
-        SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-          title: Text(l10n.linkPreviews),
-          subtitle: Text(l10n.linkPreviewsHint),
-          value: ref.watch(preferencesProvider).linkPreviews,
-          onChanged: (on) => ref
-              .read(preferencesProvider.notifier)
-              .change(ref.read(preferencesProvider).copyWith(linkPreviews: on)),
-        ),
-        SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-          title: Text(l10n.captureChats),
-          subtitle: Text(l10n.captureHint),
-          value: ref.watch(preferencesProvider).chatCapture,
-          onChanged: (on) => ref
-              .read(preferencesProvider.notifier)
-              .change(ref.read(preferencesProvider).copyWith(chatCapture: on)),
-        ),
-        SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-          title: Text(l10n.captureStatuses),
-          value: ref.watch(preferencesProvider).statusCapture,
-          onChanged: (on) => ref
-              .read(preferencesProvider.notifier)
-              .change(
-                ref.read(preferencesProvider).copyWith(statusCapture: on),
-              ),
-        ),
         // Who sees the photo, the bio, the presence; who may add to groups;
         // blocked accounts.
         SettingsRow(
@@ -364,6 +429,57 @@ class PrivacySection extends ConsumerWidget {
           icon: Icons.shield_outlined,
           label: l10n.menuSecurity,
           onTap: () => _go(context, Routes.security),
+        ),
+        ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.disappearing),
+          subtitle: Text(l10n.ephemeralHint),
+          trailing: DropdownButton<int>(
+            value: chatTimers.contains(ref.watch(preferencesProvider).ephemeral)
+                ? ref.watch(preferencesProvider).ephemeral
+                : 0,
+            underline: const SizedBox(),
+            items: [
+              for (final seconds in chatTimers)
+                DropdownMenuItem(
+                  value: seconds,
+                  child: Text(timerLabel(l10n, seconds)),
+                ),
+            ],
+            onChanged: (seconds) => ref
+                .read(preferencesProvider.notifier)
+                .change(
+                  ref.read(preferencesProvider).copyWith(ephemeral: seconds),
+                ),
+          ),
+        ),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.linkPreviews),
+          subtitle: Text(l10n.linkPreviewsHint),
+          value: ref.watch(preferencesProvider).linkPreviews,
+          onChanged: (on) => ref
+              .read(preferencesProvider.notifier)
+              .change(ref.read(preferencesProvider).copyWith(linkPreviews: on)),
+        ),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.captureChats),
+          subtitle: Text(l10n.captureHint),
+          value: ref.watch(preferencesProvider).chatCapture,
+          onChanged: (on) => ref
+              .read(preferencesProvider.notifier)
+              .change(ref.read(preferencesProvider).copyWith(chatCapture: on)),
+        ),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+          title: Text(l10n.captureStatuses),
+          value: ref.watch(preferencesProvider).statusCapture,
+          onChanged: (on) => ref
+              .read(preferencesProvider.notifier)
+              .change(
+                ref.read(preferencesProvider).copyWith(statusCapture: on),
+              ),
         ),
         if (demo) ...[
           const SectionTitle('Captures d’écran'),

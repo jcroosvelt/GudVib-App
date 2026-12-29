@@ -36,6 +36,7 @@ void main() {
     String name, {
     bool tellsWhenRead = false,
     bool tellsGroups = true,
+    int usualTimer = 0,
   }) async {
     final store = MemoryStore();
     final session = RemoteAuthRepository(
@@ -55,6 +56,7 @@ void main() {
       sendsReadReceipts: () async => tellsWhenRead,
       sendsGroupReceipts: () => tellsGroups,
       voiceDays: () => keepDays,
+      defaultTimer: () => usualTimer,
     );
   }
 
@@ -88,6 +90,25 @@ void main() {
     expect(messages.map((m) => m.voiceSeconds), [4, null]);
     expect(await ann.voice(messages.last), isNull);
     expect(await ann.voice(messages.first), isNotNull);
+  });
+
+  test('my usual timer applies where nobody chose one', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann', usualTimer: 86400);
+    final ben = await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    await ann.send(chat, 'un');
+    await ben.sync();
+    var theirs = (await ben.conversations()).single;
+    expect(theirs.timer, 86400);
+    expect(theirs.messages.single.expiresAt, isNotNull);
+    // Turned off by hand: the usual one does not come back.
+    await ann.setTimer(chat, 0);
+    await ann.send(chat, 'deux');
+    await ben.sync();
+    theirs = (await ben.conversations()).single;
+    expect(theirs.timer, 0);
+    expect(theirs.messages.last.expiresAt, isNull);
   });
 
   test('two people exchange messages the server cannot read', () async {

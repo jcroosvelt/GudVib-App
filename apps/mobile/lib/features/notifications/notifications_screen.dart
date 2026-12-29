@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../calls/data/call_tone.dart';
 import '../chats/chats_controller.dart';
 import '../settings/preferences.dart';
 import '../settings/presentation/settings_widgets.dart';
@@ -32,6 +33,31 @@ class NotificationsScreen extends ConsumerWidget {
       value: value,
       onChanged: change,
     );
+    Widget sound(
+      String label,
+      int value,
+      int count,
+      Future<void> Function(int) play,
+      ValueChanged<int> change,
+    ) => ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 26),
+      leading: const Icon(Icons.music_note_outlined),
+      title: Text(label),
+      trailing: DropdownButton<int>(
+        value: value.clamp(0, count),
+        underline: const SizedBox(),
+        items: [
+          DropdownMenuItem(value: 0, child: Text(l10n.soundNone)),
+          for (var i = 1; i <= count; i++)
+            DropdownMenuItem(value: i, child: Text(l10n.soundNumber(i))),
+        ],
+        onChanged: (chosen) {
+          if (chosen == null) return;
+          change(chosen);
+          play(chosen);
+        },
+      ),
+    );
     final muted = [
       for (final chat in chats.conversations)
         if (prefs.mutedChats.contains(chat.id)) chat,
@@ -48,18 +74,67 @@ class NotificationsScreen extends ConsumerWidget {
             ),
           ),
         ),
-        SectionTitle(l10n.notificationsAlerts),
+        SectionTitle(l10n.tabChats),
         option(
           Icons.chat_bubble_outline,
           l10n.notifyChats,
           prefs.notifyChats,
           (on) => set(prefs.copyWith(notifyChats: on)),
         ),
+        sound(
+          l10n.messageSound,
+          prefs.toneChats,
+          messageTones,
+          playMessageTone,
+          (tone) => set(prefs.copyWith(toneChats: tone)),
+        ),
+        option(
+          Icons.vibration,
+          l10n.notifyVibrate,
+          prefs.notifyVibrate,
+          (on) => set(prefs.copyWith(notifyVibrate: on)),
+        ),
+        SectionTitle(l10n.tabGroups),
         option(
           Icons.groups_outlined,
           l10n.notifyGroups,
           prefs.notifyGroups,
           (on) => set(prefs.copyWith(notifyGroups: on)),
+        ),
+        sound(
+          l10n.messageSound,
+          prefs.toneGroups,
+          messageTones,
+          playMessageTone,
+          (tone) => set(prefs.copyWith(toneGroups: tone)),
+        ),
+        option(
+          Icons.vibration,
+          l10n.notifyVibrate,
+          prefs.vibrateGroups,
+          (on) => set(prefs.copyWith(vibrateGroups: on)),
+        ),
+        SectionTitle(l10n.tabCalls),
+        sound(
+          l10n.callSound,
+          prefs.ringtone,
+          ringtones,
+          previewRingtone,
+          (tone) => set(prefs.copyWith(ringtone: tone)),
+        ),
+        option(
+          Icons.vibration,
+          l10n.notifyVibrate,
+          prefs.vibrateCalls,
+          (on) => set(prefs.copyWith(vibrateCalls: on)),
+        ),
+        SectionTitle(l10n.notificationsAlerts),
+        option(
+          Icons.alarm,
+          l10n.reminders,
+          prefs.reminders,
+          (on) => set(prefs.copyWith(reminders: on)),
+          l10n.remindersHint,
         ),
         option(
           Icons.visibility_outlined,
@@ -67,12 +142,6 @@ class NotificationsScreen extends ConsumerWidget {
           prefs.notifyPreview,
           (on) => set(prefs.copyWith(notifyPreview: on)),
           l10n.notifyPreviewHint,
-        ),
-        option(
-          Icons.vibration,
-          l10n.notifyVibrate,
-          prefs.notifyVibrate,
-          (on) => set(prefs.copyWith(notifyVibrate: on)),
         ),
         SectionTitle(l10n.mutedChats),
         if (muted.isEmpty)

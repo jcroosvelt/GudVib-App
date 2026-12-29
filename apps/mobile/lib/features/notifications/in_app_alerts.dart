@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../l10n/app_localizations.dart';
+import '../calls/data/call_tone.dart';
 import '../chats/chats_controller.dart';
 import '../chats/data/chat_models.dart';
 import '../settings/preferences.dart';
@@ -48,6 +49,46 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
   /// Unread messages at the last look; null until the first one is loaded.
   Map<String, int>? _unread;
 
+  Timer? _reminder;
+  var _reminded = 0;
+
+  @override
+  void dispose() {
+    _reminder?.cancel();
+    super.dispose();
+  }
+
+  void _signal(Preferences prefs, bool group) {
+    unawaited(playMessageTone(group ? prefs.toneGroups : prefs.toneChats));
+    if (group ? prefs.vibrateGroups : prefs.notifyVibrate) {
+      unawaited(HapticFeedback.vibrate());
+    }
+  }
+
+  /// Three more times, two minutes apart, while something stays unread.
+  void _remind() {
+    _reminder?.cancel();
+    _reminded = 0;
+    _reminder = Timer.periodic(const Duration(minutes: 2), (timer) {
+      final prefs = ref.read(preferencesProvider);
+      final waiting = ref
+          .read(chatsProvider)
+          .conversations
+          .where(
+            (c) =>
+                c.unread > 0 &&
+                !prefs.mutedChats.contains(c.id) &&
+                (c.isGroup ? prefs.notifyGroups : prefs.notifyChats),
+          )
+          .firstOrNull;
+      if (!prefs.reminders || waiting == null || ++_reminded > 3) {
+        timer.cancel();
+        return;
+      }
+      _signal(prefs, waiting.isGroup);
+    });
+  }
+
   void _look(ChatsState state) {
     if (state.loading) {
       _unread = null;
@@ -74,7 +115,8 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
         : chat.isGroup
         ? '${chat.displayName}\n${chat.authorOf(last)} : ${last.text}'
         : '${chat.displayName}\n${last.text}';
-    if (prefs.notifyVibrate) unawaited(HapticFeedback.vibrate());
+    _signal(prefs, chat.isGroup);
+    if (prefs.reminders) _remind();
     widget.messenger.currentState
       ?..hideCurrentSnackBar()
       ..showSnackBar(
