@@ -2,12 +2,13 @@ import 'reflect-metadata';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
 import { configureApp } from '../src/setup.js';
+import { befriend } from './support/befriend.js';
 
 const CLIENT_ID = 'test-client.apps.googleusercontent.com';
 // Unique per run, so that the searches below only meet this run's accounts.
@@ -142,5 +143,58 @@ describe('Device keys (real PostgreSQL)', () => {
     await claim(alice.accessToken, bob.username).expect(403);
     await call(bob.accessToken).put(`/v1/me/blocks/${alice.username}`).expect(204);
     await claim(alice.accessToken, bob.username).expect(404);
+  });
+
+  it('lets a message be sent to someone signed out everywhere', async () => {
+    const [sam, tia] = [await account('s'), await account('t')];
+    await publish(tia.accessToken, ['p1'], bytes('spare')).expect(200);
+    await befriend([sam.username, tia.username]);
+    const opened = await call(sam.accessToken)
+      .post('/v1/chats/direct')
+      .send({ username: tia.username })
+      .expect(200);
+    const chat = opened.body.id as string;
+    await call(tia.accessToken).post('/v1/auth/logout').expect(204);
+
+    // Still there, with keys to add it, and the message leaves.
+    const seen = await call(sam.accessToken).get(`/v1/chats/${chat}`).expect(200);
+    expect(seen.body.devices.map((d: { deviceId: string }) => d.deviceId)).toContain(tia.deviceId);
+    const claimed = await claim(sam.accessToken, tia.username).expect(200);
+    expect(claimed.body.items).toHaveLength(1);
+    await call(sam.accessToken)
+      .post(`/v1/chats/${chat}/commits`)
+      .send({
+        epoch: 0,
+        commit: bytes('commit'),
+        welcome: bytes('welcome'),
+        welcomeDeviceIds: [tia.deviceId],
+      })
+      .expect(200);
+    await call(sam.accessToken)
+      .post(`/v1/chats/${chat}/messages`)
+      .send({ clientMessageId: randomUUID(), epoch: 1, ciphertext: bytes('pour plus tard') })
+      .expect(204);
+
+    // It was waiting for the return on the same phone.
+    const back = await signIn('t', tia.deviceId);
+    const waiting = await call(back.accessToken).get('/v1/me/envelopes').expect(200);
+    expect(waiting.body.items.map((item: { ciphertext: string }) => item.ciphertext)).toContain(
+      bytes('pour plus tard'),
+    );
+
+    // A new phone takes over: the signed-out one is no longer written to.
+    await call(back.accessToken).post('/v1/auth/logout').expect(204);
+    const other = await signIn('t');
+    await publish(other.accessToken, ['q1'], bytes('spare2')).expect(200);
+    const after = await call(sam.accessToken).get(`/v1/chats/${chat}`).expect(200);
+    const devices = after.body.devices.map((d: { deviceId: string }) => d.deviceId);
+    expect(devices).toContain(other.deviceId);
+    expect(devices).not.toContain(tia.deviceId);
+
+    // A removed device receives nothing, signed out or not.
+    await db.query(`UPDATE user_devices SET status = 'revoked', revoked_at = now() WHERE id = $1`, [other.deviceId]);
+    const last = await call(sam.accessToken).get(`/v1/chats/${chat}`).expect(200);
+    const left = last.body.devices.map((d: { deviceId: string }) => d.deviceId);
+    expect(left).not.toContain(other.deviceId);
   });
 });

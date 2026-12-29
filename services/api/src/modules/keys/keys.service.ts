@@ -10,6 +10,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import { DirectoryService } from '../profile/directory.service.js';
 import { normalizeUsername } from '../auth/username.js';
 import type { ClaimedKeyPackage, KeyStatus, PublishKeysBody } from './dto.js';
+import { RECEIVES } from '../chats/devices.sql.js';
 
 /** Shorter than the lifetime MLS gives a key package. */
 const LIFETIME_DAYS = 60;
@@ -88,18 +89,14 @@ export class KeysService {
   }
 
   /**
-   * One key package for each signed-in device of an account, to add them to a
-   * conversation. One's own username gives the other devices.
+   * One key package for each device of an account that receives, to add them
+   * to a conversation. One's own username gives the other devices.
    */
   async claim(userId: string, deviceId: string, username: string): Promise<ClaimedKeyPackage[]> {
     const owner = await this.contactable(userId, username);
     const { rows: devices } = await this.pool.query<{ id: string; key: Buffer }>(
       `SELECT d.id, d.identity_public_key AS key FROM user_devices d
-        WHERE d.user_id = $1 AND d.id <> $2 AND d.status <> 'revoked'
-          AND d.identity_public_key IS NOT NULL
-          AND EXISTS (SELECT 1 FROM device_sessions s
-                       WHERE s.device_id = d.id AND s.revoked_at IS NULL
-                         AND s.expires_at > now())
+        WHERE d.user_id = $1 AND d.id <> $2 AND ${RECEIVES}
         ORDER BY d.created_at`,
       [owner, deviceId],
     );
