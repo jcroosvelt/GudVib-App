@@ -3686,6 +3686,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Bulles de discussion'**
   String get bubbles;
+
+  /// No description provided for @appIcon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Icône de l’application'**
+  String get appIcon;
+
+  /// No description provided for @appIconHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les trois dernières sont discrètes : icône et nom changent sur l’écran d’accueil. Les réglages du téléphone affichent toujours GudVib.'**
+  String get appIconHint;
+
+  /// No description provided for @appIconChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Icône changée. Elle peut mettre un moment à apparaître.'**
+  String get appIconChanged;
+
+  /// No description provided for @appIconFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce téléphone n’a pas accepté la nouvelle icône.'**
+  String get appIconFailed;
+
+  /// No description provided for @iconNotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notes'**
+  String get iconNotes;
+
+  /// No description provided for @iconCalculator.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calculatrice'**
+  String get iconCalculator;
+
+  /// No description provided for @iconWeather.
+  ///
+  /// In fr, this message translates to:
+  /// **'Météo'**
+  String get iconWeather;
+
+  /// No description provided for @wallpaperLight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clair'**
+  String get wallpaperLight;
+
+  /// No description provided for @wallpaperDark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sombre'**
+  String get wallpaperDark;
 }
 
 class _AppLocalizationsDelegate

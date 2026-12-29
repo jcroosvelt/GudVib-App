@@ -22,6 +22,7 @@ import '../language.dart';
 import '../preferences.dart';
 import 'accounts_sheet.dart';
 import '../../chats/presentation/conversation_parts.dart';
+import '../app_icon.dart';
 import 'history_screen.dart';
 import 'settings_widgets.dart';
 import 'wallpaper_picker.dart';
@@ -205,69 +206,6 @@ class AppearanceSection extends ConsumerWidget {
           child: Wrap(
             spacing: 6,
             children: [
-              SectionTitle(l10n.appColor),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 26),
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    for (final (index, colour) in accents.indexed)
-                      Semantics(
-                        button: true,
-                        selected: prefs.accent == index,
-                        label: '${l10n.appColor} ${index + 1}',
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () => set(prefs.copyWith(accent: index)),
-                          child: CircleAvatar(
-                            radius: 24,
-                            backgroundColor: colour.main,
-                            child: prefs.accent == index
-                                ? const Icon(Icons.check, color: Colors.white)
-                                : null,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              SectionTitle(l10n.bubbles),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 26),
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    for (var index = 0; index < bubbleStyles; index++)
-                      Semantics(
-                        button: true,
-                        selected: prefs.bubbleStyle == index,
-                        label: '${l10n.bubbles} ${index + 1}',
-                        child: InkWell(
-                          onTap: () => set(prefs.copyWith(bubbleStyle: index)),
-                          child: Container(
-                            width: 92,
-                            height: 44,
-                            alignment: Alignment.center,
-                            decoration: bubbleDecoration(
-                              index,
-                              mine: true,
-                              fill: accent.main,
-                              edge: Theme.of(context).colorScheme.outline,
-                            ),
-                            child: Icon(
-                              prefs.bubbleStyle == index
-                                  ? Icons.check
-                                  : Icons.more_horiz,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
               for (var i = 0; i < colors.length; i++)
                 IconButton(
                   tooltip: '${i + 1}',
@@ -293,6 +231,126 @@ class AppearanceSection extends ConsumerWidget {
           [for (final color in chatThemes) color ?? primary],
           prefs.chatTheme,
           (i) => set(prefs.copyWith(chatTheme: i)),
+        ),
+        if (canChangeIcon) ...[
+          SectionTitle(l10n.appIcon),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 26),
+            child: Wrap(
+              spacing: 14,
+              runSpacing: 12,
+              children: [
+                for (final (id, icon, colour) in appIcons)
+                  Semantics(
+                    button: true,
+                    selected: prefs.appIcon == id,
+                    child: InkWell(
+                      onTap: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final done = await setAppIcon(id);
+                        if (done) set(prefs.copyWith(appIcon: id));
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              done ? l10n.appIconChanged : l10n.appIconFailed,
+                            ),
+                          ),
+                        );
+                      },
+                      child: SizedBox(
+                        width: 78,
+                        child: Column(
+                          spacing: 4,
+                          children: [
+                            CircleAvatar(
+                              radius: 28,
+                              backgroundColor: colour,
+                              child: Icon(
+                                prefs.appIcon == id ? Icons.check : icon,
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              appIconName(l10n, id),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(26, 8, 26, 0),
+            child: Text(l10n.appIconHint),
+          ),
+        ],
+        SectionTitle(l10n.appColor),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final (index, colour) in accents.indexed)
+                Semantics(
+                  button: true,
+                  selected: prefs.accent == index,
+                  label: '${l10n.appColor} ${index + 1}',
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => set(prefs.copyWith(accent: index)),
+                    child: CircleAvatar(
+                      radius: 24,
+                      backgroundColor: colour.main,
+                      child: prefs.accent == index
+                          ? const Icon(Icons.check, color: Colors.white)
+                          : null,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SectionTitle(l10n.bubbles),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (var index = 0; index < bubbleStyles; index++)
+                Semantics(
+                  button: true,
+                  selected: prefs.bubbleStyle == index,
+                  label: '${l10n.bubbles} ${index + 1}',
+                  child: InkWell(
+                    onTap: () => set(prefs.copyWith(bubbleStyle: index)),
+                    child: Container(
+                      width: 92,
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: bubbleDecoration(
+                        index,
+                        mine: true,
+                        fill: accent.main,
+                        edge: Theme.of(context).colorScheme.outline,
+                      ),
+                      child: Icon(
+                        prefs.bubbleStyle == index
+                            ? Icons.check
+                            : Icons.more_horiz,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
         SectionTitle(l10n.wallpaperTitle),
         const WallpaperPicker(),

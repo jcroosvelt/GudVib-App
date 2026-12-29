@@ -61,8 +61,8 @@ class WallpaperPicker extends ConsumerWidget {
         children: [
           for (final (value, label) in [
             ('', chat.isEmpty ? l10n.wallpaperAuto : l10n.wallpaperDefault),
-            ('light', l10n.modeLight),
-            ('dark', l10n.modeDark),
+            ('light', l10n.wallpaperLight),
+            ('dark', l10n.wallpaperDark),
             ('photo', l10n.wallpaperPhoto),
           ])
             Expanded(

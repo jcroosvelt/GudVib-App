@@ -19,26 +19,26 @@ Une case n'est cochée que lorsque la fonction marche vraiment et qu'elle est te
 
 ## Discussions
 - [x] Entrée pour envoyer
-- [x] Visibilité des médias (enregistrement en galerie à l’ouverture ; à vérifier sur un téléphone)
+- [ ] Visibilité des médias (codé ; à vérifier sur un téléphone)
 - [x] Historique des discussions (exporter, tout effacer)
 - [x] Transférer les discussions (par la sauvegarde chiffrée, restaurée sur le nouveau téléphone)
 - [x] Fond d'écran : couleurs, les deux fonds fournis, photo de la galerie, par discussion ou général
 
 ## Apparence
 - [x] Une dizaine de styles de bulles
-- [ ] Icône de l'application, dont des icônes discrètes
+- [ ] Icône de l’application, dont des icônes discrètes (codé, Android compile ; à vérifier sur un téléphone)
 - [x] Couleur principale de l'application
 
 ## Notifications (discussions, groupes, canaux)
-- [x] Son des messages (application ouverte ; à écouter sur un téléphone)
-- [x] Son des appels (3 sonneries ; à écouter sur un téléphone)
+- [ ] Son des messages (codé, application ouverte ; à écouter sur un téléphone)
+- [ ] Son des appels (codé, 3 sonneries ; à écouter sur un téléphone)
 - [x] Rappels (application ouverte)
-- [x] Vibreur
+- [ ] Vibreur (codé ; à vérifier sur un téléphone)
 
 ## Stockage
 - [x] Sauvegarde des discussions
 - [x] Utilisation du réseau (hors appels et navigateur)
-- [x] Proxy (messages et fichiers ; à essayer avec un vrai proxy)
+- [ ] Proxy (codé ; à essayer avec un vrai proxy)
 
 ## À faire ensuite
 - [ ] Rechercher toutes les fonctionnalités oubliées (cahier des charges et toutes les demandes)

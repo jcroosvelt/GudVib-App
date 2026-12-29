@@ -1968,4 +1968,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bubbles => 'Balões de conversa';
+
+  @override
+  String get appIcon => 'Ícone do app';
+
+  @override
+  String get appIconHint =>
+      'As três últimas são discretas: ícone e nome mudam na tela inicial. As configurações do telefone ainda mostram GudVib.';
+
+  @override
+  String get appIconChanged => 'Ícone alterado. Pode demorar um pouco.';
+
+  @override
+  String get appIconFailed => 'Este telefone não aceitou o novo ícone.';
+
+  @override
+  String get iconNotes => 'Notas';
+
+  @override
+  String get iconCalculator => 'Calculadora';
+
+  @override
+  String get iconWeather => 'Clima';
+
+  @override
+  String get wallpaperLight => 'Claro';
+
+  @override
+  String get wallpaperDark => 'Escuro';
 }

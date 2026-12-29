@@ -810,5 +810,14 @@
   "transferChatsHint": "Sauvegardez ici, restaurez sur le nouveau téléphone",
   "ephemeralHint": "Pour mes discussions à deux qui n’ont pas leur propre réglage.",
   "appColor": "Thème de l’application",
-  "bubbles": "Bulles de discussion"
+  "bubbles": "Bulles de discussion",
+  "appIcon": "Icône de l’application",
+  "appIconHint": "Les trois dernières sont discrètes : icône et nom changent sur l’écran d’accueil. Les réglages du téléphone affichent toujours GudVib.",
+  "appIconChanged": "Icône changée. Elle peut mettre un moment à apparaître.",
+  "appIconFailed": "Ce téléphone n’a pas accepté la nouvelle icône.",
+  "iconNotes": "Notes",
+  "iconCalculator": "Calculatrice",
+  "iconWeather": "Météo",
+  "wallpaperLight": "Clair",
+  "wallpaperDark": "Sombre"
 }

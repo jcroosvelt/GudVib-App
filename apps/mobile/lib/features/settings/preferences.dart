@@ -44,6 +44,7 @@ class Preferences {
     this.bubbleStyle = 0,
     this.accent = 0,
     this.proxy = '',
+    this.appIcon = 'Default',
     this.chatCapture = true,
     this.statusCapture = true,
     this.reduceMotion = false,
@@ -104,6 +105,9 @@ class Preferences {
   /// `host:port` every request goes through, or empty.
   final String proxy;
 
+  /// One of the aliases of the Android manifest.
+  final String appIcon;
+
   /// Fetch what a link leads to before sending it.
   final bool linkPreviews;
   final bool reduceMotion;
@@ -153,6 +157,7 @@ class Preferences {
     int? bubbleStyle,
     int? accent,
     String? proxy,
+    String? appIcon,
     bool? chatCapture,
     bool? statusCapture,
     bool? reduceMotion,
@@ -188,6 +193,7 @@ class Preferences {
     bubbleStyle: bubbleStyle ?? this.bubbleStyle,
     accent: accent ?? this.accent,
     proxy: proxy ?? this.proxy,
+    appIcon: appIcon ?? this.appIcon,
     chatCapture: chatCapture ?? this.chatCapture,
     statusCapture: statusCapture ?? this.statusCapture,
     reduceMotion: reduceMotion ?? this.reduceMotion,
@@ -225,6 +231,7 @@ class Preferences {
     'bubbleStyle': bubbleStyle,
     'accent': accent,
     'proxy': proxy,
+    'appIcon': appIcon,
     'chatCapture': chatCapture,
     'statusCapture': statusCapture,
     'reduceMotion': reduceMotion,
@@ -264,6 +271,7 @@ class Preferences {
     bubbleStyle: json['bubbleStyle'] as int? ?? 0,
     accent: json['accent'] as int? ?? 0,
     proxy: json['proxy'] as String? ?? '',
+    appIcon: json['appIcon'] as String? ?? 'Default',
     chatCapture: json['chatCapture'] != false,
     statusCapture: json['statusCapture'] != false,
     reduceMotion: json['reduceMotion'] == true,

@@ -625,5 +625,14 @@
   "transferChatsHint": "Guarda aquí y restaura en el teléfono nuevo",
   "ephemeralHint": "Para mis chats individuales sin ajuste propio.",
   "appColor": "Color de la app",
-  "bubbles": "Burbujas de chat"
+  "bubbles": "Burbujas de chat",
+  "appIcon": "Icono de la app",
+  "appIconHint": "Las tres últimas son discretas: cambian icono y nombre en la pantalla de inicio. Los ajustes del teléfono siguen mostrando GudVib.",
+  "appIconChanged": "Icono cambiado. Puede tardar un momento.",
+  "appIconFailed": "Este teléfono no aceptó el nuevo icono.",
+  "iconNotes": "Notas",
+  "iconCalculator": "Calculadora",
+  "iconWeather": "Tiempo",
+  "wallpaperLight": "Claro",
+  "wallpaperDark": "Oscuro"
 }

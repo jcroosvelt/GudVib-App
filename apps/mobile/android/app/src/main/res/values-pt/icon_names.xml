@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alias_notes">Notas</string>
+    <string name="alias_calc">Calculadora</string>
+    <string name="alias_weather">Clima</string>
+</resources>

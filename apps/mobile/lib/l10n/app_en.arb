@@ -737,5 +737,14 @@
   "transferChatsHint": "Back up here, restore on the new phone",
   "ephemeralHint": "For my one-to-one chats with no setting of their own.",
   "appColor": "App colour",
-  "bubbles": "Chat bubbles"
+  "bubbles": "Chat bubbles",
+  "appIcon": "App icon",
+  "appIconHint": "The last three are discreet: icon and name change on the home screen. Phone settings still show GudVib.",
+  "appIconChanged": "Icon changed. It may take a moment to show.",
+  "appIconFailed": "This phone did not accept the new icon.",
+  "iconNotes": "Notes",
+  "iconCalculator": "Calculator",
+  "iconWeather": "Weather",
+  "wallpaperLight": "Light",
+  "wallpaperDark": "Dark"
 }

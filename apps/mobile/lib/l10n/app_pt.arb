@@ -625,5 +625,14 @@
   "transferChatsHint": "Faça o backup aqui e restaure no novo telefone",
   "ephemeralHint": "Para as conversas a dois sem ajuste próprio.",
   "appColor": "Cor do app",
-  "bubbles": "Balões de conversa"
+  "bubbles": "Balões de conversa",
+  "appIcon": "Ícone do app",
+  "appIconHint": "As três últimas são discretas: ícone e nome mudam na tela inicial. As configurações do telefone ainda mostram GudVib.",
+  "appIconChanged": "Ícone alterado. Pode demorar um pouco.",
+  "appIconFailed": "Este telefone não aceitou o novo ícone.",
+  "iconNotes": "Notas",
+  "iconCalculator": "Calculadora",
+  "iconWeather": "Clima",
+  "wallpaperLight": "Claro",
+  "wallpaperDark": "Escuro"
 }
