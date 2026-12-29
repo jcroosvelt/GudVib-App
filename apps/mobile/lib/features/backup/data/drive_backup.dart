@@ -122,7 +122,7 @@ class DriveBackupRemote implements BackupRemote {
       for (final file in files.cast<Map<String, Object?>>())
         (
           id: file['id']! as String,
-          at: DateTime.tryParse('${file['modifiedTime']}'),
+          at: DateTime.tryParse('${file['modifiedTime']}')?.toLocal(),
         ),
     ];
   }

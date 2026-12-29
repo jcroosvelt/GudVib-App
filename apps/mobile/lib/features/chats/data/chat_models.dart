@@ -165,7 +165,8 @@ class ChatMessage {
   static ChatMessage fromJson(Map<String, Object?> json) => ChatMessage(
     id: json['id']! as String,
     text: json['text']! as String,
-    sentAt: DateTime.parse(json['sentAt']! as String),
+    // Kept in universal time, shown in the time of the phone.
+    sentAt: DateTime.parse(json['sentAt']! as String).toLocal(),
     mine: json['mine'] == true,
     replyTo: json['replyTo'] as String?,
     statusQuote: json['statusQuote'] as String?,
@@ -178,7 +179,7 @@ class ChatMessage {
     aboutId: json['about'] as String?,
     call: json['call'] as String?,
     preview: LinkPreview.fromJson(json['preview']),
-    expiresAt: DateTime.tryParse('${json['expiresAt']}'),
+    expiresAt: DateTime.tryParse('${json['expiresAt']}')?.toLocal(),
     starred: json['starred'] == true,
     pinned: json['pinned'] == true,
     status: json['status'] as int? ?? sent,
