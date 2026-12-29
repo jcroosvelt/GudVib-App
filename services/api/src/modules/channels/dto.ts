@@ -207,6 +207,8 @@ export class Channel {
   @ApiProperty() unread: number;
   /** For those who run a private channel: what to share to let people in. */
   @ApiProperty({ type: String, nullable: true }) inviteCode: string | null;
+  @ApiProperty({ type: String, nullable: true }) lastText: string | null;
+  @ApiProperty({ type: String, nullable: true }) lastAt: string | null;
 }
 
 export class ChannelList {
@@ -242,12 +244,22 @@ export class ChannelPosts {
 
 export class ChannelComment {
   @ApiProperty() id: string;
-  @ApiProperty() author: string;
-  @ApiProperty() username: string;
   @ApiProperty() text: string;
   @ApiProperty({ type: String, nullable: true }) replyTo: string | null;
   @ApiProperty() createdAt: string;
   @ApiProperty() mine: boolean;
+  /** Written by those who run the channel: shown under its name. */
+  @ApiProperty() staff: boolean;
+}
+
+export class ChannelAdmin {
+  @ApiProperty() displayName: string;
+  @ApiProperty() username: string;
+  @ApiProperty({ enum: ['owner', 'admin'] }) role: string;
+}
+
+export class ChannelAdmins {
+  @ApiProperty({ type: [ChannelAdmin] }) admins: ChannelAdmin[];
 }
 
 export class ChannelComments {

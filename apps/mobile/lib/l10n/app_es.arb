@@ -698,5 +698,7 @@
   "channelCommentCount": "{count, plural, =0{Comentar} =1{1 comentario} other{{count} comentarios}}",
   "channelInvite": "Únete al canal «{name}» en GudVib con este código: {code}",
   "share": "Compartir",
-  "delete": "Eliminar"
+  "delete": "Eliminar",
+  "channelFollower": "Seguidor",
+  "channelsEmptyTitle": "Ningún canal"
 }

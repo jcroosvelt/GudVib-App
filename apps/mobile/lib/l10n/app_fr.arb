@@ -907,5 +907,7 @@
     }
   },
   "share": "Partager",
-  "delete": "Supprimer"
+  "delete": "Supprimer",
+  "channelFollower": "Abonné",
+  "channelsEmptyTitle": "Aucun canal"
 }

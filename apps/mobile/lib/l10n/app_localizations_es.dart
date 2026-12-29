@@ -2218,4 +2218,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get delete => 'Eliminar';
+
+  @override
+  String get channelFollower => 'Seguidor';
+
+  @override
+  String get channelsEmptyTitle => 'Ningún canal';
 }

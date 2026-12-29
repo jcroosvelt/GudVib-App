@@ -2224,4 +2224,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get delete => 'Supprimer';
+
+  @override
+  String get channelFollower => 'Abonné';
+
+  @override
+  String get channelsEmptyTitle => 'Aucun canal';
 }

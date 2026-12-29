@@ -9,12 +9,15 @@ import '../../app/theme/app_theme.dart';
 import '../../core/widgets/avatar.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/info_parts.dart';
+import '../../core/widgets/wallpaper.dart';
 import '../../l10n/app_localizations.dart';
 import '../account/failure_message.dart';
 import '../auth/data/auth_repository.dart';
 import '../browser/link_card.dart';
 import '../browser/link_preview.dart';
 import '../browser/link_text.dart';
+import '../chats/presentation/bubble_shapes.dart';
 import '../chats/presentation/chat_options.dart';
 import '../settings/preferences.dart';
 import 'channels_repository.dart';
@@ -26,15 +29,17 @@ Future<void> _push(BuildContext context, Widget screen) => Navigator.of(
 
 /// Runs a call and says why it failed. True when it went through.
 Future<bool> _try(BuildContext context, Future<void> Function() call) async {
-  final l10n = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
   try {
     await call();
     return true;
   } on AuthFailure catch (error) {
-    messenger.showSnackBar(
-      SnackBar(content: Text(failureMessage(l10n, error.reason))),
-    );
+    // Looked up only now: this also runs from initState.
+    if (context.mounted) {
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(failureMessage(l10n, error.reason))),
+      );
+    }
     return false;
   }
 }
@@ -48,6 +53,7 @@ String _reason(AppLocalizations l10n, String code) => switch (code) {
   _ => l10n.reasonOther,
 };
 
+/// A row drawn as a group's: picture, name, latest publication, time, count.
 class _ChannelTile extends StatelessWidget {
   const _ChannelTile(this.channel, this.onTap);
 
@@ -57,8 +63,14 @@ class _ChannelTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final dates = MaterialLocalizations.of(context);
+    final at = channel.lastAt;
+    final small = TextStyle(fontSize: 12, color: scheme.onSurfaceVariant);
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.m),
+      minVerticalPadding: 10,
+      horizontalTitleGap: 12,
       leading: Avatar(channel.name, photo: false, group: true),
       title: Row(
         spacing: 4,
@@ -68,7 +80,7 @@ class _ChannelTile extends StatelessWidget {
               channel.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
           ),
           if (channel.verified)
@@ -77,20 +89,41 @@ class _ChannelTile extends StatelessWidget {
         ],
       ),
       subtitle: Text(
-        [
-          if (channel.handle != null) '@${channel.handle}',
-          l10n.subscriberCount(channel.subscribers),
-        ].join(' · '),
+        channel.lastText ?? l10n.subscriberCount(channel.subscribers),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: scheme.onSurfaceVariant),
       ),
-      trailing: channel.unread > 0 && !channel.muted
-          ? Badge(largeSize: 20, label: Text('${channel.unread}'))
-          : null,
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (at != null)
+            Text(
+              DateUtils.isSameDay(at, DateTime.now())
+                  ? dates.formatTimeOfDay(TimeOfDay.fromDateTime(at))
+                  : dates.formatShortMonthDay(at),
+              style: small,
+            ),
+          const SizedBox(height: 6),
+          if (channel.unread > 0 && !channel.muted)
+            Badge(
+              largeSize: 20,
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+              label: Text('${channel.unread}'),
+              backgroundColor: scheme.primary,
+              textColor: scheme.onPrimary,
+            )
+          else
+            const SizedBox(height: 18),
+        ],
+      ),
       onTap: onTap,
     );
   }
 }
 
-/// The channels one runs or follows, with the ways to find more.
+/// The channels one runs or follows, laid out as the list of groups.
 class ChannelsList extends ConsumerWidget {
   const ChannelsList({super.key});
 
@@ -102,58 +135,85 @@ class ChannelsList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final channels = ref.watch(myChannelsProvider);
-    return RefreshIndicator(
-      onRefresh: () => ref.refresh(myChannelsProvider.future),
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: Spacing.l),
-        children: [
-          ListTile(
-            leading: const Icon(Icons.add_circle_outline),
-            title: Text(l10n.createChannel),
-            onTap: () => _open(context, ref, const NewChannelScreen()),
-          ),
-          ListTile(
-            leading: const Icon(Icons.travel_explore),
-            title: Text(l10n.findChannels),
-            onTap: () => _open(context, ref, const DiscoverScreen()),
-          ),
-          const Divider(),
-          ...channels.when(
-            skipLoadingOnReload: true,
-            loading: () => [const Center(child: CircularProgressIndicator())],
-            error: (error, _) => [
-              Padding(
-                padding: const EdgeInsets.all(Spacing.m),
-                child: Text(
-                  error is AuthFailure
-                      ? failureMessage(l10n, error.reason)
-                      : l10n.channelsFailed,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              Center(
-                child: TextButton(
-                  onPressed: () => ref.invalidate(myChannelsProvider),
-                  child: Text(l10n.retry),
-                ),
-              ),
-            ],
-            data: (list) => [
-              if (list.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(Spacing.l),
-                  child: Text(l10n.noChannels, textAlign: TextAlign.center),
-                ),
-              for (final channel in list)
-                _ChannelTile(
-                  channel,
-                  () => _open(context, ref, ChannelScreen(channel.id)),
-                ),
-            ],
-          ),
-        ],
+    final find = ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.m),
+      horizontalTitleGap: 12,
+      leading: CircleAvatar(
+        radius: 28,
+        backgroundColor: scheme.surfaceContainerHigh,
+        child: Icon(Icons.travel_explore, color: scheme.primary),
       ),
+      title: Text(
+        l10n.findChannels,
+        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+      ),
+      onTap: () => _open(context, ref, const DiscoverScreen()),
+    );
+    return Stack(
+      children: [
+        channels.when(
+          skipLoadingOnReload: true,
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, _) => Column(
+            children: [
+              Expanded(
+                child: EmptyState(
+                  icon: Icons.campaign_outlined,
+                  title: l10n.channelsFailed,
+                  body: error is AuthFailure
+                      ? failureMessage(l10n, error.reason)
+                      : '',
+                ),
+              ),
+              TextButton(
+                onPressed: () => ref.invalidate(myChannelsProvider),
+                child: Text(l10n.retry),
+              ),
+            ],
+          ),
+          data: (list) => list.isEmpty
+              ? Column(
+                  children: [
+                    find,
+                    Expanded(
+                      child: EmptyState(
+                        icon: Icons.campaign_outlined,
+                        title: l10n.channelsEmptyTitle,
+                        body: l10n.noChannels,
+                      ),
+                    ),
+                  ],
+                )
+              : RefreshIndicator(
+                  onRefresh: () => ref.refresh(myChannelsProvider.future),
+                  child: ListView(
+                    padding: const EdgeInsets.only(bottom: 88),
+                    children: [
+                      find,
+                      for (final channel in list)
+                        _ChannelTile(
+                          channel,
+                          () => _open(context, ref, ChannelScreen(channel.id)),
+                        ),
+                    ],
+                  ),
+                ),
+        ),
+        Positioned(
+          right: Spacing.m,
+          bottom: Spacing.m,
+          child: FloatingActionButton(
+            tooltip: l10n.createChannel,
+            backgroundColor: scheme.primary,
+            foregroundColor: scheme.onPrimary,
+            shape: const CircleBorder(),
+            onPressed: () => _open(context, ref, const NewChannelScreen()),
+            child: const Icon(Icons.campaign),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -636,10 +696,18 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final channel = _channel!;
     final small = TextStyle(fontSize: 12, color: scheme.onSurfaceVariant);
     final time = MaterialLocalizations.of(context);
-    return Card(
-      margin: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
+    final style = ref.watch(preferencesProvider).bubbleStyle;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(14, 6, 40, 6),
+        padding: const EdgeInsets.fromLTRB(14, 4, 4, 6) + bubbleInsets(style),
+        decoration: bubbleDecoration(
+          style,
+          mine: false,
+          edge: scheme.outline,
+          fill: scheme.surfaceContainerHigh,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -650,6 +718,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 Expanded(
                   child: Text(
                     [
+                      channel.name,
                       time.formatShortDate(post.publishAt),
                       time.formatTimeOfDay(
                         TimeOfDay.fromDateTime(post.publishAt),
@@ -762,21 +831,31 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
               ],
             ),
             Row(
-              spacing: 6,
+              spacing: Spacing.s,
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: _text,
-                    minLines: 1,
-                    maxLines: 5,
-                    maxLength: 4000,
-                    decoration: InputDecoration(
-                      hintText: l10n.channelWrite,
-                      counterText: '',
+                  child: Material(
+                    color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                    elevation: 1,
+                    borderRadius: BorderRadius.circular(28),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: TextField(
+                        controller: _text,
+                        minLines: 1,
+                        maxLines: 5,
+                        maxLength: 4000,
+                        decoration: InputDecoration(
+                          hintText: l10n.channelWrite,
+                          border: InputBorder.none,
+                          counterText: '',
+                        ),
+                      ),
                     ),
                   ),
                 ),
                 IconButton.filled(
+                  style: IconButton.styleFrom(fixedSize: const Size(52, 52)),
                   tooltip: l10n.channelPublish,
                   icon: const Icon(Icons.send),
                   onPressed: _busy ? null : _publish,
@@ -793,77 +872,128 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final channel = _channel;
-    return BrandScaffold(
-      leading: const BackButton(),
-      title: GestureDetector(
-        onTap: channel == null ? null : _info,
-        child: Text(channel?.name ?? '', overflow: TextOverflow.ellipsis),
-      ),
-      actions: [
-        if (channel != null)
-          IconButton(
-            tooltip: l10n.channelInfo,
-            icon: const Icon(Icons.info_outline),
-            onPressed: _info,
-          ),
-      ],
-      body: _failed != null
-          ? EmptyState(icon: Icons.campaign_outlined, title: _failed!, body: '')
-          : channel == null
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                  child: Text(
-                    '${l10n.subscriberCount(channel.subscribers)} · '
-                    '${l10n.channelNotEncryptedShort}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: _load,
-                    child: ListView(
-                      children: [
-                        if (_posts.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.all(Spacing.xl),
-                            child: Text(
-                              l10n.channelNoPost,
-                              textAlign: TextAlign.center,
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 66,
+        titleSpacing: 0,
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        title: channel == null
+            ? null
+            : InkWell(
+                onTap: _info,
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    Avatar(channel.name, radius: 22, photo: false, group: true),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            channel.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                        for (final post in _posts) _post(post),
-                        if (_more)
-                          TextButton(
-                            onPressed: _older,
-                            child: Text(l10n.channelOlder),
+                          Text(
+                            l10n.subscriberCount(channel.subscribers),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                if (channel.runs)
-                  _composer()
-                else if (channel.role == null)
-                  SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: () =>
-                              _do(() => _repository.subscribe(widget.id)),
-                          child: Text(l10n.channelSubscribe),
+              ),
+        actions: [
+          if (channel != null)
+            IconButton(
+              tooltip: l10n.channelInfo,
+              icon: const Icon(Icons.info_outline),
+              onPressed: _info,
+            ),
+        ],
+      ),
+      body: Wallpaper(
+        chat: widget.id,
+        child: _failed != null
+            ? EmptyState(
+                icon: Icons.campaign_outlined,
+                title: _failed!,
+                body: '',
+              )
+            : channel == null
+            ? const Center(child: CircularProgressIndicator())
+            : Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+                    child: Material(
+                      color: scheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          l10n.channelNotEncryptedShort,
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
                     ),
                   ),
-              ],
-            ),
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: _load,
+                      child: ListView(
+                        children: [
+                          if (_posts.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.all(Spacing.xl),
+                              child: Text(
+                                l10n.channelNoPost,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          for (final post in _posts) _post(post),
+                          if (_more)
+                            TextButton(
+                              onPressed: _older,
+                              child: Text(l10n.channelOlder),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (channel.runs)
+                    _composer()
+                  else if (channel.role == null)
+                    SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: () =>
+                                _do(() => _repository.subscribe(widget.id)),
+                            child: Text(l10n.channelSubscribe),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+      ),
     );
   }
 
@@ -892,6 +1022,7 @@ class ChannelInfoScreen extends ConsumerStatefulWidget {
 
 class _InfoState extends ConsumerState<ChannelInfoScreen> {
   Channel? _channel;
+  List<ChannelAdmin> _admins = const [];
 
   ChannelsRepository get _repository => ref.read(channelsRepositoryProvider)!;
 
@@ -903,7 +1034,13 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
 
   Future<void> _load() => _try(context, () async {
     final channel = await _repository.read(widget.id);
-    if (mounted) setState(() => _channel = channel);
+    final admins = await _repository.admins(widget.id);
+    if (mounted) {
+      setState(() {
+        _channel = channel;
+        _admins = admins;
+      });
+    }
   });
 
   Future<void> _do(Future<void> Function() call) async {
@@ -949,12 +1086,14 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
       () => _repository.setRole(widget.id, username, role),
     )) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.channelAdminSaved)));
+      await _load();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final channel = _channel;
     final owner = channel?.role == 'owner';
     Widget option(String label, bool value, String key) => SwitchListTile(
@@ -962,112 +1101,191 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
       value: value,
       onChanged: (on) => _do(() => _repository.update(widget.id, {key: on})),
     );
+    Widget danger(IconData icon, String label, VoidCallback onTap) => ListTile(
+      iconColor: scheme.error,
+      textColor: scheme.error,
+      leading: Icon(icon),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
+      onTap: onTap,
+    );
+    void invite(Channel channel) => SharePlus.instance.share(
+      ShareParams(
+        text: channel.handle != null
+            ? '${channel.name} (@${channel.handle}) — GudVib'
+            : l10n.channelInvite(channel.name, channel.inviteCode!),
+      ),
+    );
     return BrandScaffold(
-      leading: const BackButton(),
       title: Text(l10n.channelInfo),
       body: channel == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.only(bottom: Spacing.l),
               children: [
+                const SizedBox(height: Spacing.l),
+                Center(
+                  child: Avatar(
+                    channel.name,
+                    radius: 56,
+                    photo: false,
+                    group: true,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  channel.name,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  [
+                    if (channel.handle != null) '@${channel.handle}',
+                    l10n.subscriberCount(channel.subscribers),
+                  ].join(' · '),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: scheme.onSurfaceVariant),
+                ),
                 const SizedBox(height: Spacing.m),
-                Center(child: Avatar(channel.name, photo: false, group: true)),
-                ListTile(
-                  title: Text(channel.name, textAlign: TextAlign.center),
-                  subtitle: Text(
-                    [
-                      if (channel.handle != null) '@${channel.handle}',
-                      l10n.subscriberCount(channel.subscribers),
-                    ].join(' · '),
-                    textAlign: TextAlign.center,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Spacing.m),
+                  child: Row(
+                    children: [
+                      if (channel.role != null)
+                        QuickAction(
+                          icon: channel.muted
+                              ? Icons.volume_off
+                              : Icons.volume_up_outlined,
+                          label: l10n.mute,
+                          selected: channel.muted,
+                          onTap: () => _do(
+                            () => _repository.mute(widget.id, !channel.muted),
+                          ),
+                        ),
+                      if (channel.handle != null || channel.inviteCode != null)
+                        QuickAction(
+                          icon: Icons.ios_share,
+                          label: l10n.share,
+                          onTap: () => invite(channel),
+                        ),
+                      if (owner)
+                        QuickAction(
+                          icon: Icons.person_add_alt_1,
+                          label: l10n.channelAdmins,
+                          onTap: _admin,
+                        ),
+                    ],
                   ),
                 ),
-                if (channel.description.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: LinkText(channel.description),
-                  ),
-                Card(
-                  margin: const EdgeInsets.all(Spacing.m),
-                  child: Padding(
-                    padding: const EdgeInsets.all(Spacing.m),
-                    child: Text(l10n.channelNotEncrypted),
-                  ),
+                InfoCard(
+                  children: [
+                    if (channel.description.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(Spacing.m),
+                        child: LinkText(channel.description),
+                      ),
+                    ListTile(
+                      leading: Icon(Icons.public, color: scheme.primary),
+                      title: Text(
+                        l10n.channelNotEncrypted,
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ),
+                  ],
                 ),
-                if (channel.handle == null && channel.inviteCode != null) ...[
-                  ListTile(
-                    leading: const Icon(Icons.key),
-                    title: Text(l10n.channelCode),
-                    subtitle: SelectableText(channel.inviteCode!),
-                    trailing: IconButton(
-                      tooltip: l10n.share,
-                      icon: const Icon(Icons.ios_share),
-                      onPressed: () => SharePlus.instance.share(
-                        ShareParams(
-                          text: l10n.channelInvite(
-                            channel.name,
-                            channel.inviteCode!,
+                InfoCard(
+                  title: l10n.channelAdmins,
+                  children: [
+                    for (final admin in _admins)
+                      ListTile(
+                        leading: Avatar(
+                          admin.displayName,
+                          radius: 24,
+                          photo: false,
+                        ),
+                        title: Text(
+                          admin.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        subtitle: Text('@${admin.username}'),
+                        trailing: Text(
+                          admin.owner ? l10n.roleOwner : l10n.roleAdmin,
+                          style: TextStyle(
+                            color: scheme.primary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                    ),
+                  ],
+                ),
+                if (channel.handle == null && channel.inviteCode != null)
+                  InfoCard(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.key),
+                        title: Text(l10n.channelCode),
+                        subtitle: SelectableText(channel.inviteCode!),
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.autorenew),
+                        title: Text(l10n.channelNewCode),
+                        subtitle: Text(l10n.channelNewCodeHint),
+                        onTap: () =>
+                            _do(() => _repository.renewCode(widget.id)),
+                      ),
+                    ],
                   ),
-                  ListTile(
-                    leading: const Icon(Icons.autorenew),
-                    title: Text(l10n.channelNewCode),
-                    subtitle: Text(l10n.channelNewCodeHint),
-                    onTap: () => _do(() => _repository.renewCode(widget.id)),
+                if (owner)
+                  InfoCard(
+                    children: [
+                      option(
+                        l10n.channelAllowComments,
+                        channel.commentsEnabled,
+                        'commentsEnabled',
+                      ),
+                      option(
+                        l10n.channelAllowReactions,
+                        channel.reactionsEnabled,
+                        'reactionsEnabled',
+                      ),
+                      option(
+                        l10n.channelAllowSharing,
+                        channel.forwardingAllowed,
+                        'forwardingAllowed',
+                      ),
+                    ],
                   ),
-                ],
                 if (channel.role != null)
-                  SwitchListTile(
-                    title: Text(l10n.channelMute),
-                    value: channel.muted,
-                    onChanged: (on) =>
-                        _do(() => _repository.mute(widget.id, on)),
-                  ),
-                if (owner) ...[
-                  const Divider(),
-                  option(
-                    l10n.channelAllowComments,
-                    channel.commentsEnabled,
-                    'commentsEnabled',
-                  ),
-                  option(
-                    l10n.channelAllowReactions,
-                    channel.reactionsEnabled,
-                    'reactionsEnabled',
-                  ),
-                  option(
-                    l10n.channelAllowSharing,
-                    channel.forwardingAllowed,
-                    'forwardingAllowed',
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.admin_panel_settings_outlined),
-                    title: Text(l10n.channelAdmins),
-                    onTap: _admin,
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.delete_forever_outlined),
-                    title: Text(l10n.channelDelete),
-                    onTap: () async {
-                      if (await confirm(
-                        context,
-                        l10n.channelDelete,
-                        l10n.channelDeleteQuestion,
-                        l10n.delete,
-                      )) {
-                        await _leave(() => _repository.remove(widget.id));
-                      }
-                    },
-                  ),
-                ] else if (channel.role != null)
-                  ListTile(
-                    leading: const Icon(Icons.logout),
-                    title: Text(l10n.channelUnsubscribe),
-                    onTap: () =>
-                        _leave(() => _repository.unsubscribe(widget.id)),
+                  InfoCard(
+                    children: [
+                      if (owner)
+                        danger(
+                          Icons.delete_forever_outlined,
+                          l10n.channelDelete,
+                          () async {
+                            if (await confirm(
+                              context,
+                              l10n.channelDelete,
+                              l10n.channelDeleteQuestion,
+                              l10n.delete,
+                            )) {
+                              await _leave(() => _repository.remove(widget.id));
+                            }
+                          },
+                        )
+                      else
+                        danger(
+                          Icons.logout,
+                          l10n.channelUnsubscribe,
+                          () =>
+                              _leave(() => _repository.unsubscribe(widget.id)),
+                        ),
+                    ],
                   ),
               ],
             ),
@@ -1133,6 +1351,11 @@ class _CommentsState extends ConsumerState<CommentsScreen> {
     final l10n = AppLocalizations.of(context);
     final comments = _comments ?? const <ChannelComment>[];
     final byId = {for (final c in comments) c.id: c};
+    String who(ChannelComment comment) => comment.mine
+        ? l10n.me
+        : comment.staff
+        ? widget.channel.name
+        : l10n.channelFollower;
     return BrandScaffold(
       leading: const BackButton(),
       title: Text(l10n.channelComments),
@@ -1153,7 +1376,7 @@ class _CommentsState extends ConsumerState<CommentsScreen> {
                 for (final comment in comments)
                   ListTile(
                     title: Text(
-                      '${comment.author} · @${comment.username}',
+                      who(comment),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     subtitle: Column(
@@ -1161,7 +1384,7 @@ class _CommentsState extends ConsumerState<CommentsScreen> {
                       children: [
                         if (byId[comment.replyTo] case final quoted?)
                           Text(
-                            '↪ ${quoted.author} : ${quoted.text}',
+                            '↪ ${who(quoted)} : ${quoted.text}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1210,7 +1433,7 @@ class _CommentsState extends ConsumerState<CommentsScreen> {
                   children: [
                     if (_replyTo != null)
                       InputChip(
-                        label: Text('↪ ${_replyTo!.author}'),
+                        label: Text('↪ ${who(_replyTo!)}'),
                         onDeleted: () => setState(() => _replyTo = null),
                       ),
                     Row(

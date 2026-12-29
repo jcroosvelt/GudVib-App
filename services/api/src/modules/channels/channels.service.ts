@@ -17,6 +17,7 @@ import type {
   ChannelReportBody,
   CommentBody,
   CreateChannelBody,
+  ChannelAdmin,
   EditPostBody,
   PostBody,
   UpdateChannelBody,
@@ -36,6 +37,11 @@ const CHANNEL = `
          c.forwarding_allowed AS "forwardingAllowed",
          (SELECT count(*)::int FROM channel_members s WHERE s.channel_id = c.id) AS subscribers,
          m.role, coalesce(m.muted, false) AS muted,
+         (SELECT p.public_text FROM channel_posts p
+           WHERE p.channel_id = c.id AND p.publish_at <= now()
+           ORDER BY p.publish_at DESC LIMIT 1) AS "lastText",
+         (SELECT max(p.publish_at) FROM channel_posts p
+           WHERE p.channel_id = c.id AND p.publish_at <= now()) AS "lastAt",
          CASE WHEN m.id IS NULL THEN 0 ELSE
            (SELECT count(*)::int FROM channel_posts p
              WHERE p.channel_id = c.id AND p.publish_at > m.read_at AND p.publish_at <= now()
@@ -319,19 +325,35 @@ export class ChannelsService {
     return this.post(userId, channelId, postId);
   }
 
+  /** Comments carry no name: readers never learn who else follows a channel. */
   async comments(userId: string, channelId: string, postId: string): Promise<ChannelComment[]> {
     await this.read(userId, channelId);
     await this.visible(channelId, postId);
     const { rows } = await this.pool.query<ChannelComment>(
-      `SELECT k.id, p.display_name AS author, p.username_normalized AS username,
-              k.public_text AS text, k.reply_to AS "replyTo", k.created_at AS "createdAt",
-              k.author_id = $1 AS mine
-         FROM channel_comments k JOIN user_profiles p ON p.user_id = k.author_id
+      `SELECT k.id, k.public_text AS text, k.reply_to AS "replyTo", k.created_at AS "createdAt",
+              k.author_id = $1 AS mine,
+              EXISTS (SELECT 1 FROM channel_members m
+                       WHERE m.channel_id = $3 AND m.user_id = k.author_id
+                         AND m.role IN ('owner', 'admin')) AS staff
+         FROM channel_comments k
         WHERE k.post_id = $2
           AND NOT EXISTS (SELECT 1 FROM user_blocks b
                            WHERE b.blocker_id = $1 AND b.blocked_id = k.author_id)
         ORDER BY k.created_at LIMIT 500`,
-      [userId, postId],
+      [userId, postId, channelId],
+    );
+    return rows;
+  }
+
+  /** The only people of a channel who are ever named. */
+  async admins(userId: string, channelId: string): Promise<ChannelAdmin[]> {
+    await this.read(userId, channelId);
+    const { rows } = await this.pool.query<ChannelAdmin>(
+      `SELECT p.display_name AS "displayName", p.username_normalized AS username, m.role
+         FROM channel_members m JOIN user_profiles p ON p.user_id = m.user_id
+        WHERE m.channel_id = $1 AND m.role IN ('owner', 'admin')
+        ORDER BY m.role = 'owner' DESC, p.display_name`,
+      [channelId],
     );
     return rows;
   }

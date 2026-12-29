@@ -4124,6 +4124,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Supprimer'**
   String get delete;
+
+  /// No description provided for @channelFollower.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonné'**
+  String get channelFollower;
+
+  /// No description provided for @channelsEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun canal'**
+  String get channelsEmptyTitle;
 }
 
 class _AppLocalizationsDelegate

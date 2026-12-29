@@ -20,7 +20,9 @@ class Channel {
       role = json['role'] as String?,
       muted = json['muted'] == true,
       unread = json['unread'] as int? ?? 0,
-      inviteCode = json['inviteCode'] as String?;
+      inviteCode = json['inviteCode'] as String?,
+      lastText = json['lastText'] as String?,
+      lastAt = DateTime.tryParse(json['lastAt'] as String? ?? '')?.toLocal();
 
   final String id;
 
@@ -39,6 +41,10 @@ class Channel {
   final bool muted;
   final int unread;
   final String? inviteCode;
+
+  /// The latest publication, if any.
+  final String? lastText;
+  final DateTime? lastAt;
 
   bool get runs => role == 'owner' || role == 'admin';
 }
@@ -81,21 +87,34 @@ class ChannelPost {
   final LinkPreview? preview;
 }
 
+/// Comments carry no name: readers never learn who else follows a channel.
 class ChannelComment {
   ChannelComment.fromJson(Map<String, Object?> json)
     : id = json['id']! as String,
-      author = json['author']! as String,
-      username = json['username']! as String,
       text = json['text']! as String,
       replyTo = json['replyTo'] as String?,
-      mine = json['mine'] == true;
+      mine = json['mine'] == true,
+      staff = json['staff'] == true;
 
   final String id;
-  final String author;
-  final String username;
   final String text;
   final String? replyTo;
   final bool mine;
+
+  /// Written by those who run the channel.
+  final bool staff;
+}
+
+/// An owner or administrator: the only people of a channel ever named.
+class ChannelAdmin {
+  ChannelAdmin.fromJson(Map<String, Object?> json)
+    : displayName = json['displayName']! as String,
+      username = json['username']! as String,
+      owner = json['role'] == 'owner';
+
+  final String displayName;
+  final String username;
+  final bool owner;
 }
 
 const channelReactions = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -156,6 +175,12 @@ class ChannelsRepository {
 
   Future<List<Channel>> discover(String query) async =>
       _channels(await _get('channels/discover', {'q': query}));
+
+  Future<List<ChannelAdmin>> admins(String id) async => [
+    for (final a
+        in (await _get('channels/$id/admins'))['admins'] as List? ?? const [])
+      ChannelAdmin.fromJson((a as Map).cast()),
+  ];
 
   Future<Channel> read(String id) async =>
       Channel.fromJson(await _get('channels/$id'));

@@ -2342,6 +2342,41 @@
         ]
       }
     },
+    "/v1/channels/{id}/admins": {
+      "get": {
+        "operationId": "ChannelsController_admins_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelAdmins"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "channels"
+        ]
+      }
+    },
     "/v1/channels/{id}/posts/{postId}/comments": {
       "get": {
         "operationId": "ChannelsController_comments_v1",
@@ -4238,6 +4273,14 @@
           "inviteCode": {
             "type": "string",
             "nullable": true
+          },
+          "lastText": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastAt": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -4253,7 +4296,9 @@
           "role",
           "muted",
           "unread",
-          "inviteCode"
+          "inviteCode",
+          "lastText",
+          "lastAt"
         ]
       },
       "ChannelList": {
@@ -4512,16 +4557,47 @@
           "emoji"
         ]
       },
+      "ChannelAdmin": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin"
+            ]
+          }
+        },
+        "required": [
+          "displayName",
+          "username",
+          "role"
+        ]
+      },
+      "ChannelAdmins": {
+        "type": "object",
+        "properties": {
+          "admins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelAdmin"
+            }
+          }
+        },
+        "required": [
+          "admins"
+        ]
+      },
       "ChannelComment": {
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
-          },
-          "author": {
-            "type": "string"
-          },
-          "username": {
             "type": "string"
           },
           "text": {
@@ -4536,16 +4612,18 @@
           },
           "mine": {
             "type": "boolean"
+          },
+          "staff": {
+            "type": "boolean"
           }
         },
         "required": [
           "id",
-          "author",
-          "username",
           "text",
           "replyTo",
           "createdAt",
-          "mine"
+          "mine",
+          "staff"
         ]
       },
       "ChannelComments": {

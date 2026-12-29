@@ -2212,4 +2212,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get delete => 'Excluir';
+
+  @override
+  String get channelFollower => 'Seguidor';
+
+  @override
+  String get channelsEmptyTitle => 'Nenhum canal';
 }

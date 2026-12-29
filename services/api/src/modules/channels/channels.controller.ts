@@ -20,6 +20,7 @@ import type { AccessClaims } from '../auth/token.service.js';
 import { ChannelsService } from './channels.service.js';
 import {
   Channel,
+  ChannelAdmins,
   ChannelComments,
   ChannelList,
   ChannelPost,
@@ -194,6 +195,15 @@ export class ChannelsController {
     @Body() body: ReactionBody,
   ): Promise<ChannelPost> {
     return this.channels.react(auth.userId, id, postId, body.emoji);
+  }
+
+  @Get(':id/admins')
+  @ApiOkResponse({ type: ChannelAdmins })
+  async admins(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ChannelAdmins> {
+    return { admins: await this.channels.admins(auth.userId, id) };
   }
 
   @Get(':id/posts/:postId/comments')

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../core/widgets/info_parts.dart';
 import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
@@ -318,31 +319,31 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
             child: Row(
               children: [
                 if (mayAdd)
-                  _QuickAction(
+                  QuickAction(
                     icon: Icons.person_add_alt_1,
                     label: l10n.quickAdd,
                     onTap: _busy ? null : _add,
                   ),
                 if (!chat.left && chat.maySend(myId))
-                  _QuickAction(
+                  QuickAction(
                     icon: Icons.add_circle_outline,
                     label: l10n.quickStatus,
                     onTap: () => addStatus(context, ref, group: chat),
                   ),
-                _QuickAction(
+                QuickAction(
                   icon: chat.pinned ? Icons.push_pin : Icons.push_pin_outlined,
                   label: chat.pinned ? l10n.quickUnpin : l10n.quickPin,
                   onTap: () =>
                       _chats.edit(chat.id, (c) => c.pinned = !chat.pinned),
                 ),
-                _QuickAction(
+                QuickAction(
                   icon: chat.favorite ? Icons.star : Icons.star_outline,
                   label: l10n.quickFavorite,
                   selected: chat.favorite,
                   onTap: () =>
                       _chats.edit(chat.id, (c) => c.favorite = !chat.favorite),
                 ),
-                _QuickAction(
+                QuickAction(
                   icon: chat.locked ? Icons.lock : Icons.lock_open,
                   label: chat.locked ? l10n.quickUnlock : l10n.quickLock,
                   onTap: () => _lock(chat),
@@ -350,7 +351,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
               ],
             ),
           ),
-          _Card(
+          InfoCard(
             children: [
               ListTile(
                 leading: Icon(Icons.verified_user, color: scheme.primary),
@@ -362,7 +363,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
             ],
           ),
           if (admin)
-            _Card(
+            InfoCard(
               title: l10n.membersCan,
               children: [
                 for (final (label, value, apply) in [
@@ -401,7 +402,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                   ),
               ],
             ),
-          _Card(
+          InfoCard(
             title: l10n.members,
             children: [
               for (final MapEntry(:key, value: member) in chat.members.entries)
@@ -430,7 +431,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
             ],
           ),
           if (!chat.left)
-            _Card(
+            InfoCard(
               children: [
                 ListTile(
                   iconColor: scheme.error,
@@ -493,100 +494,6 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
           ? const Icon(Icons.chevron_right)
           : null,
       onTap: manageable && !_busy ? () => _manage(member, owner: owner) : null,
-    );
-  }
-}
-
-/// One of the round buttons under the group's name.
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.selected = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Material(
-          color: scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: onTap,
-            child: Semantics(
-              button: true,
-              selected: selected,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Column(
-                  children: [
-                    Icon(icon, color: scheme.primary),
-                    const SizedBox(height: 4),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A rounded block of rows.
-class _Card extends StatelessWidget {
-  const _Card({required this.children, this.title});
-
-  final String? title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Spacing.m, 12, Spacing.m, 0),
-      child: Material(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (title case final title?)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Spacing.m, 14, Spacing.m, 2),
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-            ...children,
-          ],
-        ),
-      ),
     );
   }
 }

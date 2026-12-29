@@ -125,6 +125,14 @@ describe('Channels (real PostgreSQL)', () => {
     expect(changed.body).toMatchObject({ reactions: [{ emoji: '❤️', count: 1 }] });
     const said = await reader.post(`${post}/comments`).send({ text: 'Merci' }).expect(200);
     const comment = (said.body as { comments: { id: string }[] }).comments[0]!;
+    // No comment names anyone, and only those who run the channel are listed.
+    expect(Object.keys(comment).sort()).toEqual(
+      ['createdAt', 'id', 'mine', 'replyTo', 'staff', 'text'].sort(),
+    );
+    const admins = await reader.get(`/v1/channels/${id}/admins`).expect(200);
+    expect((admins.body as { admins: { role: string }[] }).admins).toMatchObject([
+      { role: 'owner' },
+    ]);
     await owner.delete(`/v1/channels/${id}/comments/${comment.id}`).expect(204);
     await owner.patch(`/v1/channels/${id}`).send({ commentsEnabled: false }).expect(200);
     await reader.post(`${post}/comments`).send({ text: 'encore' }).expect(403);

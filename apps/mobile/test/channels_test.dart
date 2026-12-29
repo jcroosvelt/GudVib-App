@@ -100,4 +100,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(asked, contains('PUT /v1/channels/c1/posts/p1/reaction'));
   });
+
+  for (final (name, screen) in [
+    ('the search', () => const DiscoverScreen()),
+    ('the info page', () => const ChannelInfoScreen('c1')),
+  ]) {
+    testWidgets('$name opens without failing', (tester) async {
+      final client = MockClient((request) async {
+        final path = request.url.path;
+        final body = path.endsWith('/auth/google')
+            ? {'accessToken': 'a', 'refreshToken': 'r', 'deviceId': 'd'}
+            : path.endsWith('/admins')
+            ? {
+                'admins': [
+                  {
+                    'displayName': 'Nadia',
+                    'username': 'nadia',
+                    'role': 'owner',
+                  },
+                ],
+              }
+            : path.endsWith('/discover')
+            ? {'channels': <Object>[]}
+            : {'id': 'c1', 'name': 'Infos', 'role': 'subscriber'};
+        return http.Response.bytes(
+          utf8.encode(jsonEncode(body)),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+      final session = RemoteAuthRepository(
+        api: ApiClient(client, Uri.parse('https://api.example')),
+        google: FakeGoogle(),
+        store: MemoryStore(),
+        platform: 'android',
+      );
+      await session.signInWithGoogle();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [authRepositoryProvider.overrideWithValue(session)],
+          child: MaterialApp(
+            locale: const Locale('fr'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            home: screen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      if (name == 'the info page') {
+        expect(find.text('@nadia'), findsOneWidget);
+      }
+    });
+  }
 }

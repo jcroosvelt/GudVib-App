@@ -2203,4 +2203,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get delete => 'Delete';
+
+  @override
+  String get channelFollower => 'Follower';
+
+  @override
+  String get channelsEmptyTitle => 'No channel';
 }
