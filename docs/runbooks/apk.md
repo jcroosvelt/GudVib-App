@@ -25,5 +25,13 @@ mise à jour de l'application n'est possible.
 Les APK ajoutés à Git restent dans son historique (quelques dizaines de Mo chacun) : ne
 pousser que les versions à signer.
 
+## Version bêta à télécharger
+Lien fixe : https://github.com/jcroosvelt/GudVib-App/raw/main/apk/beta/GudVib.apk
+
+Chaque nouvelle version **remplace** `apk/beta/GudVib.apk` (jamais un second fichier).
+Avant de compiler, augmenter le numéro après `+` dans `apps/mobile/pubspec.yaml`, et
+signer avec la même clé : le téléphone met alors l'application à jour sans la désinstaller.
+Les anciennes versions restent dans l'historique Git.
+
 ## Si Maven Central répond 429
 Copier `infra/build-env/maven-mirror.init.gradle` dans `~/.gradle/init.d/`.
