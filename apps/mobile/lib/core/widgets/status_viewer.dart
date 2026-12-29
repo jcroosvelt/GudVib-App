@@ -659,13 +659,23 @@ class _StatusViewerState extends State<_StatusViewer>
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        PremiumName(
-                                          reel.name,
-                                          username: reel.username,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w800,
-                                          ),
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          spacing: 4,
+                                          children: [
+                                            Flexible(
+                                              child: PremiumName(
+                                                reel.name,
+                                                username: reel.username,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                            ),
+                                            if (reel.official != null)
+                                              const OfficialBadge(),
+                                          ],
                                         ),
                                         Text(
                                           part.ago,

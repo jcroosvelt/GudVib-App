@@ -175,9 +175,19 @@ class RealStories extends ConsumerWidget {
                           radius: 22,
                           ring: entry.unseen,
                         ),
-                        title: Text(
-                          officialName(entry.kind),
-                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        title: Row(
+                          spacing: 4,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                officialName(entry.kind),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            const OfficialBadge(),
+                          ],
                         ),
                         subtitle: Text(ago(l10n, entry.posts.last.publishAt)),
                         onTap: () =>

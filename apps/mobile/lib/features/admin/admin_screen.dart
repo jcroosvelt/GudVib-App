@@ -156,7 +156,13 @@ List<Widget> _overview(BuildContext context, WidgetRef ref, Json data) {
           ])
             ListTile(
               leading: OfficialAvatar(kind, radius: 20),
-              title: Text(officialName(kind)),
+              title: Row(
+                spacing: 4,
+                children: [
+                  Flexible(child: Text(officialName(kind))),
+                  const OfficialBadge(),
+                ],
+              ),
               subtitle: Text(detail),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(

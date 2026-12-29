@@ -18,6 +18,23 @@ const officialAds = 'ads';
 String officialName(String kind) =>
     kind == officialAds ? 'Annonces' : 'Équipe GudVib';
 
+/// Red, so that nobody takes another account for one of these.
+class OfficialBadge extends StatelessWidget {
+  const OfficialBadge({this.size = 16, super.key});
+
+  final double size;
+
+  static const colour = Color(0xFFE0202B);
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    Icons.verified,
+    size: size,
+    color: colour,
+    semanticLabel: 'Compte officiel',
+  );
+}
+
 /// The GudVib mark for the team, a megaphone for advertising.
 class OfficialAvatar extends StatelessWidget {
   const OfficialAvatar(

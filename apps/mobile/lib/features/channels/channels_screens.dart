@@ -104,7 +104,9 @@ class ChannelTile extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
           ),
-          if (channel.verified)
+          if (channel.official != null)
+            const OfficialBadge()
+          else if (channel.verified)
             const Icon(Icons.verified, size: 16, color: Color(0xFF1D9BF0)),
           if (channel.muted) const Icon(Icons.volume_off, size: 14),
         ],
@@ -1119,11 +1121,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                                 ),
                               ),
                               if (channel.official != null)
-                                const Icon(
-                                  Icons.verified,
-                                  size: 16,
-                                  color: Color(0xFF1D9BF0),
-                                ),
+                                const OfficialBadge(),
                             ],
                           ),
                           Text(
