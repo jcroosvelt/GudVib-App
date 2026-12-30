@@ -519,7 +519,7 @@
   "backupTitle": "Backup and recovery",
   "backupSubtitle": "Your chats on another device",
   "backupNever": "No backup yet",
-  "backupExplain": "The text of your chats is encrypted on this device with a key only you hold, then kept in your Google Drive, where no one can read it without the key. Photos, videos and voice notes are not included, nor disappearing messages. Once on, the copy is made once a day.",
+  "backupExplain": "The text of your conversations is encrypted on this device with a key only you hold, then kept on the GudVib server, which cannot read it. Photos, videos and voice notes are not included, nor disappearing messages. Once on, the copy is made once a day.",
   "backupEnable": "Turn on encrypted backup",
   "backupNow": "Back up now",
   "backupShowKey": "Show my recovery key",
@@ -539,9 +539,6 @@
   "newDeviceMine": "That was me",
   "backupSavedAt": "Last backup: {date}",
   "backupRestored": "{count, plural, =0{Nothing to add: it is all here.} =1{1 message restored} other{{count} messages restored}}",
-  "backupOnDriveHint": "In your Drive, in a folder reserved for GudVib",
-  "backupDriveAllow": "Allow Google Drive",
-  "backupDriveDenied": "Google Drive was not allowed.",
   "newDeviceText": "A {platform} device just signed in to your account. If it was not you, disconnect it.",
   "@backupSavedAt": {
     "placeholders": {
@@ -917,7 +914,6 @@
   "searchContactsSection": "My contacts",
   "searchMyChannelsSection": "My channels",
   "searchGlobalSection": "Everyone on GudVib",
-  "backupNeedsDrive": "The backup is kept in Google Drive, on the Android app.",
   "peopleChosen": "{count, plural, =0{No one chosen} =1{1 person chosen} other{{count} people chosen}}",
   "noContactsToChoose": "Add contacts first, with the search.",
   "crop": "Crop",

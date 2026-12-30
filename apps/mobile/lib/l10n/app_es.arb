@@ -414,7 +414,7 @@
   "backupTitle": "Copia y recuperación",
   "backupSubtitle": "Sus chats en otro dispositivo",
   "backupNever": "Sin copia de seguridad",
-  "backupExplain": "El texto de tus chats se cifra en este dispositivo con una clave que solo tú tienes y se guarda en tu Google Drive, donde nadie puede leerlo sin la clave. No incluye fotos, vídeos ni audios, ni los mensajes temporales. Una vez activada, la copia se hace una vez al día.",
+  "backupExplain": "El texto de sus conversaciones se cifra en este dispositivo con una clave que solo usted tiene y se guarda en el servidor de GudVib, que no puede leerlo. No se incluyen fotos, vídeos ni notas de voz, ni los mensajes temporales. Una vez activada, la copia se hace una vez al día.",
   "backupEnable": "Activar la copia cifrada",
   "backupNow": "Hacer copia ahora",
   "backupShowKey": "Ver mi clave de recuperación",
@@ -434,9 +434,6 @@
   "newDeviceMine": "Soy yo",
   "backupSavedAt": "Última copia: {date}",
   "backupRestored": "{count, plural, =0{Nada que añadir: ya está todo.} =1{1 mensaje restaurado} other{{count} mensajes restaurados}}",
-  "backupOnDriveHint": "En tu Drive, en una carpeta reservada para GudVib",
-  "backupDriveAllow": "Autorizar Google Drive",
-  "backupDriveDenied": "No se autorizó Google Drive.",
   "newDeviceText": "Un dispositivo {platform} acaba de conectarse a su cuenta. Si no ha sido usted, desconéctelo.",
   "@backupSavedAt": {
     "placeholders": {
@@ -812,7 +809,6 @@
   "searchContactsSection": "Mis contactos",
   "searchMyChannelsSection": "Mis canales",
   "searchGlobalSection": "Búsqueda global",
-  "backupNeedsDrive": "La copia se guarda en Google Drive, en la aplicación Android.",
   "peopleChosen": "{count, plural, =0{Nadie elegido} =1{1 persona elegida} other{{count} personas elegidas}}",
   "noContactsToChoose": "Primero añade contactos con la búsqueda.",
   "crop": "Recortar",

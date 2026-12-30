@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,12 +6,9 @@ import 'package:gudvib/features/account/new_device_watch.dart';
 import 'package:gudvib/features/auth/data/session_store.dart';
 import 'package:gudvib/features/backup/data/backup_crypto.dart';
 import 'package:gudvib/features/backup/data/backup_service.dart';
-import 'package:gudvib/features/backup/data/drive_backup.dart';
 import 'package:gudvib/features/backup/data/history_merge.dart';
 import 'package:gudvib/features/chats/data/chat_models.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 
 class _Store implements SessionStore {
   final values = <String, String>{};
@@ -26,14 +22,9 @@ class _Store implements SessionStore {
 
 class _Place implements BackupRemote {
   Uint8List? kept;
-  var open = true;
   var writes = 0;
   @override
   int get maxBytes => 1 << 20;
-  @override
-  Future<bool> ready() async => open;
-  @override
-  Future<void> allow() async {}
   @override
   Future<({Uint8List? payload, DateTime? at})> read() async =>
       (payload: kept, at: kept == null ? null : DateTime.utc(2026, 12, 29));
@@ -58,14 +49,6 @@ class _Messaging implements Messaging {
   Future<int> importHistory(List<Object?> history) async => history.length;
   @override
   Object? noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
-
-class _Access implements DriveAccess {
-  var _n = 0;
-  @override
-  Future<String?> token({bool ask = false}) async => 't$_n';
-  @override
-  Future<void> forget(String token) async => _n++;
 }
 
 ChatMessage _message(
@@ -132,79 +115,21 @@ void main() {
     expect(mergeHistory(local, history), 0);
   });
 
-  test('the copy is kept in Google Drive', () async {
-    final drive = _Place();
+  test('the copy is kept on the server, once a day', () async {
+    final server = _Place();
     final store = _Store();
     final backups = Backups(
-      remote: drive,
+      remote: server,
       store: store,
       messaging: _Messaging(),
     );
     final key = await backups.enable();
-    expect(drive.kept, isNotNull);
+    expect((await backups.status()).enabled, isTrue);
     expect(await backups.restore(key), 1);
-    // Access withdrawn: nothing is asked and nothing fails by itself.
-    drive.open = false;
-    expect((await backups.status()).needsAccess, isTrue);
-    store.values.removeWhere((k, _) => k.contains('.last.'));
     await backups.backupIfDue();
-    expect(drive.writes, 1);
-  });
-
-  test('Google Drive: one file in the folder of GudVib', () async {
-    final asked = <String>[];
-    var refused = true;
-    Uint8List? stored;
-    final drive = DriveBackupRemote(
-      _Access(),
-      'me',
-      client: MockClient((request) async {
-        asked.add('${request.method} ${request.url.path}');
-        // A token Google no longer takes is replaced once.
-        if (refused) {
-          refused = false;
-          return http.Response('', 401);
-        }
-        final query = request.url.queryParameters;
-        if (query['spaces'] == 'appDataFolder') {
-          return http.Response(
-            jsonEncode({
-              'files': [
-                if (stored != null)
-                  {'id': 'f1', 'modifiedTime': '2026-12-29T10:00:00Z'},
-              ],
-            }),
-            200,
-          );
-        }
-        if (query['uploadType'] == 'resumable') {
-          if (request.method == 'POST') {
-            expect(jsonDecode(request.body), {
-              'name': 'gudvib-sauvegarde-me.bin',
-              'parents': ['appDataFolder'],
-            });
-          }
-          return http.Response(
-            '',
-            200,
-            headers: {'location': 'https://www.googleapis.com/upload/session'},
-          );
-        }
-        if (request.method == 'PUT') stored = request.bodyBytes;
-        if (request.method == 'DELETE') stored = null;
-        return http.Response.bytes(
-          request.method == 'GET' ? stored! : const [],
-          200,
-        );
-      }),
-    );
-    expect((await drive.read()).payload, isNull);
-    await drive.write(Uint8List.fromList([1, 2, 3]));
-    expect((await drive.read()).payload, [1, 2, 3]);
-    await drive.write(Uint8List.fromList([4]));
-    expect(asked, contains('PATCH /upload/drive/v3/files/f1'));
-    await drive.remove();
-    expect(stored, isNull);
+    expect(server.writes, 1);
+    await backups.disable();
+    expect(server.kept, isNull);
   });
 
   test('a device is announced once, after it appears', () async {

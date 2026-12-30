@@ -406,3 +406,8 @@ le serveur a la clé, mais jamais la copie.
 Limites : pas de fichier de plus de 150 Mo ; rien des messages éphémères ni des
 discussions protégées ; ce qui arrive application fermée est copié à la prochaine
 ouverture ; pas encore essayé sur un vrai téléphone (testé avec un dossier simulé).
+
+**30/12/2026** : Google Drive est retiré. La sauvegarde (texte seul, chiffré avec la
+clé notée par la personne, 1 Mo au plus, les plus anciens messages laissés au-delà)
+est de nouveau sur le serveur GudVib (`/v1/me/backup`, base de données), effacée avec
+le compte.

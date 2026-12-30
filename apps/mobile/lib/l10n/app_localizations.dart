@@ -2586,7 +2586,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupExplain.
   ///
   /// In fr, this message translates to:
-  /// **'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé dans votre Google Drive, où personne ne peut le lire sans la clé. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.'**
+  /// **'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé sur le serveur GudVib, qui ne peut pas le lire. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.'**
   String get backupExplain;
 
   /// No description provided for @backupEnable.
@@ -2702,24 +2702,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =0{Rien à ajouter : tout est déjà là.} =1{1 message restauré} other{{count} messages restaurés}}'**
   String backupRestored(int count);
-
-  /// No description provided for @backupOnDriveHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Dans votre Drive, dans un dossier réservé à GudVib'**
-  String get backupOnDriveHint;
-
-  /// No description provided for @backupDriveAllow.
-  ///
-  /// In fr, this message translates to:
-  /// **'Autoriser Google Drive'**
-  String get backupDriveAllow;
-
-  /// No description provided for @backupDriveDenied.
-  ///
-  /// In fr, this message translates to:
-  /// **'Google Drive n’a pas été autorisé.'**
-  String get backupDriveDenied;
 
   /// No description provided for @newDeviceText.
   ///
@@ -4802,12 +4784,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Recherche globale'**
   String get searchGlobalSection;
-
-  /// No description provided for @backupNeedsDrive.
-  ///
-  /// In fr, this message translates to:
-  /// **'La sauvegarde se garde dans Google Drive, sur l’application Android.'**
-  String get backupNeedsDrive;
 
   /// No description provided for @peopleChosen.
   ///

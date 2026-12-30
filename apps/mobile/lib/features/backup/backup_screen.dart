@@ -62,7 +62,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           BackupProblem.wrongKey => l10n.backupWrongKey,
           BackupProblem.none => l10n.backupNone,
           BackupProblem.unavailable => l10n.backupFailed,
-          BackupProblem.denied => l10n.backupDriveDenied,
         });
       }
     } on Exception {
@@ -176,9 +175,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             const _PhoneSection(),
             const Divider(height: Spacing.l * 2),
           ],
-          if (!ref.watch(driveOfferedProvider))
-            Text(l10n.backupNeedsDrive, textAlign: TextAlign.center)
-          else if (status == null)
+          if (status == null)
             Center(
               child: _failed
                   ? TextButton(onPressed: _load, child: Text(l10n.retry))
@@ -186,7 +183,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             )
           else ...[
             Icon(
-              status.enabled && !status.needsAccess
+              status.enabled
                   ? Icons.cloud_done_outlined
                   : Icons.cloud_off_outlined,
               size: 64,
@@ -206,20 +203,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             const SizedBox(height: Spacing.m),
             Text(l10n.backupExplain, textAlign: TextAlign.center),
             const SizedBox(height: Spacing.l),
-            ListTile(
-              leading: const Icon(Icons.add_to_drive),
-              title: const Text('Google Drive'),
-              subtitle: Text(l10n.backupOnDriveHint),
-            ),
             const SizedBox(height: Spacing.m),
             if (_busy) const LinearProgressIndicator(),
-            if (status.needsAccess)
-              FilledButton.icon(
-                onPressed: _busy ? null : () => _run((b) => b.allow()),
-                icon: const Icon(Icons.add_to_drive),
-                label: Text(l10n.backupDriveAllow),
-              )
-            else if (status.enabled) ...[
+            if (status.enabled) ...[
               FilledButton.icon(
                 onPressed: _busy ? null : () => _run((b) => b.backupNow()),
                 icon: const Icon(Icons.backup_outlined),
@@ -241,7 +227,6 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               ),
             if (status.savedAt != null)
               ListTile(
-                enabled: !status.needsAccess,
                 leading: const Icon(Icons.restore),
                 title: Text(l10n.backupRestore),
                 onTap: _busy ? null : _restore,

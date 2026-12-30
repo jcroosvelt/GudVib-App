@@ -568,7 +568,7 @@
   "backupTitle": "Sauvegarde et récupération",
   "backupSubtitle": "Vos discussions sur un autre appareil",
   "backupNever": "Aucune sauvegarde",
-  "backupExplain": "Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé dans votre Google Drive, où personne ne peut le lire sans la clé. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.",
+  "backupExplain": "Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé sur le serveur GudVib, qui ne peut pas le lire. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.",
   "backupEnable": "Activer la sauvegarde chiffrée",
   "backupNow": "Sauvegarder maintenant",
   "backupShowKey": "Voir ma clé de récupération",
@@ -588,9 +588,6 @@
   "newDeviceMine": "C’est moi",
   "backupSavedAt": "Dernière sauvegarde : {date}",
   "backupRestored": "{count, plural, =0{Rien à ajouter : tout est déjà là.} =1{1 message restauré} other{{count} messages restaurés}}",
-  "backupOnDriveHint": "Dans votre Drive, dans un dossier réservé à GudVib",
-  "backupDriveAllow": "Autoriser Google Drive",
-  "backupDriveDenied": "Google Drive n’a pas été autorisé.",
   "newDeviceText": "Un appareil {platform} vient de se connecter à votre compte. Si ce n’est pas vous, déconnectez-le.",
   "@backupSavedAt": {
     "placeholders": {
@@ -1109,7 +1106,6 @@
   "searchContactsSection": "Mes contacts",
   "searchMyChannelsSection": "Mes canaux",
   "searchGlobalSection": "Recherche globale",
-  "backupNeedsDrive": "La sauvegarde se garde dans Google Drive, sur l’application Android.",
   "peopleChosen": "{count, plural, =0{Personne choisie : aucune} =1{1 personne choisie} other{{count} personnes choisies}}",
   "@peopleChosen": {
     "placeholders": {
