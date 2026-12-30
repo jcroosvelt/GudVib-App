@@ -101,7 +101,8 @@ export class ChatsService {
     await this.member(this.pool, userId, chatId);
     const { rows } = await this.pool.query<Member & { left: boolean; kind: 'direct' | 'group' }>(
       `SELECT c.kind, m.role, m.left_at IS NOT NULL AS left, m.user_id AS "userId",
-              p.username_normalized AS username, p.display_name AS "displayName"
+              p.username_normalized AS username, p.display_name AS "displayName",
+              p.name_color AS "nameColor"
          FROM chats c
          JOIN chat_members m ON m.chat_id = c.id
          LEFT JOIN user_profiles p ON p.user_id = m.user_id
@@ -112,7 +113,13 @@ export class ChatsService {
     const kind = rows[0]?.kind ?? 'direct';
     const present = rows
       .filter((row) => !row.left)
-      .map(({ userId, username, displayName, role }) => ({ userId, username, displayName, role }));
+      .map(({ userId, username, displayName, nameColor, role }) => ({
+        userId,
+        username,
+        displayName,
+        nameColor,
+        role,
+      }));
     const peer = present.find((member) => member.userId !== userId);
     if (kind === 'direct' && !peer) throw new NotFoundException();
     const devices = await this.pool.query<ChatDevice>(DEVICES, [chatId]);
@@ -120,7 +127,8 @@ export class ChatsService {
       kind === 'group'
         ? await this.pool.query<Peer>(
             `SELECT p.user_id AS "userId", p.username_normalized AS username,
-                    p.display_name AS "displayName"
+                    p.display_name AS "displayName",
+              p.name_color AS "nameColor"
                FROM chat_invitations i JOIN user_profiles p ON p.user_id = i.invitee_id
               WHERE i.chat_id = $1 AND i.status = 'pending' AND i.expires_at > now()
               ORDER BY i.created_at, p.username_normalized`,
@@ -137,6 +145,7 @@ export class ChatsService {
               userId: peer!.userId,
               username: peer!.username,
               displayName: peer!.displayName,
+              nameColor: peer!.nameColor,
             },
           }
         : {

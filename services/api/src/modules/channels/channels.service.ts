@@ -38,7 +38,7 @@ const CHANNEL = `
          -- Nobody answers an official account.
          c.comments_enabled AND c.official IS NULL AS "commentsEnabled",
          c.reactions_enabled AND c.official IS NULL AS "reactionsEnabled",
-         c.forwarding_allowed AS "forwardingAllowed",
+         c.forwarding_allowed AS "forwardingAllowed", c.adult,
          (SELECT count(*)::int FROM channel_members s
            WHERE s.channel_id = c.id AND s.role <> 'banned') AS subscribers,
          c.official,
@@ -68,6 +68,10 @@ const CHANNEL = `
  * Channels: published once, read by any number of subscribers. Nothing here is
  * encrypted end to end, and subscribers are never listed to each other.
  */
+/** $1 said they are under eighteen. */
+const MINOR = `EXISTS (SELECT 1 FROM user_details d
+  WHERE d.user_id = $1 AND d.birth_date > current_date - interval '18 years')`;
+
 /** Who runs a channel: the only ones told the names of those who do. */
 const staff = (channel: Channel): boolean => channel.role === 'owner' || channel.role === 'admin';
 
@@ -150,7 +154,7 @@ export class ChannelsService {
   }
 
   /** Channels and public groups whose name or handle starts like [query]. */
-  async discover(userId: string, query: string, kind?: string): Promise<Channel[]> {
+  async discover(userId: string, query: string, kind?: string, adult = false): Promise<Channel[]> {
     const like = `${query
       .trim()
       .replace(/^@/, '')
@@ -160,8 +164,9 @@ export class ChannelsService {
       `${CHANNEL} WHERE c.handle IS NOT NULL AND NOT c.suspended
           AND (c.handle LIKE lower($2) OR c.name ILIKE $2)
           AND ($3::text IS NULL OR c.kind = $3)
+          AND (NOT c.adult OR ($4 AND NOT ${MINOR}))
         ORDER BY c.verified DESC, subscribers DESC, c.name LIMIT 30`,
-      [userId, like, kind === 'channel' || kind === 'group' ? kind : null],
+      [userId, like, kind === 'channel' || kind === 'group' ? kind : null, adult],
     );
     return rows;
   }
@@ -186,9 +191,17 @@ export class ChannelsService {
     try {
       await client.query('BEGIN');
       const { rows } = await client.query<{ id: string }>(
-        `INSERT INTO channels (owner_id, handle, invite_code, name, description, kind)
-         VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (handle) DO NOTHING RETURNING id`,
-        [userId, body.handle, code(), name, body.description?.trim() ?? '', body.kind ?? 'channel'],
+        `INSERT INTO channels (owner_id, handle, invite_code, name, description, kind, adult)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (handle) DO NOTHING RETURNING id`,
+        [
+          userId,
+          body.handle,
+          code(),
+          name,
+          body.description?.trim() ?? '',
+          body.kind ?? 'channel',
+          body.adult ?? false,
+        ],
       );
       if (!rows[0]) throw new ConflictException('handle_taken');
       id = rows[0].id;
@@ -215,7 +228,8 @@ export class ChannelsService {
          comments_enabled = coalesce($4, comments_enabled),
          reactions_enabled = coalesce($5, reactions_enabled),
          forwarding_allowed = coalesce($6, forwarding_allowed),
-         photo = coalesce($7, photo)
+         photo = coalesce($7, photo),
+         adult = coalesce($8, adult)
        WHERE id = $1`,
       [
         channelId,
@@ -225,6 +239,7 @@ export class ChannelsService {
         body.reactionsEnabled ?? null,
         body.forwardingAllowed ?? null,
         body.photo ?? null,
+        body.adult ?? null,
       ],
     );
     return this.read(userId, channelId);
@@ -237,7 +252,10 @@ export class ChannelsService {
 
   /** Anyone may follow any channel, and join any public group with room left. */
   async subscribe(userId: string, channelId: string): Promise<Channel> {
-    await this.read(userId, channelId);
+    if ((await this.read(userId, channelId)).adult) {
+      const minor = await this.pool.query(`SELECT 1 WHERE ${MINOR}`, [userId]);
+      if (minor.rowCount) throw new ForbiddenException('adult');
+    }
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -588,6 +606,7 @@ export class ChannelsService {
       `SELECT p.id, p.public_text AS text,
               CASE WHEN p.signed AND ($4 OR $5) THEN a.display_name END AS author,
               CASE WHEN $5 THEN a.username_normalized END AS "authorUsername",
+              CASE WHEN p.signed AND ($4 OR $5) THEN a.name_color END AS "authorColor",
               p.author_id IS NOT DISTINCT FROM $2 AS mine,
               p.publish_at AS "publishAt", p.publish_at > now() AS scheduled,
               p.edited_at IS NOT NULL AS edited, p.pinned, p.link_preview AS preview, p.media, p.view_count AS views,

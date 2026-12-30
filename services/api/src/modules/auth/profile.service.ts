@@ -22,7 +22,8 @@ export class ProfileService {
 
   async find(userId: string, db: pg.Pool | pg.PoolClient = this.pool): Promise<Profile | null> {
     const { rows } = await db.query<Profile>(
-      `SELECT username_normalized AS username, display_name AS "displayName", bio
+      `SELECT username_normalized AS username, display_name AS "displayName", bio,
+              name_color AS "nameColor"
          FROM user_profiles WHERE user_id = $1`,
       [userId],
     );
@@ -60,7 +61,7 @@ export class ProfileService {
       if ((error as { code?: string }).code === '23505') throw new ConflictException();
       throw error;
     }
-    return { username, displayName, bio: null };
+    return { username, displayName, bio: null, nameColor: 0 };
   }
 
   /**
@@ -74,7 +75,8 @@ export class ProfileService {
       await client.query('BEGIN');
       // Locks the profile: two concurrent renames cannot both pass the check.
       const { rows } = await client.query<Profile>(
-        `SELECT username_normalized AS username, display_name AS "displayName", bio
+        `SELECT username_normalized AS username, display_name AS "displayName", bio,
+                name_color AS "nameColor"
            FROM user_profiles WHERE user_id = $1 FOR UPDATE`,
         [userId],
       );
@@ -85,6 +87,7 @@ export class ProfileService {
         username: current.username,
         displayName: current.displayName,
         bio: current.bio,
+        nameColor: changes.nameColor ?? current.nameColor,
       };
       if (changes.displayName != null) next.displayName = cleanName(changes.displayName);
       if (changes.bio != null) {
@@ -115,9 +118,10 @@ export class ProfileService {
       }
       await client.query(
         `UPDATE user_profiles
-            SET username_normalized = $2, display_name = $3, bio = $4, updated_at = now()
+            SET username_normalized = $2, display_name = $3, bio = $4, name_color = $5,
+                updated_at = now()
           WHERE user_id = $1`,
-        [userId, next.username, next.displayName, next.bio],
+        [userId, next.username, next.displayName, next.bio, next.nameColor],
       );
       await client.query('COMMIT');
       return next;

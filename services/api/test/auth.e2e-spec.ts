@@ -126,7 +126,7 @@ describe('Sign-in and username (real PostgreSQL, locally signed Google tokens)',
       .set(...bearer(marie.accessToken))
       .send({ username: `@${username.toUpperCase()}`, displayName: '  Marie   D.  ' })
       .expect(201);
-    expect(created.body).toEqual({ username, displayName: 'Marie D.', bio: null });
+    expect(created.body).toEqual({ username, displayName: 'Marie D.', bio: null, nameColor: 0 });
 
     expect((await check(jean.accessToken, username)).body.reason).toBe('taken');
     await http()

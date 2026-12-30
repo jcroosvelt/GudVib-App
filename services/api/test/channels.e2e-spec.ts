@@ -226,6 +226,45 @@ describe('Channels (real PostgreSQL)', () => {
     await owner.delete(`/v1/channels/${id}`).expect(204);
   });
 
+  it('keeps adult places from those who did not ask, and from minors', async () => {
+    const owner = await account('adowner');
+    const adult = await account('adgrown');
+    const minor = await account('adyoung');
+    const handle = `adult${run.slice(-8)}`;
+    const made = await owner
+      .post('/v1/channels')
+      .send({ name: 'Réservé', handle, adult: true })
+      .expect(200);
+    const { id } = made.body as { id: string };
+    expect(made.body).toMatchObject({ adult: true });
+    await minor.put('/v1/me/details').send({ birthDate: '2015-05-01' }).expect(200);
+    const found = async (who: typeof adult, extra = '') =>
+      (
+        (await who.get(`/v1/channels/discover?q=${handle}${extra}`).expect(200)).body
+          .channels as unknown[]
+      ).length;
+    expect(await found(adult)).toBe(0);
+    expect(await found(adult, '&adult=true')).toBe(1);
+    expect(await found(minor, '&adult=true')).toBe(0);
+    await minor.post(`/v1/channels/${id}/subscription`).expect(403);
+    await adult.post(`/v1/channels/${id}/subscription`).expect(200);
+    await owner.patch(`/v1/channels/${id}`).send({ adult: false }).expect(200);
+    expect(await found(minor)).toBe(1);
+    // The colour of a name travels with what its owner writes in a group.
+    await adult.patch('/v1/me/profile').send({ nameColor: 3 }).expect(200);
+    await adult.patch('/v1/me/profile').send({ nameColor: 12 }).expect(400);
+    const group = await owner
+      .post('/v1/channels')
+      .send({ name: 'Couleurs', handle: `hue${run.slice(-8)}`, kind: 'group' })
+      .expect(200);
+    const place = (group.body as { id: string }).id;
+    await adult.post(`/v1/channels/${place}/subscription`).expect(200);
+    const said = await adult.post(`/v1/channels/${place}/posts`).send({ text: 'x' }).expect(200);
+    expect(said.body).toMatchObject({ authorColor: 3 });
+    await owner.delete(`/v1/channels/${id}`).expect(204);
+    await owner.delete(`/v1/channels/${place}`).expect(204);
+  });
+
   it('lets an account without a subscription own 20 channels and 20 groups', async () => {
     const owner = await account('many');
     const handle = (i: number) => `m${i}x${run.slice(-8)}`;

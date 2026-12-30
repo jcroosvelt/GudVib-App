@@ -44,6 +44,12 @@ export class CreateChannelBody {
   @IsOptional()
   @IsIn(['channel', 'group'])
   kind?: 'channel' | 'group';
+
+  /** Reserved to adults. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  adult?: boolean;
 }
 
 export class UpdateChannelBody {
@@ -77,6 +83,11 @@ export class UpdateChannelBody {
   @IsOptional()
   @IsBoolean()
   reactionsEnabled?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  adult?: boolean;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -318,6 +329,7 @@ export class Channel {
   @ApiProperty() commentsEnabled: boolean;
   @ApiProperty() reactionsEnabled: boolean;
   @ApiProperty() forwardingAllowed: boolean;
+  @ApiProperty() adult: boolean;
   @ApiProperty() subscribers: number;
   /** Null when the reader has not subscribed. */
   @ApiProperty({ type: String, nullable: true, enum: ['owner', 'admin', 'subscriber'] })
@@ -344,6 +356,7 @@ export class ChannelPost {
   @ApiProperty({ type: String, nullable: true }) author: string | null;
   /** Their pseudo, in a group only: a channel names nobody by it. */
   @ApiProperty({ type: String, nullable: true }) authorUsername: string | null;
+  @ApiProperty({ type: Number, nullable: true }) authorColor: number | null;
   @ApiProperty() mine: boolean;
   @ApiProperty() publishAt: string;
   @ApiProperty() scheduled: boolean;

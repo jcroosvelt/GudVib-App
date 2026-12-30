@@ -1022,6 +1022,131 @@
         ]
       }
     },
+    "/v1/me/phonebook": {
+      "put": {
+        "operationId": "FindersController_savePhonebook_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhonebookBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      },
+      "delete": {
+        "operationId": "FindersController_forgetPhonebook_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
+    "/v1/me/suggestions": {
+      "get": {
+        "operationId": "FindersController_suggestions_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Suggestions"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
+    "/v1/me/nearby": {
+      "put": {
+        "operationId": "FindersController_nearby_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      },
+      "delete": {
+        "operationId": "FindersController_leaveNearby_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
     "/v1/me/devices": {
       "get": {
         "operationId": "DevicesController_list_v1",
@@ -1929,6 +2054,14 @@
           },
           {
             "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "adult",
             "required": true,
             "in": "query",
             "schema": {
@@ -3564,6 +3697,35 @@
         ]
       }
     },
+    "/v1/me/device/push/sounds": {
+      "put": {
+        "operationId": "PushController_sounds_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSoundsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/v1/premium": {
       "get": {
         "operationId": "PremiumController_state_v1",
@@ -4012,6 +4174,35 @@
         ]
       }
     },
+    "/v1/admin/rate": {
+      "put": {
+        "operationId": "AdminController_setRate_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/plans": {
       "put": {
         "operationId": "AdminController_setPlan_v1",
@@ -4346,12 +4537,16 @@
           "bio": {
             "type": "string",
             "nullable": true
+          },
+          "nameColor": {
+            "type": "number"
           }
         },
         "required": [
           "username",
           "displayName",
-          "bio"
+          "bio",
+          "nameColor"
         ]
       },
       "SessionResponse": {
@@ -4521,6 +4716,9 @@
           },
           "bio": {
             "type": "string"
+          },
+          "nameColor": {
+            "type": "number"
           }
         }
       },
@@ -4964,6 +5162,98 @@
           "reason"
         ]
       },
+      "PhonebookBody": {
+        "type": "object",
+        "properties": {
+          "numbers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "numbers"
+        ]
+      },
+      "Suggestions": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "hasNumber": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Contact"
+            }
+          }
+        },
+        "required": [
+          "enabled",
+          "hasNumber",
+          "items"
+        ]
+      },
+      "PositionBody": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "NearbyPerson": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "km": {
+            "type": "number",
+            "enum": [
+              1,
+              5
+            ]
+          },
+          "link": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "displayName",
+          "km",
+          "link"
+        ]
+      },
+      "NearbyList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NearbyPerson"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "Device": {
         "type": "object",
         "properties": {
@@ -5186,12 +5476,16 @@
           },
           "displayName": {
             "type": "string"
+          },
+          "nameColor": {
+            "type": "number"
           }
         },
         "required": [
           "userId",
           "username",
-          "displayName"
+          "displayName",
+          "nameColor"
         ]
       },
       "Member": {
@@ -5206,6 +5500,9 @@
           "displayName": {
             "type": "string"
           },
+          "nameColor": {
+            "type": "number"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -5219,6 +5516,7 @@
           "userId",
           "username",
           "displayName",
+          "nameColor",
           "role"
         ]
       },
@@ -5358,6 +5656,10 @@
           },
           "notify": {
             "type": "boolean"
+          },
+          "shared": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -5525,6 +5827,9 @@
           "description": {
             "type": "string"
           },
+          "photo": {
+            "type": "string"
+          },
           "verified": {
             "type": "boolean"
           },
@@ -5535,6 +5840,9 @@
             "type": "boolean"
           },
           "forwardingAllowed": {
+            "type": "boolean"
+          },
+          "adult": {
             "type": "boolean"
           },
           "subscribers": {
@@ -5570,10 +5878,12 @@
           "handle",
           "name",
           "description",
+          "photo",
           "verified",
           "commentsEnabled",
           "reactionsEnabled",
           "forwardingAllowed",
+          "adult",
           "subscribers",
           "role",
           "muted",
@@ -5614,6 +5924,9 @@
               "channel",
               "group"
             ]
+          },
+          "adult": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5764,6 +6077,9 @@
       "UpdateChannelBody": {
         "type": "object",
         "properties": {
+          "photo": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -5774,6 +6090,9 @@
             "type": "boolean"
           },
           "reactionsEnabled": {
+            "type": "boolean"
+          },
+          "adult": {
             "type": "boolean"
           },
           "forwardingAllowed": {
@@ -5860,6 +6179,10 @@
             "type": "string",
             "nullable": true
           },
+          "authorColor": {
+            "type": "number",
+            "nullable": true
+          },
           "mine": {
             "type": "boolean"
           },
@@ -5917,6 +6240,7 @@
           "text",
           "author",
           "authorUsername",
+          "authorColor",
           "mine",
           "publishAt",
           "scheduled",
@@ -6369,6 +6693,25 @@
           "muted"
         ]
       },
+      "PushSoundsBody": {
+        "type": "object",
+        "properties": {
+          "direct": {
+            "type": "number"
+          },
+          "groups": {
+            "type": "number"
+          },
+          "ringtone": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "direct",
+          "groups",
+          "ringtone"
+        ]
+      },
       "PremiumPlan": {
         "type": "object",
         "properties": {
@@ -6378,6 +6721,9 @@
           "months": {
             "type": "number"
           },
+          "amountUsdCents": {
+            "type": "number"
+          },
           "amountHtg": {
             "type": "number"
           }
@@ -6385,6 +6731,7 @@
         "required": [
           "code",
           "months",
+          "amountUsdCents",
           "amountHtg"
         ]
       },
@@ -6830,8 +7177,13 @@
           "months": {
             "type": "number"
           },
+          "amountUsdCents": {
+            "type": "number",
+            "nullable": true
+          },
           "amountHtg": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "active": {
             "type": "boolean"
@@ -6840,6 +7192,7 @@
         "required": [
           "code",
           "months",
+          "amountUsdCents",
           "amountHtg",
           "active"
         ]
@@ -6852,6 +7205,10 @@
           },
           "amountHtg": {
             "type": "number"
+          },
+          "amountUsdCents": {
+            "type": "number",
+            "nullable": true
           },
           "months": {
             "type": "number"
@@ -6870,6 +7227,7 @@
         "required": [
           "username",
           "amountHtg",
+          "amountUsdCents",
           "months",
           "method",
           "paid",
@@ -6910,6 +7268,10 @@
       "AdminPremium": {
         "type": "object",
         "properties": {
+          "htgPerUsd": {
+            "type": "number",
+            "nullable": true
+          },
           "plans": {
             "type": "array",
             "items": {
@@ -6930,9 +7292,21 @@
           }
         },
         "required": [
+          "htgPerUsd",
           "plans",
           "payments",
           "gifts"
+        ]
+      },
+      "RateBody": {
+        "type": "object",
+        "properties": {
+          "htgPerUsd": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "htgPerUsd"
         ]
       },
       "PlanBody": {
@@ -6941,7 +7315,7 @@
           "months": {
             "type": "number"
           },
-          "amountHtg": {
+          "amountUsdCents": {
             "type": "number"
           },
           "active": {
@@ -6950,7 +7324,7 @@
         },
         "required": [
           "months",
-          "amountHtg",
+          "amountUsdCents",
           "active"
         ]
       },

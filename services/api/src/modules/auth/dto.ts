@@ -88,6 +88,9 @@ export class Profile {
 
   @ApiProperty({ type: String, nullable: true })
   bio: string | null;
+
+  @ApiProperty()
+  nameColor: number;
 }
 
 export class SessionResponse {

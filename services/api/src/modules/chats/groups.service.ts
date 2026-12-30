@@ -105,7 +105,8 @@ export class GroupsService {
   async invitations(userId: string): Promise<Invitation[]> {
     const { rows } = await this.pool.query<Peer & { id: string; chatId: string }>(
       `SELECT i.id, i.chat_id AS "chatId", p.user_id AS "userId",
-              p.username_normalized AS username, p.display_name AS "displayName"
+              p.username_normalized AS username, p.display_name AS "displayName",
+              p.name_color AS "nameColor"
          FROM chat_invitations i
          JOIN user_profiles p ON p.user_id = i.inviter_id
         WHERE i.invitee_id = $1 AND i.status = 'pending' AND i.expires_at > now()

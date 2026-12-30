@@ -40,6 +40,9 @@ export class Peer {
 
   @ApiProperty()
   displayName: string;
+
+  @ApiProperty()
+  nameColor: number;
 }
 
 export class ChatDevice {

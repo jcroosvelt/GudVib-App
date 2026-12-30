@@ -57,9 +57,10 @@ export class ChannelsController {
     @Auth() auth: AccessClaims,
     @Query('q') q?: string,
     @Query('kind') kind?: string,
+    @Query('adult') adult?: string,
   ): Promise<ChannelList> {
     const query = typeof q === 'string' ? q : '';
-    return { channels: await this.channels.discover(auth.userId, query, kind) };
+    return { channels: await this.channels.discover(auth.userId, query, kind, adult === 'true') };
   }
 
   @Post()

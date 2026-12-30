@@ -8,6 +8,9 @@ import {
   IsString,
   MaxLength,
   MinLength,
+  IsInt,
+  Min,
+  Max,
 } from 'class-validator';
 
 export const AUDIENCES = ['everyone', 'contacts', 'nobody'] as const;
@@ -32,6 +35,14 @@ export class UpdateProfileBody {
   @IsString()
   @MaxLength(400)
   bio?: string;
+
+  /** The colour of the name in groups: 0 is the usual one. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(7)
+  nameColor?: number;
 }
 
 export class UpdatePrivacyBody {
