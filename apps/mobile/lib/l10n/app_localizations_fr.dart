@@ -3383,4 +3383,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get premiumLive => 'Faire des directs';
+
+  @override
+  String get payUnavailable => 'Indisponible pour le moment';
 }

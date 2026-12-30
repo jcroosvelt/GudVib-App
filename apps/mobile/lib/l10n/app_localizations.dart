@@ -6146,6 +6146,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Faire des directs'**
   String get premiumLive;
+
+  /// No description provided for @payUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indisponible pour le moment'**
+  String get payUnavailable;
 }
 
 class _AppLocalizationsDelegate

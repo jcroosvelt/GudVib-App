@@ -1416,5 +1416,6 @@
   "phoneSoundsNone": "Aucun fichier audio sur ce téléphone.",
   "phoneSoundsRefused": "Autorisez l'accès aux fichiers audio pour les voir ici.",
   "choose": "Choisir",
-  "premiumLive": "Faire des directs"
+  "premiumLive": "Faire des directs",
+  "payUnavailable": "Indisponible pour le moment"
 }

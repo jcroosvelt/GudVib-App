@@ -50,6 +50,7 @@ class PremiumState {
     this.until,
     this.pending = false,
     this.contacts = const {},
+    this.unavailable = const {},
   });
 
   factory PremiumState.fromJson(Map<String, Object?> json) => PremiumState(
@@ -61,6 +62,9 @@ class PremiumState {
     until: DateTime.tryParse('${json['until']}')?.toLocal(),
     pending: json['pending'] == true,
     contacts: {...(json['contacts'] as List? ?? const []).whereType<String>()},
+    unavailable: {
+      ...(json['unavailable'] as List? ?? const []).whereType<String>(),
+    },
   );
 
   /// Whether a payment can be started.
@@ -73,6 +77,9 @@ class PremiumState {
 
   /// Usernames of my connections who are Premium.
   final Set<String> contacts;
+
+  /// Means of payment the server has closed for now.
+  final Set<String> unavailable;
 
   bool get active => until?.isAfter(DateTime.now()) ?? false;
 }
@@ -147,6 +154,7 @@ class RemotePremiumRepository implements PremiumRepository {
 /// The demo shows the screen; nothing can be paid in it.
 class DemoPremiumRepository implements PremiumRepository {
   static const shown = PremiumState(
+    unavailable: {'carte'},
     available: true,
     plans: [PremiumPlan('mois', 1, 399), PremiumPlan('an', 12, 3900)],
     contacts: {'mariederilus', 'jeanbaptiste'},

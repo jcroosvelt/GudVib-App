@@ -15,6 +15,8 @@ export class PremiumState {
   /** Whether a payment can be started. */
   @ApiProperty() available: boolean;
   @ApiProperty({ type: [String], enum: PAYMENT_METHODS }) methods: PaymentMethod[];
+  /** Means that exist but cannot be chosen for now. */
+  @ApiProperty({ type: [String], enum: PAYMENT_METHODS }) unavailable: PaymentMethod[];
   @ApiProperty({ type: [PremiumPlan] }) plans: PremiumPlan[];
   @ApiProperty({ type: String, format: 'date-time', nullable: true }) until: string | null;
   /** An order of the last two days still waits for its payment. */

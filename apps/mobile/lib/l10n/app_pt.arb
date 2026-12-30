@@ -1042,5 +1042,6 @@
   "phoneSoundsNone": "Não há ficheiros de áudio neste telefone.",
   "phoneSoundsRefused": "Permita o acesso aos ficheiros de áudio para os ver aqui.",
   "choose": "Escolher",
-  "premiumLive": "Fazer diretos"
+  "premiumLive": "Fazer diretos",
+  "payUnavailable": "Indisponível por enquanto"
 }

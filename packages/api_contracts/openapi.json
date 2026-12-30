@@ -6899,6 +6899,18 @@
               ]
             }
           },
+          "unavailable": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "carte",
+                "moncash",
+                "natcash",
+                "kashpaw"
+              ]
+            }
+          },
           "plans": {
             "type": "array",
             "items": {
@@ -6923,6 +6935,7 @@
         "required": [
           "available",
           "methods",
+          "unavailable",
           "plans",
           "until",
           "pending",

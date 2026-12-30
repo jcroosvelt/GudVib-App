@@ -5,6 +5,9 @@ export const PAYMENT_GATEWAY = Symbol('PAYMENT_GATEWAY');
 
 /** As the provider names them, the card first. */
 export const PAYMENT_METHODS = ['carte', 'moncash', 'natcash', 'kashpaw'] as const;
+
+/** Shown, but not to be chosen: card payments do not work yet at the provider. */
+export const CLOSED_METHODS: readonly (typeof PAYMENT_METHODS)[number][] = ['carte'];
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export interface PaymentState {

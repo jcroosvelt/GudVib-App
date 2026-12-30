@@ -3354,4 +3354,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumLive => 'Go live';
+
+  @override
+  String get payUnavailable => 'Not available for now';
 }

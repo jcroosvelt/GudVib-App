@@ -9,7 +9,12 @@ import {
 import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import type { PremiumOrder, PremiumOrderBody, PremiumPlan, PremiumState } from './dto.js';
-import { PAYMENT_GATEWAY, PAYMENT_METHODS, type PaymentGateway } from './payment-gateway.js';
+import {
+  CLOSED_METHODS,
+  PAYMENT_GATEWAY,
+  PAYMENT_METHODS,
+  type PaymentGateway,
+} from './payment-gateway.js';
 import { platformSettings } from '../admin/platform.js';
 import { inGourdes, LEAST_GOURDES } from './price.js';
 
@@ -71,7 +76,8 @@ export class PremiumService {
     );
     return {
       available: paymentsOpen && Boolean(this.gateway) && plans.length > 0,
-      methods: [...PAYMENT_METHODS],
+      methods: PAYMENT_METHODS.filter((method) => !CLOSED_METHODS.includes(method)),
+      unavailable: [...CLOSED_METHODS],
       plans,
       until: rows[0]?.until?.toISOString() ?? null,
       pending: rows[0]?.pending ?? false,
@@ -85,6 +91,9 @@ export class PremiumService {
     const { paymentsOpen, htgPerUsd } = await platformSettings(this.pool);
     if (!gateway || !paymentsOpen || !htgPerUsd) {
       throw new ServiceUnavailableException({ reason: 'payments_off' });
+    }
+    if (CLOSED_METHODS.includes(body.method)) {
+      throw new ServiceUnavailableException({ reason: 'method_off' });
     }
     const { rows: plans } = await this.pool.query<{ months: number; cents: number }>(
       `SELECT months, amount_usd_cents AS cents FROM premium_plans

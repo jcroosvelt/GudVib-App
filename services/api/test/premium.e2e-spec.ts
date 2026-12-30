@@ -151,7 +151,8 @@ describe('Premium and its payment (real PostgreSQL)', () => {
     await db.query('UPDATE platform_settings SET htg_per_usd = 125');
     const offer = await state(marie.token);
     expect(offer.available).toBe(true);
-    expect(offer.methods).toEqual(['carte', 'moncash', 'natcash', 'kashpaw']);
+    expect(offer.methods).toEqual(['moncash', 'natcash', 'kashpaw']);
+    expect(offer).toMatchObject({ unavailable: ['carte'] });
     expect(offer.plans).toContainEqual({
       code: plan,
       months: 1,
@@ -163,7 +164,7 @@ describe('Premium and its payment (real PostgreSQL)', () => {
     await order(marie.token, 'virement').expect(400);
     await call(marie.token)
       .post('/v1/premium/orders')
-      .send({ plan: 'inconnu', method: 'carte' })
+      .send({ plan: 'inconnu', method: 'moncash' })
       .expect(404);
     refuses = true;
     await order(marie.token, 'moncash').expect(502);
@@ -200,7 +201,12 @@ describe('Premium and its payment (real PostgreSQL)', () => {
     expect((await state(jean.token)).contacts).toContain(marie.username);
 
     // A card is charged in another currency: its amount is not compared.
-    await order(marie.token, 'carte').expect(201);
+    // Closed for now, but one opened before is still honoured.
+    await order(jean.token, 'carte').expect(503);
+    await order(marie.token, 'moncash').expect(201);
+    await db.query(`UPDATE premium_orders SET method = 'carte' WHERE reference = $1`, [
+      created.at(-1)!.reference,
+    ]);
     paid.set(created.at(-1)!.reference, { paid: true, amount: 4 });
     await forget();
     expect(monthsFromNow((await state(marie.token)).until)).toBeGreaterThan(1.9);

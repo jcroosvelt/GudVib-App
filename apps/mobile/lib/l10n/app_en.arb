@@ -1154,5 +1154,6 @@
   "phoneSoundsNone": "No audio file on this phone.",
   "phoneSoundsRefused": "Allow access to audio files to see them here.",
   "choose": "Choose",
-  "premiumLive": "Go live"
+  "premiumLive": "Go live",
+  "payUnavailable": "Not available for now"
 }

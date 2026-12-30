@@ -59,5 +59,12 @@ void main() {
       expect(tester.getTopLeft(find.text(wallet)).dy, greaterThan(card.dy));
     }
     expect(find.textContaining(RegExp(r'^Payer 3,99.\$$')), findsOneWidget);
+    // The card stays in its place, and cannot be chosen.
+    expect(find.text('Indisponible pour le moment'), findsOneWidget);
+    ListTile tile(String name) => tester.widget<ListTile>(
+      find.ancestor(of: find.text(name), matching: find.byType(ListTile)),
+    );
+    expect(tile('Carte bancaire').enabled, isFalse);
+    expect(tile('MonCash').selected, isTrue);
   });
 }

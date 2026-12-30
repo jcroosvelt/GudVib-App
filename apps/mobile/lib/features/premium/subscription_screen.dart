@@ -22,6 +22,11 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
   late final AppLifecycleListener _lifecycle;
   String? _plan;
   var _method = paymentMethods.first;
+
+  /// The means chosen, or the first one open when that one is closed.
+  String _open(Set<String> closed) => closed.contains(_method)
+      ? paymentMethods.firstWhere((method) => !closed.contains(method))
+      : _method;
   var _busy = false;
 
   /// The order opened from this screen.
@@ -43,13 +48,13 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
   void _say(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  Future<void> _pay(PremiumPlan plan) async {
+  Future<void> _pay(PremiumPlan plan, String method) async {
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
       final page = await ref
           .read(premiumRepositoryProvider)!
-          .order(plan.code, _method);
+          .order(plan.code, method);
       _order = page.order;
       if (!mounted) return;
       await openLink(context, page.url);
@@ -150,8 +155,9 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
 
     Widget choice({
       required bool chosen,
-      required VoidCallback onTap,
+      required VoidCallback? onTap,
       required Widget title,
+      Widget? subtitle,
       Widget? leading,
       Widget? trailing,
     }) => Padding(
@@ -168,9 +174,11 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           selected: chosen,
+          enabled: onTap != null,
           onTap: onTap,
           leading: leading,
           title: title,
+          subtitle: subtitle,
           trailing:
               trailing ??
               (chosen ? Icon(Icons.check_circle, color: scheme.primary) : null),
@@ -252,9 +260,14 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               heading(l10n.payMethod),
               for (final method in paymentMethods)
                 choice(
-                  chosen: method == _method,
-                  onTap: () => setState(() => _method = method),
+                  chosen: method == _open(premium.unavailable),
+                  onTap: premium.unavailable.contains(method)
+                      ? null
+                      : () => setState(() => _method = method),
                   leading: _MethodLogo(method),
+                  subtitle: premium.unavailable.contains(method)
+                      ? Text(l10n.payUnavailable)
+                      : null,
                   title: Text(switch (method) {
                     'carte' => l10n.payCard,
                     'moncash' => 'MonCash',
@@ -265,7 +278,9 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, Spacing.s, 14, 0),
                 child: FilledButton(
-                  onPressed: _busy ? null : () => _pay(plan),
+                  onPressed: _busy
+                      ? null
+                      : () => _pay(plan, _open(premium.unavailable)),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                   ),
@@ -281,7 +296,9 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                 padding: const EdgeInsets.fromLTRB(20, Spacing.s, 20, 0),
                 child: Text(
                   [
-                    _method == 'carte' ? l10n.payCardNote : l10n.payGourdesNote,
+                    _open(premium.unavailable) == 'carte'
+                        ? l10n.payCardNote
+                        : l10n.payGourdesNote,
                     l10n.payNote,
                   ].join(' '),
                   style: TextStyle(

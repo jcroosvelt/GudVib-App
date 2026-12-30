@@ -3368,4 +3368,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get premiumLive => 'Fazer diretos';
+
+  @override
+  String get payUnavailable => 'Indisponível por enquanto';
 }
