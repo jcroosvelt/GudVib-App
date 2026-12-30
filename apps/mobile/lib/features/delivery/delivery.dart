@@ -24,6 +24,7 @@ import '../settings/preferences.dart';
 import 'gate_web.dart' if (dart.library.io) 'gate_io.dart';
 
 const _work = 'gudvib.delivery';
+const _alive = 'gudvib.alive';
 
 /// A call kept for the application is only worth ringing this long.
 const _ringsFor = Duration(minutes: 5);
@@ -59,6 +60,15 @@ Future<void> startDelivery() async {
   if (!_onPhone) return;
   try {
     await Workmanager().initialize(deliveryDispatcher);
+    // Twice a day, even if the application is never opened: the session stays
+    // alive, so that the server keeps sending notifications to this phone.
+    await Workmanager().registerPeriodicTask(
+      _alive,
+      _alive,
+      frequency: const Duration(hours: 12),
+      constraints: Constraints(networkType: NetworkType.connected),
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+    );
   } catch (_) {
     // As above.
   }

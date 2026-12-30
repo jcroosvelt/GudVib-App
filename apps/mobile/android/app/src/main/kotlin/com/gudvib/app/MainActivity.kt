@@ -2,7 +2,9 @@ package com.gudvib.app
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Paint
 import android.media.AudioAttributes
@@ -12,6 +14,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -40,6 +44,19 @@ class MainActivity : FlutterFragmentActivity() {
                         window.clearFlags(flag)
                     }
                     result.success(null)
+                }
+            }
+        // Whether the phone may put the application to sleep, which can hold
+        // back notifications, and the system's question to prevent it.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/battery")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "free" -> result.success(isFree())
+                    "ask" -> {
+                        askToStayFree()
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
                 }
             }
         // Which of the aliases of the manifest is on the home screen.
@@ -92,6 +109,22 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(null)
                 }
             }
+    }
+
+    private fun isFree(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+            getSystemService(PowerManager::class.java)
+                .isIgnoringBatteryOptimizations(packageName)
+
+    private fun askToStayFree() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        val app = Uri.parse("package:$packageName")
+        try {
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, app))
+        } catch (error: ActivityNotFoundException) {
+            // Some makers removed the question: their page of the application.
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
+        }
     }
 
     // Named on the server's notifications: messages, and calls which ring.

@@ -2766,4 +2766,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String statusShared(String name) {
     return '$name partilhou o seu estado';
   }
+
+  @override
+  String get backgroundReceive => 'Receber com a aplicação fechada';
+
+  @override
+  String get backgroundAllowed =>
+      'Permitido: o telefone não suspende o GudVib.';
+
+  @override
+  String get backgroundAsk =>
+      'O telefone pode suspender o GudVib e reter as notificações. Toque para permitir.';
+
+  @override
+  String get backgroundWhy =>
+      'Para que as mensagens e as chamadas cheguem mesmo com a aplicação fechada, permita que o GudVib continue ativo. Em alguns telefones (Tecno, Infinix, itel, Xiaomi…), ative também o «Arranque automático» nas definições do telefone.';
+
+  @override
+  String get backgroundAllow => 'Permitir';
+
+  @override
+  String get backgroundLater => 'Mais tarde';
 }

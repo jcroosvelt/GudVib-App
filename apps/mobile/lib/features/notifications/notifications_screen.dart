@@ -7,8 +7,9 @@ import '../calls/data/call_tone.dart';
 import '../chats/chats_controller.dart';
 import '../settings/preferences.dart';
 import '../settings/presentation/settings_widgets.dart';
+import 'background_row.dart';
 
-/// Only what really acts today: alerts while the app is open.
+/// Only what really acts: alerts, their sounds, and reception when closed.
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
 
@@ -74,6 +75,7 @@ class NotificationsScreen extends ConsumerWidget {
             ),
           ),
         ),
+        const BackgroundRow(),
         SectionTitle(l10n.tabChats),
         option(
           Icons.chat_bubble_outline,

@@ -158,3 +158,6 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [ ] La ligne « Vu aujourd'hui à… » défile quand elle est trop longue (dans le prochain APK)
 - [ ] Épingler un message dans une discussion (ne faisait rien ; dans le prochain APK)
 - [ ] Menu : un bouton « Paramètres » regroupe Compte, Confidentialité et sécurité, Notifications, Discussions, Apparence, Langue, Stockage et Accessibilité (dans le prochain APK)
+- [ ] Notifications application fermée : autorisation de rester actif demandée, session gardée vivante en arrière-plan (dans le prochain APK ; à essayer sur le téléphone)
+- [ ] Appel entrant qui sonne en plein écran, application fermée (aujourd'hui : une simple notification)
+- [ ] « Powered by JC Multimedia Studio » en bas du menu (dans le prochain APK)

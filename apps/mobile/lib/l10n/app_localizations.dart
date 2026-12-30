@@ -5054,6 +5054,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{name} a repartagé votre statut'**
   String statusShared(String name);
+
+  /// No description provided for @backgroundReceive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir application fermée'**
+  String get backgroundReceive;
+
+  /// No description provided for @backgroundAllowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisé : le téléphone ne met pas GudVib en veille.'**
+  String get backgroundAllowed;
+
+  /// No description provided for @backgroundAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le téléphone peut mettre GudVib en veille et retenir les notifications. Touchez pour l’autoriser.'**
+  String get backgroundAsk;
+
+  /// No description provided for @backgroundWhy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour que les messages et les appels arrivent même application fermée, autorisez GudVib à rester actif. Sur certains téléphones (Tecno, Infinix, itel, Xiaomi…), activez aussi « Démarrage automatique » dans les réglages du téléphone.'**
+  String get backgroundWhy;
+
+  /// No description provided for @backgroundAllow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autoriser'**
+  String get backgroundAllow;
+
+  /// No description provided for @backgroundLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get backgroundLater;
 }
 
 class _AppLocalizationsDelegate

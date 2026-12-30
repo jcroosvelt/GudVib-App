@@ -1140,5 +1140,11 @@
     "placeholders": {
       "name": {"type": "String"}
     }
-  }
+  },
+  "backgroundReceive": "Recevoir application fermée",
+  "backgroundAllowed": "Autorisé : le téléphone ne met pas GudVib en veille.",
+  "backgroundAsk": "Le téléphone peut mettre GudVib en veille et retenir les notifications. Touchez pour l’autoriser.",
+  "backgroundWhy": "Pour que les messages et les appels arrivent même application fermée, autorisez GudVib à rester actif. Sur certains téléphones (Tecno, Infinix, itel, Xiaomi…), activez aussi « Démarrage automatique » dans les réglages du téléphone.",
+  "backgroundAllow": "Autoriser",
+  "backgroundLater": "Plus tard"
 }

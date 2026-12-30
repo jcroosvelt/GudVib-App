@@ -853,5 +853,11 @@
   "emojiFlags": "Bandeiras",
   "emojiMore": "Outro emoji",
   "livePremium": "Só os assinantes do GudVib Premium podem fazer diretos. Todos podem assistir.",
-  "statusShared": "{name} partilhou o seu estado"
+  "statusShared": "{name} partilhou o seu estado",
+  "backgroundReceive": "Receber com a aplicação fechada",
+  "backgroundAllowed": "Permitido: o telefone não suspende o GudVib.",
+  "backgroundAsk": "O telefone pode suspender o GudVib e reter as notificações. Toque para permitir.",
+  "backgroundWhy": "Para que as mensagens e as chamadas cheguem mesmo com a aplicação fechada, permita que o GudVib continue ativo. Em alguns telefones (Tecno, Infinix, itel, Xiaomi…), ative também o «Arranque automático» nas definições do telefone.",
+  "backgroundAllow": "Permitir",
+  "backgroundLater": "Mais tarde"
 }

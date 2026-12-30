@@ -229,6 +229,12 @@ export class AuthService {
        VALUES ($1, $2, $3, $4, now() + make_interval(days => $5))`,
       [account.id, deviceId, familyId, refresh.hash, SESSION_DAYS],
     );
+    // A phone that still renews its session is still to be notified.
+    await db.query(
+      `UPDATE push_tokens SET expires_at = now() + interval '90 days'
+        WHERE device_id = $1 AND revoked_at IS NULL`,
+      [deviceId],
+    );
     return {
       accessToken: await this.tokens.signAccess({
         userId: account.id,

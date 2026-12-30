@@ -14,7 +14,11 @@ import '../auth/data/remote_auth_repository.dart';
 import '../chats/chats_controller.dart';
 import '../contacts/requests.dart';
 import '../settings/preferences.dart';
+import '../../l10n/app_localizations.dart';
+import 'data/battery.dart';
 import 'data/push.dart';
+
+const _askedKey = 'gudvib.battery.asked';
 
 /// Icons that hide what the application is: a notification would say it.
 const _discreet = {'Notes', 'Calc', 'Weather'};
@@ -188,6 +192,7 @@ class _PushSyncState extends ConsumerState<PushSync> {
     _told = told;
     if (mounted) ref.read(pushActiveProvider.notifier).set(wanted != null);
     if (wanted != null) {
+      unawaited(_askToStayAwake());
       // Which sounds its notifications ring with.
       try {
         await auth.authorised(
@@ -202,6 +207,37 @@ class _PushSyncState extends ConsumerState<PushSync> {
         _told = null;
       }
     }
+  }
+
+  /// Once: asks to keep the phone from putting the application to sleep, which
+  /// can hold back what arrives while it is closed.
+  Future<void> _askToStayAwake() async {
+    final battery = ref.read(batterySavingProvider);
+    final store = ref.read(accountStoreProvider);
+    if (await battery.free() != false) return;
+    if (await store.read(_askedKey) != null) return;
+    await store.write(_askedKey, '1');
+    final context = widget.router.routerDelegate.navigatorKey.currentContext;
+    if (!mounted || context == null || !context.mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l10n.backgroundReceive),
+        content: Text(l10n.backgroundWhy),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(l10n.backgroundLater),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(l10n.backgroundAllow),
+          ),
+        ],
+      ),
+    );
+    if (yes ?? false) await battery.ask();
   }
 
   @override

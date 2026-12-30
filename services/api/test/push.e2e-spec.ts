@@ -220,6 +220,25 @@ describe('Notifications (real PostgreSQL)', () => {
     sent.length = 0;
   });
 
+  it('keeps notifying a phone that only renews its session in the background', async () => {
+    const ada = await account('ada');
+    await register(ada, `${run}-ada`).expect(204);
+    const left = async () => {
+      const { rows } = await db.query<{ days: number }>(
+        `SELECT extract(day FROM expires_at - now())::int AS days
+           FROM push_tokens WHERE token = $1`,
+        [`${run}-ada`],
+      );
+      return rows[0]!.days;
+    };
+    await db.query(
+      "UPDATE push_tokens SET expires_at = now() + interval '1 day' WHERE token = $1",
+      [`${run}-ada`],
+    );
+    await http().post('/v1/auth/refresh').send({ refreshToken: ada.refreshToken }).expect(200);
+    expect(await left()).toBeGreaterThan(80);
+  });
+
   it('tells the author of a status that it was shared again, and nobody else', async () => {
     const ines = await account('ines');
     const paul = await account('paul');

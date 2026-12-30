@@ -2754,4 +2754,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String statusShared(String name) {
     return '$name shared your status';
   }
+
+  @override
+  String get backgroundReceive => 'Receive when the app is closed';
+
+  @override
+  String get backgroundAllowed =>
+      'Allowed: the phone does not put GudVib to sleep.';
+
+  @override
+  String get backgroundAsk =>
+      'The phone may put GudVib to sleep and hold back notifications. Touch to allow it.';
+
+  @override
+  String get backgroundWhy =>
+      'So that messages and calls arrive even when the app is closed, allow GudVib to stay active. On some phones (Tecno, Infinix, itel, Xiaomi…), also turn on “Autostart” in the phone’s settings.';
+
+  @override
+  String get backgroundAllow => 'Allow';
+
+  @override
+  String get backgroundLater => 'Later';
 }

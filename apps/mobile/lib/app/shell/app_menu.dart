@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/avatar.dart';
 import '../../demo/demo_data.dart';
 import '../../core/widgets/menu_font.dart';
+import '../../core/widgets/studio_credit.dart';
 import '../../demo/demo_mode.dart';
 import '../../features/account/avatars.dart';
 import '../../features/contacts/presentation/invite_sheet.dart';
@@ -78,7 +79,8 @@ class AppMenu extends ConsumerWidget {
               child: CustomPaint(painter: _Waves(top: false)),
             ),
             ListView(
-              padding: const EdgeInsets.only(bottom: Spacing.s),
+              // The last entry stays clear of the signature on the wave.
+              padding: const EdgeInsets.only(bottom: 52),
               children: [
                 _Header(
                   account: account,
@@ -137,6 +139,23 @@ class AppMenu extends ConsumerWidget {
                   () => showAccounts(context, ref),
                 ),
               ],
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: SafeArea(
+                top: false,
+                child: Center(
+                  child: StudioCredit(
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
