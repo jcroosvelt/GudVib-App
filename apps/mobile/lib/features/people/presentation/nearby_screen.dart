@@ -1,10 +1,13 @@
+import 'package:intl/intl.dart' show NumberFormat;
 // Who is close, among those who are looking too.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/brand_scaffold.dart';
+import '../../../core/network/connection.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../settings/preferences.dart';
 import '../../account/avatars.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
@@ -115,7 +118,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(
-                  '@${person.username} · ${l10n.nearbyWithin(person.km)}',
+                  '@${person.username} · ${_within(context, ref, person.km)}',
                 ),
                 trailing: person.link == 'accepted'
                     ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
@@ -136,4 +139,25 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
       ),
     );
   }
+}
+
+/// How far someone is at most, in the chosen unit.
+String _within(BuildContext context, WidgetRef ref, int km) {
+  final l10n = AppLocalizations.of(context);
+  final unit = ref.watch(preferencesProvider.select((p) => p.distanceUnit));
+  final miles = switch (unit) {
+    DistanceUnit.miles => true,
+    DistanceUnit.kilometres => false,
+    // The countries that count in miles.
+    DistanceUnit.auto => const {
+      'US',
+      'GB',
+      'LR',
+      'MM',
+    }.contains(ref.watch(countryProvider).value),
+  };
+  if (!miles) return l10n.nearbyWithin(km);
+  return l10n.nearbyWithinMiles(
+    NumberFormat('0.#', l10n.localeName).format(km * 0.621),
+  );
 }

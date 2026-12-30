@@ -14,11 +14,10 @@ import '../../chats/presentation/chat_options.dart';
 import '../../lock/app_lock.dart';
 import '../../lock/biometrics.dart';
 import '../../lock/lock_screen.dart';
-import '../../preview/preview_screens.dart';
 import '../language.dart';
 import '../preferences.dart';
-import 'history_screen.dart';
 import 'appearance_screen.dart';
+import 'chat_settings_screen.dart';
 import 'settings_widgets.dart';
 
 /// Leaves the settings pages, then opens a screen of the router.
@@ -124,64 +123,6 @@ class AccountSection extends ConsumerWidget {
             ref.read(authProvider.notifier).signOut();
           },
         ),
-      ],
-    );
-  }
-}
-
-Future<void> _open(BuildContext context, Widget screen) => Navigator.of(
-  context,
-  rootNavigator: true,
-).push(MaterialPageRoute<void>(builder: (_) => screen));
-
-class ChatsSection extends ConsumerWidget {
-  const ChatsSection({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final demo = ref.watch(demoModeProvider);
-    final prefs = ref.watch(preferencesProvider);
-    void set(Preferences next) =>
-        ref.read(preferencesProvider.notifier).change(next);
-    return SectionPage(
-      title: l10n.tabChats,
-      children: [
-        SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-          title: Text(l10n.enterSends),
-          value: prefs.enterSends,
-          onChanged: (on) => set(prefs.copyWith(enterSends: on)),
-        ),
-        if (!demo) ...[
-          SettingsRow(
-            icon: Icons.history,
-            label: l10n.chatHistory,
-            onTap: () => _open(context, const HistoryScreen()),
-          ),
-        ],
-        if (!demo)
-          SettingsRow(
-            icon: Icons.star_outline,
-            label: l10n.favorites,
-            onTap: () => _go(context, Routes.favorites),
-          ),
-        if (demo) ...[
-          const SettingsRow(
-            icon: Icons.emoji_emotions_outlined,
-            label: 'Autocollants et emojis',
-          ),
-          SettingsRow(
-            icon: Icons.campaign,
-            label: 'Listes de diffusion',
-            onTap: () => openPreview(context, const BroadcastPreview()),
-          ),
-          const DemoSwitch(
-            'Afficher le contenu 18+',
-            hint: 'Réservé aux adultes. Désactivé par le contrôle parental.',
-            initial: false,
-          ),
-        ],
       ],
     );
   }

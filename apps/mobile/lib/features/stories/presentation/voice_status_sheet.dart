@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/status_style.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../settings/preferences.dart';
 import '../../chats/data/chat_models.dart';
 import '../../chats/data/voice_recorder.dart';
 import '../data/status_models.dart';
@@ -38,7 +41,14 @@ class _VoiceStatusSheetState extends State<VoiceStatusSheet> {
     final messenger = ScaffoldMessenger.of(context);
     var started = false;
     try {
-      started = await _recorder.start();
+      final prefs = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(preferencesProvider);
+      started = await _recorder.start(
+        pauseMusic: prefs.pauseForRecording,
+        microphone: prefs.microphone,
+      );
     } on Exception {
       started = false;
     }

@@ -625,7 +625,11 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final recorder = _recorder ??= VoiceRecorder();
     var started = false;
     try {
-      started = await recorder.start();
+      final prefs = ref.read(preferencesProvider);
+      started = await recorder.start(
+        pauseMusic: prefs.pauseForRecording,
+        microphone: prefs.microphone,
+      );
     } on Exception {
       started = false;
     }

@@ -196,14 +196,24 @@ class _VideoViewState extends State<VideoView> {
   }
 }
 
-/// A photo or a video alone on the screen, with the means to keep it.
-class MediaViewer extends StatelessWidget {
+/// A photo or video of a conversation, as the viewer shows it.
+typedef ViewerItem = ({
+  MediaRef media,
+  MediaLoader load,
+  String caption,
+  Future<MediaSource?> Function()? source,
+});
+
+/// A photo or a video alone on the screen, with the means to keep it. Among
+/// others, a touch on a side goes to the previous or the next one.
+class MediaViewer extends StatefulWidget {
   const MediaViewer(
     this.media,
     this.load, {
     super.key,
     this.caption = '',
     this.source,
+    this.around = const [],
   });
 
   /// For a video: reads it while it downloads, when possible.
@@ -213,13 +223,33 @@ class MediaViewer extends StatelessWidget {
   final MediaLoader load;
   final String caption;
 
+  /// All those of the conversation, oldest first, this one among them.
+  final List<ViewerItem> around;
+
+  @override
+  State<MediaViewer> createState() => _MediaViewerState();
+}
+
+class _MediaViewerState extends State<MediaViewer> {
+  late var _at = widget.around.indexWhere((i) => i.media.id == widget.media.id);
+
+  ViewerItem get _shown => _at < 0
+      ? (
+          media: widget.media,
+          load: widget.load,
+          caption: widget.caption,
+          source: widget.source,
+        )
+      : widget.around[_at];
+
   Future<void> _save(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final item = _shown;
     var saved = false;
     try {
-      final bytes = await load();
-      if (bytes != null) saved = await saveToDevice(bytes, media.mime);
+      final bytes = await item.load();
+      if (bytes != null) saved = await saveToDevice(bytes, item.media.mime);
     } on AuthFailure {
       // Said below.
     }
@@ -228,49 +258,89 @@ class MediaViewer extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.black,
-    appBar: AppBar(
-      backgroundColor: Colors.black,
-      foregroundColor: Colors.white,
-      actions: [
-        IconButton(
-          tooltip: AppLocalizations.of(context).save,
-          icon: const Icon(Icons.download),
-          onPressed: () => _save(context),
+  /// One side of the screen, above the controls of a video.
+  Widget _side(Alignment side, String label, int to) => Positioned.fill(
+    bottom: 110,
+    child: FractionallySizedBox(
+      alignment: side,
+      widthFactor: 0.22,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => setState(() => _at = to),
         ),
-      ],
-    ),
-    body: SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: media.video && source != null
-                ? _Streamed(source!, load, media.mime)
-                : LoadedMedia(
-                    load: load,
-                    builder: (bytes) => media.video
-                        ? VideoView(bytes, media.mime)
-                        : InteractiveViewer(
-                            maxScale: 5,
-                            child: Center(child: Image.memory(bytes)),
-                          ),
-                  ),
-          ),
-          if (caption.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                caption,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-        ],
       ),
     ),
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final item = _shown;
+    final media = item.media;
+    final sides =
+        _at >= 0 &&
+        ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(preferencesProvider).tapForNext;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: l10n.save,
+            icon: const Icon(Icons.download),
+            onPressed: () => _save(context),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  KeyedSubtree(
+                    key: ValueKey(media.id),
+                    child: media.video && item.source != null
+                        ? _Streamed(item.source!, item.load, media.mime)
+                        : LoadedMedia(
+                            load: item.load,
+                            builder: (bytes) => media.video
+                                ? VideoView(bytes, media.mime)
+                                : InteractiveViewer(
+                                    maxScale: 5,
+                                    child: Center(child: Image.memory(bytes)),
+                                  ),
+                          ),
+                  ),
+                  if (sides && _at > 0)
+                    _side(Alignment.centerLeft, l10n.previousMedia, _at - 1),
+                  if (sides && _at < widget.around.length - 1)
+                    _side(Alignment.centerRight, l10n.nextMedia, _at + 1),
+                ],
+              ),
+            ),
+            if (item.caption.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  item.caption,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// A photo in a bubble. One that is not on this device yet is downloaded on
@@ -389,7 +459,11 @@ class MediaContent extends StatelessWidget {
     this.captionColor,
     this.source,
     this.held,
+    this.around,
   });
+
+  /// The other photos and videos, to go from one to the next.
+  final List<ViewerItem> Function()? around;
 
   final Future<MediaSource?> Function()? source;
 
@@ -438,6 +512,7 @@ class MediaContent extends StatelessWidget {
                       load,
                       caption: caption,
                       source: streams ? source : null,
+                      around: around?.call() ?? const [],
                     ),
                   ),
                 );

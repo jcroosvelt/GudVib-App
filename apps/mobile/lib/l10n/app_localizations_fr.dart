@@ -3128,4 +3128,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nextMedia => 'Média suivant';
+
+  @override
+  String get swipePin => 'Épingler';
+
+  @override
+  String get swipeUnpin => 'Détacher';
+
+  @override
+  String get swipeMute => 'Sourdine';
+
+  @override
+  String get swipeUnmute => 'Son activé';
+
+  @override
+  String get swipeClear => 'Effacer';
 }

@@ -1080,5 +1080,10 @@
   "unitsMiles": "Miles",
   "nearbyWithinMiles": "within {miles} mi",
   "previousMedia": "Previous media",
-  "nextMedia": "Next media"
+  "nextMedia": "Next media",
+  "swipePin": "Pin",
+  "swipeUnpin": "Unpin",
+  "swipeMute": "Mute",
+  "swipeUnmute": "Unmute",
+  "swipeClear": "Clear"
 }

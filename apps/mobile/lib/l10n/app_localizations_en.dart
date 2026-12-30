@@ -3102,4 +3102,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextMedia => 'Next media';
+
+  @override
+  String get swipePin => 'Pin';
+
+  @override
+  String get swipeUnpin => 'Unpin';
+
+  @override
+  String get swipeMute => 'Mute';
+
+  @override
+  String get swipeUnmute => 'Unmute';
+
+  @override
+  String get swipeClear => 'Clear';
 }

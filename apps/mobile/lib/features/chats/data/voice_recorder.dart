@@ -13,20 +13,37 @@ class VoiceRecorder {
   final _watch = Stopwatch();
   var _mime = 'audio/mp4';
 
-  /// False if the microphone is refused or missing.
-  Future<bool> start() async {
+  /// The microphones of the phone, as identifiers and names.
+  Future<List<(String, String)>> microphones() async => [
+    for (final device in await _recorder.listInputDevices())
+      (device.id, device.label),
+  ];
+
+  /// False if the microphone is refused or missing. [microphone] is one of
+  /// [microphones], or empty for the phone's choice; [pauseMusic] stops what
+  /// is playing meanwhile.
+  Future<bool> start({bool pauseMusic = true, String microphone = ''}) async {
     if (!await _recorder.hasPermission()) return false;
     // Browsers record Opus; phones record AAC.
     final opus =
         kIsWeb && await _recorder.isEncoderSupported(AudioEncoder.opus);
     _mime = opus ? 'audio/webm' : 'audio/mp4';
     final path = await recordingPath();
+    final device = microphone.isEmpty
+        ? null
+        : (await _recorder.listInputDevices())
+              .where((d) => d.id == microphone)
+              .firstOrNull;
     await _recorder.start(
       RecordConfig(
         encoder: opus ? AudioEncoder.opus : AudioEncoder.aacLc,
         bitRate: 16000,
         sampleRate: opus ? 48000 : 16000,
         numChannels: 1,
+        device: device,
+        audioInterruption: pauseMusic
+            ? AudioInterruptionMode.pause
+            : AudioInterruptionMode.none,
       ),
       path: path,
     );

@@ -5702,6 +5702,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Média suivant'**
   String get nextMedia;
+
+  /// No description provided for @swipePin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épingler'**
+  String get swipePin;
+
+  /// No description provided for @swipeUnpin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détacher'**
+  String get swipeUnpin;
+
+  /// No description provided for @swipeMute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sourdine'**
+  String get swipeMute;
+
+  /// No description provided for @swipeUnmute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son activé'**
+  String get swipeUnmute;
+
+  /// No description provided for @swipeClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get swipeClear;
 }
 
 class _AppLocalizationsDelegate

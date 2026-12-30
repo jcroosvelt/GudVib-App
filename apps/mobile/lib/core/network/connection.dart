@@ -25,3 +25,17 @@ Future<NetworkKind> currentNetwork() async {
 final networkProvider = Provider<Future<NetworkKind> Function()>(
   (ref) => currentNetwork,
 );
+
+/// The country of the mobile network or of the SIM card, in capitals, or
+/// empty. The phone's language says nothing of where it is.
+final countryProvider = FutureProvider<String>((ref) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return '';
+  try {
+    final code = await _channel.invokeMethod<String>('country');
+    return (code ?? '').toUpperCase();
+  } on MissingPluginException {
+    return '';
+  } on PlatformException {
+    return '';
+  }
+});

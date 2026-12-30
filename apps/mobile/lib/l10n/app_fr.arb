@@ -1314,5 +1314,10 @@
     }
   },
   "previousMedia": "Média précédent",
-  "nextMedia": "Média suivant"
+  "nextMedia": "Média suivant",
+  "swipePin": "Épingler",
+  "swipeUnpin": "Détacher",
+  "swipeMute": "Sourdine",
+  "swipeUnmute": "Son activé",
+  "swipeClear": "Effacer"
 }

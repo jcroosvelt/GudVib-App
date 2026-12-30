@@ -3116,4 +3116,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nextMedia => 'Multimédia seguinte';
+
+  @override
+  String get swipePin => 'Afixar';
+
+  @override
+  String get swipeUnpin => 'Desafixar';
+
+  @override
+  String get swipeMute => 'Silenciar';
+
+  @override
+  String get swipeUnmute => 'Ativar som';
+
+  @override
+  String get swipeClear => 'Limpar';
 }

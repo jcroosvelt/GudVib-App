@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../settings/preferences.dart';
 
 Future<void> _outside(Uri uri) =>
     launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -17,7 +19,11 @@ Future<void> openLink(BuildContext context, Uri uri) async {
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
-  if (!phone) {
+  final ownBrowser = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(preferencesProvider).ownBrowser;
+  if (!phone || !ownBrowser) {
     await _outside(uri);
     return;
   }

@@ -26,6 +26,7 @@ import '../chats_controller.dart';
 import '../data/chat_models.dart';
 import '../data/messaging.dart';
 import '../data/voice_recorder.dart';
+import '../../../core/device/proximity.dart';
 import 'chat_options.dart';
 import 'chat_theme_sheet.dart';
 import 'conversation_parts.dart';
@@ -89,8 +90,48 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   /// Set when recording stopped by itself at the longest length.
   Voice? _ready;
 
+  /// Listening to the proximity sensor, to record at the ear.
+  StreamSubscription<bool>? _ear;
+
+  /// The recording under way was started at the ear.
+  var _byEar = false;
+
+  void _watchEar(bool wanted) {
+    if (!wanted) {
+      _ear?.cancel();
+      _ear = null;
+    } else {
+      _ear ??= proximity().listen(_atEar);
+    }
+  }
+
+  Future<void> _atEar(bool near) async {
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (near) {
+      if (_recording == null &&
+          _editing == null &&
+          !_sending &&
+          VoicePlayer.playing == 0 &&
+          _input.text.trim().isEmpty) {
+        _byEar = true;
+        await _record();
+      }
+    } else if (_byEar && _recording != null && _ready == null) {
+      _byEar = false;
+      _tick?.cancel();
+      // Kept, to be sent or thrown away with a look at the screen.
+      final voice = await _recorder?.stop();
+      if (!mounted) return;
+      setState(() {
+        _ready = voice;
+        if (voice == null) _recording = null;
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _ear?.cancel();
     _input.dispose();
     _writing.dispose();
     _tick?.cancel();
@@ -124,13 +165,35 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     setState(() => _editing = null);
   }
 
+  /// The photos and videos of the conversation, for the viewer.
+  List<ViewerItem> _gallery(Conversation chat, Preferences prefs) {
+    final messaging = ref.read(chatsProvider).messaging;
+    if (messaging == null) return const [];
+    return [
+      for (final m in chat.messages)
+        if (m.media case final media? when !media.file && !m.deleted)
+          (
+            media: media,
+            load: () => messaging.mediaBytes(media),
+            caption: m.text == media.label ? '' : m.text,
+            source: media.video && prefs.streamVideos
+                ? () => messaging.mediaSource(media)
+                : null,
+          ),
+    ];
+  }
+
   Future<void> _record() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final recorder = _recorder ??= VoiceRecorder();
     var started = false;
     try {
-      started = await recorder.start();
+      final prefs = ref.read(preferencesProvider);
+      started = await recorder.start(
+        pauseMusic: prefs.pauseForRecording,
+        microphone: prefs.microphone,
+      );
     } on Exception {
       started = false;
     }
@@ -578,6 +641,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               '@${chat.username}';
     String shownText(ChatMessage m) => m.deleted ? l10n.messageDeleted : m.text;
     final prefs = ref.watch(preferencesProvider);
+    _watchEar(prefs.raiseToTalk);
     // A conversation's own theme wins over the general one.
     final bubbleColor = chatThemes.elementAtOrNull(
       chat.theme == 0 ? prefs.chatTheme : chat.theme,
@@ -814,6 +878,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                   captionColor: message.mine
                                       ? scheme.onPrimary
                                       : scheme.onSurface,
+                                  around: () => _gallery(chat, prefs),
                                 )
                               : message.voiceSeconds == null
                               ? null

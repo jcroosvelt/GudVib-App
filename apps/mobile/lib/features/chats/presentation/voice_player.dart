@@ -1,9 +1,12 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/device/proximity.dart';
+import '../../settings/preferences.dart';
 import '../data/chat_models.dart';
 
 /// Play button and progress of a voice note, inside its bubble.
@@ -23,6 +26,9 @@ class VoicePlayer extends StatefulWidget {
   final String playLabel;
   final String pauseLabel;
 
+  /// Notes being played: the ear is then for listening, not for talking.
+  static var playing = 0;
+
   @override
   State<VoicePlayer> createState() => _VoicePlayerState();
 }
@@ -34,9 +40,56 @@ class _VoicePlayerState extends State<VoicePlayer> {
   var _playing = false;
   var _position = Duration.zero;
   var _seconds = 0;
+  StreamSubscription<bool>? _ear;
+  var _atEar = false;
+  var _pausesMusic = true;
+
+  /// Where the sound goes: the earpiece at the ear, the speaker otherwise.
+  Future<void> _route(AudioPlayer player) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    await player.setAudioContext(
+      AudioContext(
+        android: AudioContextAndroid(
+          audioMode: _atEar
+              ? AndroidAudioMode.inCommunication
+              : AndroidAudioMode.normal,
+          usageType: _atEar
+              ? AndroidUsageType.voiceCommunication
+              : AndroidUsageType.media,
+          contentType: AndroidContentType.speech,
+          audioFocus: _pausesMusic
+              ? AndroidAudioFocus.gainTransient
+              : AndroidAudioFocus.none,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _moved(bool near) async {
+    final player = _player;
+    if (player == null || near == _atEar || !_playing) return;
+    _atEar = near;
+    final at = _position;
+    await _route(player);
+    // Changing the route starts the note over.
+    await player.seek(at);
+  }
+
+  /// Stops watching the ear and gives the speaker back.
+  void _rest() {
+    if (_playing) VoicePlayer.playing--;
+    _playing = false;
+    _ear?.cancel();
+    _ear = null;
+    if (_atEar && _player != null) {
+      _atEar = false;
+      unawaited(_route(_player!));
+    }
+  }
 
   @override
   void dispose() {
+    _rest();
     for (final subscription in _subscriptions) {
       subscription.cancel();
     }
@@ -47,7 +100,7 @@ class _VoicePlayerState extends State<VoicePlayer> {
   Future<void> _toggle() async {
     if (_playing) {
       await _player?.pause();
-      setState(() => _playing = false);
+      setState(_rest);
       return;
     }
     final voice = await widget.load();
@@ -65,13 +118,22 @@ class _VoicePlayerState extends State<VoicePlayer> {
         ..add(
           player.onPlayerComplete.listen(
             (_) => setState(() {
-              _playing = false;
+              _rest();
               _position = Duration.zero;
             }),
           ),
         );
     }
+    final prefs = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(preferencesProvider);
+    _pausesMusic = prefs.pauseForVoice;
+    await _route(player);
+    if (!mounted) return;
     setState(() => _playing = true);
+    VoicePlayer.playing++;
+    if (prefs.raiseToListen) _ear = proximity().listen(_moved);
     _position == Duration.zero
         ? await player.play(
             BytesSource(Uint8List.fromList(voice.bytes), mimeType: voice.mime),

@@ -154,6 +154,17 @@ Future<void> _actions(
     ),
   );
   if (action == null || !context.mounted) return;
+  await _apply(context, ref, chat, action);
+}
+
+/// Does what was chosen for [chat], by a long press or a slide.
+Future<void> _apply(
+  BuildContext context,
+  WidgetRef ref,
+  Conversation chat,
+  String action,
+) async {
+  final l10n = AppLocalizations.of(context);
   final chats = ref.read(chatsProvider.notifier);
   // A locked conversation gives nothing away without the PIN.
   if (chat.locked &&
@@ -318,6 +329,11 @@ class ConversationList extends ConsumerWidget {
         ? const <Contact>[]
         : ref.watch(requestsProvider).value ?? const <Contact>[];
     final ready = state.messaging != null;
+    final (:swipe, :lines, :muted) = ref.watch(
+      preferencesProvider.select(
+        (p) => (swipe: p.swipeAction, lines: p.listLines, muted: p.mutedChats),
+      ),
+    );
     final offline = state.failure == AuthFailureReason.offline;
     final presence = ref.watch(presenceProvider);
     final stories = {for (final s in sortStories(state).others) s.key: s};
@@ -368,142 +384,153 @@ class ConversationList extends ConsumerWidget {
                   (
                     chat.pinned,
                     chat.messages.lastOrNull?.sentAt,
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.m,
-                      ),
-                      minVerticalPadding: 10,
-                      horizontalTitleGap: 12,
-                      // The photo alone shows who it is. Its own semantics node: a
-                      // screen reader must still open the conversation on the row.
-                      leading: Semantics(
-                        container: true,
-                        button: true,
-                        label: groups
-                            ? l10n.groupInfo
-                            : presence[chat.username]?.online ?? false
-                            ? '@${chat.username}, ${l10n.online}'
-                            : '@${chat.username}',
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () => groups
-                              ? context.push(Routes.groupInfo(chat.id))
-                              : _profile(context, ref, chat),
-                          child: ExcludeSemantics(
-                            child: Avatar(
-                              chat.displayName,
-                              ring:
-                                  stories[groups ? chat.id : chat.peerId]
-                                      ?.unseen ??
-                                  false,
-                              photo: false,
-                              group: groups,
-                              online:
-                                  !groups &&
-                                  (presence[chat.username]?.online ?? false),
-                              image: groups
-                                  ? chat.photoBytes
-                                  : ref
-                                        .watch(avatarProvider(chat.username))
-                                        .value,
+                    _Sliding(
+                      key: ValueKey(chat.id),
+                      action: swipe,
+                      chat: chat,
+                      muted: muted.contains(chat.id),
+                      onSlide: (action) => _apply(context, ref, chat, action),
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: Spacing.m,
+                        ),
+                        minVerticalPadding: 10,
+                        horizontalTitleGap: 12,
+                        // The photo alone shows who it is. Its own semantics node: a
+                        // screen reader must still open the conversation on the row.
+                        leading: Semantics(
+                          container: true,
+                          button: true,
+                          label: groups
+                              ? l10n.groupInfo
+                              : presence[chat.username]?.online ?? false
+                              ? '@${chat.username}, ${l10n.online}'
+                              : '@${chat.username}',
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => groups
+                                ? context.push(Routes.groupInfo(chat.id))
+                                : _profile(context, ref, chat),
+                            child: ExcludeSemantics(
+                              child: Avatar(
+                                chat.displayName,
+                                ring:
+                                    stories[groups ? chat.id : chat.peerId]
+                                        ?.unseen ??
+                                    false,
+                                photo: false,
+                                group: groups,
+                                online:
+                                    !groups &&
+                                    (presence[chat.username]?.online ?? false),
+                                image: groups
+                                    ? chat.photoBytes
+                                    : ref
+                                          .watch(avatarProvider(chat.username))
+                                          .value,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      title: Row(
-                        spacing: 4,
-                        children: [
-                          if (groups)
-                            Icon(
-                              Icons.group_outlined,
-                              size: 15,
-                              color: scheme.onSurfaceVariant,
-                              semanticLabel: l10n.kindGroup,
-                            ),
-                          Flexible(
-                            child: PremiumName(
-                              chat.displayName,
-                              username: chat.isGroup ? '' : chat.username,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      subtitle: Row(
-                        spacing: 4,
-                        children: [
-                          // My own last message says so, and how far it went.
-                          if (!chat.locked && !typing.contains(chat.id))
-                            if (chat.messages.lastOrNull case final last?
-                                when last.mine &&
-                                    !last.deleted &&
-                                    last.call == null)
-                              _Ticks(last),
-                          Expanded(
-                            child: Text(
-                              chat.locked
-                                  ? '🔒 ${l10n.lockedChat}'
-                                  : typing.contains(chat.id)
-                                  ? l10n.typingNow
-                                  : preview(chat),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: scheme.onSurfaceVariant),
-                            ),
-                          ),
-                        ],
-                      ),
-                      onLongPress: () => _actions(context, ref, chat),
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          if (chat.messages.isNotEmpty)
-                            Text(
-                              when(chat.messages.last.sentAt),
-                              style: TextStyle(
-                                fontSize: 12,
+                        title: Row(
+                          spacing: 4,
+                          children: [
+                            if (groups)
+                              Icon(
+                                Icons.group_outlined,
+                                size: 15,
                                 color: scheme.onSurfaceVariant,
+                                semanticLabel: l10n.kindGroup,
+                              ),
+                            Flexible(
+                              child: PremiumName(
+                                chat.displayName,
+                                username: chat.isGroup ? '' : chat.username,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 16,
+                                ),
                               ),
                             ),
-                          const SizedBox(height: 6),
-                          if (chat.pinned || chat.favorite)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (chat.favorite)
-                                  const Icon(Icons.star, size: 14),
-                                if (chat.pinned)
-                                  Icon(
-                                    Icons.push_pin,
-                                    size: 14,
-                                    semanticLabel: l10n.pinned,
-                                  ),
-                              ],
-                            ),
-                          if (chat.unread > 0)
-                            Badge(
-                              largeSize: 20,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
+                          ],
+                        ),
+                        subtitle: Row(
+                          spacing: 4,
+                          children: [
+                            // My own last message says so, and how far it went.
+                            if (!chat.locked && !typing.contains(chat.id))
+                              if (chat.messages.lastOrNull case final last?
+                                  when last.mine &&
+                                      !last.deleted &&
+                                      last.call == null)
+                                _Ticks(last),
+                            Expanded(
+                              child: Text(
+                                chat.locked
+                                    ? '🔒 ${l10n.lockedChat}'
+                                    : typing.contains(chat.id)
+                                    ? l10n.typingNow
+                                    : preview(chat),
+                                maxLines: lines - 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: scheme.onSurfaceVariant,
+                                ),
                               ),
-                              label: Text('${chat.unread}'),
-                              backgroundColor: scheme.primary,
-                              textColor: scheme.onPrimary,
-                            )
-                          else
-                            const SizedBox(height: 18),
-                        ],
+                            ),
+                          ],
+                        ),
+                        onLongPress: () => _actions(context, ref, chat),
+                        trailing: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            if (chat.messages.isNotEmpty)
+                              Text(
+                                when(chat.messages.last.sentAt),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            const SizedBox(height: 6),
+                            if (chat.pinned || chat.favorite)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (chat.favorite)
+                                    const Icon(Icons.star, size: 14),
+                                  if (chat.pinned)
+                                    Icon(
+                                      Icons.push_pin,
+                                      size: 14,
+                                      semanticLabel: l10n.pinned,
+                                    ),
+                                ],
+                              ),
+                            if (chat.unread > 0)
+                              Badge(
+                                largeSize: 20,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                ),
+                                label: Text('${chat.unread}'),
+                                backgroundColor: scheme.primary,
+                                textColor: scheme.onPrimary,
+                              )
+                            else
+                              const SizedBox(height: 18),
+                          ],
+                        ),
+                        onTap: () async {
+                          if (chat.locked && !await askPin(context, ref)) {
+                            return;
+                          }
+                          if (context.mounted) {
+                            await context.push(Routes.chat(chat.id));
+                          }
+                        },
                       ),
-                      onTap: () async {
-                        if (chat.locked && !await askPin(context, ref)) return;
-                        if (context.mounted) {
-                          await context.push(Routes.chat(chat.id));
-                        }
-                      },
                     ),
                   ),
                 for (final (at, row) in others) (false, at, row),
@@ -529,6 +556,102 @@ class ConversationList extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// A conversation that can be slid to the left for the chosen action; it
+/// stays in place.
+class _Sliding extends StatelessWidget {
+  const _Sliding({
+    required this.action,
+    required this.chat,
+    required this.muted,
+    required this.onSlide,
+    required this.child,
+    super.key,
+  });
+
+  final SwipeAction action;
+  final Conversation chat;
+  final bool muted;
+  final Future<void> Function(String action) onSlide;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (action == SwipeAction.none) return child;
+    final (icon, label, colour) = swipeLook(context, action, chat, muted);
+    return Dismissible(
+      key: ValueKey('swipe-${chat.id}'),
+      direction: DismissDirection.endToStart,
+      // The row comes back: it was asked for something, not thrown away.
+      confirmDismiss: (_) async {
+        await onSlide(action.name);
+        return false;
+      },
+      background: ColoredBox(
+        color: colour,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 4,
+              children: [
+                Icon(icon, color: Colors.white),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// The icon, name and colour of a slide, for [chat] when there is one.
+(IconData, String, Color) swipeLook(
+  BuildContext context,
+  SwipeAction action, [
+  Conversation? chat,
+  bool muted = false,
+]) {
+  final l10n = AppLocalizations.of(context);
+  return switch (action) {
+    SwipeAction.archive => (
+      chat?.archived ?? false
+          ? Icons.unarchive_outlined
+          : Icons.archive_outlined,
+      chat?.archived ?? false ? l10n.unarchive : l10n.archive,
+      const Color(0xFF5B6B8C),
+    ),
+    SwipeAction.pin => (
+      Icons.push_pin_outlined,
+      chat?.pinned ?? false ? l10n.swipeUnpin : l10n.swipePin,
+      const Color(0xFF0B8A6F),
+    ),
+    SwipeAction.mute => (
+      muted
+          ? Icons.notifications_active_outlined
+          : Icons.notifications_off_outlined,
+      muted ? l10n.swipeUnmute : l10n.swipeMute,
+      const Color(0xFFD9600A),
+    ),
+    SwipeAction.clear => (
+      Icons.delete_sweep_outlined,
+      l10n.swipeClear,
+      const Color(0xFFC62828),
+    ),
+    SwipeAction.none => (Icons.block, l10n.swipeNone, const Color(0xFF8A8FA3)),
+  };
 }
 
 /// Pinned rows first, then the latest news; without any, the order given.

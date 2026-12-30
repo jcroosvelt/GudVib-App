@@ -968,5 +968,10 @@
   "unitsMiles": "Milhas",
   "nearbyWithinMiles": "a menos de {miles} mi",
   "previousMedia": "Multimédia anterior",
-  "nextMedia": "Multimédia seguinte"
+  "nextMedia": "Multimédia seguinte",
+  "swipePin": "Afixar",
+  "swipeUnpin": "Desafixar",
+  "swipeMute": "Silenciar",
+  "swipeUnmute": "Ativar som",
+  "swipeClear": "Limpar"
 }
