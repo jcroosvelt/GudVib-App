@@ -466,7 +466,7 @@
   "mediaNotSaved": "Could not save.",
   "mediaFiles": "Photos and videos",
   "removeMedia": "Remove photos and videos",
-  "removeMediaHint": "Favourites stay. A removed file usually cannot be downloaded again: the server erases it once received.",
+  "removeMediaHint": "Favourites stay. A removed file usually cannot be downloaded again: the server erases it 2 days after it is downloaded.",
   "incomingAudio": "Incoming voice call…",
   "incomingVideo": "Incoming video call…",
   "answerCall": "Answer",

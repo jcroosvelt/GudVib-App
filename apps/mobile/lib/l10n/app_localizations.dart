@@ -2268,7 +2268,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeMediaHint.
   ///
   /// In fr, this message translates to:
-  /// **'Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé : le serveur l’efface dès sa réception.'**
+  /// **'Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé : le serveur l’efface 2 jours après son téléchargement.'**
   String get removeMediaHint;
 
   /// No description provided for @incomingAudio.

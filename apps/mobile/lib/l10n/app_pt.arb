@@ -361,7 +361,7 @@
   "mediaNotSaved": "Não foi possível salvar.",
   "mediaFiles": "Fotos e vídeos",
   "removeMedia": "Remover fotos e vídeos",
-  "removeMediaHint": "Os favoritos ficam. Um arquivo removido geralmente não pode ser baixado de novo: o servidor o apaga assim que é recebido.",
+  "removeMediaHint": "Os favoritos ficam. Um arquivo removido geralmente não pode ser baixado de novo: o servidor o apaga 2 dias depois de baixado.",
   "incomingAudio": "Chamada de voz a receber…",
   "incomingVideo": "Videochamada a receber…",
   "answerCall": "Atender",

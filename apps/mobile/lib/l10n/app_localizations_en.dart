@@ -1190,7 +1190,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeMediaHint =>
-      'Favourites stay. A removed file usually cannot be downloaded again: the server erases it once received.';
+      'Favourites stay. A removed file usually cannot be downloaded again: the server erases it 2 days after it is downloaded.';
 
   @override
   String get incomingAudio => 'Incoming voice call…';

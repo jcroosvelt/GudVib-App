@@ -515,7 +515,7 @@
   "mediaNotSaved": "Enregistrement impossible.",
   "mediaFiles": "Photos et vidéos",
   "removeMedia": "Supprimer les photos et vidéos",
-  "removeMediaHint": "Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé : le serveur l’efface dès sa réception.",
+  "removeMediaHint": "Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé : le serveur l’efface 2 jours après son téléchargement.",
   "incomingAudio": "Appel vocal entrant…",
   "incomingVideo": "Appel vidéo entrant…",
   "answerCall": "Répondre",

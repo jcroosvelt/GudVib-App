@@ -1203,7 +1203,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get removeMediaHint =>
-      'Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé : le serveur l’efface dès sa réception.';
+      'Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé : le serveur l’efface 2 jours après son téléchargement.';
 
   @override
   String get incomingAudio => 'Appel vocal entrant…';

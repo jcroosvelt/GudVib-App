@@ -1204,7 +1204,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get removeMediaHint =>
-      'Los favoritos se quedan. Un archivo eliminado normalmente no puede volver a descargarse: el servidor lo borra al recibirlo.';
+      'Los favoritos se quedan. Un archivo eliminado normalmente no puede volver a descargarse: el servidor lo borra 2 días después de descargarse.';
 
   @override
   String get incomingAudio => 'Llamada de voz entrante…';
