@@ -1093,5 +1093,11 @@
   "adultOnlyHint": "Only appears in searches for those who ask for such content.",
   "adultRefused": "Adults only.",
   "showAdult": "Show 18+ content",
-  "showAdultHint": "Adult channels and groups in searches. Never for an account under 18."
+  "showAdultHint": "Adult channels and groups in searches. Never for an account under 18.",
+  "directShare": "Direct share",
+  "directShareHint": "Your recent chats appear in the phone's Share menu. None if the app is protected by a code or wears a discreet icon.",
+  "shareTo": "Send to",
+  "shareMessage": "Message",
+  "shareMissed": "Some items could not be read.",
+  "shareSomeFailed": "Not everything could be sent."
 }

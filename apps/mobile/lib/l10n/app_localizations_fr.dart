@@ -3172,4 +3172,23 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get showAdultHint =>
       'Canaux et groupes réservés aux adultes, dans la recherche. Jamais pour un compte de moins de 18 ans.';
+
+  @override
+  String get directShare => 'Partage direct';
+
+  @override
+  String get directShareHint =>
+      'Vos discussions récentes apparaissent dans le menu Partager du téléphone. Aucune si l\'application est protégée par un code ou porte une icône discrète.';
+
+  @override
+  String get shareTo => 'Envoyer à';
+
+  @override
+  String get shareMessage => 'Message';
+
+  @override
+  String get shareMissed => 'Certains éléments n\'ont pas pu être lus.';
+
+  @override
+  String get shareSomeFailed => 'Tout n\'a pas pu être envoyé.';
 }

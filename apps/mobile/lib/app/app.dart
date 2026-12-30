@@ -10,6 +10,7 @@ import '../features/notifications/in_app_alerts.dart';
 import '../features/notifications/push_sync.dart';
 import '../features/settings/language.dart';
 import '../features/settings/preferences.dart';
+import '../features/share/share_sync.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
@@ -61,10 +62,13 @@ class GudVibApp extends ConsumerWidget {
               : LockGate(
                   child: PushSync(
                     router: router,
-                    child: InAppAlerts(
-                      messenger: _messenger,
+                    child: ShareSync(
                       router: router,
-                      child: child!,
+                      child: InAppAlerts(
+                        messenger: _messenger,
+                        router: router,
+                        child: child!,
+                      ),
                     ),
                   ),
                 ),

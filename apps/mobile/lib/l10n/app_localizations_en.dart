@@ -3145,4 +3145,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showAdultHint =>
       'Adult channels and groups in searches. Never for an account under 18.';
+
+  @override
+  String get directShare => 'Direct share';
+
+  @override
+  String get directShareHint =>
+      'Your recent chats appear in the phone\'s Share menu. None if the app is protected by a code or wears a discreet icon.';
+
+  @override
+  String get shareTo => 'Send to';
+
+  @override
+  String get shareMessage => 'Message';
+
+  @override
+  String get shareMissed => 'Some items could not be read.';
+
+  @override
+  String get shareSomeFailed => 'Not everything could be sent.';
 }

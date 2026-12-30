@@ -38,6 +38,8 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         createNotificationChannels()
         DeviceChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/share")
+            .setMethodCallHandler(ShareChannel(applicationContext))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/nearby")
             .setMethodCallHandler(nearby)
         // Refuses screenshots and recordings while a protected screen is shown,
@@ -120,6 +122,16 @@ class MainActivity : FlutterFragmentActivity() {
                     // The new one first: never a moment without any.
                     enable(wanted!!, true)
                     icons.filter { it != wanted }.forEach { enable(it, false) }
+                    // A disguised icon must not be named in the share menus.
+                    packageManager.setComponentEnabledSetting(
+                        ComponentName(this, ShareActivity::class.java),
+                        if (wanted in disguises) {
+                            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                        } else {
+                            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                        },
+                        PackageManager.DONT_KILL_APP,
+                    )
                     result.success(null)
                 }
             }
@@ -254,6 +266,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private val icons = listOf("Default", "Night", "Violet", "Notes", "Calc", "Weather")
+    private val disguises = listOf("Notes", "Calc", "Weather")
 
     private fun enable(icon: String, on: Boolean) {
         packageManager.setComponentEnabledSetting(

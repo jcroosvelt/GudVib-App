@@ -1334,5 +1334,11 @@
   "adultOnlyHint": "N'apparaît dans la recherche que chez ceux qui demandent ce contenu.",
   "adultRefused": "Réservé aux adultes.",
   "showAdult": "Afficher le contenu 18+",
-  "showAdultHint": "Canaux et groupes réservés aux adultes, dans la recherche. Jamais pour un compte de moins de 18 ans."
+  "showAdultHint": "Canaux et groupes réservés aux adultes, dans la recherche. Jamais pour un compte de moins de 18 ans.",
+  "directShare": "Partage direct",
+  "directShareHint": "Vos discussions récentes apparaissent dans le menu Partager du téléphone. Aucune si l'application est protégée par un code ou porte une icône discrète.",
+  "shareTo": "Envoyer à",
+  "shareMessage": "Message",
+  "shareMissed": "Certains éléments n'ont pas pu être lus.",
+  "shareSomeFailed": "Tout n'a pas pu être envoyé."
 }

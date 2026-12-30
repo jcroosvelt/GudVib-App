@@ -45,9 +45,12 @@ enum PinResult { ok, wrong, wait }
 class LockController extends Notifier<LockState> {
   SessionStore get _store => ref.read(lockStoreProvider);
 
+  /// Ends once it is known whether there is a code.
+  late Future<void> restored;
+
   @override
   LockState build() {
-    _restore();
+    restored = _restore();
     return const LockState();
   }
 

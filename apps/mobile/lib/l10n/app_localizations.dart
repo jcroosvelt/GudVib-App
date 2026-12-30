@@ -5780,6 +5780,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Canaux et groupes réservés aux adultes, dans la recherche. Jamais pour un compte de moins de 18 ans.'**
   String get showAdultHint;
+
+  /// No description provided for @directShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partage direct'**
+  String get directShare;
+
+  /// No description provided for @directShareHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos discussions récentes apparaissent dans le menu Partager du téléphone. Aucune si l\'application est protégée par un code ou porte une icône discrète.'**
+  String get directShareHint;
+
+  /// No description provided for @shareTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer à'**
+  String get shareTo;
+
+  /// No description provided for @shareMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get shareMessage;
+
+  /// No description provided for @shareMissed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Certains éléments n\'ont pas pu être lus.'**
+  String get shareMissed;
+
+  /// No description provided for @shareSomeFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout n\'a pas pu être envoyé.'**
+  String get shareSomeFailed;
 }
 
 class _AppLocalizationsDelegate

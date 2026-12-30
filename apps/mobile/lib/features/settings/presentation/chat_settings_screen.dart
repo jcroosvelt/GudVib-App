@@ -125,6 +125,12 @@ class ChatsSection extends ConsumerWidget {
           title: l10n.otherSettings,
           children: [
             toggle(
+              l10n.directShare,
+              prefs.directShare,
+              (on) => prefs.copyWith(directShare: on),
+              hint: l10n.directShareHint,
+            ),
+            toggle(
               l10n.showAdult,
               prefs.showAdult,
               (on) => prefs.copyWith(showAdult: on),

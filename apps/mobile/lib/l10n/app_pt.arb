@@ -981,5 +981,11 @@
   "adultOnlyHint": "Só aparece nas pesquisas de quem pede este conteúdo.",
   "adultRefused": "Apenas para adultos.",
   "showAdult": "Mostrar conteúdo 18+",
-  "showAdultHint": "Canais e grupos para adultos nas pesquisas. Nunca para uma conta de menores de 18 anos."
+  "showAdultHint": "Canais e grupos para adultos nas pesquisas. Nunca para uma conta de menores de 18 anos.",
+  "directShare": "Partilha direta",
+  "directShareHint": "As conversas recentes aparecem no menu Partilhar do telefone. Nenhuma se a aplicação tiver código ou um ícone discreto.",
+  "shareTo": "Enviar para",
+  "shareMessage": "Mensagem",
+  "shareMissed": "Não foi possível ler alguns itens.",
+  "shareSomeFailed": "Não foi possível enviar tudo."
 }

@@ -82,6 +82,7 @@ class Preferences {
     this.ownBrowser = true,
     this.tapForNext = true,
     this.showAdult = false,
+    this.directShare = true,
     this.raiseToListen = true,
     this.raiseToTalk = false,
     this.pauseForRecording = true,
@@ -200,6 +201,9 @@ class Preferences {
   /// Channels and groups reserved to adults appear in searches.
   final bool showAdult;
 
+  /// Recent conversations appear in the share menu of the phone.
+  final bool directShare;
+
   /// At the ear, a voice note plays in the earpiece.
   final bool raiseToListen;
 
@@ -263,6 +267,7 @@ class Preferences {
     bool? ownBrowser,
     bool? tapForNext,
     bool? showAdult,
+    bool? directShare,
     bool? raiseToListen,
     bool? raiseToTalk,
     bool? pauseForRecording,
@@ -318,6 +323,7 @@ class Preferences {
     ownBrowser: ownBrowser ?? this.ownBrowser,
     tapForNext: tapForNext ?? this.tapForNext,
     showAdult: showAdult ?? this.showAdult,
+    directShare: directShare ?? this.directShare,
     raiseToListen: raiseToListen ?? this.raiseToListen,
     raiseToTalk: raiseToTalk ?? this.raiseToTalk,
     pauseForRecording: pauseForRecording ?? this.pauseForRecording,
@@ -375,6 +381,7 @@ class Preferences {
     'ownBrowser': ownBrowser,
     'tapForNext': tapForNext,
     'showAdult': showAdult,
+    'directShare': directShare,
     'raiseToListen': raiseToListen,
     'raiseToTalk': raiseToTalk,
     'pauseForRecording': pauseForRecording,
@@ -451,6 +458,7 @@ class Preferences {
     ownBrowser: json['ownBrowser'] != false,
     tapForNext: json['tapForNext'] != false,
     showAdult: json['showAdult'] == true,
+    directShare: json['directShare'] != false,
     raiseToListen: json['raiseToListen'] != false,
     raiseToTalk: json['raiseToTalk'] == true,
     pauseForRecording: json['pauseForRecording'] != false,

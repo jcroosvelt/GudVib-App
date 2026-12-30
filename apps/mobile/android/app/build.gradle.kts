@@ -55,3 +55,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Shortcuts of the share menu, and reading what is shared.
+    implementation("androidx.core:core:1.13.1")
+}
