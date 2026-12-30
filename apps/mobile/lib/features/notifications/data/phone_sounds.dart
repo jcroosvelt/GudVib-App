@@ -30,7 +30,13 @@ class PhoneSounds {
     final everything = (await PhotoManager.getAssetPathList(
       type: RequestType.audio,
       onlyAll: true,
-      filterOption: FilterOptionGroup(orders: [const OrderOption()]),
+      filterOption: FilterOptionGroup(
+        orders: [const OrderOption()],
+        // A file the phone has not analysed yet has no length: shown too.
+        audioOption: const FilterOption(
+          durationConstraint: DurationConstraint(allowNullable: true),
+        ),
+      ),
     )).firstOrNull;
     if (everything == null) return const [];
     final count = await everything.assetCountAsync;
