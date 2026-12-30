@@ -376,6 +376,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         messenger.showSnackBar(SnackBar(content: Text(l10n.copied)));
       case 'star':
         onMessage((m) => m.starred = !message.starred);
+      case 'pin':
+        onMessage((m) => m.pinned = !message.pinned);
       case 'delete':
         await _edit(
           (chat) => chat.messages.removeWhere((m) => m.id == message.id),
