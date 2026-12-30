@@ -25,7 +25,7 @@ export function configureApp(app: NestExpressApplication): void {
   }
   // Only messages (voice notes), the sealed backup and the photo may be large. Parsed
   // first, so the general limit below does not apply to them.
-  app.use(/^\/v1\/me\/backup$/, json({ limit: '1450kb' }));
+  app.use(/^\/v1\/me\/backup$/, json({ limit: '4200kb' }));
   app.use(/^\/v1\/chats\/[^/]+\/messages$/, json({ limit: '720kb' }));
   // A change to a large group; the platform accepts 4.5 MB at most.
   app.use(/^\/v1\/chats\/[^/]+\/commits$/, json({ limit: '4mb' }));

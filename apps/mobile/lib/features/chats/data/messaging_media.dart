@@ -48,6 +48,31 @@ extension MessagingMedia on Messaging {
     return id;
   }
 
+  Future<MediaRef> _storeVoice(Voice voice, String chatId) async {
+    if (voice.bytes.length > maxMediaBytes) {
+      throw AuthFailure(AuthFailureReason.server, 413);
+    }
+    final (:sealed, :key) = await sealMedia(Uint8List.fromList(voice.bytes));
+    return MediaRef(
+      id: await _store(sealed, [chatId]),
+      key: base64.encode(key),
+      mime: voice.mime,
+      size: voice.bytes.length,
+      width: 0,
+      height: 0,
+      name: 'vocal.${voice.mime.endsWith('webm') ? 'webm' : 'm4a'}',
+    );
+  }
+
+  /// Fetches the sound of a voice note received, and keeps it like the others.
+  Future<Uint8List?> _bringVoice(String messageId, MediaRef file) async {
+    final sound = await mediaBytes(file);
+    if (sound == null) return null;
+    await _keepVoice(messageId, sound, file.mime);
+    await blobs.delete(_mediaKey(file.id));
+    return sound;
+  }
+
   MediaRef _ref(String id, List<int> key, MediaDraft draft) {
     return MediaRef(
       id: id,
@@ -146,16 +171,24 @@ extension MessagingMedia on Messaging {
       final waiting = [
         for (final chat in (await _load()).values)
           for (final message in chat.messages)
-            if (message.toFetch && message.media != null && !message.expired)
-              (chat.id, message.id, message.media!),
+            if (message.toFetch && !message.expired)
+              if (message.media ?? message.voiceFile case final ref?)
+                (chat.id, message.id, ref, message.media == null),
       ];
-      for (final (chatId, messageId, ref) in waiting) {
+      for (final (chatId, messageId, ref, spoken) in waiting) {
+        var voiceHere = false;
         try {
           // Left for later, unless the person already asked for it.
-          if (!await hasFile(ref) && !(await mayFetch?.call(ref) ?? true)) {
-            continue;
+          // Voice notes are small and always come in.
+          if (spoken) {
+            voiceHere = await _bringVoice(messageId, ref) != null;
+            if (voiceHere) came = true;
+          } else {
+            if (!await hasFile(ref) && !(await mayFetch?.call(ref) ?? true)) {
+              continue;
+            }
+            if (await mediaBytes(ref) != null) came = true;
           }
-          if (await mediaBytes(ref) != null) came = true;
         } on Exception {
           // Another time.
           continue;
@@ -164,10 +197,15 @@ extension MessagingMedia on Messaging {
         await edit(chatId, (chat) {
           final message = chat.message(messageId);
           message?.toFetch = false;
-          still = message?.media != null;
+          if (voiceHere) message?.voiceFile = null;
+          still = spoken
+              ? message?.voiceSeconds != null
+              : message?.media != null;
         });
         // Cleared or taken back while it was on its way.
-        if (!still) await _forgetMedia(ref.id);
+        if (!still) {
+          spoken ? await _forgetVoice(messageId) : await _forgetMedia(ref.id);
+        }
       }
       await _locked(_shelve);
     } finally {
@@ -193,7 +231,9 @@ extension MessagingMedia on Messaging {
           if (ref != null && !await shelf.has(ref.id)) {
             await _shelveMedia(shelf, ref, chat.isGroup, sent: message.mine);
           }
-          if (message.voiceSeconds != null && !await shelf.has(message.id)) {
+          if (message.voiceSeconds != null &&
+              message.voiceFile == null &&
+              !await shelf.has(message.id)) {
             final sound = await voice(message);
             if (sound != null &&
                 await shelf.put(
@@ -296,7 +336,8 @@ extension MessagingMedia on Messaging {
       if (!chat.noCapture)
         for (final message in chat.messages)
           if (message.expiresAt == null && !message.waiting && !message.failed)
-            if (message.media != null || message.voiceSeconds != null)
+            if (message.media != null ||
+                (message.voiceSeconds != null && message.voiceFile == null))
               KeptFile._(chat.isGroup, message),
   ];
 

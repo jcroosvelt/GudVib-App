@@ -9,7 +9,7 @@ import 'package:archive/archive.dart';
 import 'package:cryptography/cryptography.dart';
 
 /// Largest sealed copy the server takes.
-const maxBackupBytes = 1024 * 1024;
+const maxBackupBytes = 3 * 1024 * 1024;
 
 /// Without the letters and digits that look alike (I, L, O, U).
 const _alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';

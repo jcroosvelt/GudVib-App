@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, rename, rm, stat } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { Transform, type Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -22,6 +22,10 @@ export interface MediaStore {
   /** Size of the stored file, null when there is none. */
   size(key: string): Promise<number | null>;
   remove(key: string): Promise<void>;
+  /** For what the API itself stores and reads: small and sealed. */
+  put(key: string, bytes: Buffer): Promise<void>;
+  /** Null when there is no such file. */
+  get(key: string): Promise<Buffer | null>;
 }
 
 /** Cloudflare R2, through links signed for one file and a short time. */
@@ -97,6 +101,19 @@ export class R2Store implements MediaStore {
     if (!response.ok && response.status !== 404) {
       throw new Error(`Storage answered ${response.status}`);
     }
+  }
+
+  async put(key: string, bytes: Buffer): Promise<void> {
+    const url = await this.sign('PUT', key, { 'content-length': String(bytes.length) });
+    const response = await fetch(url, { method: 'PUT', body: new Uint8Array(bytes) });
+    if (!response.ok) throw new Error(`Storage answered ${response.status}`);
+  }
+
+  async get(key: string): Promise<Buffer | null> {
+    const response = await fetch(await this.sign('GET', key));
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`Storage answered ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
   }
 }
 
@@ -192,6 +209,19 @@ export class LocalStore implements MediaStore {
 
   async remove(key: string): Promise<void> {
     await rm(this.path(key), { force: true });
+  }
+
+  async put(key: string, bytes: Buffer): Promise<void> {
+    await mkdir(this.root, { recursive: true });
+    await writeFile(this.path(key), bytes);
+  }
+
+  async get(key: string): Promise<Buffer | null> {
+    try {
+      return await readFile(this.path(key));
+    } catch {
+      return null;
+    }
   }
 }
 

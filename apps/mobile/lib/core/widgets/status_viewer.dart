@@ -470,6 +470,7 @@ class _StatusViewerState extends State<_StatusViewer>
                 color: Colors.white,
                 playLabel: AppLocalizations.of(context).play,
                 pauseLabel: AppLocalizations.of(context).pause,
+                goneLabel: AppLocalizations.of(context).mediaGone,
               ),
             )
           else

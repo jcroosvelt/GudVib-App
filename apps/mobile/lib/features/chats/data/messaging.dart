@@ -263,7 +263,24 @@ class Messaging {
       );
     }
     final blob = await blobs.get(_voiceKey(message.id));
-    if (blob == null) return null;
+    if (blob == null) {
+      // Not brought in yet: now, if the server still has it.
+      final file = message.voiceFile;
+      if (file == null) return null;
+      // Never for a message that is no longer here.
+      final chat = (await _load()).values
+          .where((c) => c.message(message.id)?.voiceFile != null)
+          .firstOrNull;
+      if (chat == null) return null;
+      final sound = await _bringVoice(message.id, file);
+      if (sound == null) return null;
+      await edit(chat.id, (c) {
+        c.message(message.id)
+          ?..voiceFile = null
+          ..toFetch = false;
+      });
+      return Voice(sound, file.mime, message.voiceSeconds ?? 0);
+    }
     // The type, a zero byte, then the sound.
     final end = blob.indexOf(0);
     return Voice(
@@ -854,6 +871,7 @@ class Messaging {
           ..preview = null
           ..text = ''
           ..voiceSeconds = null
+          ..voiceFile = null
           ..myReaction = null
           ..otherReactions.clear()
           ..starred = false
@@ -937,69 +955,60 @@ class Messaging {
   }) async {
     final id = messageId ?? newId();
     final sentAt = writtenAt ?? DateTime.now();
-    final parts = voice == null
-        ? 1
-        : (voice.bytes.length / voicePartBytes).ceil();
-    if (parts > maxVoiceParts) throw AuthFailure(AuthFailureReason.server, 413);
+    // The sound goes to the file store like any other file.
+    MediaRef? sound;
     var timer = 0;
     var timerAt = 0;
     int? epoch;
-    for (var part = 0; part < parts; part++) {
-      // Someone else may change the group while we write: start over.
-      for (var attempt = 0; ; attempt++) {
-        try {
-          if (epoch == null) {
-            await _receive();
-            final chat = (await _load())[chatId];
-            if (chat != null && !chat.maySend(_userId)) {
-              throw ChatFailure(ChatProblem.adminsOnly);
-            }
-            timer = chat?.timer ?? 0;
-            timerAt = chat?.timerAt ?? 0;
-            final usual = defaultTimer?.call() ?? 0;
-            // Only where nobody ever chose, and never for a group's rule.
-            if (timerAt == 0 && usual > 0 && chat != null && !chat.isGroup) {
-              timer = usual;
-              timerAt = DateTime.now().millisecondsSinceEpoch;
-            }
-            epoch = await _alignDevices(chatId);
+    // Someone else may change the group while we write: start over.
+    for (var attempt = 0; ; attempt++) {
+      try {
+        if (epoch == null) {
+          await _receive();
+          final chat = (await _load())[chatId];
+          if (chat != null && !chat.maySend(_userId)) {
+            throw ChatFailure(ChatProblem.adminsOnly);
           }
-          await _transmit(chatId, epoch, parts == 1 ? id : newId(), {
-            'v': 1,
-            if (call != null) ...{'type': 'call', 'call': call},
-            'id': id,
-            // A version that does not know positions shows the link.
-            'text': place == null ? text : '📍 ${place.map}',
-            'place': ?place?.toJson(),
-            'sentAt': sentAt.toUtc().toIso8601String(),
-            'replyTo': ?replyTo,
-            'status': ?aboutId,
-            'media': ?media?.toJson(),
-            'preview': ?preview?.toJson(),
-            if (allowsCapture?.call() == false) 'noCapture': true,
-            if (voice != null)
-              'voice': {
-                'seconds': voice.seconds,
-                'mime': voice.mime,
-                'data': base64.encode(
-                  voice.bytes.sublist(
-                    part * voicePartBytes,
-                    min((part + 1) * voicePartBytes, voice.bytes.length),
-                  ),
-                ),
-                if (parts > 1) ...{'part': part, 'parts': parts},
-              },
-            if (timerAt > 0) 'timer': {'seconds': timer, 'at': timerAt},
-          }, notify: call == null && part == parts - 1);
-          break;
-        } on AuthFailure catch (error) {
-          if (error.status == 404) {
-            await _markLeft(chatId);
-            throw ChatFailure(ChatProblem.notAMember);
+          timer = chat?.timer ?? 0;
+          timerAt = chat?.timerAt ?? 0;
+          final usual = defaultTimer?.call() ?? 0;
+          // Only where nobody ever chose, and never for a group's rule.
+          if (timerAt == 0 && usual > 0 && chat != null && !chat.isGroup) {
+            timer = usual;
+            timerAt = DateTime.now().millisecondsSinceEpoch;
           }
-          if (error.status != 409 || attempt >= 2) rethrow;
-          epoch = null;
+          epoch = await _alignDevices(chatId);
         }
+        if (voice != null) sound ??= await _storeVoice(voice, chatId);
+        await _transmit(chatId, epoch, id, {
+          'v': 1,
+          if (call != null) ...{'type': 'call', 'call': call},
+          'id': id,
+          // A version that does not know positions shows the link.
+          'text': place == null ? text : '📍 ${place.map}',
+          'place': ?place?.toJson(),
+          'sentAt': sentAt.toUtc().toIso8601String(),
+          'replyTo': ?replyTo,
+          'status': ?aboutId,
+          'media': ?media?.toJson(),
+          'preview': ?preview?.toJson(),
+          if (allowsCapture?.call() == false) 'noCapture': true,
+          if (voice != null)
+            'voice': {
+              'seconds': voice.seconds,
+              'mime': voice.mime,
+              'file': sound!.toJson(),
+            },
+          if (timerAt > 0) 'timer': {'seconds': timer, 'at': timerAt},
+        }, notify: call == null);
+        break;
+      } on AuthFailure catch (error) {
+        if (error.status == 404) {
+          await _markLeft(chatId);
+          throw ChatFailure(ChatProblem.notAMember);
+        }
+        if (error.status != 409 || attempt >= 2) rethrow;
+        epoch = null;
       }
     }
     final chats = await _load();
@@ -1395,10 +1404,20 @@ class Messaging {
         DateTime.tryParse('${content['sentAt']}')?.toLocal() ?? DateTime.now();
     final replyTo = content['replyTo'];
     int? voiceSeconds;
+    MediaRef? voiceFile;
     List<int>? sound;
     String? mime;
     final voice = content['voice'];
-    if (voice is Map<String, Object?>) {
+    if (voice case {'seconds': final int length, 'file': final Object? file}
+        when length > 0) {
+      voiceFile = MediaRef.fromJson(file);
+      if (voiceFile != null && voiceTypes.contains(voiceFile.mime)) {
+        voiceSeconds = length;
+      } else {
+        voiceFile = null;
+      }
+    } else if (voice is Map<String, Object?>) {
+      // Versions before 1.1.3 carry the sound inside the message.
       final length = voice['seconds'];
       final data = voice['data'];
       final type = voice['mime'];
@@ -1449,8 +1468,9 @@ class Messaging {
           ? 'video'
           : 'audio',
       voiceSeconds: voiceSeconds,
+      voiceFile: voiceFile,
       media: media,
-      toFetch: media != null,
+      toFetch: media != null || voiceFile != null,
       preview: LinkPreview.fromJson(content['preview']),
       sentAt: sentAt,
       mine: sender == _userId,

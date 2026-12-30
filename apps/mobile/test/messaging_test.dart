@@ -354,7 +354,7 @@ void main() {
     expect(await ben.voice(message), isNull);
   });
 
-  test('a long voice note travels in parts and is one message', () async {
+  test('a long voice note goes to the file store and is one message', () async {
     final relay = FakeRelay();
     final ann = await person(relay, 'ann');
     final ben = await person(relay, 'ben');
@@ -367,6 +367,12 @@ void main() {
     expect(message.text, '🎤 30:00');
     expect((await ben.voice(message))!.bytes, sound);
     expect((await ann.voice(message))!.bytes, sound);
+    // Sealed in the store, not inside the message.
+    expect(relay.files.values.single.length, greaterThan(sound.length));
+    expect(
+      relay.files.values.single.sublist(0, 64),
+      isNot(sound.sublist(0, 64)),
+    );
   });
 
   test('ticks follow delivery, and reading only if allowed', () async {

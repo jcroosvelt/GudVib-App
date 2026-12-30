@@ -1463,7 +1463,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get myDataDurations =>
-      'Messages non remis : 30 jours au plus. Fichiers d’une discussion : effacés dès leur réception, 14 jours au plus. Fichiers d’un canal ou d’un groupe public : 45 jours. Appels : 30 jours. Activité de sécurité : 90 jours.';
+      'Messages non remis : 30 jours au plus. Fichiers et vocaux d’une discussion : effacés 2 jours après leur réception, 10 jours au plus. Fichiers d’un canal ou d’un groupe public : 45 jours. Appels : 30 jours. Activité de sécurité : 90 jours.';
 
   @override
   String get myDataSealed =>
@@ -2891,7 +2891,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get autoDownloadHint =>
-      'Ce qui n’est pas téléchargé se récupère d’un toucher. Un fichier reste sur le serveur 14 jours (45 jours dans les canaux et les groupes publics), puis il n’est plus disponible.';
+      'Ce qui n’est pas téléchargé se récupère d’un toucher. Un fichier reste sur le serveur 10 jours au plus, 2 jours après sa réception (45 jours dans les canaux et les groupes publics), puis il n’est plus disponible.';
 
   @override
   String get rulePhotos => 'Photos';

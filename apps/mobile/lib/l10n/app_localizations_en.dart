@@ -1450,7 +1450,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myDataDurations =>
-      'Undelivered messages: 30 days at most. Chat files: erased once received, 14 days at most. Channel and public group files: 45 days. Calls: 30 days. Security activity: 90 days.';
+      'Undelivered messages: 30 days at most. Chat files and voice notes: erased 2 days after they are received, 10 days at most. Channel and public group files: 45 days. Calls: 30 days. Security activity: 90 days.';
 
   @override
   String get myDataSealed =>
@@ -2868,7 +2868,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoDownloadHint =>
-      'What is not downloaded is fetched with a touch. A file stays on the server for 14 days (45 in channels and public groups), then it is gone.';
+      'What is not downloaded is fetched with a touch. A file stays on the server 10 days at most, 2 days after it is received (45 in channels and public groups), then it is gone.';
 
   @override
   String get rulePhotos => 'Photos';

@@ -20,11 +20,14 @@ import { MEDIA_STORE, type MediaStore } from './media-store.js';
 import { isPremium } from '../premium/premium.sql.js';
 
 /**
- * A status lives one day. A file of a conversation goes as soon as every device
- * has it, after fourteen days at most. A file for a publication waits one day to
- * be published.
+ * A status lives one day. A file of a conversation goes two days after every
+ * device has it, after ten days at most. A file for a publication waits one day
+ * to be published.
  */
-const KEEP_SECONDS = { status: 86_400, message: 1_209_600, post: 86_400 };
+const KEEP_SECONDS = { status: 86_400, message: 864_000, post: 86_400 };
+
+/** How long a file of a conversation stays once everyone has it. */
+const RECEIVED_SECONDS = 172_800;
 
 /** A Premium status may stay a week, and its largest file is larger. */
 const PREMIUM_STATUS_SECONDS = 604_800;
@@ -188,22 +191,23 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
     return { url: await storage.downloadUrl(id), byteSize: Number(rows[0].byte_size) };
   }
 
-  /** This device has the file. The last one waited for takes it off the server. */
+  /** This device has the file. After the last one waited for, it stays two days. */
   async received(deviceId: string, id: string): Promise<void> {
-    const storage = this.storage;
     const { rowCount } = await this.pool.query(
       'DELETE FROM attachment_deliveries WHERE object_key = $1 AND device_id = $2',
       [id, deviceId],
     );
     if (!rowCount) return;
-    const { rowCount: done } = await this.pool.query(
-      `SELECT 1 FROM attachment_uploads u
-        WHERE u.object_key = $1 AND u.awaiting_devices AND ${NOBODY_WAITED_FOR}`,
-      [id],
+    await this.pool.query(
+      `WITH done AS (
+         UPDATE attachment_uploads u
+            SET expires_at = least(u.expires_at, now() + make_interval(secs => $2))
+          WHERE u.object_key = $1 AND u.awaiting_devices AND ${NOBODY_WAITED_FOR}
+         RETURNING u.object_key, u.expires_at)
+       UPDATE message_attachments a SET expires_at = done.expires_at
+         FROM done WHERE a.object_key = done.object_key`,
+      [id, RECEIVED_SECONDS],
     );
-    if (!done) return;
-    await storage.remove(id);
-    await this.forget(id);
   }
 
   /** Takes back a file of one's own, for everyone. */
@@ -233,13 +237,11 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
   /** Erases the files whose time is over, then their trace. */
   async sweep(): Promise<number> {
     const { rows } = await this.pool.query<{ object_key: string }>(
-      // And the files whose publication was deleted, or whose last device
-      // waited for was removed.
+      // And the files whose publication was deleted.
       `SELECT object_key FROM attachment_uploads u
         WHERE expires_at <= now()
            OR (keep_seconds = $1
                AND NOT EXISTS (SELECT 1 FROM channel_posts p WHERE p.media_id = u.id))
-           OR (awaiting_devices AND ${NOBODY_WAITED_FOR})
         LIMIT 500`,
       [PUBLISHED_SECONDS],
     );

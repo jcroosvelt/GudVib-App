@@ -2,6 +2,9 @@ import 'reflect-metadata';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 import request from 'supertest';
@@ -62,6 +65,9 @@ describe('Devices and sessions (real PostgreSQL)', () => {
       AUTH_TOKEN_SECRET: randomBytes(32).toString('hex'),
       GOOGLE_CLIENT_IDS: CLIENT_ID,
       PIN_PEPPER: randomBytes(32).toString('hex'),
+      // The sealed backups go to the file store.
+      MEDIA_STORE: 'local',
+      MEDIA_DIR: await mkdtemp(join(tmpdir(), 'gudvib-backup-')),
     });
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(GOOGLE_VERIFIER)
@@ -156,7 +162,7 @@ describe('Devices and sessions (real PostgreSQL)', () => {
 
     await put(mine.accessToken, 'not base64 !').expect(400);
     await put(mine.accessToken, '').expect(400);
-    await put(mine.accessToken, randomBytes(1024 * 1024 + 3).toString('base64')).expect(400);
+    await put(mine.accessToken, randomBytes(3 * 1024 * 1024 + 3).toString('base64')).expect(400);
     await http().get('/v1/me/backup').expect(401);
 
     await call(mine.accessToken).delete('/v1/me/backup').expect(204);

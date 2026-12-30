@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsBase64, IsNotEmpty, MaxLength } from 'class-validator';
 
-/** 1 MiB of ciphertext, the limit of the table, written in base64. */
-export const MAX_BACKUP_BASE64 = Math.ceil((1024 * 1024) / 3) * 4;
+/** 3 MiB of ciphertext: written in base64, it still fits in one request. */
+export const MAX_BACKUP_BYTES = 3 * 1024 * 1024;
+export const MAX_BACKUP_BASE64 = Math.ceil(MAX_BACKUP_BYTES / 3) * 4;
 
 export class PutBackup {
   /** Sealed on the device: the server has no key and cannot read it. */

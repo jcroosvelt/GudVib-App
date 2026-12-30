@@ -1459,7 +1459,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get myDataDurations =>
-      'Mensagens não entregues: 30 dias no máximo. Arquivos de uma conversa: apagados ao serem recebidos, 14 dias no máximo. Arquivos de um canal ou grupo público: 45 dias. Chamadas: 30 dias. Atividade de segurança: 90 dias.';
+      'Mensagens não entregues: 30 dias no máximo. Arquivos e áudios de uma conversa: apagados 2 dias depois de recebidos, 10 dias no máximo. Arquivos de um canal ou grupo público: 45 dias. Chamadas: 30 dias. Atividade de segurança: 90 dias.';
 
   @override
   String get myDataSealed =>
@@ -2880,7 +2880,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoDownloadHint =>
-      'O que não é transferido obtém-se com um toque. Um ficheiro fica no servidor 14 dias (45 nos canais e grupos públicos).';
+      'O que não é transferido obtém-se com um toque. Um ficheiro fica no servidor 10 dias no máximo, 2 dias depois de recebido (45 nos canais e grupos públicos).';
 
   @override
   String get rulePhotos => 'Fotos';

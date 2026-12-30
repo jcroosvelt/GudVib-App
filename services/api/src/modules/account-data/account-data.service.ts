@@ -3,6 +3,7 @@ import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { PinService } from '../auth/pin.service.js';
 import { GroupsService } from '../chats/groups.service.js';
+import { BackupService } from '../backup/backup.service.js';
 import { MediaService } from '../media/media.service.js';
 import type { AccountExport, DeleteAccountBody } from './dto.js';
 
@@ -76,6 +77,7 @@ export class AccountDataService {
     @Inject(PinService) private readonly pins: PinService,
     @Inject(GroupsService) private readonly groups: GroupsService,
     @Inject(MediaService) private readonly media: MediaService,
+    @Inject(BackupService) private readonly backups: BackupService,
   ) {}
 
   async export(userId: string): Promise<AccountExport> {
@@ -101,6 +103,7 @@ export class AccountDataService {
     // Leaving first: each group gets another owner and hears of it.
     await this.groups.leaveAll(userId);
     await this.media.eraseOf(userId);
+    await this.backups.remove(userId);
 
     const client = await this.pool.connect();
     try {

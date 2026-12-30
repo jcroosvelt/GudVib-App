@@ -910,6 +910,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                       : scheme.onSurface,
                                   playLabel: l10n.play,
                                   pauseLabel: l10n.pause,
+                                  goneLabel: l10n.mediaGone,
                                 ),
                         ),
                       ),

@@ -18,6 +18,7 @@ class VoicePlayer extends StatefulWidget {
     required this.color,
     required this.playLabel,
     required this.pauseLabel,
+    required this.goneLabel,
   });
 
   final Future<Voice?> Function() load;
@@ -25,6 +26,7 @@ class VoicePlayer extends StatefulWidget {
   final Color color;
   final String playLabel;
   final String pauseLabel;
+  final String goneLabel;
 
   /// Notes being played: the ear is then for listening, not for talking.
   static var playing = 0;
@@ -103,8 +105,18 @@ class _VoicePlayerState extends State<VoicePlayer> {
       setState(_rest);
       return;
     }
-    final voice = await widget.load();
-    if (voice == null || !mounted) return;
+    Voice? voice;
+    try {
+      voice = await widget.load();
+    } on Exception {
+      voice = null;
+    }
+    if (!mounted) return;
+    if (voice == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(widget.goneLabel)));
+      return;
+    }
     _seconds = voice.seconds;
     var player = _player;
     if (player == null) {

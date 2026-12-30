@@ -18,6 +18,7 @@ class ChatMessage {
     this.replyTo,
     this.statusQuote,
     this.voiceSeconds,
+    this.voiceFile,
     this.media,
     this.place,
     this.toFetch = false,
@@ -63,6 +64,9 @@ class ChatMessage {
 
   /// Length of a voice note. The sound itself is stored apart.
   int? voiceSeconds;
+
+  /// The sound of a voice note received and not yet on this device.
+  MediaRef? voiceFile;
 
   /// Photo or video, gone once deleted for everyone.
   MediaRef? media;
@@ -150,6 +154,7 @@ class ChatMessage {
     'replyTo': ?replyTo,
     'statusQuote': ?statusQuote,
     'voice': ?voiceSeconds,
+    'voiceFile': ?voiceFile?.toJson(),
     'media': ?media?.toJson(),
     'place': ?place?.toJson(),
     if (toFetch) 'fetch': true,
@@ -181,6 +186,7 @@ class ChatMessage {
     replyTo: json['replyTo'] as String?,
     statusQuote: json['statusQuote'] as String?,
     voiceSeconds: json['voice'] as int?,
+    voiceFile: MediaRef.fromJson(json['voiceFile']),
     media: MediaRef.fromJson(json['media']),
     place: Place.fromJson(json['place']),
     toFetch: json['fetch'] == true,

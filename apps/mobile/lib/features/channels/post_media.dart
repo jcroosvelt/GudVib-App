@@ -53,6 +53,7 @@ class _PostFileState extends State<PostFile> {
       color: Theme.of(context).colorScheme.onSurface,
       playLabel: l10n.play,
       pauseLabel: l10n.pause,
+      goneLabel: l10n.mediaGone,
     );
   }
 }

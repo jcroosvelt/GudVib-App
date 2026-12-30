@@ -222,15 +222,23 @@ describe('Encrypted files (real PostgreSQL, local storage)', () => {
          FROM attachment_uploads WHERE id = $1`,
       [id],
     );
-    expect(Number(rows[0]!.days)).toBe(14);
+    expect(Number(rows[0]!.days)).toBe(10);
 
     // Its sender is not waited for: saying so changes nothing.
     await call(erin.token).post(`/v1/media/${id}/received`).expect(204);
     await call(femi.token).get(`/v1/media/${id}`).expect(200);
     await call(femi.token).post(`/v1/media/${id}/received`).expect(204);
+    // Everyone has it: two more days, then it goes.
+    await call(femi.token).get(`/v1/media/${id}`).expect(200);
+    const after = await db.query<{ days: string }>(
+      `SELECT round(extract(epoch FROM expires_at - now()) / 86400) AS days
+         FROM attachment_uploads WHERE id = $1`,
+      [id],
+    );
+    expect(Number(after.rows[0]!.days)).toBe(2);
+    await db.query('UPDATE attachment_uploads SET expires_at = now() WHERE id = $1', [id]);
+    await app.get(MediaService).sweep();
     await call(femi.token).get(`/v1/media/${id}`).expect(404);
-    const left = await db.query('SELECT 1 FROM attachment_uploads WHERE id = $1', [id]);
-    expect(left.rowCount).toBe(0);
     expect(await readdir(directory)).toEqual([]);
   });
 });

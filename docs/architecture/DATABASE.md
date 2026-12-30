@@ -277,6 +277,7 @@ erDiagram
 | lockouts | integer | non | `0` |  |
 | locked_until | timestamp with time zone | oui |  |  |
 | reset_after | timestamp with time zone | oui |  |  |
+| object_key | uuid | oui |  |  |
 
 ### chats
 

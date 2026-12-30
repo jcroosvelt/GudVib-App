@@ -411,3 +411,9 @@ ouverture ; pas encore essayé sur un vrai téléphone (testé avec un dossier s
 clé notée par la personne, 1 Mo au plus, les plus anciens messages laissés au-delà)
 est de nouveau sur le serveur GudVib (`/v1/me/backup`, base de données), effacée avec
 le compte.
+
+**30/12/2026, fichiers et vocaux** : les vocaux passent par le stockage de fichiers
+(R2), comme les autres médias. Discussions : effacés 2 jours après réception par tous
+les appareils, 10 jours au plus. La sauvegarde du texte est un objet R2 (3 Mo au plus).
+Canaux, groupes publics et statuts gardent leurs durées. Les versions 1.1.2 et
+antérieures voient seulement « 🎤 0:12 » pour un vocal envoyé par la 1.1.3.
