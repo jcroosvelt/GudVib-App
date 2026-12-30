@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../demo/demo_mode.dart';
-import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/personal_details.dart';
 import '../../auth/auth_controller.dart';
@@ -18,11 +17,9 @@ import '../../lock/lock_screen.dart';
 import '../../preview/preview_screens.dart';
 import '../language.dart';
 import '../preferences.dart';
-import '../../chats/presentation/conversation_parts.dart';
-import '../app_icon.dart';
 import 'history_screen.dart';
+import 'appearance_screen.dart';
 import 'settings_widgets.dart';
-import 'wallpaper_picker.dart';
 
 /// Leaves the settings pages, then opens a screen of the router.
 void _go(BuildContext context, String route) => context.push(route);
@@ -190,202 +187,6 @@ class ChatsSection extends ConsumerWidget {
   }
 }
 
-class AppearanceSection extends ConsumerWidget {
-  const AppearanceSection({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final prefs = ref.watch(preferencesProvider);
-    void set(Preferences next) =>
-        ref.read(preferencesProvider.notifier).change(next);
-    final modes = {
-      ThemeMode.system: l10n.modeSystem,
-      ThemeMode.light: l10n.modeLight,
-      ThemeMode.dark: l10n.modeDark,
-    };
-    Widget dots(List<Color> colors, int chosen, ValueChanged<int> choose) =>
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 26),
-          child: Wrap(
-            spacing: 6,
-            children: [
-              for (var i = 0; i < colors.length; i++)
-                IconButton(
-                  tooltip: '${i + 1}',
-                  onPressed: () => choose(i),
-                  icon: CircleAvatar(
-                    radius: 15,
-                    backgroundColor: colors[i],
-                    child: i == chosen
-                        ? const Icon(Icons.check, color: Colors.white, size: 18)
-                        : null,
-                  ),
-                ),
-            ],
-          ),
-        );
-    final primary = Theme.of(context).colorScheme.primary;
-    final ink = Theme.of(context).colorScheme.onSurface;
-    return SectionPage(
-      title: l10n.appearance,
-      children: [
-        SectionTitle(l10n.wallpaperTitle),
-        const WallpaperPicker(),
-        SectionTitle(l10n.chatTheme),
-        dots(
-          [for (final color in chatThemes) color ?? primary],
-          prefs.chatTheme,
-          (i) => set(prefs.copyWith(chatTheme: i)),
-        ),
-        if (canChangeIcon) ...[
-          SectionTitle(l10n.appIcon),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 26),
-            child: Wrap(
-              spacing: 14,
-              runSpacing: 12,
-              children: [
-                for (final (id, icon, colour) in appIcons)
-                  Semantics(
-                    button: true,
-                    selected: prefs.appIcon == id,
-                    child: InkWell(
-                      onTap: () async {
-                        final messenger = ScaffoldMessenger.of(context);
-                        final done = await setAppIcon(id);
-                        if (done) set(prefs.copyWith(appIcon: id));
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              done ? l10n.appIconChanged : l10n.appIconFailed,
-                            ),
-                          ),
-                        );
-                      },
-                      child: SizedBox(
-                        width: 78,
-                        child: Column(
-                          spacing: 4,
-                          children: [
-                            CircleAvatar(
-                              radius: 28,
-                              backgroundColor: colour,
-                              child: Icon(
-                                prefs.appIcon == id ? Icons.check : icon,
-                                color: Colors.white,
-                              ),
-                            ),
-                            Text(
-                              appIconName(l10n, id),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(26, 8, 26, 0),
-            child: Text(l10n.appIconHint),
-          ),
-        ],
-        SectionTitle(l10n.appColor),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 26),
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final (index, colour) in accents.indexed)
-                Semantics(
-                  button: true,
-                  selected: prefs.accent == index,
-                  label: '${l10n.appColor} ${index + 1}',
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => set(prefs.copyWith(accent: index)),
-                    child: CircleAvatar(
-                      radius: 24,
-                      backgroundColor: colour.main,
-                      child: prefs.accent == index
-                          ? const Icon(Icons.check, color: Colors.white)
-                          : null,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        SectionTitle(l10n.bubbles),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 26),
-          child: Wrap(
-            spacing: 18,
-            runSpacing: 20,
-            children: [
-              for (var index = 0; index < bubbleStyles; index++)
-                Semantics(
-                  button: true,
-                  selected: prefs.bubbleStyle == index,
-                  label: '${l10n.bubbles} ${index + 1}',
-                  child: InkWell(
-                    onTap: () => set(prefs.copyWith(bubbleStyle: index)),
-                    child: Container(
-                      width: 92,
-                      height: 46,
-                      alignment: Alignment.center,
-                      decoration: bubbleDecoration(
-                        index,
-                        mine: true,
-                        fill: accent.main,
-                        edge: Theme.of(context).colorScheme.outline,
-                      ),
-                      child: Icon(
-                        prefs.bubbleStyle == index
-                            ? Icons.check
-                            : Icons.more_horiz,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        SectionTitle(l10n.nightMode),
-        RadioGroup<ThemeMode>(
-          groupValue: prefs.themeMode,
-          onChanged: (mode) => set(prefs.copyWith(themeMode: mode)),
-          child: Column(
-            children: [
-              for (final entry in modes.entries)
-                RadioListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-                  value: entry.key,
-                  title: Text(entry.value),
-                ),
-            ],
-          ),
-        ),
-        SectionTitle(l10n.messageSize),
-        _SizeSlider(prefs: prefs, set: set),
-        SectionTitle(l10n.messageColor),
-        dots(
-          [for (final color in messageColors) color ?? ink],
-          prefs.messageColor,
-          (i) => set(prefs.copyWith(messageColor: i)),
-        ),
-      ],
-    );
-  }
-}
-
 class LanguageSection extends ConsumerWidget {
   const LanguageSection({super.key});
 
@@ -413,38 +214,6 @@ class LanguageSection extends ConsumerWidget {
                   title: Text(entry.value),
                 ),
             ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SizeSlider extends StatelessWidget {
-  const _SizeSlider({required this.prefs, required this.set});
-
-  final Preferences prefs;
-  final ValueChanged<Preferences> set;
-
-  @override
-  Widget build(BuildContext context) {
-    final at = messageScales.indexOf(prefs.messageScale);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Slider(
-          max: messageScales.length - 1,
-          divisions: messageScales.length - 1,
-          value: (at < 0 ? 1 : at).toDouble(),
-          label: '${(prefs.messageScale * 100).round()} %',
-          onChanged: (value) =>
-              set(prefs.copyWith(messageScale: messageScales[value.round()])),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 26),
-          child: Text(
-            AppLocalizations.of(context).messageSample,
-            style: TextStyle(fontSize: 15 * prefs.messageScale),
           ),
         ),
       ],
@@ -708,8 +477,6 @@ class AccessibilitySection extends ConsumerWidget {
     return SectionPage(
       title: l10n.accessibility,
       children: [
-        SectionTitle(l10n.messageSize),
-        _SizeSlider(prefs: prefs, set: set),
         SwitchListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 26),
           title: Text(l10n.boldText),

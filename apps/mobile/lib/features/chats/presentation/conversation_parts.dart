@@ -29,12 +29,14 @@ class Bubble extends StatelessWidget {
     this.faded = false,
     this.preview,
     this.style = 0,
+    this.corners = 18,
     this.reactions = '',
     this.author,
   });
 
   /// One of [bubbleStyles].
   final int style;
+  final double corners;
 
   /// What the first link leads to.
   final LinkPreview? preview;
@@ -223,6 +225,7 @@ class Bubble extends StatelessWidget {
             : const EdgeInsets.fromLTRB(14, 9, 12, 7) + bubbleInsets(style),
         decoration: bubbleDecoration(
           style,
+          corners: corners,
           mine: mine,
           edge: scheme.outline,
           fill: voice

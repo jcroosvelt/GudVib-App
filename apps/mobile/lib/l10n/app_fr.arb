@@ -1262,5 +1262,57 @@
   "positionAdjust": "Déplacez la carte pour ajuster le point.",
   "positionExternal": "Ouvrir dans Google Maps",
   "groupMember": "Membre",
-  "groupAdminUsername": "Pseudo d’un membre"
+  "groupAdminUsername": "Pseudo d’un membre",
+  "changeWallpaper": "Changer le fond d’écran",
+  "colorThemes": "Thèmes de couleur",
+  "themeNumber": "Thème {n}",
+  "@themeNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "nightSwitch": "Mode nuit",
+  "autoNight": "Mode nuit automatique",
+  "autoNightHint": "Suit le réglage du téléphone",
+  "bubbleCorners": "Coins des messages",
+  "listView": "Vue de la liste des discussions",
+  "twoLines": "Deux lignes",
+  "threeLines": "Trois lignes",
+  "previewName": "Nadia",
+  "previewHello": "Salut ! 👋",
+  "previewQuestion": "Tu sais quelle heure il est ?",
+  "previewAnswer": "C’est le matin à Tokyo 😎",
+  "swipeTitle": "Geste de glissement sur la liste",
+  "swipeHint": "Choisissez ce qui se passe quand vous glissez une discussion vers la gauche.",
+  "swipeNone": "Aucune action",
+  "ownBrowser": "Navigateur intégré",
+  "ownBrowserHint": "Ouvrir les liens dans GudVib",
+  "mediaSounds": "Médias et sons",
+  "tapForNext": "Toucher le bord pour le média suivant",
+  "tapForNextHint": "Touchez le côté d’une photo pour passer à la précédente ou à la suivante.",
+  "raiseToListen": "Approcher de l’oreille pour écouter",
+  "raiseToListenHint": "Le vocal en lecture passe dans l’écouteur quand le téléphone est à l’oreille.",
+  "raiseToTalk": "Porter à l’oreille pour parler",
+  "raiseToTalkHint": "Dans une discussion, un vocal s’enregistre quand le téléphone est à l’oreille.",
+  "pauseForRecording": "Couper la musique pendant l’enregistrement",
+  "pauseForVoice": "Couper la musique pendant l’écoute d’un vocal",
+  "microphone": "Micro des messages vocaux",
+  "microphoneAuto": "Automatique",
+  "otherSettings": "Autres réglages",
+  "distanceUnits": "Unités de distance",
+  "unitsAuto": "Automatique",
+  "unitsKm": "Kilomètres",
+  "unitsMiles": "Miles",
+  "nearbyWithinMiles": "à moins de {miles} mi",
+  "@nearbyWithinMiles": {
+    "placeholders": {
+      "miles": {
+        "type": "String"
+      }
+    }
+  },
+  "previousMedia": "Média précédent",
+  "nextMedia": "Média suivant"
 }

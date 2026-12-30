@@ -2994,4 +2994,126 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get groupAdminUsername => 'Nome de usuário de um membro';
+
+  @override
+  String get changeWallpaper => 'Mudar o papel de parede';
+
+  @override
+  String get colorThemes => 'Temas de cor';
+
+  @override
+  String themeNumber(int n) {
+    return 'Tema $n';
+  }
+
+  @override
+  String get nightSwitch => 'Modo noturno';
+
+  @override
+  String get autoNight => 'Modo noturno automático';
+
+  @override
+  String get autoNightHint => 'Segue a definição do telemóvel';
+
+  @override
+  String get bubbleCorners => 'Cantos das mensagens';
+
+  @override
+  String get listView => 'Vista da lista de conversas';
+
+  @override
+  String get twoLines => 'Duas linhas';
+
+  @override
+  String get threeLines => 'Três linhas';
+
+  @override
+  String get previewName => 'Nadia';
+
+  @override
+  String get previewHello => 'Olá! 👋';
+
+  @override
+  String get previewQuestion => 'Sabe que horas são?';
+
+  @override
+  String get previewAnswer => 'É de manhã em Tóquio 😎';
+
+  @override
+  String get swipeTitle => 'Gesto de deslizar na lista';
+
+  @override
+  String get swipeHint =>
+      'Escolha o que acontece ao deslizar uma conversa para a esquerda.';
+
+  @override
+  String get swipeNone => 'Nenhuma ação';
+
+  @override
+  String get ownBrowser => 'Navegador integrado';
+
+  @override
+  String get ownBrowserHint => 'Abrir as ligações no GudVib';
+
+  @override
+  String get mediaSounds => 'Multimédia e sons';
+
+  @override
+  String get tapForNext => 'Tocar na margem para o seguinte';
+
+  @override
+  String get tapForNextHint =>
+      'Toque no lado de uma foto para passar à anterior ou à seguinte.';
+
+  @override
+  String get raiseToListen => 'Aproximar do ouvido para ouvir';
+
+  @override
+  String get raiseToListenHint =>
+      'A mensagem de voz passa para o auscultador quando o telemóvel está no ouvido.';
+
+  @override
+  String get raiseToTalk => 'Aproximar do ouvido para falar';
+
+  @override
+  String get raiseToTalkHint =>
+      'Numa conversa, grava uma mensagem de voz com o telemóvel no ouvido.';
+
+  @override
+  String get pauseForRecording => 'Pausar a música ao gravar';
+
+  @override
+  String get pauseForVoice => 'Pausar a música ao ouvir uma mensagem de voz';
+
+  @override
+  String get microphone => 'Microfone das mensagens de voz';
+
+  @override
+  String get microphoneAuto => 'Automático';
+
+  @override
+  String get otherSettings => 'Outras definições';
+
+  @override
+  String get distanceUnits => 'Unidades de distância';
+
+  @override
+  String get unitsAuto => 'Automáticas';
+
+  @override
+  String get unitsKm => 'Quilómetros';
+
+  @override
+  String get unitsMiles => 'Milhas';
+
+  @override
+  String nearbyWithinMiles(String miles) {
+    return 'a menos de $miles mi';
+  }
+
+  @override
+  String get previousMedia => 'Multimédia anterior';
+
+  @override
+  String get nextMedia => 'Multimédia seguinte';
 }

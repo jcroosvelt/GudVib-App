@@ -824,6 +824,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final channel = _channel!;
     final small = TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant);
     final style = ref.watch(preferencesProvider).bubbleStyle;
+    final corners = ref.watch(preferencesProvider).bubbleCorners.toDouble();
     final mine = channel.group && post.mine;
     // Nobody answers an official account.
     final reacts =
@@ -950,6 +951,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         constraints: BoxConstraints(maxWidth: width),
         decoration: bubbleDecoration(
           style,
+          corners: corners,
           mine: mine,
           edge: scheme.outline,
           fill: mine ? scheme.primaryContainer : scheme.surfaceContainerHigh,

@@ -2980,4 +2980,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupAdminUsername => 'A member’s username';
+
+  @override
+  String get changeWallpaper => 'Change the wallpaper';
+
+  @override
+  String get colorThemes => 'Colour themes';
+
+  @override
+  String themeNumber(int n) {
+    return 'Theme $n';
+  }
+
+  @override
+  String get nightSwitch => 'Night mode';
+
+  @override
+  String get autoNight => 'Automatic night mode';
+
+  @override
+  String get autoNightHint => 'Follows the phone’s setting';
+
+  @override
+  String get bubbleCorners => 'Message corners';
+
+  @override
+  String get listView => 'Chat list view';
+
+  @override
+  String get twoLines => 'Two lines';
+
+  @override
+  String get threeLines => 'Three lines';
+
+  @override
+  String get previewName => 'Nadia';
+
+  @override
+  String get previewHello => 'Hi! 👋';
+
+  @override
+  String get previewQuestion => 'Do you know what time it is?';
+
+  @override
+  String get previewAnswer => 'It’s morning in Tokyo 😎';
+
+  @override
+  String get swipeTitle => 'Swipe gesture on the list';
+
+  @override
+  String get swipeHint =>
+      'Choose what happens when you swipe a chat to the left.';
+
+  @override
+  String get swipeNone => 'No action';
+
+  @override
+  String get ownBrowser => 'In-app browser';
+
+  @override
+  String get ownBrowserHint => 'Open links inside GudVib';
+
+  @override
+  String get mediaSounds => 'Media and sounds';
+
+  @override
+  String get tapForNext => 'Tap the edge for the next media';
+
+  @override
+  String get tapForNextHint =>
+      'Tap the side of a photo to go to the previous or next one.';
+
+  @override
+  String get raiseToListen => 'Raise to listen';
+
+  @override
+  String get raiseToListenHint =>
+      'A playing voice note moves to the earpiece when the phone is at your ear.';
+
+  @override
+  String get raiseToTalk => 'Raise to talk';
+
+  @override
+  String get raiseToTalkHint =>
+      'In a chat, a voice note is recorded while the phone is at your ear.';
+
+  @override
+  String get pauseForRecording => 'Pause music while recording';
+
+  @override
+  String get pauseForVoice => 'Pause music while playing a voice note';
+
+  @override
+  String get microphone => 'Voice note microphone';
+
+  @override
+  String get microphoneAuto => 'Automatic';
+
+  @override
+  String get otherSettings => 'Other settings';
+
+  @override
+  String get distanceUnits => 'Distance units';
+
+  @override
+  String get unitsAuto => 'Automatic';
+
+  @override
+  String get unitsKm => 'Kilometres';
+
+  @override
+  String get unitsMiles => 'Miles';
+
+  @override
+  String nearbyWithinMiles(String miles) {
+    return 'within $miles mi';
+  }
+
+  @override
+  String get previousMedia => 'Previous media';
+
+  @override
+  String get nextMedia => 'Next media';
 }

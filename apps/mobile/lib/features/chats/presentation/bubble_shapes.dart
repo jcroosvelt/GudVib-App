@@ -37,6 +37,7 @@ Decoration bubbleDecoration(
   required bool mine,
   required Color? fill,
   required Color edge,
+  double corners = 18,
 }) {
   final shape = _shapeOf(style);
   final gradient = shape == BubbleShape.echo && fill != null
@@ -49,7 +50,7 @@ Decoration bubbleDecoration(
   return ShapeDecoration(
     color: gradient == null ? fill : null,
     gradient: gradient,
-    shape: _BubbleBorder(shape, mine, edge, fill),
+    shape: _BubbleBorder(shape, mine, edge, fill, corners),
     shadows: switch (shape) {
       // A hard shadow, as printed.
       BubbleShape.comic => [BoxShadow(color: edge, offset: const Offset(3, 3))],
@@ -70,7 +71,16 @@ Decoration bubbleDecoration(
 }
 
 class _BubbleBorder extends ShapeBorder {
-  const _BubbleBorder(this.shape, this.mine, this.edge, this.fill);
+  const _BubbleBorder(
+    this.shape,
+    this.mine,
+    this.edge,
+    this.fill,
+    this.corners,
+  );
+
+  /// Roundness chosen in the settings, 18 as drawn.
+  final double corners;
 
   final BubbleShape shape;
   final bool mine;
@@ -108,7 +118,9 @@ class _BubbleBorder extends ShapeBorder {
 
   /// The shape of one of my messages, from (0, 0) to ([w], [h]).
   Path _draw(double w, double h) {
-    final r = math.min(18.0, h / 2);
+    final r = math.min(corners, h / 2);
+    // The other roundings follow the same choice.
+    final part = corners / 18;
     switch (shape) {
       case BubbleShape.wave:
         // The bottom edge ripples like a sound wave.
@@ -133,7 +145,7 @@ class _BubbleBorder extends ShapeBorder {
         return path..close();
       case BubbleShape.drop:
         // A drop of water running to its corner.
-        final big = Radius.circular(math.min(24, h / 2));
+        final big = Radius.circular(math.min(24 * part, h / 2));
         return Path()
           ..moveTo(0, big.y)
           ..arcToPoint(Offset(big.x, 0), radius: big)
@@ -145,7 +157,7 @@ class _BubbleBorder extends ShapeBorder {
           ..arcToPoint(Offset(0, h - big.y), radius: big)
           ..close();
       case BubbleShape.leaf:
-        final a = math.min(30.0, h * 0.75);
+        final a = math.min(30.0 * part, h * 0.75);
         return Path()
           ..moveTo(0, a)
           ..quadraticBezierTo(0, 0, a, 0)
@@ -158,7 +170,7 @@ class _BubbleBorder extends ShapeBorder {
           ..close();
       case BubbleShape.ticket:
         final notch = math.min(7.0, h / 5);
-        final body = Path()..addRRect(_round(w, h, 10));
+        final body = Path()..addRRect(_round(w, h, 10 * part));
         final holes = Path()
           ..addOval(Rect.fromCircle(center: Offset(0, h / 2), radius: notch))
           ..addOval(Rect.fromCircle(center: Offset(w, h / 2), radius: notch));
@@ -232,7 +244,7 @@ class _BubbleBorder extends ShapeBorder {
         return Path()..addRRect(_round(w, h, r));
       case BubbleShape.pebble:
         // A stone smoothed by the river: no two sides alike.
-        final a = math.min(22.0, h / 2);
+        final a = math.min(22.0 * part, h / 2);
         return Path()
           ..moveTo(0, a)
           ..cubicTo(0, 2, a * 0.4, 0, a * 1.4, 1)

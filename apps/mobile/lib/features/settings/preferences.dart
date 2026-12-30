@@ -8,8 +8,10 @@ import 'data/media_rules.dart';
 
 const _key = 'gudvib.preferences';
 
-/// Sizes of message text, relative to the normal one.
-const messageScales = [0.9, 1.0, 1.15, 1.3, 1.5];
+/// Sizes of message text offered, in points; [normalText] is the usual one.
+const smallestText = 13;
+const largestText = 22;
+const normalText = 15;
 
 /// Text colours of received messages; all readable on their light bubble.
 /// Null follows the theme.
@@ -22,6 +24,12 @@ const messageColors = <Color?>[
 ];
 
 enum StatusAudience { contacts, except, only, nobody }
+
+/// What sliding a conversation of the list to the left does.
+enum SwipeAction { archive, pin, mute, clear, none }
+
+/// How distances are written; [auto] follows the country of the phone.
+enum DistanceUnit { auto, kilometres, miles }
 
 /// Choices about this device only.
 class Preferences {
@@ -68,6 +76,17 @@ class Preferences {
     this.notifyPreview = true,
     this.notifyVibrate = true,
     this.mutedChats = const [],
+    this.bubbleCorners = 18,
+    this.listLines = 2,
+    this.swipeAction = SwipeAction.archive,
+    this.ownBrowser = true,
+    this.tapForNext = true,
+    this.raiseToListen = true,
+    this.raiseToTalk = false,
+    this.pauseForRecording = true,
+    this.pauseForVoice = true,
+    this.microphone = '',
+    this.distanceUnit = DistanceUnit.auto,
   });
 
   final ThemeMode themeMode;
@@ -164,6 +183,33 @@ class Preferences {
   /// Conversations that never alert.
   final List<String> mutedChats;
 
+  /// Roundness of the message bubbles.
+  final int bubbleCorners;
+
+  /// Lines of a conversation in the list: two, or three.
+  final int listLines;
+  final SwipeAction swipeAction;
+
+  /// Links open in GudVib's browser rather than the phone's.
+  final bool ownBrowser;
+
+  /// A touch on the side of a photo shows the next one.
+  final bool tapForNext;
+
+  /// At the ear, a voice note plays in the earpiece.
+  final bool raiseToListen;
+
+  /// At the ear in a conversation, a voice note is recorded.
+  final bool raiseToTalk;
+
+  /// Music stops while a voice note is recorded, or played.
+  final bool pauseForRecording;
+  final bool pauseForVoice;
+
+  /// The microphone of voice notes, empty for the phone's choice.
+  final String microphone;
+  final DistanceUnit distanceUnit;
+
   Preferences copyWith({
     ThemeMode? themeMode,
     double? messageScale,
@@ -207,6 +253,17 @@ class Preferences {
     bool? notifyPreview,
     bool? notifyVibrate,
     List<String>? mutedChats,
+    int? bubbleCorners,
+    int? listLines,
+    SwipeAction? swipeAction,
+    bool? ownBrowser,
+    bool? tapForNext,
+    bool? raiseToListen,
+    bool? raiseToTalk,
+    bool? pauseForRecording,
+    bool? pauseForVoice,
+    String? microphone,
+    DistanceUnit? distanceUnit,
   }) => Preferences(
     themeMode: themeMode ?? this.themeMode,
     messageScale: messageScale ?? this.messageScale,
@@ -250,6 +307,17 @@ class Preferences {
     notifyPreview: notifyPreview ?? this.notifyPreview,
     notifyVibrate: notifyVibrate ?? this.notifyVibrate,
     mutedChats: mutedChats ?? this.mutedChats,
+    bubbleCorners: bubbleCorners ?? this.bubbleCorners,
+    listLines: listLines ?? this.listLines,
+    swipeAction: swipeAction ?? this.swipeAction,
+    ownBrowser: ownBrowser ?? this.ownBrowser,
+    tapForNext: tapForNext ?? this.tapForNext,
+    raiseToListen: raiseToListen ?? this.raiseToListen,
+    raiseToTalk: raiseToTalk ?? this.raiseToTalk,
+    pauseForRecording: pauseForRecording ?? this.pauseForRecording,
+    pauseForVoice: pauseForVoice ?? this.pauseForVoice,
+    microphone: microphone ?? this.microphone,
+    distanceUnit: distanceUnit ?? this.distanceUnit,
   );
 
   Map<String, Object> toJson() => {
@@ -295,6 +363,17 @@ class Preferences {
     'notifyPreview': notifyPreview,
     'notifyVibrate': notifyVibrate,
     'mutedChats': mutedChats,
+    'bubbleCorners': bubbleCorners,
+    'listLines': listLines,
+    'swipeAction': swipeAction.name,
+    'ownBrowser': ownBrowser,
+    'tapForNext': tapForNext,
+    'raiseToListen': raiseToListen,
+    'raiseToTalk': raiseToTalk,
+    'pauseForRecording': pauseForRecording,
+    'pauseForVoice': pauseForVoice,
+    'microphone': microphone,
+    'distanceUnit': distanceUnit.name,
   };
 
   /// The single "show in the gallery" switch of earlier versions.
@@ -357,6 +436,21 @@ class Preferences {
     notifyVibrate: json['notifyVibrate'] != false,
     mutedChats:
         (json['mutedChats'] as List?)?.cast<String>().toList() ?? const [],
+    bubbleCorners: json['bubbleCorners'] as int? ?? 18,
+    listLines: json['listLines'] == 3 ? 3 : 2,
+    swipeAction:
+        SwipeAction.values.asNameMap()[json['swipeAction']] ??
+        SwipeAction.archive,
+    ownBrowser: json['ownBrowser'] != false,
+    tapForNext: json['tapForNext'] != false,
+    raiseToListen: json['raiseToListen'] != false,
+    raiseToTalk: json['raiseToTalk'] == true,
+    pauseForRecording: json['pauseForRecording'] != false,
+    pauseForVoice: json['pauseForVoice'] != false,
+    microphone: json['microphone'] as String? ?? '',
+    distanceUnit:
+        DistanceUnit.values.asNameMap()[json['distanceUnit']] ??
+        DistanceUnit.auto,
   );
 }
 

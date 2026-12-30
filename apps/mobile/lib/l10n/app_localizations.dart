@@ -5474,6 +5474,234 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pseudo d’un membre'**
   String get groupAdminUsername;
+
+  /// No description provided for @changeWallpaper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le fond d’écran'**
+  String get changeWallpaper;
+
+  /// No description provided for @colorThemes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thèmes de couleur'**
+  String get colorThemes;
+
+  /// No description provided for @themeNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thème {n}'**
+  String themeNumber(int n);
+
+  /// No description provided for @nightSwitch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode nuit'**
+  String get nightSwitch;
+
+  /// No description provided for @autoNight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode nuit automatique'**
+  String get autoNight;
+
+  /// No description provided for @autoNightHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suit le réglage du téléphone'**
+  String get autoNightHint;
+
+  /// No description provided for @bubbleCorners.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coins des messages'**
+  String get bubbleCorners;
+
+  /// No description provided for @listView.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vue de la liste des discussions'**
+  String get listView;
+
+  /// No description provided for @twoLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux lignes'**
+  String get twoLines;
+
+  /// No description provided for @threeLines.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trois lignes'**
+  String get threeLines;
+
+  /// No description provided for @previewName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nadia'**
+  String get previewName;
+
+  /// No description provided for @previewHello.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salut ! 👋'**
+  String get previewHello;
+
+  /// No description provided for @previewQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu sais quelle heure il est ?'**
+  String get previewQuestion;
+
+  /// No description provided for @previewAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'C’est le matin à Tokyo 😎'**
+  String get previewAnswer;
+
+  /// No description provided for @swipeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Geste de glissement sur la liste'**
+  String get swipeTitle;
+
+  /// No description provided for @swipeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez ce qui se passe quand vous glissez une discussion vers la gauche.'**
+  String get swipeHint;
+
+  /// No description provided for @swipeNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune action'**
+  String get swipeNone;
+
+  /// No description provided for @ownBrowser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigateur intégré'**
+  String get ownBrowser;
+
+  /// No description provided for @ownBrowserHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les liens dans GudVib'**
+  String get ownBrowserHint;
+
+  /// No description provided for @mediaSounds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Médias et sons'**
+  String get mediaSounds;
+
+  /// No description provided for @tapForNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toucher le bord pour le média suivant'**
+  String get tapForNext;
+
+  /// No description provided for @tapForNextHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le côté d’une photo pour passer à la précédente ou à la suivante.'**
+  String get tapForNextHint;
+
+  /// No description provided for @raiseToListen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Approcher de l’oreille pour écouter'**
+  String get raiseToListen;
+
+  /// No description provided for @raiseToListenHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le vocal en lecture passe dans l’écouteur quand le téléphone est à l’oreille.'**
+  String get raiseToListenHint;
+
+  /// No description provided for @raiseToTalk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Porter à l’oreille pour parler'**
+  String get raiseToTalk;
+
+  /// No description provided for @raiseToTalkHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans une discussion, un vocal s’enregistre quand le téléphone est à l’oreille.'**
+  String get raiseToTalkHint;
+
+  /// No description provided for @pauseForRecording.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couper la musique pendant l’enregistrement'**
+  String get pauseForRecording;
+
+  /// No description provided for @pauseForVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couper la musique pendant l’écoute d’un vocal'**
+  String get pauseForVoice;
+
+  /// No description provided for @microphone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Micro des messages vocaux'**
+  String get microphone;
+
+  /// No description provided for @microphoneAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Automatique'**
+  String get microphoneAuto;
+
+  /// No description provided for @otherSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres réglages'**
+  String get otherSettings;
+
+  /// No description provided for @distanceUnits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unités de distance'**
+  String get distanceUnits;
+
+  /// No description provided for @unitsAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Automatique'**
+  String get unitsAuto;
+
+  /// No description provided for @unitsKm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Kilomètres'**
+  String get unitsKm;
+
+  /// No description provided for @unitsMiles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Miles'**
+  String get unitsMiles;
+
+  /// No description provided for @nearbyWithinMiles.
+  ///
+  /// In fr, this message translates to:
+  /// **'à moins de {miles} mi'**
+  String nearbyWithinMiles(String miles);
+
+  /// No description provided for @previousMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Média précédent'**
+  String get previousMedia;
+
+  /// No description provided for @nextMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Média suivant'**
+  String get nextMedia;
 }
 
 class _AppLocalizationsDelegate
