@@ -200,3 +200,5 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
       APK ; à essayer sur un téléphone)
 - [ ] Statuts des groupes et des canaux, pour leurs membres et leurs abonnés (30/12/2026)
 - [x] Vocabulaire partout : un groupe a des « membres », un canal a des « abonnés » (30/12/2026)
+- [ ] Page « Lien du groupe / du canal » dans leur profil, d'après la capture WhatsApp : copier le lien, le transférer dans GudVib, l'envoyer par SMS, le partager, code QR, réinitialiser le lien ; autorisations (approbation d'un admin pour rejoindre, qui voit le lien) (30/12/2026)
+- [ ] Tous les liens de l'application ont un aperçu (titre, image, description), dans GudVib comme sur Facebook, WhatsApp et les autres plateformes (30/12/2026)
