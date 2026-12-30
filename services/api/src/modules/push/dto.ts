@@ -1,9 +1,10 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsIn,
+  IsOptional,
   IsInt,
   IsString,
   IsUUID,
@@ -40,6 +41,44 @@ export class PushBody {
   @ArrayMaxSize(1000)
   @IsUUID('all', { each: true })
   muted: string[];
+
+  /** Publications of followed channels and public groups. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  channels?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  statuses?: boolean;
+
+  /** Someone reacted to a message of this account. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  reactions?: boolean;
+
+  /** Someone asks to connect; as `direct` when left out. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  requests?: boolean;
+
+  /** A number of this account's phone book has just joined. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  joined?: boolean;
+}
+
+/** The address of this phone, to stop telling it about other accounts. */
+export class PushTokenBody {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(4096)
+  @Matches(/^[\w:-]+$/)
+  token: string;
 }
 
 /** The sounds chosen on a phone; 0 is silent. */

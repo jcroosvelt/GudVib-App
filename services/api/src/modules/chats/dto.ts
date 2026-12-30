@@ -203,6 +203,18 @@ export class SendBody {
   @IsOptional()
   @IsUUID()
   shared?: string;
+
+  /** A status is new: those who want to know are told, in neutral words. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  story?: boolean;
+
+  /** The account whose message this reacts to: its phone alone is told. */
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  reactedTo?: string;
 }
 
 export class Epoch {

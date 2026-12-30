@@ -3726,6 +3726,35 @@
         ]
       }
     },
+    "/v1/me/device/push/only": {
+      "put": {
+        "operationId": "PushController_only_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushTokenBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/v1/premium": {
       "get": {
         "operationId": "PremiumController_state_v1",
@@ -5660,6 +5689,13 @@
           "shared": {
             "type": "string",
             "format": "uuid"
+          },
+          "story": {
+            "type": "boolean"
+          },
+          "reactedTo": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -6683,6 +6719,21 @@
             "items": {
               "type": "string"
             }
+          },
+          "channels": {
+            "type": "boolean"
+          },
+          "statuses": {
+            "type": "boolean"
+          },
+          "reactions": {
+            "type": "boolean"
+          },
+          "requests": {
+            "type": "boolean"
+          },
+          "joined": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -6710,6 +6761,17 @@
           "direct",
           "groups",
           "ringtone"
+        ]
+      },
+      "PushTokenBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
         ]
       },
       "PremiumPlan": {

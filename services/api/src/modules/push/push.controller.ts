@@ -2,7 +2,7 @@ import { Body, Controller, Delete, HttpCode, Inject, Put, UseGuards } from '@nes
 import { ApiBearerAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
-import { PushBody, PushSoundsBody } from './dto.js';
+import { PushBody, PushSoundsBody, PushTokenBody } from './dto.js';
 import { PushService } from './push.service.js';
 
 @ApiTags('notifications')
@@ -25,6 +25,17 @@ export class PushController {
   @ApiNoContentResponse()
   sounds(@Auth() auth: AccessClaims, @Body() body: PushSoundsBody): Promise<void> {
     return this.push.sounds(auth.deviceId, body);
+  }
+
+  /**
+   * Only this account is notified on this phone: what the other accounts
+   * registered with the same address is forgotten.
+   */
+  @Put('only')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  only(@Auth() auth: AccessClaims, @Body() body: PushTokenBody): Promise<void> {
+    return this.push.only(auth.deviceId, body.token);
   }
 
   @Delete()

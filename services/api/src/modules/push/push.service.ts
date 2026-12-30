@@ -5,7 +5,17 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import { PUSH_GATEWAY, type PushGateway, type PushMessage } from './push-gateway.js';
 import type { PushBody, PushSoundsBody } from './dto.js';
 
-export type PushKind = 'message' | 'call' | 'missed' | 'live' | 'request' | 'shared';
+export type PushKind =
+  | 'message'
+  | 'call'
+  | 'missed'
+  | 'live'
+  | 'request'
+  | 'shared'
+  | 'channel'
+  | 'status'
+  | 'reaction'
+  | 'joined';
 
 const TEXT: Record<string, Record<PushKind, string>> = {
   fr: {
@@ -15,6 +25,10 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     live: 'Un direct a commencé',
     request: 'Nouvelle demande de connexion',
     shared: 'Votre statut a été repartagé',
+    channel: 'Nouvelle publication',
+    status: 'Nouveau statut',
+    reaction: 'Nouvelle réaction',
+    joined: 'Un de vos contacts a rejoint GudVib',
   },
   en: {
     message: 'New message',
@@ -23,6 +37,10 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     live: 'A live has started',
     request: 'New connection request',
     shared: 'Your status was shared',
+    channel: 'New post',
+    status: 'New status',
+    reaction: 'New reaction',
+    joined: 'One of your contacts joined GudVib',
   },
   es: {
     message: 'Mensaje nuevo',
@@ -31,6 +49,10 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     live: 'Ha empezado un directo',
     request: 'Nueva solicitud de conexión',
     shared: 'Han compartido tu estado',
+    channel: 'Nueva publicación',
+    status: 'Nuevo estado',
+    reaction: 'Nueva reacción',
+    joined: 'Un contacto tuyo se ha unido a GudVib',
   },
   pt: {
     message: 'Nova mensagem',
@@ -39,6 +61,10 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     live: 'Começou um direto',
     request: 'Novo pedido de ligação',
     shared: 'O seu estado foi partilhado',
+    channel: 'Nova publicação',
+    status: 'Novo estado',
+    reaction: 'Nova reação',
+    joined: 'Um contacto seu entrou no GudVib',
   },
 };
 
@@ -50,6 +76,10 @@ const SECONDS: Record<PushKind, number> = {
   live: 600,
   request: 1_209_600,
   shared: 86_400,
+  channel: 86_400,
+  status: 86_400,
+  reaction: 86_400,
+  joined: 1_209_600,
 };
 
 /** Sent at once: a group of thousands goes in several rounds. */
@@ -90,12 +120,27 @@ export class PushService {
   async register(deviceId: string, body: PushBody): Promise<void> {
     await this.pool.query(
       `INSERT INTO push_tokens
-         (device_id, provider, token, language, notify_direct, notify_groups, muted_chats)
-       VALUES ($1, 'fcm', $2, $3, $4, $5, $6)
+         (device_id, provider, token, language, notify_direct, notify_groups, muted_chats,
+          notify_channels, notify_statuses, notify_reactions, notify_joined, notify_requests)
+       VALUES ($1, 'fcm', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
        ON CONFLICT (device_id) DO UPDATE
          SET token = $2, language = $3, notify_direct = $4, notify_groups = $5,
-             muted_chats = $6, revoked_at = NULL, expires_at = now() + interval '90 days'`,
-      [deviceId, body.token, body.language, body.direct, body.groups, body.muted],
+             muted_chats = $6, notify_channels = $7, notify_statuses = $8,
+             notify_reactions = $9, notify_joined = $10, notify_requests = $11,
+             revoked_at = NULL, expires_at = now() + interval '90 days'`,
+      [
+        deviceId,
+        body.token,
+        body.language,
+        body.direct,
+        body.groups,
+        body.muted,
+        body.channels ?? false,
+        body.statuses ?? false,
+        body.reactions ?? false,
+        body.joined ?? false,
+        body.requests ?? null,
+      ],
     );
   }
 
@@ -104,6 +149,16 @@ export class PushService {
       `UPDATE push_tokens SET tone_direct = $2, tone_groups = $3, ringtone = $4
         WHERE device_id = $1`,
       [deviceId, body.direct, body.groups, body.ringtone],
+    );
+  }
+
+  /** Forgets the other registrations of the phone which has [token]. */
+  async only(deviceId: string, token: string): Promise<void> {
+    // The token is known to this phone alone, and this device must hold it.
+    await this.pool.query(
+      `DELETE FROM push_tokens WHERE token = $2 AND device_id <> $1
+          AND EXISTS (SELECT 1 FROM push_tokens WHERE device_id = $1 AND token = $2)`,
+      [deviceId, token],
     );
   }
 
@@ -137,7 +192,7 @@ export class PushService {
       `SELECT t.id, t.token, t.language, '' AS chat, t.tone_direct AS tone
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
-        WHERE d.user_id = $1 AND t.notify_direct
+        WHERE d.user_id = $1 AND coalesce(t.notify_requests, t.notify_direct)
           AND t.revoked_at IS NULL AND t.expires_at > now()
           AND EXISTS (SELECT 1 FROM device_sessions s
                        WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())`,
@@ -151,6 +206,68 @@ export class PushService {
       data: { kind: 'request' },
       seconds: SECONDS.request,
     }));
+  }
+
+  /** A new publication of a channel or a public group, to those who follow it. */
+  posted(channelId: string, from: string): void {
+    this.tell(
+      'channel',
+      channelId,
+      `SELECT t.id, t.token, t.language, $1::uuid AS chat, t.tone_groups AS tone
+         FROM push_tokens t
+         JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
+         JOIN channel_members m ON m.channel_id = $1 AND m.user_id = d.user_id AND NOT m.muted
+        WHERE d.user_id <> $2 AND t.notify_channels
+          AND t.revoked_at IS NULL AND t.expires_at > now()
+          AND EXISTS (SELECT 1 FROM device_sessions s
+                       WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())
+        LIMIT 10000`,
+      [channelId, from],
+    );
+  }
+
+  /** Tells those whose phone book holds this account's number that it joined. */
+  joined(userId: string): void {
+    this.tell(
+      'joined',
+      '',
+      `SELECT t.id, t.token, t.language, '' AS chat, t.tone_direct AS tone
+         FROM push_tokens t
+         JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
+        WHERE t.notify_joined AND d.user_id <> $1
+          AND d.user_id IN (
+                SELECT e.user_id FROM user_details mine
+                  JOIN phonebook_entries e ON e.phone_hash = mine.phone_hash
+                 WHERE mine.user_id = $1)
+          AND NOT EXISTS (SELECT 1 FROM user_blocks b
+                           WHERE (b.blocker_id = $1 AND b.blocked_id = d.user_id)
+                              OR (b.blocker_id = d.user_id AND b.blocked_id = $1))
+          AND t.revoked_at IS NULL AND t.expires_at > now()
+          AND EXISTS (SELECT 1 FROM device_sessions s
+                       WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())
+        LIMIT 500`,
+      [userId],
+    );
+  }
+
+  private tell(kind: 'channel' | 'joined', chat: string, sql: string, values: unknown[]) {
+    if (!this.gateway) return;
+    waitUntil(
+      (async () => {
+        const { rows } = await this.pool.query<Target>(sql, values);
+        await this.deliver(rows, (target) => ({
+          token: target.token,
+          body: (TEXT[target.language] ?? TEXT.fr!)[kind],
+          channel: channelOf('messages', target.tone),
+          // One notification for each place, however many publications.
+          tag: chat || kind,
+          data: { kind, ...(chat && { chat }) },
+          seconds: SECONDS[kind],
+        }));
+      })().catch((error: unknown) => {
+        this.logger.warn(`Notification not sent: ${(error as Error).name}`);
+      }),
+    );
   }
 
   /** Tells every phone that the team wrote, behind the answer. */
@@ -205,7 +322,11 @@ export class PushService {
           AND d.user_id <> $2
           AND t.revoked_at IS NULL AND t.expires_at > now()
           AND NOT (c.id = ANY(t.muted_chats))
-          AND CASE WHEN c.kind = 'direct' THEN t.notify_direct ELSE t.notify_groups END
+          AND CASE $6::text
+                WHEN 'status' THEN t.notify_statuses
+                WHEN 'reaction' THEN t.notify_reactions
+                ELSE CASE WHEN c.kind = 'direct' THEN t.notify_direct ELSE t.notify_groups END
+              END
           AND EXISTS (SELECT 1 FROM device_sessions s
                        WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())`,
       [
@@ -214,6 +335,7 @@ export class PushService {
         alert.devices ?? [],
         alert.users ?? [],
         alert.kind === 'call',
+        alert.kind,
       ],
     );
     const call = alert.kind === 'call' || alert.kind === 'missed';
@@ -225,9 +347,9 @@ export class PushService {
         ? `call-${target.chat}`
         : alert.kind === 'live'
           ? `live-${target.chat}`
-          : alert.kind === 'shared'
-            ? `shared-${target.chat}`
-            : target.chat,
+          : alert.kind === 'message'
+            ? target.chat
+            : `${alert.kind}-${target.chat}`,
       data: { kind: alert.kind, chat: target.chat },
       seconds: SECONDS[alert.kind],
     }));

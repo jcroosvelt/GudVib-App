@@ -61,6 +61,16 @@ export class PeopleService {
     const phone = typed ? normalizePhone(typed) : null;
     if (typed && !phone) throw new BadRequestException();
     const keepPhone = body.phone === undefined;
+    // Whether this is the first number of the account: it has then just joined
+    // for those who keep it in their phone book.
+    const first =
+      !!phone &&
+      !(
+        await this.pool.query(
+          'SELECT 1 FROM user_details WHERE user_id = $1 AND phone_hash IS NOT NULL',
+          [userId],
+        )
+      ).rows.length;
     await this.pool.query(
       `INSERT INTO user_details
          (user_id, first_name, last_name, birth_date, contact_email, city, situation,
@@ -84,6 +94,7 @@ export class PeopleService {
         keepPhone,
       ],
     );
+    if (first) this.push.joined(userId);
     return this.details(userId);
   }
 

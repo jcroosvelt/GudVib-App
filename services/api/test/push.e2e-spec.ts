@@ -339,4 +339,122 @@ describe('Notifications (real PostgreSQL)', () => {
     await vi.waitFor(() => expect(sent).toHaveLength(2));
     expect(sent[1]).toMatchObject({ body: 'Appel manqué', channel: 'messages', tag: ringing!.tag });
   });
+
+  it('tells of statuses and reactions only those who asked, and only the one meant', async () => {
+    sent.length = 0;
+    const eva = await account('eva');
+    const luc = await account('luc');
+    await publish(eva, 21);
+    await publish(luc, 22);
+    const chatId = await directChat(eva, luc);
+    await db.query('INSERT INTO group_key_epochs (chat_id, epoch) VALUES ($1, 1)', [chatId]);
+    const send = (more: object) =>
+      call(eva.accessToken)
+        .post(`/v1/chats/${chatId}/messages`)
+        .send({
+          clientMessageId: randomUUID(),
+          epoch: 1,
+          ciphertext: Buffer.from('sealed').toString('base64'),
+          ...more,
+        })
+        .expect(204);
+    const { rows } = await db.query<{ user_id: string }>(
+      'SELECT user_id FROM user_profiles WHERE username_normalized = $1',
+      [luc.username],
+    );
+    // An application which did not ask hears of neither.
+    await register(luc, `${run}-luc`).expect(204);
+    await send({ story: true });
+    await send({ reactedTo: rows[0]!.user_id });
+    await settle();
+    expect(sent).toEqual([]);
+
+    await register(luc, `${run}-luc`, { statuses: true, reactions: true }).expect(204);
+    await send({ story: true });
+    const [status] = await received(`${run}-luc`);
+    expect(status).toMatchObject({ body: 'Nouveau statut', data: { kind: 'status' } });
+    await settle();
+    sent.length = 0;
+    await send({ reactedTo: rows[0]!.user_id });
+    const [reaction] = await received(`${run}-luc`);
+    expect(reaction).toMatchObject({ body: 'Nouvelle réaction', data: { kind: 'reaction' } });
+    await settle();
+    expect(sent).toHaveLength(1);
+    sent.length = 0;
+  });
+
+  it('tells the followers of a publication, unless they silenced the place', async () => {
+    sent.length = 0;
+    const ana = await account('ana');
+    const bob = await account('bob');
+    const handle = `n${run}`;
+    const { body: channel } = await call(ana.accessToken)
+      .post('/v1/channels')
+      .send({ name: 'Nouvelles', description: '', handle })
+      .expect(200);
+    await call(bob.accessToken).post(`/v1/channels/${channel.id}/subscription`).expect(200);
+    await register(bob, `${run}-bob`, { channels: true }).expect(204);
+    const post = () =>
+      call(ana.accessToken)
+        .post(`/v1/channels/${channel.id}/posts`)
+        .send({ text: 'Bonjour' })
+        .expect(200);
+    await post();
+    const [message] = await received(`${run}-bob`);
+    expect(message).toMatchObject({
+      body: 'Nouvelle publication',
+      data: { kind: 'channel', chat: channel.id },
+    });
+    expect(JSON.stringify(message)).not.toContain('Bonjour');
+    sent.length = 0;
+    await call(bob.accessToken)
+      .put(`/v1/channels/${channel.id}/mute`)
+      .send({ muted: true })
+      .expect(204);
+    await post();
+    await settle();
+    expect(sent).toEqual([]);
+  });
+
+  it('forgets the other accounts of a phone when only one is wanted', async () => {
+    const one = await account('uno');
+    const two = await account('due');
+    await register(one, `${run}-phone`).expect(204);
+    await register(two, `${run}-phone`).expect(204);
+    const left = async () =>
+      (await db.query('SELECT 1 FROM push_tokens WHERE token = $1', [`${run}-phone`])).rowCount;
+    // Knowing an address is not enough: the account must have it too.
+    const other = await account('tre');
+    await call(other.accessToken)
+      .put('/v1/me/device/push/only')
+      .send({ token: `${run}-phone` })
+      .expect(204);
+    expect(await left()).toBe(2);
+    await call(one.accessToken)
+      .put('/v1/me/device/push/only')
+      .send({ token: `${run}-phone` })
+      .expect(204);
+    expect(await left()).toBe(1);
+  });
+
+  it('tells whoever keeps a number that its owner has joined, once', async () => {
+    const tom = await account('tom');
+    const sam = await account('sam');
+    const number = `+509${randomBytes(4).readUInt32BE(0).toString().padStart(8, '0').slice(0, 8)}`;
+    await register(tom, `${run}-tom`, { joined: true }).expect(204);
+    await call(tom.accessToken)
+      .put('/v1/me/phonebook')
+      .send({ numbers: [number] })
+      .expect(204);
+    sent.length = 0;
+    await call(sam.accessToken).put('/v1/me/details').send({ phone: number }).expect(200);
+    const [message] = await received(`${run}-tom`);
+    expect(message).toMatchObject({ data: { kind: 'joined' } });
+    expect(JSON.stringify(message)).not.toContain(sam.username);
+    expect(JSON.stringify(message)).not.toContain(number);
+    sent.length = 0;
+    await call(sam.accessToken).put('/v1/me/details').send({ phone: number }).expect(200);
+    await settle();
+    expect(sent).toEqual([]);
+  });
 });

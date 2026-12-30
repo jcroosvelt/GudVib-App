@@ -426,6 +426,9 @@ export class ChannelsService {
       if (channel.official === 'team' && !days && !publishAt) {
         this.push.announce(channelId, userId);
       }
+    } else if (!publishAt) {
+      // A scheduled publication rings no phone: nothing runs at that time.
+      this.push.posted(channelId, userId);
     }
     return this.post(userId, channelId, rows[0]!.id);
   }
