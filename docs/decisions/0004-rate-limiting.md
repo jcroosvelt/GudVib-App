@@ -16,3 +16,9 @@ par `GET /v1/maintenance` (tâche quotidienne, `CRON_SECRET`).
 **Mise à jour (28/12/2026, déploiement).** La bibliothèque `@nestjs/throttler` est en
 CommonJS et Vercel ne pouvait pas la charger. Elle est remplacée par
 `src/common/rate-limit.ts` : mêmes limites, par adresse et par route.
+
+**Mise à jour (30/12/2026, essais de foule).** Les clients d'un même opérateur mobile, ou les
+téléphones d'un même Wi-Fi, montrent souvent la même adresse : à 50 personnes, des
+inscriptions étaient refusées. Une requête portant un jeton d'accès valide est désormais
+comptée par compte ; avant la connexion, par adresse (connexion Google : 120 par minute ;
+renouvellement de session : 600). Essai : `test/crowd.e2e-spec.ts` (`CROWD=100`).

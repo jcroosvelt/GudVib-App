@@ -23,4 +23,5 @@ pas encore de WebSocket.
 - Erreurs : `{"error":{"status":400,"code":"bad_request","details":[…]}}`.
 - Paramètres inconnus refusés ; corps JSON limité à 100 Ko.
 - Chaque réponse porte `x-request-id`.
-- Limite globale : `RATE_LIMIT_PER_MINUTE` par adresse IP, comptée en mémoire.
+- Limite globale : `RATE_LIMIT_PER_MINUTE` par route et par compte (par adresse IP avant la
+  connexion), comptée en mémoire sur un seul serveur, dans la base sur plusieurs.

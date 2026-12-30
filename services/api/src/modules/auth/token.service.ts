@@ -79,6 +79,17 @@ export class TokenService {
     }
   }
 
+  /** Who an `Authorization` header speaks for, if its token is genuine. */
+  async accountOf(authorization: string): Promise<string | undefined> {
+    const [scheme, token] = authorization.split(' ');
+    if (scheme !== 'Bearer' || !token) return undefined;
+    try {
+      return (await this.verifyAccess(token)).userId;
+    } catch {
+      return undefined;
+    }
+  }
+
   /** Opaque refresh token; only its hash is stored. */
   newRefresh(): { token: string; hash: Buffer } {
     const token = randomBytes(32).toString('base64url');

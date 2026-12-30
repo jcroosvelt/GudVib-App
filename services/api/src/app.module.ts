@@ -117,9 +117,14 @@ import { AdminToolsService } from './modules/admin/admin.service.js';
     },
     {
       provide: APP_GUARD,
-      inject: [Reflector, RateLimitStore, ENV],
-      useFactory: (reflector: Reflector, store: RateLimitStore, env: Env) =>
-        new RateLimitGuard(reflector, store, { limit: env.RATE_LIMIT_PER_MINUTE, ttl: 60_000 }),
+      inject: [Reflector, RateLimitStore, ENV, TokenService],
+      useFactory: (reflector: Reflector, store: RateLimitStore, env: Env, tokens: TokenService) =>
+        new RateLimitGuard(
+          reflector,
+          store,
+          { limit: env.RATE_LIMIT_PER_MINUTE, ttl: 60_000 },
+          (authorization) => tokens.accountOf(authorization),
+        ),
     },
     {
       provide: GOOGLE_VERIFIER,

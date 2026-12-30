@@ -65,6 +65,8 @@ export class MediaController {
   }
 
   @Get(':id')
+  // Scrolling through an album asks for every picture.
+  @Throttle({ default: { limit: 600, ttl: 60_000 } })
   @ApiOkResponse({ type: Download })
   download(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<Download> {
     return this.media.download(auth.userId, id);

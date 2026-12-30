@@ -13,7 +13,9 @@ import { isIPv6 } from 'node:net';
 import type pg from 'pg';
 
 /*
- * Request limits, per address and per route. Written here rather than taken from
+ * Request limits, per route and per account: the customers of one mobile
+ * operator, or the phones on one Wi-Fi, often show the same address. Before
+ * sign-in only the address is known. Written here rather than taken from
  * a library: the one we had could not be loaded by the host (CommonJS).
  */
 
@@ -107,6 +109,8 @@ export class RateLimitGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly store: RateLimitStore,
     private readonly general: Limit,
+    /** Whose request this is, when it carries a genuine access token. */
+    private readonly account: (authorization: string) => Promise<string | undefined>,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -114,8 +118,10 @@ export class RateLimitGuard implements CanActivate {
     if (this.reflector.getAllAndOverride<boolean>(SKIP, targets)) return true;
     const { limit, ttl } = this.reflector.getAllAndOverride<Limit>(LIMIT, targets) ?? this.general;
     const http = context.switchToHttp();
-    const address = tracker(http.getRequest<Request>().ip ?? '');
-    const key = `${context.getClass().name}.${context.getHandler().name} ${address}`;
+    const request = http.getRequest<Request>();
+    const account = await this.account(request.headers.authorization ?? '');
+    const who = account ? `account ${account}` : tracker(request.ip ?? '');
+    const key = `${context.getClass().name}.${context.getHandler().name} ${who}`;
     const { hits, seconds } = await this.store.increment(key, ttl);
     if (hits <= limit) return true;
     http.getResponse<Response>().setHeader('Retry-After', seconds);

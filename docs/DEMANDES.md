@@ -173,7 +173,8 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
       dans la galerie (discussions, groupes, canaux) ; lecture pendant le téléchargement ;
       économiser les données des appels ; proxy (codé, dans le prochain APK ; à essayer sur un téléphone)
 - [ ] Carte pour le partage de position (codé, dans le prochain APK)
-- [ ] Paramètres des échanges : taille du texte avec aperçu, fond d'écran, couleur du nom, thèmes
+- [ ] Paramètres des échanges (restent : couleur du nom, contenu 18+, partage direct ; les
+      autocollants et la transcription par GudVib ne sont pas faits ; le reste est codé) : taille du texte avec aperçu, fond d'écran, couleur du nom, thèmes
       de couleur, mode nuit, coins des messages, liste sur deux ou trois lignes, icône, geste de
       glissement sur la liste, navigateur intégré (oui/non), animations, autocollants et emojis,
       transcription (dictée), média suivant au toucher du bord, écouter à l'oreille, enregistrer à
@@ -202,3 +203,7 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [x] Vocabulaire partout : un groupe a des « membres », un canal a des « abonnés » (30/12/2026)
 - [ ] Page « Lien du groupe / du canal » dans leur profil, d'après la capture WhatsApp : copier le lien, le transférer dans GudVib, l'envoyer par SMS, le partager, code QR, réinitialiser le lien ; autorisations (approbation d'un admin pour rejoindre, qui voit le lien) (30/12/2026)
 - [ ] Tous les liens de l'application ont un aperçu (titre, image, description), dans GudVib comme sur Facebook, WhatsApp et les autres plateformes (30/12/2026)
+- [x] Essais avec 50 puis 100 personnes en même temps (30/12/2026), sur une copie du serveur : trois
+      pannes trouvées et corrigées (inscriptions refusées derrière une même adresse ; blocage de la
+      base quand beaucoup lisent les mêmes publications ; demandes en erreur faute de connexions à
+      la base)

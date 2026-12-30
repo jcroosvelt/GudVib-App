@@ -29,6 +29,8 @@ import {
   WaitQuery,
 } from './dto.js';
 
+const RECEIVING = { default: { limit: 600, ttl: 60_000 } };
+
 @ApiTags('chats')
 @ApiBearerAuth()
 @UseGuards(AuthGuard)
@@ -75,6 +77,8 @@ export class ChatsController {
 
   @Post('chats/:id/messages')
   @HttpCode(204)
+  // An album is many messages at once.
+  @Throttle({ default: { limit: 240, ttl: 60_000 } })
   @ApiNoContentResponse()
   send(
     @Auth() auth: AccessClaims,
@@ -93,12 +97,15 @@ export class ChatsController {
   }
 
   @Get('me/envelopes')
+  // A lively group: the phone reads and confirms after each piece of news.
+  @Throttle(RECEIVING)
   @ApiOkResponse({ type: EnvelopeList })
   async pending(@Auth() auth: AccessClaims): Promise<EnvelopeList> {
     return { items: await this.chats.pending(auth.deviceId) };
   }
 
   @Get('me/envelopes/wait')
+  @Throttle(RECEIVING)
   @ApiOkResponse({ type: News })
   async wait(@Auth() auth: AccessClaims, @Query() query: WaitQuery): Promise<News> {
     return this.chats.waitForNews(auth.deviceId, query.seconds ?? 25);
@@ -106,6 +113,7 @@ export class ChatsController {
 
   @Post('me/envelopes/ack')
   @HttpCode(204)
+  @Throttle(RECEIVING)
   @ApiNoContentResponse()
   acknowledge(@Auth() auth: AccessClaims, @Body() body: AckBody): Promise<void> {
     return this.chats.acknowledge(auth.deviceId, body.ids);

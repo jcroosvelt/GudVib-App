@@ -137,9 +137,14 @@ export class ChannelsService {
          SELECT p.id, $2 FROM channel_posts p JOIN channels c ON c.id = p.channel_id
           WHERE p.id = $1 AND c.official IS NOT NULL AND p.status_until > now()
             AND p.author_id IS DISTINCT FROM $2
-         ON CONFLICT DO NOTHING RETURNING post_id)
+         ON CONFLICT DO NOTHING RETURNING post_id),
+       -- Always locked in the same order: readers arriving together would
+       -- otherwise block one another for good.
+       locked AS (
+         SELECT id FROM channel_posts WHERE id IN (SELECT post_id FROM seen)
+          ORDER BY id FOR NO KEY UPDATE)
        UPDATE channel_posts SET view_count = view_count + 1
-        WHERE id IN (SELECT post_id FROM seen)`,
+        WHERE id IN (SELECT id FROM locked)`,
       [postId, userId],
     );
   }
@@ -343,9 +348,14 @@ export class ChannelsService {
          INSERT INTO channel_post_views (post_id, user_id)
          SELECT id, $2 FROM channel_posts
           WHERE id = ANY($1) AND publish_at <= now() AND author_id IS DISTINCT FROM $2
-         ON CONFLICT DO NOTHING RETURNING post_id)
+         ON CONFLICT DO NOTHING RETURNING post_id),
+       -- Always locked in the same order: readers arriving together would
+       -- otherwise block one another for good.
+       locked AS (
+         SELECT id FROM channel_posts WHERE id IN (SELECT post_id FROM seen)
+          ORDER BY id FOR NO KEY UPDATE)
        UPDATE channel_posts SET view_count = view_count + 1
-        WHERE id IN (SELECT post_id FROM seen)`,
+        WHERE id IN (SELECT id FROM locked)`,
       [ids, userId],
     );
     if (!start) {
