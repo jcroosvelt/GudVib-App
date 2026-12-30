@@ -390,3 +390,19 @@ Publics ou privés par code, publications (texte), vues, réactions, commentaire
 programmation, administrateurs, sourdine, signalement. **Non chiffrés de bout en bout**
 (diffusion publique, annoncé dans l’application et la politique de confidentialité).
 Migrations 0015 et 0016 appliquées. Jamais essayés sur un téléphone.
+
+## Copie sur le téléphone (30/12/2026, Android)
+
+Messages, photos, vidéos, documents et vocaux gardés, chiffrés (AES-256-GCM, côté
+Android), dans un dossier choisi une fois par la personne : il reste après une
+désinstallation. Écrite à l'ouverture et quand on quitte l'application. Après
+réinstallation, choisir le même dossier ramène tout.
+
+Choix de l'utilisateur : la clé est « automatique ». Le serveur la tire, la garde
+scellée (dérivée de `PIN_PEPPER`) et la rend après la connexion (et le code à
+4 chiffres s'il y en a un). Écart assumé avec « les clés restent sur le téléphone » :
+le serveur a la clé, mais jamais la copie.
+
+Limites : pas de fichier de plus de 150 Mo ; rien des messages éphémères ni des
+discussions protégées ; ce qui arrive application fermée est copié à la prochaine
+ouverture ; pas encore essayé sur un vrai téléphone (testé avec un dossier simulé).

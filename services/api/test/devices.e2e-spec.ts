@@ -61,6 +61,7 @@ describe('Devices and sessions (real PostgreSQL)', () => {
       RATE_LIMIT_PER_MINUTE: '1000',
       AUTH_TOKEN_SECRET: randomBytes(32).toString('hex'),
       GOOGLE_CLIENT_IDS: CLIENT_ID,
+      PIN_PEPPER: randomBytes(32).toString('hex'),
     });
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(GOOGLE_VERIFIER)
@@ -123,6 +124,19 @@ describe('Devices and sessions (real PostgreSQL)', () => {
     const codes = (events.body.items as { code: string }[]).map((e) => e.code);
     expect(codes).toContain('device.revoked');
     expect(codes.filter((c) => c === 'device.added')).toHaveLength(2);
+  });
+
+  it('gives each account its own key for the copy on the phone', async () => {
+    const mine = await signIn('copy');
+    const other = await signIn('copy-other');
+    const key = async (token: string) =>
+      ((await call(token).get('/v1/me/backup/local-key').expect(200)).body as { key: string }).key;
+    const first = await key(mine.accessToken);
+    expect(Buffer.from(first, 'base64')).toHaveLength(32);
+    // Asked again, after a reinstall: the same one.
+    expect(await key(mine.accessToken)).toBe(first);
+    expect(await key(other.accessToken)).not.toBe(first);
+    await http().get('/v1/me/backup/local-key').expect(401);
   });
 
   it('keeps one sealed backup per account, for its owner only', async () => {

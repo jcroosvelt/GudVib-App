@@ -6182,6 +6182,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La mise à jour n’a pas pu être installée. Réessayez.'**
   String get updateFailed;
+
+  /// No description provided for @phoneCopyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur ce téléphone'**
+  String get phoneCopyTitle;
+
+  /// No description provided for @phoneCopyExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos messages et médias sont aussi gardés, chiffrés, dans un dossier de votre téléphone. Ils y restent si vous désinstallez GudVib : après la réinstallation, choisissez le même dossier. Ils sont perdus si vous changez de téléphone ou le réinitialisez.'**
+  String get phoneCopyExplain;
+
+  /// No description provided for @phoneCopyChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le dossier'**
+  String get phoneCopyChoose;
+
+  /// No description provided for @phoneCopyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par exemple : créez « GudVib » dans Documents.'**
+  String get phoneCopyHint;
+
+  /// No description provided for @phoneCopyLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get phoneCopyLater;
+
+  /// No description provided for @phoneCopyFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce dossier n’a pas pu être utilisé. Choisissez-en un autre.'**
+  String get phoneCopyFailed;
 }
 
 class _AppLocalizationsDelegate

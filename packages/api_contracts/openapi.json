@@ -1246,6 +1246,32 @@
         ]
       }
     },
+    "/v1/me/backup/local-key": {
+      "get": {
+        "operationId": "BackupController_localKey_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyKey"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "backup"
+        ]
+      }
+    },
     "/v1/me/backup": {
       "get": {
         "operationId": "BackupController_read_v1",
@@ -5586,6 +5612,17 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "CopyKey": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
         ]
       },
       "Backup": {

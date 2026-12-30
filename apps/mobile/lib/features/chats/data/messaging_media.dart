@@ -288,4 +288,65 @@ extension MessagingMedia on Messaging {
       await _forgetMedia(message.media!.id);
     }
   });
+
+  /// The files of the conversations that may stay on the phone: never those of
+  /// a message that disappears, nor of a protected conversation.
+  Future<List<KeptFile>> keptFiles() async => [
+    for (final chat in (await _load()).values)
+      if (!chat.noCapture)
+        for (final message in chat.messages)
+          if (message.expiresAt == null && !message.waiting && !message.failed)
+            if (message.media != null || message.voiceSeconds != null)
+              KeptFile._(chat.isGroup, message),
+  ];
+
+  /// What this device has of a file, without asking the server. Null when it
+  /// has nothing.
+  Future<({String mime, Uint8List bytes})?> localFile(KeptFile file) async {
+    final ref = file._message.media;
+    if (ref == null) {
+      final sound = await voice(file._message);
+      return sound == null
+          ? null
+          : (mime: sound.mime, bytes: Uint8List.fromList(sound.bytes));
+    }
+    final filed = await shelf?.read(ref.id, size: ref.size);
+    if (filed != null) return (mime: ref.mime, bytes: filed);
+    final sealed = await blobs.get(_mediaKey(ref.id));
+    if (sealed == null) return null;
+    final clear = await openMedia(sealed, base64.decode(ref.key), ref.size);
+    return clear == null ? null : (mime: ref.mime, bytes: clear);
+  }
+
+  /// Puts back a file that the copy on the phone held.
+  Future<void> putBack(KeptFile file, String mime, Uint8List bytes) async {
+    final shelf = this.shelf;
+    if (shelf == null || await shelf.has(file.id)) return;
+    final message = file._message;
+    final ref = message.media;
+    final kind = ref == null ? MediaKind.voice : kindOf(ref);
+    await shelf.put(
+      file.id,
+      bytes,
+      kind: kind,
+      mime: mime,
+      name: ref?.name,
+      sent: message.mine,
+      private:
+          ref != null &&
+          !message.mine &&
+          kind.inGallery &&
+          !(await inGallery?.call(file._group, ref) ?? false),
+    );
+  }
+}
+
+/// One file of the conversations, a voice note included.
+class KeptFile {
+  KeptFile._(this._group, this._message);
+
+  final bool _group;
+  final ChatMessage _message;
+
+  String get id => _message.media?.id ?? _message.id;
 }

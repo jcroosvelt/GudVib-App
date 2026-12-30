@@ -1048,5 +1048,11 @@
   "updateDownloading": "Descargando",
   "updateInstalling": "Instalando…",
   "updateAllow": "Permita que GudVib instale sus actualizaciones y vuelva a tocar «Actualizar».",
-  "updateFailed": "No se pudo instalar la actualización. Inténtelo de nuevo."
+  "updateFailed": "No se pudo instalar la actualización. Inténtelo de nuevo.",
+  "phoneCopyTitle": "En este teléfono",
+  "phoneCopyExplain": "Sus mensajes y archivos también se guardan, cifrados, en una carpeta del teléfono. Se quedan allí si desinstala GudVib: tras reinstalar, elija la misma carpeta. Se pierden si cambia de teléfono o lo restablece.",
+  "phoneCopyChoose": "Elegir la carpeta",
+  "phoneCopyHint": "Por ejemplo: cree «GudVib» en Documentos.",
+  "phoneCopyLater": "Más tarde",
+  "phoneCopyFailed": "No se pudo usar esta carpeta. Elija otra."
 }

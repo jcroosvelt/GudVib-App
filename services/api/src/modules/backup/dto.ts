@@ -20,3 +20,9 @@ export class Backup {
   @ApiProperty({ type: String, nullable: true })
   updatedAt: string | null;
 }
+
+export class CopyKey {
+  /** 32 bytes in base64, for the copy kept on the phone. */
+  @ApiProperty()
+  key: string;
+}

@@ -3388,4 +3388,23 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get updateFailed =>
       'No se pudo instalar la actualización. Inténtelo de nuevo.';
+
+  @override
+  String get phoneCopyTitle => 'En este teléfono';
+
+  @override
+  String get phoneCopyExplain =>
+      'Sus mensajes y archivos también se guardan, cifrados, en una carpeta del teléfono. Se quedan allí si desinstala GudVib: tras reinstalar, elija la misma carpeta. Se pierden si cambia de teléfono o lo restablece.';
+
+  @override
+  String get phoneCopyChoose => 'Elegir la carpeta';
+
+  @override
+  String get phoneCopyHint => 'Por ejemplo: cree «GudVib» en Documentos.';
+
+  @override
+  String get phoneCopyLater => 'Más tarde';
+
+  @override
+  String get phoneCopyFailed => 'No se pudo usar esta carpeta. Elija otra.';
 }

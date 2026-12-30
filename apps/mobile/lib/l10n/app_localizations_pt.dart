@@ -3388,4 +3388,24 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get updateFailed =>
       'Não foi possível instalar a atualização. Tente novamente.';
+
+  @override
+  String get phoneCopyTitle => 'Neste telefone';
+
+  @override
+  String get phoneCopyExplain =>
+      'Suas mensagens e mídias também são guardadas, criptografadas, em uma pasta do telefone. Elas permanecem se você desinstalar o GudVib: depois de reinstalar, escolha a mesma pasta. São perdidas se você trocar ou redefinir o telefone.';
+
+  @override
+  String get phoneCopyChoose => 'Escolher a pasta';
+
+  @override
+  String get phoneCopyHint => 'Por exemplo: crie “GudVib” em Documentos.';
+
+  @override
+  String get phoneCopyLater => 'Mais tarde';
+
+  @override
+  String get phoneCopyFailed =>
+      'Não foi possível usar esta pasta. Escolha outra.';
 }

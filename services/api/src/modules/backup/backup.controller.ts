@@ -4,7 +4,7 @@ import { Throttle } from '../../common/rate-limit.js';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
 import { BackupService } from './backup.service.js';
-import { Backup, PutBackup } from './dto.js';
+import { Backup, CopyKey, PutBackup } from './dto.js';
 
 @ApiTags('backup')
 @ApiBearerAuth()
@@ -13,6 +13,12 @@ import { Backup, PutBackup } from './dto.js';
 @Controller('me/backup')
 export class BackupController {
   constructor(@Inject(BackupService) private readonly backups: BackupService) {}
+
+  @Get('local-key')
+  @ApiOkResponse({ type: CopyKey })
+  async localKey(@Auth() auth: AccessClaims): Promise<CopyKey> {
+    return { key: await this.backups.copyKey(auth.userId) };
+  }
 
   @Get()
   @ApiOkResponse({ type: Backup })

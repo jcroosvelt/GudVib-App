@@ -1422,5 +1422,11 @@
   "updateDownloading": "Téléchargement",
   "updateInstalling": "Installation…",
   "updateAllow": "Autorisez GudVib à installer ses mises à jour, puis touchez à nouveau « Mettre à jour ».",
-  "updateFailed": "La mise à jour n’a pas pu être installée. Réessayez."
+  "updateFailed": "La mise à jour n’a pas pu être installée. Réessayez.",
+  "phoneCopyTitle": "Sur ce téléphone",
+  "phoneCopyExplain": "Vos messages et médias sont aussi gardés, chiffrés, dans un dossier de votre téléphone. Ils y restent si vous désinstallez GudVib : après la réinstallation, choisissez le même dossier. Ils sont perdus si vous changez de téléphone ou le réinitialisez.",
+  "phoneCopyChoose": "Choisir le dossier",
+  "phoneCopyHint": "Par exemple : créez « GudVib » dans Documents.",
+  "phoneCopyLater": "Plus tard",
+  "phoneCopyFailed": "Ce dossier n’a pas pu être utilisé. Choisissez-en un autre."
 }

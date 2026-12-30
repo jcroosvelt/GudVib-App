@@ -1160,5 +1160,11 @@
   "updateDownloading": "Downloading",
   "updateInstalling": "Installing…",
   "updateAllow": "Allow GudVib to install its updates, then tap “Update” again.",
-  "updateFailed": "The update could not be installed. Try again."
+  "updateFailed": "The update could not be installed. Try again.",
+  "phoneCopyTitle": "On this phone",
+  "phoneCopyExplain": "Your messages and media are also kept, encrypted, in a folder on your phone. They stay there if you uninstall GudVib: after reinstalling, choose the same folder. They are lost if you change or reset your phone.",
+  "phoneCopyChoose": "Choose the folder",
+  "phoneCopyHint": "For example: create “GudVib” in Documents.",
+  "phoneCopyLater": "Later",
+  "phoneCopyFailed": "This folder could not be used. Choose another one."
 }
