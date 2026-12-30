@@ -284,12 +284,21 @@ class CardRow extends StatelessWidget {
           : Text(hint!, style: const TextStyle(fontSize: 13)),
       trailing: value == null
           ? null
-          : Text(
-              value!,
-              style: TextStyle(
-                color: scheme.primary,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
+          // Never more than part of the line: a long value wraps.
+          : ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+              ),
+              child: Text(
+                value!,
+                textAlign: TextAlign.end,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: scheme.primary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
       onTap: onTap ?? (toggles ? () => onChanged!(!on!) : null),
