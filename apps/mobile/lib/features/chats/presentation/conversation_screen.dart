@@ -823,6 +823,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                           author: group && !message.mine
                               ? chat.authorOf(message)
                               : null,
+                          authorColor: chat.colourOf(message),
                           waiting: message.waiting,
                           failed: message.failed,
                           received: message.status >= ChatMessage.delivered,

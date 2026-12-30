@@ -3117,4 +3117,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get swipeClear => 'Clear';
+
+  @override
+  String get nameColour => 'My name colour';
+
+  @override
+  String get nameColourHint => 'Others see it when you write in a group.';
+
+  @override
+  String colourNumber(int n) {
+    return 'Colour $n';
+  }
+
+  @override
+  String get adultOnly => 'Adults only (18+)';
+
+  @override
+  String get adultOnlyHint =>
+      'Only appears in searches for those who ask for such content.';
+
+  @override
+  String get adultRefused => 'Adults only.';
+
+  @override
+  String get showAdult => 'Show 18+ content';
+
+  @override
+  String get showAdultHint =>
+      'Adult channels and groups in searches. Never for an account under 18.';
 }

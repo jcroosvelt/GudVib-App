@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../groups/presentation/group_photo_button.dart';
 import '../groups/presentation/group_photo.dart';
+import '../../core/theme/name_colors.dart';
 import '../../core/widgets/swipe_to_reply.dart';
 import '../../core/widgets/photo_view.dart';
 import '../../core/widgets/ask_text.dart';
@@ -117,6 +118,15 @@ class ChannelTile extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
           ),
+          if (channel.adult)
+            Text(
+              '18+',
+              style: TextStyle(
+                color: scheme.error,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           if (channel.official != null)
             const OfficialBadge()
           else if (channel.verified)
@@ -188,6 +198,7 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
   final _name = TextEditingController();
   final _about = TextEditingController();
   final _handle = TextEditingController();
+  var _adult = false;
   var _busy = false;
   String? _error;
 
@@ -219,6 +230,7 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
         _about.text.trim(),
         handle,
         group: widget.group,
+        adult: _adult,
       );
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
@@ -278,6 +290,13 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
               helperMaxLines: 2,
               prefixText: '@',
             ),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.adultOnly),
+            subtitle: Text(l10n.adultOnlyHint),
+            value: _adult,
+            onChanged: (on) => setState(() => _adult = on),
           ),
           Card(
             child: Padding(
@@ -345,7 +364,11 @@ class _DiscoverState extends ConsumerState<DiscoverScreen> {
       final found =
           await ref
               .read(channelsRepositoryProvider)
-              ?.discover(asked, group: widget.groups) ??
+              ?.discover(
+                asked,
+                group: widget.groups,
+                adult: ref.read(preferencesProvider).showAdult,
+              ) ??
           const <Channel>[];
       if (mounted && asked == _query.text) setState(() => _found = found);
     });
@@ -534,6 +557,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(switch (error.status) {
+            403 when _channel?.adult ?? false => l10n.adultRefused,
             403 => l10n.groupRemoved,
             409 => l10n.groupFull,
             _ => failureMessage(l10n, error.reason),
@@ -850,7 +874,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
           Text(
             author,
             style: TextStyle(
-              color: scheme.primary,
+              color: nameColor(context, post.authorColor),
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
@@ -1621,6 +1645,7 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                         channel.forwardingAllowed,
                         'forwardingAllowed',
                       ),
+                      option(l10n.adultOnly, channel.adult, 'adult'),
                     ],
                   ),
                 if (channel.role != null)

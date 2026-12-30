@@ -81,6 +81,7 @@ class Preferences {
     this.swipeAction = SwipeAction.archive,
     this.ownBrowser = true,
     this.tapForNext = true,
+    this.showAdult = false,
     this.raiseToListen = true,
     this.raiseToTalk = false,
     this.pauseForRecording = true,
@@ -196,6 +197,9 @@ class Preferences {
   /// A touch on the side of a photo shows the next one.
   final bool tapForNext;
 
+  /// Channels and groups reserved to adults appear in searches.
+  final bool showAdult;
+
   /// At the ear, a voice note plays in the earpiece.
   final bool raiseToListen;
 
@@ -258,6 +262,7 @@ class Preferences {
     SwipeAction? swipeAction,
     bool? ownBrowser,
     bool? tapForNext,
+    bool? showAdult,
     bool? raiseToListen,
     bool? raiseToTalk,
     bool? pauseForRecording,
@@ -312,6 +317,7 @@ class Preferences {
     swipeAction: swipeAction ?? this.swipeAction,
     ownBrowser: ownBrowser ?? this.ownBrowser,
     tapForNext: tapForNext ?? this.tapForNext,
+    showAdult: showAdult ?? this.showAdult,
     raiseToListen: raiseToListen ?? this.raiseToListen,
     raiseToTalk: raiseToTalk ?? this.raiseToTalk,
     pauseForRecording: pauseForRecording ?? this.pauseForRecording,
@@ -368,6 +374,7 @@ class Preferences {
     'swipeAction': swipeAction.name,
     'ownBrowser': ownBrowser,
     'tapForNext': tapForNext,
+    'showAdult': showAdult,
     'raiseToListen': raiseToListen,
     'raiseToTalk': raiseToTalk,
     'pauseForRecording': pauseForRecording,
@@ -443,6 +450,7 @@ class Preferences {
         SwipeAction.archive,
     ownBrowser: json['ownBrowser'] != false,
     tapForNext: json['tapForNext'] != false,
+    showAdult: json['showAdult'] == true,
     raiseToListen: json['raiseToListen'] != false,
     raiseToTalk: json['raiseToTalk'] == true,
     pauseForRecording: json['pauseForRecording'] != false,

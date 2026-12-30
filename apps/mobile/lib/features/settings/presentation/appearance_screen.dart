@@ -2,9 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../core/theme/name_colors.dart';
 import '../../../core/widgets/wallpaper.dart';
 import '../../../demo/demo_data.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../account/failure_message.dart';
+import '../../auth/auth_controller.dart';
+import '../../auth/data/auth_repository.dart';
 import '../../chats/presentation/chat_options.dart';
 import '../../chats/presentation/conversation_parts.dart';
 import '../app_icon.dart';
@@ -61,6 +65,7 @@ class AppearanceSection extends ConsumerWidget {
               icon: Icons.wallpaper,
               onTap: () => openSection(context, const WallpaperSection()),
             ),
+            const _NameColour(),
           ],
         ),
         SettingsCard(
@@ -573,5 +578,99 @@ class _LinesChoice extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The colour of one's name in groups, shown on the name itself.
+class _NameColour extends ConsumerWidget {
+  const _NameColour();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final account = switch (ref.watch(authProvider)) {
+      SignedIn(:final account) => account,
+      _ => null,
+    };
+    if (account == null) return const SizedBox.shrink();
+    final colour = nameColor(context, account.nameColor);
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+      horizontalTitleGap: 18,
+      leading: const Icon(Icons.palette_outlined, size: 25),
+      title: Text(
+        l10n.nameColour,
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      ),
+      trailing: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 120),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: colour.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(
+            account.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: colour, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+      onTap: () => _choose(context, ref, account),
+    );
+  }
+
+  Future<void> _choose(
+    BuildContext context,
+    WidgetRef ref,
+    Account account,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final chosen = await showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.nameColour),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 16,
+          children: [
+            Text(l10n.nameColourHint),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (var i = 0; i < nameColorCount; i++)
+                  Semantics(
+                    button: true,
+                    selected: i == account.nameColor,
+                    label: l10n.colourNumber(i + 1),
+                    child: InkResponse(
+                      onTap: () => Navigator.pop(context, i),
+                      child: CircleAvatar(
+                        radius: 20,
+                        backgroundColor: nameColor(context, i),
+                        child: i == account.nameColor
+                            ? const Icon(Icons.check, color: Colors.white)
+                            : null,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null || chosen == account.nameColor) return;
+    try {
+      await ref.read(authProvider.notifier).setNameColor(chosen);
+    } on AuthFailure catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(failureMessage(l10n, error.reason))),
+      );
+    }
   }
 }

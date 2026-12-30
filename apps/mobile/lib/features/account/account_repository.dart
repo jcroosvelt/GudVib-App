@@ -259,6 +259,8 @@ abstract interface class AccountRepository {
     required String bio,
   });
 
+  Future<Account> setNameColor(int colour);
+
   Future<Privacy> privacy();
 
   Future<Privacy> setPrivacy(String key, Object value);
@@ -425,6 +427,21 @@ class RemoteAccountRepository implements AccountRepository {
         'me/profile',
         token: token,
         body: {'displayName': displayName, 'username': username, 'bio': bio},
+      ),
+    );
+    final account =
+        Account.fromJson(body) ?? (throw AuthFailure(AuthFailureReason.server));
+    await _session.remember(account);
+    return account;
+  }
+
+  @override
+  Future<Account> setNameColor(int colour) async {
+    final body = await _session.authorised(
+      (token) => _api.patchJson(
+        'me/profile',
+        token: token,
+        body: {'nameColor': colour},
       ),
     );
     final account =
@@ -618,6 +635,10 @@ class DemoAccountRepository implements AccountRepository {
     displayName: displayName.trim(),
     bio: bio.trim().isEmpty ? null : bio.trim(),
   );
+
+  @override
+  Future<Account> setNameColor(int colour) async =>
+      Account(username: 'demo', displayName: 'GudVib', nameColor: colour);
 
   @override
   Future<Privacy> privacy() async => _privacy;

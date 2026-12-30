@@ -3132,4 +3132,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get swipeClear => 'Vaciar';
+
+  @override
+  String get nameColour => 'Color de mi nombre';
+
+  @override
+  String get nameColourHint => 'Los demás la ven cuando escribes en un grupo.';
+
+  @override
+  String colourNumber(int n) {
+    return 'Color $n';
+  }
+
+  @override
+  String get adultOnly => 'Solo para adultos (18+)';
+
+  @override
+  String get adultOnlyHint =>
+      'Solo aparece en las búsquedas de quienes piden este contenido.';
+
+  @override
+  String get adultRefused => 'Solo para adultos.';
+
+  @override
+  String get showAdult => 'Mostrar contenido 18+';
+
+  @override
+  String get showAdultHint =>
+      'Canales y grupos para adultos en las búsquedas. Nunca para una cuenta de menores de 18 años.';
 }

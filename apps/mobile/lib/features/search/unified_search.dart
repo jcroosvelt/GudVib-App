@@ -19,6 +19,7 @@ import '../channels/channels_screens.dart';
 import '../chats/chats_controller.dart';
 import '../contacts/presentation/contact_tile.dart';
 import '../contacts/presentation/my_contacts_screen.dart' show contactsProvider;
+import '../settings/preferences.dart';
 
 /// The one search of the application, behind the button at the top and the one
 /// that starts a conversation: my contacts, my groups and channels, then
@@ -83,7 +84,12 @@ class _UnifiedSearchState extends ConsumerState<UnifiedSearch> {
       if (!widget.forCall && !query.contains('@') && !query.startsWith('+')) {
         try {
           channels =
-              await ref.read(channelsRepositoryProvider)?.discover(query) ??
+              await ref
+                  .read(channelsRepositoryProvider)
+                  ?.discover(
+                    query,
+                    adult: ref.read(preferencesProvider).showAdult,
+                  ) ??
               const [];
         } on AuthFailure {
           // People are still worth showing.

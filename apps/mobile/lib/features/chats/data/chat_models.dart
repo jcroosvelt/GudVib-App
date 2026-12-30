@@ -243,10 +243,14 @@ class GroupMember {
     required this.username,
     required this.displayName,
     required this.role,
+    this.nameColor = 0,
   });
 
   final String username;
   final String displayName;
+
+  /// The colour they chose for their name.
+  final int nameColor;
 
   /// `owner`, `admin` or `member`.
   final String role;
@@ -257,12 +261,14 @@ class GroupMember {
     'username': username,
     'displayName': displayName,
     'role': role,
+    'nameColor': nameColor,
   };
 
   static GroupMember fromJson(Map<String, Object?> json) => GroupMember(
     username: json['username']! as String,
     displayName: json['displayName']! as String,
     role: json['role']! as String,
+    nameColor: json['nameColor'] as int? ?? 0,
   );
 }
 
@@ -369,6 +375,8 @@ class Conversation {
         ? name
         : members.values.map((m) => m.displayName).join(', ');
   }
+
+  int colourOf(ChatMessage message) => members[message.from]?.nameColor ?? 0;
 
   /// Who wrote [message], when it has to be said.
   String authorOf(ChatMessage message) =>

@@ -94,7 +94,11 @@ class DemoChannelsRepository implements ChannelsRepository {
   Future<void> seeStatus(String id) async {}
 
   @override
-  Future<List<Channel>> discover(String query, {bool? group}) async => const [];
+  Future<List<Channel>> discover(
+    String query, {
+    bool? group,
+    bool adult = false,
+  }) async => const [];
 
   @override
   Object? noSuchMethod(Invocation invocation) =>

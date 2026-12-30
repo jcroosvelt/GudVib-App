@@ -3143,4 +3143,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get swipeClear => 'Effacer';
+
+  @override
+  String get nameColour => 'Couleur de mon nom';
+
+  @override
+  String get nameColourHint =>
+      'Les autres la voient quand vous écrivez dans un groupe.';
+
+  @override
+  String colourNumber(int n) {
+    return 'Couleur $n';
+  }
+
+  @override
+  String get adultOnly => 'Réservé aux adultes (18+)';
+
+  @override
+  String get adultOnlyHint =>
+      'N\'apparaît dans la recherche que chez ceux qui demandent ce contenu.';
+
+  @override
+  String get adultRefused => 'Réservé aux adultes.';
+
+  @override
+  String get showAdult => 'Afficher le contenu 18+';
+
+  @override
+  String get showAdultHint =>
+      'Canaux et groupes réservés aux adultes, dans la recherche. Jamais pour un compte de moins de 18 ans.';
 }

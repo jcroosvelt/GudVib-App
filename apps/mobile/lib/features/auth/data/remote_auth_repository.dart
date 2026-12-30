@@ -101,6 +101,7 @@ class RemoteAuthRepository implements AuthRepository {
       'username': account.username,
       'displayName': account.displayName,
       'bio': account.bio,
+      'nameColor': account.nameColor,
     }),
   );
 

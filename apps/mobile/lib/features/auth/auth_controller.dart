@@ -222,6 +222,12 @@ class AuthController extends Notifier<AuthState> {
     );
   }
 
+  Future<void> setNameColor(int colour) async {
+    state = SignedIn(
+      await ref.read(accountRepositoryProvider).setNameColor(colour),
+    );
+  }
+
   /// The account is gone from the server: this device forgets it too.
   Future<void> accountDeleted() async {
     // Wiping the device would take the other accounts with it.

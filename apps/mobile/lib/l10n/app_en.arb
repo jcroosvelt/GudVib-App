@@ -1085,5 +1085,13 @@
   "swipeUnpin": "Unpin",
   "swipeMute": "Mute",
   "swipeUnmute": "Unmute",
-  "swipeClear": "Clear"
+  "swipeClear": "Clear",
+  "nameColour": "My name colour",
+  "nameColourHint": "Others see it when you write in a group.",
+  "colourNumber": "Colour {n}",
+  "adultOnly": "Adults only (18+)",
+  "adultOnlyHint": "Only appears in searches for those who ask for such content.",
+  "adultRefused": "Adults only.",
+  "showAdult": "Show 18+ content",
+  "showAdultHint": "Adult channels and groups in searches. Never for an account under 18."
 }

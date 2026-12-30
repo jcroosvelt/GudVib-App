@@ -5732,6 +5732,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Effacer'**
   String get swipeClear;
+
+  /// No description provided for @nameColour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur de mon nom'**
+  String get nameColour;
+
+  /// No description provided for @nameColourHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les autres la voient quand vous écrivez dans un groupe.'**
+  String get nameColourHint;
+
+  /// No description provided for @colourNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur {n}'**
+  String colourNumber(int n);
+
+  /// No description provided for @adultOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux adultes (18+)'**
+  String get adultOnly;
+
+  /// No description provided for @adultOnlyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'N\'apparaît dans la recherche que chez ceux qui demandent ce contenu.'**
+  String get adultOnlyHint;
+
+  /// No description provided for @adultRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux adultes.'**
+  String get adultRefused;
+
+  /// No description provided for @showAdult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le contenu 18+'**
+  String get showAdult;
+
+  /// No description provided for @showAdultHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canaux et groupes réservés aux adultes, dans la recherche. Jamais pour un compte de moins de 18 ans.'**
+  String get showAdultHint;
 }
 
 class _AppLocalizationsDelegate

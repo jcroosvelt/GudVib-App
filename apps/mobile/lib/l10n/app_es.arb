@@ -973,5 +973,13 @@
   "swipeUnpin": "Desfijar",
   "swipeMute": "Silenciar",
   "swipeUnmute": "Sonido",
-  "swipeClear": "Vaciar"
+  "swipeClear": "Vaciar",
+  "nameColour": "Color de mi nombre",
+  "nameColourHint": "Los demás la ven cuando escribes en un grupo.",
+  "colourNumber": "Color {n}",
+  "adultOnly": "Solo para adultos (18+)",
+  "adultOnlyHint": "Solo aparece en las búsquedas de quienes piden este contenido.",
+  "adultRefused": "Solo para adultos.",
+  "showAdult": "Mostrar contenido 18+",
+  "showAdultHint": "Canales y grupos para adultos en las búsquedas. Nunca para una cuenta de menores de 18 años."
 }

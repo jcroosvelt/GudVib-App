@@ -1319,5 +1319,20 @@
   "swipeUnpin": "Détacher",
   "swipeMute": "Sourdine",
   "swipeUnmute": "Son activé",
-  "swipeClear": "Effacer"
+  "swipeClear": "Effacer",
+  "nameColour": "Couleur de mon nom",
+  "nameColourHint": "Les autres la voient quand vous écrivez dans un groupe.",
+  "colourNumber": "Couleur {n}",
+  "@colourNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "adultOnly": "Réservé aux adultes (18+)",
+  "adultOnlyHint": "N'apparaît dans la recherche que chez ceux qui demandent ce contenu.",
+  "adultRefused": "Réservé aux adultes.",
+  "showAdult": "Afficher le contenu 18+",
+  "showAdultHint": "Canaux et groupes réservés aux adultes, dans la recherche. Jamais pour un compte de moins de 18 ans."
 }

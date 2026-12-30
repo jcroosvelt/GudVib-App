@@ -173,7 +173,7 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
       dans la galerie (discussions, groupes, canaux) ; lecture pendant le téléchargement ;
       économiser les données des appels ; proxy (codé, dans le prochain APK ; à essayer sur un téléphone)
 - [ ] Carte pour le partage de position (codé, dans le prochain APK)
-- [ ] Paramètres des échanges (restent : couleur du nom, contenu 18+, partage direct ; les
+- [ ] Paramètres des échanges (reste : partage direct ; les
       autocollants et la transcription par GudVib ne sont pas faits ; le reste est codé) : taille du texte avec aperçu, fond d'écran, couleur du nom, thèmes
       de couleur, mode nuit, coins des messages, liste sur deux ou trois lignes, icône, geste de
       glissement sur la liste, navigateur intégré (oui/non), animations, autocollants et emojis,

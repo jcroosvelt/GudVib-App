@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../core/theme/name_colors.dart';
 import '../../../demo/demo_data.dart';
 import '../../browser/link_card.dart';
 import '../../browser/link_preview.dart';
@@ -32,6 +33,7 @@ class Bubble extends StatelessWidget {
     this.corners = 18,
     this.reactions = '',
     this.author,
+    this.authorColor = 0,
   });
 
   /// One of [bubbleStyles].
@@ -43,6 +45,7 @@ class Bubble extends StatelessWidget {
 
   /// Who wrote it, in a group.
   final String? author;
+  final int authorColor;
 
   /// The other side has read it.
   final bool seen;
@@ -80,7 +83,7 @@ class Bubble extends StatelessWidget {
 
   final DemoMessage message;
 
-  Widget _signed(ColorScheme scheme, Widget content) {
+  Widget _signed(Color colour, Widget content) {
     final author = this.author;
     if (author == null) return content;
     return Column(
@@ -90,7 +93,7 @@ class Bubble extends StatelessWidget {
         Text(
           author,
           style: TextStyle(
-            color: scheme.primary,
+            color: colour,
             fontSize: 12,
             fontWeight: FontWeight.w800,
           ),
@@ -235,7 +238,7 @@ class Bubble extends StatelessWidget {
               : scheme.surfaceContainerHigh,
         ),
         child: _signed(
-          scheme,
+          nameColor(context, authorColor),
           quote == null
               ? content
               : Column(

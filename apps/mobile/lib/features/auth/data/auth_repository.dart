@@ -26,17 +26,24 @@ class AuthFailure implements Exception {
 }
 
 class Account {
-  const Account({required this.username, required this.displayName, this.bio});
+  const Account({
+    required this.username,
+    required this.displayName,
+    this.bio,
+    this.nameColor = 0,
+  });
 
   static Account? fromJson(Map<String, Object?> json) {
     final username = json['username'];
     final name = json['displayName'];
     final bio = json['bio'];
+    final colour = json['nameColor'];
     return username is String && name is String
         ? Account(
             username: username,
             displayName: name,
             bio: bio is String ? bio : null,
+            nameColor: colour is int ? colour : 0,
           )
         : null;
   }
@@ -44,6 +51,9 @@ class Account {
   final String username;
   final String displayName;
   final String? bio;
+
+  /// The colour of the name in groups.
+  final int nameColor;
 }
 
 /// A signed-in session; [account] is null until a username has been chosen.

@@ -119,17 +119,17 @@ class ChatsSection extends ConsumerWidget {
                 icon: Icons.campaign,
                 onTap: () => openPreview(context, const BroadcastPreview()),
               ),
-              const DemoSwitch(
-                'Afficher le contenu 18+',
-                hint:
-                    'Réservé aux adultes. Désactivé par le contrôle parental.',
-                initial: false,
-              ),
             ],
           ),
         SettingsCard(
           title: l10n.otherSettings,
           children: [
+            toggle(
+              l10n.showAdult,
+              prefs.showAdult,
+              (on) => prefs.copyWith(showAdult: on),
+              hint: l10n.showAdultHint,
+            ),
             toggle(
               l10n.enterSends,
               prefs.enterSends,

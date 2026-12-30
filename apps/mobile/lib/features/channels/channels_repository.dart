@@ -38,6 +38,7 @@ class Channel {
       commentsEnabled = json['commentsEnabled'] == true,
       reactionsEnabled = json['reactionsEnabled'] == true,
       forwardingAllowed = json['forwardingAllowed'] == true,
+      adult = json['adult'] == true,
       subscribers = json['subscribers'] as int? ?? 0,
       role = json['role'] as String?,
       muted = json['muted'] == true,
@@ -64,6 +65,9 @@ class Channel {
   final bool commentsEnabled;
   final bool reactionsEnabled;
   final bool forwardingAllowed;
+
+  /// Reserved to adults by those who run it.
+  final bool adult;
   final int subscribers;
 
   /// `owner`, `admin`, `subscriber`, or null before subscribing.
@@ -84,6 +88,7 @@ class ChannelPost {
       text = json['text']! as String,
       author = json['author'] as String?,
       authorUsername = json['authorUsername'] as String?,
+      authorColor = json['authorColor'] as int? ?? 0,
       mine = json['mine'] == true,
       publishAt = DateTime.parse(json['publishAt']! as String).toLocal(),
       scheduled = json['scheduled'] == true,
@@ -108,6 +113,7 @@ class ChannelPost {
 
   /// Their pseudo, in a group only.
   final String? authorUsername;
+  final int authorColor;
   final bool mine;
   final DateTime publishAt;
   final bool scheduled;
@@ -259,14 +265,19 @@ class ChannelsRepository {
 
   Future<List<Channel>> mine() async => _channels(await _get('channels'));
 
-  /// [group] narrows to public groups or to channels.
-  Future<List<Channel>> discover(String query, {bool? group}) async =>
-      _channels(
-        await _get('channels/discover', {
-          'q': query,
-          if (group != null) 'kind': group ? 'group' : 'channel',
-        }),
-      );
+  /// [group] narrows to public groups or to channels; [adult] also shows
+  /// those reserved to adults.
+  Future<List<Channel>> discover(
+    String query, {
+    bool? group,
+    bool adult = false,
+  }) async => _channels(
+    await _get('channels/discover', {
+      'q': query,
+      if (adult) 'adult': 'true',
+      if (group != null) 'kind': group ? 'group' : 'channel',
+    }),
+  );
 
   Future<List<ChannelAdmin>> admins(String id) async => [
     for (final a
@@ -282,8 +293,10 @@ class ChannelsRepository {
     String description,
     String handle, {
     bool group = false,
+    bool adult = false,
   }) async => Channel.fromJson(
     await _post('channels', {
+      if (adult) 'adult': true,
       if (group) 'kind': 'group',
       'name': name,
       'description': description,
