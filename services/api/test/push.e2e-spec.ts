@@ -366,8 +366,29 @@ describe('Notifications (real PostgreSQL)', () => {
     await register(luc, `${run}-luc`).expect(204);
     await send({ story: true });
     await send({ reactedTo: rows[0]!.user_id });
+    await send({ pinned: true });
     await settle();
     expect(sent).toEqual([]);
+
+    // A silenced author: nothing.
+    const author = await db.query<{ user_id: string }>(
+      'SELECT user_id FROM user_profiles WHERE username_normalized = $1',
+      [eva.username],
+    );
+    await register(luc, `${run}-luc`, {
+      statuses: true,
+      mutedStatuses: [author.rows[0]!.user_id],
+    }).expect(204);
+    await send({ story: true });
+    await settle();
+    expect(sent).toEqual([]);
+
+    await register(luc, `${run}-luc`, { pinned: true }).expect(204);
+    await send({ pinned: true });
+    const [pin] = await received(`${run}-luc`);
+    expect(pin).toMatchObject({ body: 'Message épinglé', data: { kind: 'pinned' } });
+    await settle();
+    sent.length = 0;
 
     await register(luc, `${run}-luc`, { statuses: true, reactions: true }).expect(204);
     await send({ story: true });

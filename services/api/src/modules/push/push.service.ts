@@ -15,7 +15,8 @@ export type PushKind =
   | 'channel'
   | 'status'
   | 'reaction'
-  | 'joined';
+  | 'joined'
+  | 'pinned';
 
 const TEXT: Record<string, Record<PushKind, string>> = {
   fr: {
@@ -29,6 +30,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     status: 'Nouveau statut',
     reaction: 'Nouvelle réaction',
     joined: 'Un de vos contacts a rejoint GudVib',
+    pinned: 'Message épinglé',
   },
   en: {
     message: 'New message',
@@ -41,6 +43,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     status: 'New status',
     reaction: 'New reaction',
     joined: 'One of your contacts joined GudVib',
+    pinned: 'Message pinned',
   },
   es: {
     message: 'Mensaje nuevo',
@@ -53,6 +56,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     status: 'Nuevo estado',
     reaction: 'Nueva reacción',
     joined: 'Un contacto tuyo se ha unido a GudVib',
+    pinned: 'Mensaje fijado',
   },
   pt: {
     message: 'Nova mensagem',
@@ -65,6 +69,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     status: 'Novo estado',
     reaction: 'Nova reação',
     joined: 'Um contacto seu entrou no GudVib',
+    pinned: 'Mensagem fixada',
   },
 };
 
@@ -80,6 +85,7 @@ const SECONDS: Record<PushKind, number> = {
   status: 86_400,
   reaction: 86_400,
   joined: 1_209_600,
+  pinned: 86_400,
 };
 
 /** Sent at once: a group of thousands goes in several rounds. */
@@ -121,12 +127,14 @@ export class PushService {
     await this.pool.query(
       `INSERT INTO push_tokens
          (device_id, provider, token, language, notify_direct, notify_groups, muted_chats,
-          notify_channels, notify_statuses, notify_reactions, notify_joined, notify_requests)
-       VALUES ($1, 'fcm', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+          notify_channels, notify_statuses, notify_reactions, notify_joined, notify_requests,
+          notify_pinned, muted_statuses)
+       VALUES ($1, 'fcm', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
        ON CONFLICT (device_id) DO UPDATE
          SET token = $2, language = $3, notify_direct = $4, notify_groups = $5,
              muted_chats = $6, notify_channels = $7, notify_statuses = $8,
              notify_reactions = $9, notify_joined = $10, notify_requests = $11,
+             notify_pinned = $12, muted_statuses = $13,
              revoked_at = NULL, expires_at = now() + interval '90 days'`,
       [
         deviceId,
@@ -140,6 +148,8 @@ export class PushService {
         body.reactions ?? false,
         body.joined ?? false,
         body.requests ?? null,
+        body.pinned ?? false,
+        body.mutedStatuses ?? [],
       ],
     );
   }
@@ -324,6 +334,8 @@ export class PushService {
           AND NOT (c.id = ANY(t.muted_chats))
           AND CASE $6::text
                 WHEN 'status' THEN t.notify_statuses
+                     AND NOT (c.id = ANY(t.muted_statuses) OR $2::uuid = ANY(t.muted_statuses))
+                WHEN 'pinned' THEN t.notify_pinned
                 WHEN 'reaction' THEN t.notify_reactions
                 ELSE CASE WHEN c.kind = 'direct' THEN t.notify_direct ELSE t.notify_groups END
               END

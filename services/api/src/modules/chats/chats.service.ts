@@ -246,6 +246,9 @@ export class ChatsService {
     if (body.story) {
       this.push.later({ kind: 'status', chatId, from: userId, devices: recipients });
     }
+    if (body.pinned) {
+      this.push.later({ kind: 'pinned', chatId, from: userId, devices: recipients });
+    }
     if (body.shared) await this.tellOne('shared', chatId, userId, body.shared, recipients);
     if (body.reactedTo) {
       await this.tellOne('reaction', chatId, userId, body.reactedTo, recipients);

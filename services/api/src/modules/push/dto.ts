@@ -70,6 +70,20 @@ export class PushBody {
   @IsOptional()
   @IsBoolean()
   joined?: boolean;
+
+  /** A message was pinned in a conversation. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  pinned?: boolean;
+
+  /** Accounts or groups whose statuses are not announced. */
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(1000)
+  @IsUUID('all', { each: true })
+  mutedStatuses?: string[];
 }
 
 /** The address of this phone, to stop telling it about other accounts. */

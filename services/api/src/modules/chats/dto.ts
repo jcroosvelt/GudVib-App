@@ -215,6 +215,12 @@ export class SendBody {
   @IsOptional()
   @IsUUID()
   reactedTo?: string;
+
+  /** A message was just pinned for everyone. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  pinned?: boolean;
 }
 
 export class Epoch {

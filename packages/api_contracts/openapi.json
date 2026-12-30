@@ -5696,6 +5696,9 @@
           "reactedTo": {
             "type": "string",
             "format": "uuid"
+          },
+          "pinned": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -6734,6 +6737,15 @@
           },
           "joined": {
             "type": "boolean"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "mutedStatuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
