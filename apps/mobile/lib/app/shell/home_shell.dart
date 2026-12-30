@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/contacts/requests.dart';
 import '../../features/chats/chats_controller.dart';
+import '../../features/settings/preferences.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../core/widgets/coming_soon.dart';
 import '../../demo/demo_mode.dart';
@@ -23,6 +24,7 @@ class HomeShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final demo = ref.watch(demoModeProvider);
+    final prefs = ref.watch(preferencesProvider);
     final index = navigationShell.currentIndex;
 
     // Header buttons of features that do not exist yet: demo mode only.
@@ -95,15 +97,21 @@ class HomeShell extends ConsumerWidget {
       body: navigationShell,
       bottomNavigationBar: BrandNavBar(
         index: index,
-        news:
-            (ref.watch(requestsProvider).value?.length ?? 0) +
-            ref.watch(
-              chatsProvider.select(
-                (s) => s.conversations
-                    .where((c) => !c.isGroup && !c.archived && c.unread > 0)
-                    .length,
-              ),
-            ),
+        news: !prefs.badgeShown
+            ? 0
+            : (ref.watch(requestsProvider).value?.length ?? 0) +
+                  ref.watch(
+                    chatsProvider.select(
+                      (s) => prefs.badgeOf([
+                        for (final c in s.conversations)
+                          if (!c.isGroup && !c.archived)
+                            (
+                              unread: c.unread,
+                              muted: prefs.mutedChats.contains(c.id),
+                            ),
+                      ]),
+                    ),
+                  ),
         onSelected: (i) =>
             navigationShell.goBranch(i, initialLocation: i == index),
       ),

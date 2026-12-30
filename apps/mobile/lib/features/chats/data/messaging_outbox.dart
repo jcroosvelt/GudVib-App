@@ -201,6 +201,8 @@ extension MessagingOutbox on Messaging {
       chat!.messages.remove(message);
       if (message.media != null) await _forgetMedia(message.media!.id);
       if (message.voiceSeconds != null) await _forgetVoice(message.id);
+    } else if (change['type'] == 'pin') {
+      message.pinned = change['on'] == true;
     } else if (change['type'] == 'edit' && text is String) {
       message
         ..text = text

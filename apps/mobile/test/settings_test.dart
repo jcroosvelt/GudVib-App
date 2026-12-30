@@ -16,7 +16,7 @@ void main() {
       const Preferences(
         toneChats: 2,
         ringtone: 0,
-        reminders: true,
+        repeatMinutes: 5,
         ephemeral: 604800,
         bubbleStyle: 7,
         accent: 3,
@@ -29,7 +29,7 @@ void main() {
     );
     expect(kept.toneChats, 2);
     expect(kept.ringtone, 0);
-    expect(kept.reminders, isTrue);
+    expect(kept.repeatMinutes, 5);
     expect(kept.ephemeral, 604800);
     expect(kept.bubbleStyle, 7);
     expect(kept.accent, 3);

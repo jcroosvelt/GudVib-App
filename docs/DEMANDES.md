@@ -185,7 +185,10 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
       (vibreur, sonnerie) ; compteur (afficher, inclure les discussions en sourdine, compter les
       messages) ; dans l'application (sons, vibrations, aperçu, sons dans la discussion, bannière) ;
       événements (un contact a rejoint, messages épinglés) ; maintenir l'application active,
-      connexion en arrière-plan, répéter les notifications ; tout réinitialiser
+      connexion en arrière-plan, répéter les notifications ; tout réinitialiser (codé, dans le
+      prochain APK ; à essayer sur un téléphone. Pas d'interrupteur « connexion en arrière-plan » :
+      GudVib n'en garde pas, c'est Firebase qui réveille le téléphone. La répétition ne marche que
+      tant que l'application reste ouverte. Les épingles sont désormais vues par toute la discussion)
 - [ ] Notifications (30/12/2026) : aperçu du message et bouton « Répondre » pour répondre sans ouvrir
       l'application (l'aperçu est déchiffré sur le téléphone : le serveur et Google ne voient rien)
 - [ ] Profil des canaux et des groupes, d'après des captures (30/12/2026) : grande photo centrée, nom,

@@ -10,6 +10,7 @@ import '../../app/router.dart';
 import '../../core/network/api_client.dart';
 import '../auth/auth_controller.dart';
 import '../calls/data/call_tone.dart';
+import '../channels/channels_screens.dart';
 import '../auth/data/remote_auth_repository.dart';
 import '../chats/chats_controller.dart';
 import '../contacts/requests.dart';
@@ -34,7 +35,18 @@ Map<String, Object?>? pushRegistration(
   String language,
 ) {
   if (_discreet.contains(prefs.appIcon)) return null;
-  if (!prefs.notifyChats && !prefs.notifyGroups) return null;
+  if (![
+    prefs.notifyChats,
+    prefs.notifyGroups,
+    prefs.notifyChannels,
+    prefs.notifyStatuses,
+    prefs.notifyReactions,
+    prefs.notifyRequests,
+    prefs.notifyJoined,
+    prefs.notifyPinned,
+  ].contains(true)) {
+    return null;
+  }
   return {
     'token': token,
     'language': const {'fr', 'en', 'es', 'pt'}.contains(language)
@@ -42,6 +54,13 @@ Map<String, Object?>? pushRegistration(
         : 'fr',
     'direct': prefs.notifyChats,
     'groups': prefs.notifyGroups,
+    'channels': prefs.notifyChannels,
+    'statuses': prefs.notifyStatuses,
+    'reactions': prefs.notifyReactions,
+    'requests': prefs.notifyRequests,
+    'joined': prefs.notifyJoined,
+    'pinned': prefs.notifyPinned,
+    'mutedStatuses': prefs.statusMuted.where(_uuid.hasMatch).toList(),
     'muted': prefs.mutedChats.where(_uuid.hasMatch).take(1000).toList(),
   };
 }
@@ -114,7 +133,16 @@ class _PushSyncState extends ConsumerState<PushSync> {
   }
 
   void _open(String about) {
-    if (about == pushLive) {
+    if (about == pushJoined) {
+      widget.router.push(Routes.contacts);
+    } else if (about.startsWith('$pushChannel:')) {
+      final id = about.substring(pushChannel.length + 1);
+      if (_uuid.hasMatch(id)) {
+        widget.router.routerDelegate.navigatorKey.currentState?.push(
+          MaterialPageRoute<void>(builder: (_) => ChannelScreen(id)),
+        );
+      }
+    } else if (about == pushLive) {
       widget.router.go(Routes.stories);
     } else if (about == pushRequest) {
       ref.invalidate(requestsProvider);
@@ -182,13 +210,23 @@ class _PushSyncState extends ConsumerState<PushSync> {
       'groups': prefs.toneGroups,
       'ringtone': prefs.ringtone,
     };
-    final told = jsonEncode([wanted, sounds]);
+    final only = !prefs.allAccounts && address != null;
+    final told = jsonEncode([wanted, sounds, only]);
     if (told == _told) return;
     await auth.authorised(
       (access) => wanted == null
           ? client.deleteJson('me/device/push', token: access)
           : client.putJson('me/device/push', token: access, body: wanted),
     );
+    if (only && wanted != null) {
+      await auth.authorised(
+        (access) => client.putJson(
+          'me/device/push/only',
+          token: access,
+          body: {'token': address},
+        ),
+      );
+    }
     _told = told;
     if (mounted) ref.read(pushActiveProvider.notifier).set(wanted != null);
     if (wanted != null) {
@@ -243,10 +281,11 @@ class _PushSyncState extends ConsumerState<PushSync> {
   @override
   Widget build(BuildContext context) {
     ref.listen(chatsProvider.select((s) => s.messaging), (_, _) => _sync());
+    // All that the server is told of, so that each change reaches it.
     ref.listen(
       preferencesProvider.select(
         (p) =>
-            (p.appIcon, p.notifyChats, p.notifyGroups, p.mutedChats.join(',')),
+            (jsonEncode(pushRegistration(p, '', '')), p.appIcon, p.allAccounts),
       ),
       (_, _) => _sync(),
     );

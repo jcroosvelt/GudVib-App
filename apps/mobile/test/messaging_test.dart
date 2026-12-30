@@ -416,6 +416,14 @@ void main() {
     expect((await at(ann)).theirReaction, '👍');
     expect((await at(ben)).myReaction, '👍');
 
+    // A pin is seen by both, and can be taken away by either.
+    await ben.pin(chat, id, true);
+    await ann.sync();
+    expect((await at(ann)).pinned, isTrue);
+    await ann.pin(chat, id, false);
+    await ben.sync();
+    expect((await at(ben)).pinned, isFalse);
+
     await ann.correct(chat, id, 'rendez-vous mardi');
     await ben.sync();
     expect((await at(ben)).text, 'rendez-vous mardi');

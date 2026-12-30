@@ -98,10 +98,23 @@ class FirebasePhone implements PushPhone {
         // My status was shared again: listed with the statuses, like lives.
         (pushShared, _) => pushLive,
         (pushOfficial, final String chat) => '$pushOfficial:$chat',
+        (pushChannel, final String chat) => '$pushChannel:$chat',
+        // Listed with the statuses, like lives.
+        (pushStatus, _) => pushLive,
+        (pushJoined, _) => pushJoined,
         (_, final String chat) => chat,
         _ => null,
       };
 }
+
+/// A publication of a channel or a public group.
+const pushChannel = 'channel';
+
+/// A new status of a contact.
+const pushStatus = 'status';
+
+/// A number of the phone book has joined.
+const pushJoined = 'joined';
 
 /// Someone asks to connect: listed with the conversations.
 const pushRequest = 'request';

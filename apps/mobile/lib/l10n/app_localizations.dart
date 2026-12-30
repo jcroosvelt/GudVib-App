@@ -2937,24 +2937,6 @@ abstract class AppLocalizations {
   /// **'Application fermée, le téléphone affiche seulement « Nouveau message » ou « Appel entrant », sans nom ni contenu (rien avec une icône discrète). Les sons choisis ici sont aussi ceux de ces notifications.'**
   String get notificationsClosedHint;
 
-  /// No description provided for @notificationsAlerts.
-  ///
-  /// In fr, this message translates to:
-  /// **'Alertes'**
-  String get notificationsAlerts;
-
-  /// No description provided for @notifyChats.
-  ///
-  /// In fr, this message translates to:
-  /// **'Messages privés'**
-  String get notifyChats;
-
-  /// No description provided for @notifyGroups.
-  ///
-  /// In fr, this message translates to:
-  /// **'Messages de groupe'**
-  String get notifyGroups;
-
   /// No description provided for @notifyPreview.
   ///
   /// In fr, this message translates to:
@@ -2972,18 +2954,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vibrer'**
   String get notifyVibrate;
-
-  /// No description provided for @mutedChats.
-  ///
-  /// In fr, this message translates to:
-  /// **'Discussions en sourdine'**
-  String get mutedChats;
-
-  /// No description provided for @mutedChatsHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune. Appui long sur une discussion pour la mettre en sourdine.'**
-  String get mutedChatsHint;
 
   /// No description provided for @mute.
   ///
@@ -3495,29 +3465,11 @@ abstract class AppLocalizations {
   /// **'Son des messages'**
   String get messageSound;
 
-  /// No description provided for @callSound.
-  ///
-  /// In fr, this message translates to:
-  /// **'Son des appels'**
-  String get callSound;
-
   /// No description provided for @soundNone.
   ///
   /// In fr, this message translates to:
   /// **'Aucun'**
   String get soundNone;
-
-  /// No description provided for @reminders.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rappels'**
-  String get reminders;
-
-  /// No description provided for @remindersHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Tant qu’un message reste non lu, GudVib le redit trois fois, toutes les deux minutes (application ouverte).'**
-  String get remindersHint;
 
   /// No description provided for @chatBackup.
   ///
@@ -5040,7 +4992,7 @@ abstract class AppLocalizations {
   /// No description provided for @backgroundReceive.
   ///
   /// In fr, this message translates to:
-  /// **'Recevoir application fermée'**
+  /// **'Maintenir l’application active'**
   String get backgroundReceive;
 
   /// No description provided for @backgroundAllowed.
@@ -5816,6 +5768,294 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tout n\'a pas pu être envoyé.'**
   String get shareSomeFailed;
+
+  /// No description provided for @notifScreenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications et sons'**
+  String get notifScreenTitle;
+
+  /// No description provided for @notifFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher les notifications de'**
+  String get notifFrom;
+
+  /// No description provided for @allAccounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les comptes'**
+  String get allAccounts;
+
+  /// No description provided for @allAccountsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivez pour ne recevoir que les notifications du compte que vous utilisez.'**
+  String get allAccountsHint;
+
+  /// No description provided for @notifFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications pour les échanges'**
+  String get notifFor;
+
+  /// No description provided for @privateChats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussions privées'**
+  String get privateChats;
+
+  /// No description provided for @channelsKind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canaux et groupes publics'**
+  String get channelsKind;
+
+  /// No description provided for @statusesKind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statuts'**
+  String get statusesKind;
+
+  /// No description provided for @reactionsKind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactions'**
+  String get reactionsKind;
+
+  /// No description provided for @requestsKind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes de connexion'**
+  String get requestsKind;
+
+  /// No description provided for @tapToChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez pour changer'**
+  String get tapToChange;
+
+  /// No description provided for @notifOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activées'**
+  String get notifOn;
+
+  /// No description provided for @notifOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivées'**
+  String get notifOff;
+
+  /// No description provided for @exceptionCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 exception} other{{n} exceptions}}'**
+  String exceptionCount(int n);
+
+  /// No description provided for @callVibrate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vibreur'**
+  String get callVibrate;
+
+  /// No description provided for @ringtoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sonnerie'**
+  String get ringtoneLabel;
+
+  /// No description provided for @byDefault.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par défaut'**
+  String get byDefault;
+
+  /// No description provided for @vibrateOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivé'**
+  String get vibrateOff;
+
+  /// No description provided for @counterTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compteur de notifications'**
+  String get counterTitle;
+
+  /// No description provided for @counterNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nombre affiché sur l’onglet Discussions.'**
+  String get counterNote;
+
+  /// No description provided for @badgeShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le compteur'**
+  String get badgeShow;
+
+  /// No description provided for @badgeMuted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inclure les discussions en sourdine'**
+  String get badgeMuted;
+
+  /// No description provided for @badgeMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compter les messages non lus'**
+  String get badgeMessages;
+
+  /// No description provided for @inAppTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l’application'**
+  String get inAppTitle;
+
+  /// No description provided for @inAppSounds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sons dans l’application'**
+  String get inAppSounds;
+
+  /// No description provided for @inAppVibrate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vibrations dans l’application'**
+  String get inAppVibrate;
+
+  /// No description provided for @inAppPreview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu dans l’application'**
+  String get inAppPreview;
+
+  /// No description provided for @chatSounds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sons dans la discussion'**
+  String get chatSounds;
+
+  /// No description provided for @inAppBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications à l’écran'**
+  String get inAppBanner;
+
+  /// No description provided for @inAppBannerHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les afficher pendant que vous êtes dans l’application.'**
+  String get inAppBannerHint;
+
+  /// No description provided for @eventsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Évènements'**
+  String get eventsTitle;
+
+  /// No description provided for @contactJoined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un contact a rejoint GudVib'**
+  String get contactJoined;
+
+  /// No description provided for @contactJoinedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un numéro de vos contacts, si les suggestions sont activées.'**
+  String get contactJoinedHint;
+
+  /// No description provided for @pinnedMessages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages épinglés'**
+  String get pinnedMessages;
+
+  /// No description provided for @othersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres'**
+  String get othersTitle;
+
+  /// No description provided for @repeatNotifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répéter les notifications'**
+  String get repeatNotifications;
+
+  /// No description provided for @repeatHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trois fois au plus, tant qu’un message n’est pas lu et que GudVib reste ouvert.'**
+  String get repeatHint;
+
+  /// No description provided for @never.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jamais'**
+  String get never;
+
+  /// No description provided for @minutesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} min'**
+  String minutesCount(int n);
+
+  /// No description provided for @hoursCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n, plural, =1{1 heure} other{{n} heures}}'**
+  String hoursCount(int n);
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser'**
+  String get resetTitle;
+
+  /// No description provided for @resetAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser toutes les notifications'**
+  String get resetAll;
+
+  /// No description provided for @resetAllHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annule vos réglages de notifications, y compris les exceptions des discussions, groupes, canaux et statuts.'**
+  String get resetAllHint;
+
+  /// No description provided for @resetDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications réinitialisées'**
+  String get resetDone;
+
+  /// No description provided for @exceptionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exceptions'**
+  String get exceptionsTitle;
+
+  /// No description provided for @noExceptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune. Ce que vous mettez en sourdine apparaît ici.'**
+  String get noExceptions;
+
+  /// No description provided for @sameSoundAsGroups.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le son est celui des groupes.'**
+  String get sameSoundAsGroups;
+
+  /// No description provided for @pinNotShared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épinglé sur ce téléphone seulement : l’envoi a échoué.'**
+  String get pinNotShared;
 }
 
 class _AppLocalizationsDelegate

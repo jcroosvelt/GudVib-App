@@ -47,7 +47,21 @@ class Preferences {
     this.vibrateGroups = true,
     this.ringtone = 1,
     this.vibrateCalls = true,
-    this.reminders = false,
+    this.repeatMinutes = 0,
+    this.allAccounts = true,
+    this.notifyChannels = true,
+    this.notifyStatuses = true,
+    this.notifyReactions = true,
+    this.notifyRequests = true,
+    this.notifyJoined = true,
+    this.notifyPinned = true,
+    this.badgeShown = true,
+    this.badgeMuted = false,
+    this.badgeMessages = true,
+    this.inAppSounds = true,
+    this.inAppVibrate = true,
+    this.inAppBanner = true,
+    this.chatSounds = true,
     this.ephemeral = 0,
     this.autoMobile = mobileDownloads,
     this.autoWifi = wifiDownloads,
@@ -119,7 +133,30 @@ class Preferences {
   final bool vibrateCalls;
 
   /// Say again, a little later, that something waits to be read.
-  final bool reminders;
+  final int repeatMinutes;
+
+  /// Notifications for every account of the phone, or the open one alone.
+  final bool allAccounts;
+
+  final bool notifyChannels;
+  final bool notifyStatuses;
+  final bool notifyReactions;
+  final bool notifyRequests;
+  final bool notifyJoined;
+  final bool notifyPinned;
+
+  /// The number on the tab of the conversations.
+  final bool badgeShown;
+  final bool badgeMuted;
+
+  /// Counts unread messages, not unread conversations.
+  final bool badgeMessages;
+
+  /// While the application is open.
+  final bool inAppSounds;
+  final bool inAppVibrate;
+  final bool inAppBanner;
+  final bool chatSounds;
 
   /// Seconds my messages last in a conversation with no timer of its own.
   final int ephemeral;
@@ -218,6 +255,50 @@ class Preferences {
   final String microphone;
   final DistanceUnit distanceUnit;
 
+  /// Every notification setting as it first was, without any exception.
+  Preferences resetNotifications() {
+    const first = Preferences();
+    return copyWith(
+      allAccounts: first.allAccounts,
+      notifyChats: first.notifyChats,
+      notifyGroups: first.notifyGroups,
+      notifyChannels: first.notifyChannels,
+      notifyStatuses: first.notifyStatuses,
+      notifyReactions: first.notifyReactions,
+      notifyRequests: first.notifyRequests,
+      notifyJoined: first.notifyJoined,
+      notifyPinned: first.notifyPinned,
+      notifyPreview: first.notifyPreview,
+      notifyVibrate: first.notifyVibrate,
+      vibrateGroups: first.vibrateGroups,
+      vibrateCalls: first.vibrateCalls,
+      toneChats: first.toneChats,
+      toneGroups: first.toneGroups,
+      ringtone: first.ringtone,
+      repeatMinutes: first.repeatMinutes,
+      badgeShown: first.badgeShown,
+      badgeMuted: first.badgeMuted,
+      badgeMessages: first.badgeMessages,
+      inAppSounds: first.inAppSounds,
+      inAppVibrate: first.inAppVibrate,
+      inAppBanner: first.inAppBanner,
+      chatSounds: first.chatSounds,
+      mutedChats: const [],
+      statusMuted: const [],
+    );
+  }
+
+  /// The number shown on the tab of the conversations.
+  int badgeOf(Iterable<({int unread, bool muted})> chats) {
+    if (!badgeShown) return 0;
+    final waiting = chats.where(
+      (c) => c.unread > 0 && (badgeMuted || !c.muted),
+    );
+    return badgeMessages
+        ? waiting.fold(0, (sum, c) => sum + c.unread)
+        : waiting.length;
+  }
+
   Preferences copyWith({
     ThemeMode? themeMode,
     double? messageScale,
@@ -232,7 +313,21 @@ class Preferences {
     bool? vibrateGroups,
     int? ringtone,
     bool? vibrateCalls,
-    bool? reminders,
+    int? repeatMinutes,
+    bool? allAccounts,
+    bool? notifyChannels,
+    bool? notifyStatuses,
+    bool? notifyReactions,
+    bool? notifyRequests,
+    bool? notifyJoined,
+    bool? notifyPinned,
+    bool? badgeShown,
+    bool? badgeMuted,
+    bool? badgeMessages,
+    bool? inAppSounds,
+    bool? inAppVibrate,
+    bool? inAppBanner,
+    bool? chatSounds,
     int? ephemeral,
     MediaRules? autoMobile,
     MediaRules? autoWifi,
@@ -288,7 +383,21 @@ class Preferences {
     vibrateGroups: vibrateGroups ?? this.vibrateGroups,
     ringtone: ringtone ?? this.ringtone,
     vibrateCalls: vibrateCalls ?? this.vibrateCalls,
-    reminders: reminders ?? this.reminders,
+    repeatMinutes: repeatMinutes ?? this.repeatMinutes,
+    allAccounts: allAccounts ?? this.allAccounts,
+    notifyChannels: notifyChannels ?? this.notifyChannels,
+    notifyStatuses: notifyStatuses ?? this.notifyStatuses,
+    notifyReactions: notifyReactions ?? this.notifyReactions,
+    notifyRequests: notifyRequests ?? this.notifyRequests,
+    notifyJoined: notifyJoined ?? this.notifyJoined,
+    notifyPinned: notifyPinned ?? this.notifyPinned,
+    badgeShown: badgeShown ?? this.badgeShown,
+    badgeMuted: badgeMuted ?? this.badgeMuted,
+    badgeMessages: badgeMessages ?? this.badgeMessages,
+    inAppSounds: inAppSounds ?? this.inAppSounds,
+    inAppVibrate: inAppVibrate ?? this.inAppVibrate,
+    inAppBanner: inAppBanner ?? this.inAppBanner,
+    chatSounds: chatSounds ?? this.chatSounds,
     ephemeral: ephemeral ?? this.ephemeral,
     autoMobile: autoMobile ?? this.autoMobile,
     autoWifi: autoWifi ?? this.autoWifi,
@@ -346,7 +455,21 @@ class Preferences {
     'vibrateGroups': vibrateGroups,
     'ringtone': ringtone,
     'vibrateCalls': vibrateCalls,
-    'reminders': reminders,
+    'repeatMinutes': repeatMinutes,
+    'allAccounts': allAccounts,
+    'notifyChannels': notifyChannels,
+    'notifyStatuses': notifyStatuses,
+    'notifyReactions': notifyReactions,
+    'notifyRequests': notifyRequests,
+    'notifyJoined': notifyJoined,
+    'notifyPinned': notifyPinned,
+    'badgeShown': badgeShown,
+    'badgeMuted': badgeMuted,
+    'badgeMessages': badgeMessages,
+    'inAppSounds': inAppSounds,
+    'inAppVibrate': inAppVibrate,
+    'inAppBanner': inAppBanner,
+    'chatSounds': chatSounds,
     'ephemeral': ephemeral,
     'autoMobile': autoMobile.toJson(),
     'autoWifi': autoWifi.toJson(),
@@ -415,7 +538,23 @@ class Preferences {
     vibrateGroups: json['vibrateGroups'] != false,
     ringtone: json['ringtone'] as int? ?? 1,
     vibrateCalls: json['vibrateCalls'] != false,
-    reminders: json['reminders'] == true,
+    // « Reminders » of an earlier version repeated every few minutes.
+    repeatMinutes:
+        json['repeatMinutes'] as int? ?? (json['reminders'] == true ? 5 : 0),
+    allAccounts: json['allAccounts'] != false,
+    notifyChannels: json['notifyChannels'] != false,
+    notifyStatuses: json['notifyStatuses'] != false,
+    notifyReactions: json['notifyReactions'] != false,
+    notifyRequests: json['notifyRequests'] != false,
+    notifyJoined: json['notifyJoined'] != false,
+    notifyPinned: json['notifyPinned'] != false,
+    badgeShown: json['badgeShown'] != false,
+    badgeMuted: json['badgeMuted'] == true,
+    badgeMessages: json['badgeMessages'] != false,
+    inAppSounds: json['inAppSounds'] != false,
+    inAppVibrate: json['inAppVibrate'] != false,
+    inAppBanner: json['inAppBanner'] != false,
+    chatSounds: json['chatSounds'] != false,
     ephemeral: json['ephemeral'] as int? ?? 0,
     autoMobile: MediaRules.fromJson(json['autoMobile'], mobileDownloads),
     autoWifi: MediaRules.fromJson(json['autoWifi'], wifiDownloads),

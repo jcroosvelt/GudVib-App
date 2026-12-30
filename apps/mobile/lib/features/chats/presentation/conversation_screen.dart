@@ -319,6 +319,23 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   Future<void> _edit(void Function(Conversation chat) change) =>
       ref.read(chatsProvider.notifier).edit(widget.chatId, change);
 
+  /// Kept here at once, then shared, where one may write.
+  Future<void> _pin(String id, bool on) async {
+    await _edit((c) => c.message(id)?.pinned = on);
+    if (!mounted) return;
+    final chats = ref.read(chatsProvider);
+    final chat = chats.byId(widget.chatId);
+    final me = chats.messaging?.userId;
+    if (chat == null || me == null || !chat.maySend(me)) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(chatsProvider.notifier).pin(widget.chatId, id, on);
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.pinNotShared)));
+    }
+  }
+
   /// Writes an answer to the message [id], keyboard open.
   void _answer(String id) {
     _editing = null;
@@ -464,7 +481,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       case 'star':
         onMessage((m) => m.starred = !message.starred);
       case 'pin':
-        onMessage((m) => m.pinned = !message.pinned);
+        await _pin(message.id, !message.pinned);
       case 'delete':
         await _edit(
           (chat) => chat.messages.removeWhere((m) => m.id == message.id),
@@ -788,8 +805,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                     trailing: IconButton(
                       tooltip: l10n.unpin,
                       icon: const Icon(Icons.close, size: 18),
-                      onPressed: () =>
-                          _edit((c) => c.message(pinned.id)?.pinned = false),
+                      onPressed: () => _pin(pinned.id, false),
                     ),
                   ),
                 ),

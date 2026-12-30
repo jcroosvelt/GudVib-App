@@ -657,6 +657,7 @@ class Messaging {
     Map<String, Object?> content, {
     bool notify = false,
     String? shared,
+    String? reactedTo,
   }) async {
     final encrypted = await mls.run({
       'op': 'encrypt',
@@ -671,6 +672,11 @@ class Messaging {
       if (notify) 'notify': true,
       // Whose status was shared again: their phone alone is told.
       'shared': ?shared,
+      // A new status, for those who want to hear of them.
+      if (content['type'] == 'status') 'story': true,
+      if (content['type'] == 'pin' && content['on'] == true) 'pinned': true,
+      // Whose message was reacted to: their phone alone is told.
+      'reactedTo': ?reactedTo,
     });
   }
 
@@ -687,10 +693,25 @@ class Messaging {
       _control(chatId, {'type': 'delete', 'target': messageId});
 
   /// A change to a message: sent like a message, then applied here.
+  /// Pins a message, or takes the pin away, for everyone in the conversation.
+  Future<void> pin(String chatId, String messageId, bool on) =>
+      _control(chatId, {'type': 'pin', 'target': messageId, 'on': on});
+
+  /// Who wrote what [change] reacts to, when it is someone else.
+  Future<String?> _reacted(String chatId, Map<String, Object?> change) async {
+    if (change['type'] != 'reaction' || change['text'] == '') return null;
+    final target = change['target'];
+    final message = (await _load())[chatId]?.message(
+      target is String ? target : null,
+    );
+    return message == null || message.mine ? null : message.from;
+  }
+
   Future<void> _control(String chatId, Map<String, Object?> change) =>
       _locked(() async {
         final content = {'v': 1, ...change};
         if (await _changeUnsent(chatId, change)) return;
+        final about = await _reacted(chatId, change);
         for (var attempt = 0; ; attempt++) {
           try {
             await _receive();
@@ -699,6 +720,7 @@ class Messaging {
               await _alignDevices(chatId),
               newId(),
               content,
+              reactedTo: about,
             );
             break;
           } on AuthFailure catch (error) {
@@ -784,6 +806,9 @@ class Messaging {
     // of a group where administrators alone write.
     if (content['type'] == 'edit' && !chat.maySend(sender)) return;
     switch (content['type']) {
+      // Where administrators alone write, they alone pin.
+      case 'pin' when content['on'] is bool && chat.maySend(sender):
+        message.pinned = content['on'] == true;
       case 'reaction' when text is String && text.length <= 16:
         final reaction = text.isEmpty ? null : text;
         if (mine) {

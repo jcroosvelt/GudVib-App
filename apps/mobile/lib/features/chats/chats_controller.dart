@@ -481,6 +481,9 @@ class ChatsController extends Notifier<ChatsState> {
   Future<void> react(String chatId, String messageId, String emoji) =>
       _then(() => state.messaging!.react(chatId, messageId, emoji));
 
+  Future<void> pin(String chatId, String messageId, bool on) =>
+      _then(() async => state.messaging?.pin(chatId, messageId, on));
+
   Future<void> correct(String chatId, String messageId, String text) =>
       _then(() => state.messaging!.correct(chatId, messageId, text));
 

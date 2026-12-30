@@ -1558,15 +1558,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'When the app is closed, the phone only shows “New message” or “Incoming call”, with no name or content (nothing with a discreet icon). The sounds chosen here are also those of these notifications.';
 
   @override
-  String get notificationsAlerts => 'Alerts';
-
-  @override
-  String get notifyChats => 'Private messages';
-
-  @override
-  String get notifyGroups => 'Group messages';
-
-  @override
   String get notifyPreview => 'Message preview';
 
   @override
@@ -1574,12 +1565,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifyVibrate => 'Vibrate';
-
-  @override
-  String get mutedChats => 'Muted chats';
-
-  @override
-  String get mutedChatsHint => 'None. Long press a chat to mute it.';
 
   @override
   String get mute => 'Mute';
@@ -1855,17 +1840,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageSound => 'Message sound';
 
   @override
-  String get callSound => 'Call sound';
-
-  @override
   String get soundNone => 'None';
-
-  @override
-  String get reminders => 'Reminders';
-
-  @override
-  String get remindersHint =>
-      'While a message stays unread, GudVib says it again three times, two minutes apart (app open).';
 
   @override
   String get chatBackup => 'Chat backup';
@@ -2746,7 +2721,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get backgroundReceive => 'Receive when the app is closed';
+  String get backgroundReceive => 'Keep the app awake';
 
   @override
   String get backgroundAllowed =>
@@ -3164,4 +3139,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareSomeFailed => 'Not everything could be sent.';
+
+  @override
+  String get notifScreenTitle => 'Notifications and sounds';
+
+  @override
+  String get notifFrom => 'Show notifications from';
+
+  @override
+  String get allAccounts => 'All accounts';
+
+  @override
+  String get allAccountsHint =>
+      'Turn off to be notified only for the account you are using.';
+
+  @override
+  String get notifFor => 'Notifications for conversations';
+
+  @override
+  String get privateChats => 'Private chats';
+
+  @override
+  String get channelsKind => 'Channels and public groups';
+
+  @override
+  String get statusesKind => 'Statuses';
+
+  @override
+  String get reactionsKind => 'Reactions';
+
+  @override
+  String get requestsKind => 'Connection requests';
+
+  @override
+  String get tapToChange => 'Tap to change';
+
+  @override
+  String get notifOn => 'On';
+
+  @override
+  String get notifOff => 'Off';
+
+  @override
+  String exceptionCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n exceptions',
+      one: '1 exception',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get callVibrate => 'Vibration';
+
+  @override
+  String get ringtoneLabel => 'Ringtone';
+
+  @override
+  String get byDefault => 'Default';
+
+  @override
+  String get vibrateOff => 'Off';
+
+  @override
+  String get counterTitle => 'Notification counter';
+
+  @override
+  String get counterNote => 'The number shown on the Chats tab.';
+
+  @override
+  String get badgeShow => 'Show the counter';
+
+  @override
+  String get badgeMuted => 'Include muted chats';
+
+  @override
+  String get badgeMessages => 'Count unread messages';
+
+  @override
+  String get inAppTitle => 'In the app';
+
+  @override
+  String get inAppSounds => 'In-app sounds';
+
+  @override
+  String get inAppVibrate => 'In-app vibration';
+
+  @override
+  String get inAppPreview => 'In-app preview';
+
+  @override
+  String get chatSounds => 'Sounds in the open chat';
+
+  @override
+  String get inAppBanner => 'On-screen notifications';
+
+  @override
+  String get inAppBannerHint => 'Show them while you are in the app.';
+
+  @override
+  String get eventsTitle => 'Events';
+
+  @override
+  String get contactJoined => 'A contact joined GudVib';
+
+  @override
+  String get contactJoinedHint =>
+      'A number from your contacts, when suggestions are on.';
+
+  @override
+  String get pinnedMessages => 'Pinned messages';
+
+  @override
+  String get othersTitle => 'Other';
+
+  @override
+  String get repeatNotifications => 'Repeat notifications';
+
+  @override
+  String get repeatHint =>
+      'Three times at most, while a message is unread and GudVib stays open.';
+
+  @override
+  String get never => 'Never';
+
+  @override
+  String minutesCount(int n) {
+    return '$n min';
+  }
+
+  @override
+  String hoursCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resetTitle => 'Reset';
+
+  @override
+  String get resetAll => 'Reset all notifications';
+
+  @override
+  String get resetAllHint =>
+      'Undoes your notification settings, including the exceptions for chats, groups, channels and statuses.';
+
+  @override
+  String get resetDone => 'Notifications reset';
+
+  @override
+  String get exceptionsTitle => 'Exceptions';
+
+  @override
+  String get noExceptions => 'None. What you mute appears here.';
+
+  @override
+  String get sameSoundAsGroups => 'The sound is the one of groups.';
+
+  @override
+  String get pinNotShared => 'Pinned on this phone only: it could not be sent.';
 }

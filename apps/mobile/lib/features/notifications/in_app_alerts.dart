@@ -74,17 +74,44 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
         seen != AppLifecycleState.resumed) {
       return;
     }
-    unawaited(playMessageTone(group ? prefs.toneGroups : prefs.toneChats));
-    if (group ? prefs.vibrateGroups : prefs.notifyVibrate) {
+    if (prefs.inAppSounds) {
+      unawaited(playMessageTone(group ? prefs.toneGroups : prefs.toneChats));
+    }
+    if (prefs.inAppVibrate &&
+        (group ? prefs.vibrateGroups : prefs.notifyVibrate)) {
       unawaited(HapticFeedback.vibrate());
     }
   }
 
-  /// Three more times, two minutes apart, while something stays unread.
-  void _remind() {
+  /// The last message seen in the conversation on screen.
+  (String chat, String? message)? _open;
+
+  /// The sound of a message arriving in the conversation on screen.
+  void _soundInChat(ChatsState state, Preferences prefs) {
+    final path = widget.router.routerDelegate.currentConfiguration.uri.path;
+    final chat = state.conversations
+        .where((c) => Routes.chat(c.id) == path)
+        .firstOrNull;
+    if (chat == null) {
+      _open = null;
+      return;
+    }
+    final last = chat.messages.lastOrNull;
+    final before = _open;
+    _open = (chat.id, last?.id);
+    if (before == null || before.$1 != chat.id || last == null) return;
+    if (before.$2 == last.id || last.mine || !prefs.chatSounds) return;
+    if (prefs.mutedChats.contains(chat.id)) return;
+    unawaited(
+      playMessageTone(chat.isGroup ? prefs.toneGroups : prefs.toneChats),
+    );
+  }
+
+  /// Three more times, at the chosen interval, while something stays unread.
+  void _remind(int minutes) {
     _reminder?.cancel();
     _reminded = 0;
-    _reminder = Timer.periodic(const Duration(minutes: 2), (timer) {
+    _reminder = Timer.periodic(Duration(minutes: minutes), (timer) {
       final prefs = ref.read(preferencesProvider);
       final waiting = ref
           .read(chatsProvider)
@@ -96,7 +123,7 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
                 (c.isGroup ? prefs.notifyGroups : prefs.notifyChats),
           )
           .firstOrNull;
-      if (!prefs.reminders || waiting == null || ++_reminded > 3) {
+      if (prefs.repeatMinutes == 0 || waiting == null || ++_reminded > 3) {
         timer.cancel();
         return;
       }
@@ -124,6 +151,7 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
       }
       final l10n = AppLocalizations.of(widget.messenger.currentContext!);
       _signal(prefs, false);
+      if (!prefs.inAppBanner) return;
       widget.messenger.currentState
         ?..hideCurrentSnackBar()
         ..showSnackBar(
@@ -168,6 +196,7 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
     if (name == null) return;
     final l10n = AppLocalizations.of(widget.messenger.currentContext!);
     _signal(prefs, false);
+    if (!prefs.inAppBanner) return;
     widget.messenger.currentState
       ?..hideCurrentSnackBar()
       ..showSnackBar(
@@ -180,6 +209,7 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
       _unread = null;
       _lives = null;
       _shares = null;
+      _open = null;
       return;
     }
     _announceLives(state);
@@ -188,6 +218,7 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
     _unread = {for (final c in state.conversations) c.id: c.unread};
     if (before == null) return;
     final prefs = ref.read(preferencesProvider);
+    _soundInChat(state, prefs);
     final news = toAnnounce(
       before,
       state.conversations,
@@ -206,7 +237,8 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
         ? '${chat.displayName}\n${chat.authorOf(last)} : ${last.text}'
         : '${chat.displayName}\n${last.text}';
     _signal(prefs, chat.isGroup);
-    if (prefs.reminders) _remind();
+    if (prefs.repeatMinutes > 0) _remind(prefs.repeatMinutes);
+    if (!prefs.inAppBanner) return;
     widget.messenger.currentState
       ?..hideCurrentSnackBar()
       ..showSnackBar(

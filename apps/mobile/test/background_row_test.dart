@@ -15,6 +15,8 @@ class _Phone extends BatterySaving {
   Future<void> ask() async => asked++;
 }
 
+Widget _alone(Widget? row) => row ?? const SizedBox();
+
 void main() {
   testWidgets('a phone that may sleep is said, and asked to stay awake', (
     tester,
@@ -27,12 +29,12 @@ void main() {
           locale: Locale('fr'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: BackgroundRow()),
+          home: Scaffold(body: BackgroundRow(builder: _alone)),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Recevoir application fermée'), findsOneWidget);
+    expect(find.text('Maintenir l’application active'), findsOneWidget);
     await tester.tap(find.byType(ListTile));
     expect(phone.asked, 1);
   });

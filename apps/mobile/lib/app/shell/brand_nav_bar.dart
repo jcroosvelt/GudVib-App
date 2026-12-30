@@ -32,7 +32,7 @@ class BrandNavBar extends StatelessWidget {
           (
             Badge(
               isLabelVisible: news > 0,
-              label: Text('$news'),
+              label: Text(news > 99 ? '99+' : '$news'),
               child: const BubbleIcon(),
             ),
             l10n.tabChats,

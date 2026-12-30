@@ -662,14 +662,9 @@
   "removeContact": "Retirer de mes contacts",
   "moreOptions": "Plus d’options",
   "notificationsClosedHint": "Application fermée, le téléphone affiche seulement « Nouveau message » ou « Appel entrant », sans nom ni contenu (rien avec une icône discrète). Les sons choisis ici sont aussi ceux de ces notifications.",
-  "notificationsAlerts": "Alertes",
-  "notifyChats": "Messages privés",
-  "notifyGroups": "Messages de groupe",
   "notifyPreview": "Aperçu du message",
   "notifyPreviewHint": "Jamais pour les discussions verrouillées",
   "notifyVibrate": "Vibrer",
-  "mutedChats": "Discussions en sourdine",
-  "mutedChatsHint": "Aucune. Appui long sur une discussion pour la mettre en sourdine.",
   "mute": "Mettre en sourdine",
   "unmute": "Réactiver le son",
   "newMessageAlert": "Nouveau message",
@@ -765,10 +760,7 @@
   "accountRecoveryText": "Votre compte GudVib se récupère en vous connectant avec la même adresse Google : gardez-la accessible. Sur un nouveau téléphone, GudVib demande aussi votre PIN ; s’il est oublié, sa réinitialisation est proposée à l’écran du PIN. Les messages, eux, se récupèrent avec la sauvegarde.",
   "addAccount": "Ajouter un compte",
   "messageSound": "Son des messages",
-  "callSound": "Son des appels",
   "soundNone": "Aucun",
-  "reminders": "Rappels",
-  "remindersHint": "Tant qu’un message reste non lu, GudVib le redit trois fois, toutes les deux minutes (application ouverte).",
   "chatBackup": "Sauvegarde des discussions",
   "networkUsage": "Utilisation du réseau",
   "bytesSent": "Envoyé",
@@ -1176,7 +1168,7 @@
       }
     }
   },
-  "backgroundReceive": "Recevoir application fermée",
+  "backgroundReceive": "Maintenir l’application active",
   "backgroundAllowed": "Autorisé : le téléphone ne met pas GudVib en veille.",
   "backgroundAsk": "Le téléphone peut mettre GudVib en veille et retenir les notifications. Touchez pour l’autoriser.",
   "backgroundWhy": "Pour que les messages et les appels arrivent même application fermée, autorisez GudVib à rester actif. Sur certains téléphones (Tecno, Infinix, itel, Xiaomi…), activez aussi « Démarrage automatique » dans les réglages du téléphone.",
@@ -1340,5 +1332,74 @@
   "shareTo": "Envoyer à",
   "shareMessage": "Message",
   "shareMissed": "Certains éléments n'ont pas pu être lus.",
-  "shareSomeFailed": "Tout n'a pas pu être envoyé."
+  "shareSomeFailed": "Tout n'a pas pu être envoyé.",
+  "notifScreenTitle": "Notifications et sons",
+  "notifFrom": "Afficher les notifications de",
+  "allAccounts": "Tous les comptes",
+  "allAccountsHint": "Désactivez pour ne recevoir que les notifications du compte que vous utilisez.",
+  "notifFor": "Notifications pour les échanges",
+  "privateChats": "Discussions privées",
+  "channelsKind": "Canaux et groupes publics",
+  "statusesKind": "Statuts",
+  "reactionsKind": "Réactions",
+  "requestsKind": "Demandes de connexion",
+  "tapToChange": "Touchez pour changer",
+  "notifOn": "Activées",
+  "notifOff": "Désactivées",
+  "exceptionCount": "{n, plural, =1{1 exception} other{{n} exceptions}}",
+  "@exceptionCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "callVibrate": "Vibreur",
+  "ringtoneLabel": "Sonnerie",
+  "byDefault": "Par défaut",
+  "vibrateOff": "Désactivé",
+  "counterTitle": "Compteur de notifications",
+  "counterNote": "Le nombre affiché sur l’onglet Discussions.",
+  "badgeShow": "Afficher le compteur",
+  "badgeMuted": "Inclure les discussions en sourdine",
+  "badgeMessages": "Compter les messages non lus",
+  "inAppTitle": "Dans l’application",
+  "inAppSounds": "Sons dans l’application",
+  "inAppVibrate": "Vibrations dans l’application",
+  "inAppPreview": "Aperçu dans l’application",
+  "chatSounds": "Sons dans la discussion",
+  "inAppBanner": "Notifications à l’écran",
+  "inAppBannerHint": "Les afficher pendant que vous êtes dans l’application.",
+  "eventsTitle": "Évènements",
+  "contactJoined": "Un contact a rejoint GudVib",
+  "contactJoinedHint": "Un numéro de vos contacts, si les suggestions sont activées.",
+  "pinnedMessages": "Messages épinglés",
+  "othersTitle": "Autres",
+  "repeatNotifications": "Répéter les notifications",
+  "repeatHint": "Trois fois au plus, tant qu’un message n’est pas lu et que GudVib reste ouvert.",
+  "never": "Jamais",
+  "minutesCount": "{n} min",
+  "@minutesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursCount": "{n, plural, =1{1 heure} other{{n} heures}}",
+  "@hoursCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "resetTitle": "Réinitialiser",
+  "resetAll": "Réinitialiser toutes les notifications",
+  "resetAllHint": "Annule vos réglages de notifications, y compris les exceptions des discussions, groupes, canaux et statuts.",
+  "resetDone": "Notifications réinitialisées",
+  "exceptionsTitle": "Exceptions",
+  "noExceptions": "Aucune. Ce que vous mettez en sourdine apparaît ici.",
+  "sameSoundAsGroups": "Le son est celui des groupes.",
+  "pinNotShared": "Épinglé sur ce téléphone seulement : l’envoi a échoué."
 }

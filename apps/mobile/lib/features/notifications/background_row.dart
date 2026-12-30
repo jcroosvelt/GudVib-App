@@ -2,12 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../settings/presentation/settings_widgets.dart';
 import 'data/battery.dart';
 
 /// Says whether the phone lets notifications in while the application is
 /// closed, and asks for it. Shows nothing where the question has no meaning.
 class BackgroundRow extends ConsumerStatefulWidget {
-  const BackgroundRow({super.key});
+  const BackgroundRow({required this.builder, super.key});
+
+  /// Places the row, null where there is none, among its neighbours.
+  final Widget Function(Widget? row) builder;
 
   @override
   ConsumerState<BackgroundRow> createState() => _BackgroundRowState();
@@ -40,18 +44,15 @@ class _BackgroundRowState extends ConsumerState<BackgroundRow> {
   @override
   Widget build(BuildContext context) {
     final free = _free;
-    if (free == null) return const SizedBox.shrink();
+    if (free == null) return widget.builder(null);
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-      leading: Icon(
-        free ? Icons.check_circle_outline : Icons.error_outline,
-        color: free ? scheme.primary : scheme.error,
+    return widget.builder(
+      CardRow(
+        l10n.backgroundReceive,
+        hint: free ? l10n.backgroundAllowed : l10n.backgroundAsk,
+        value: free ? l10n.notifOn : l10n.backgroundAllow,
+        onTap: free ? null : ref.read(batterySavingProvider).ask,
       ),
-      title: Text(l10n.backgroundReceive),
-      subtitle: Text(free ? l10n.backgroundAllowed : l10n.backgroundAsk),
-      onTap: free ? null : ref.read(batterySavingProvider).ask,
     );
   }
 }
