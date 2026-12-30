@@ -879,7 +879,6 @@
   "positionOff": "Active la ubicación del teléfono y vuelva a intentarlo.",
   "positionUnknown": "No se encuentra la posición. Inténtelo cerca de una ventana o fuera.",
   "position": "Ubicación",
-  "positionAsk": "¿Enviar su ubicación actual?",
   "positionSend": "Enviar mi ubicación",
   "positionMap": "Abrir el mapa",
   "nearbyWithin": "a menos de {km} km",
@@ -926,5 +925,8 @@
   "saverMobile": "Con datos móviles",
   "saverAlways": "Siempre",
   "saverHint": "El sonido y la imagen que envía son más pequeños.",
-  "sizeMb": "{n} MB"
+  "sizeMb": "{n} MB",
+  "positionMine": "Mi ubicación",
+  "positionAdjust": "Mueva el mapa para ajustar el punto.",
+  "positionExternal": "Abrir en Google Maps"
 }

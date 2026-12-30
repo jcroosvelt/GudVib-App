@@ -1,25 +1,51 @@
 // What the phone itself knows: the numbers of its phone book and where it is.
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+const _maxThumb = 150000;
+
 /// A point on Earth.
 class Place {
-  const Place(this.latitude, this.longitude);
+  const Place(this.latitude, this.longitude, {this.thumb});
 
   final double latitude;
   final double longitude;
+
+  /// A small picture of the map around, sent with the point.
+  final String? thumb;
+
+  Uint8List? get picture {
+    final data = thumb;
+    if (data == null) return null;
+    try {
+      return base64.decode(data);
+    } on FormatException {
+      return null;
+    }
+  }
 
   /// Null when the content is not a point.
   static Place? fromJson(Object? json) {
     if (json case {'lat': final num lat, 'lng': final num lng}
         when lat.abs() <= 90 && lng.abs() <= 180) {
-      return Place(lat.toDouble(), lng.toDouble());
+      final thumb = (json as Map)['thumb'];
+      return Place(
+        lat.toDouble(),
+        lng.toDouble(),
+        thumb: thumb is String && thumb.length <= _maxThumb ? thumb : null,
+      );
     }
     return null;
   }
 
-  Map<String, Object?> toJson() => {'lat': latitude, 'lng': longitude};
+  Map<String, Object?> toJson() => {
+    'lat': latitude,
+    'lng': longitude,
+    'thumb': ?thumb,
+  };
 
   String get coordinates =>
       '${latitude.toStringAsFixed(5)}, ${longitude.toStringAsFixed(5)}';

@@ -37,7 +37,7 @@ import '../../media/presentation/pick_media.dart';
 import 'emoji_panel.dart';
 import 'voice_player.dart';
 import '../../people/data/device_people.dart';
-import '../../people/presentation/place_card.dart';
+import '../../people/presentation/place_map.dart';
 
 /// A real, end-to-end encrypted conversation.
 class ConversationScreen extends ConsumerStatefulWidget {
@@ -191,7 +191,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   Future<void> _sharePosition() async {
     final phone = ref.read(devicePeopleProvider);
     if (phone == null) return;
-    final place = await askPosition(context, phone);
+    final place = await PlacePicker.open(context, phone);
     if (place == null || !mounted) return;
     await _deliver(
       () => ref

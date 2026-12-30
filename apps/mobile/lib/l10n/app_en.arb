@@ -991,7 +991,6 @@
   "positionOff": "Turn on the phone’s location, then try again.",
   "positionUnknown": "Position not found for now. Try again near a window or outside.",
   "position": "Location",
-  "positionAsk": "Send your current location?",
   "positionSend": "Send my location",
   "positionMap": "Open the map",
   "nearbyWithin": "within {km} km",
@@ -1038,5 +1037,8 @@
   "saverMobile": "On mobile data",
   "saverAlways": "Always",
   "saverHint": "The sound and picture you send are smaller.",
-  "sizeMb": "{n} MB"
+  "sizeMb": "{n} MB",
+  "positionMine": "My location",
+  "positionAdjust": "Move the map to adjust the point.",
+  "positionExternal": "Open in Google Maps"
 }

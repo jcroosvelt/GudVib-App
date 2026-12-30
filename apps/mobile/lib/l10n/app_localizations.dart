@@ -5205,12 +5205,6 @@ abstract class AppLocalizations {
   /// **'Position'**
   String get position;
 
-  /// No description provided for @positionAsk.
-  ///
-  /// In fr, this message translates to:
-  /// **'Envoyer votre position actuelle ?'**
-  String get positionAsk;
-
   /// No description provided for @positionSend.
   ///
   /// In fr, this message translates to:
@@ -5450,6 +5444,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{n} Mo'**
   String sizeMb(int n);
+
+  /// No description provided for @positionMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma position'**
+  String get positionMine;
+
+  /// No description provided for @positionAdjust.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacez la carte pour ajuster le point.'**
+  String get positionAdjust;
+
+  /// No description provided for @positionExternal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir dans Google Maps'**
+  String get positionExternal;
 }
 
 class _AppLocalizationsDelegate

@@ -2863,9 +2863,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get position => 'Position';
 
   @override
-  String get positionAsk => 'Envoyer votre position actuelle ?';
-
-  @override
   String get positionSend => 'Envoyer ma position';
 
   @override
@@ -2993,4 +2990,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String sizeMb(int n) {
     return '$n Mo';
   }
+
+  @override
+  String get positionMine => 'Ma position';
+
+  @override
+  String get positionAdjust => 'Déplacez la carte pour ajuster le point.';
+
+  @override
+  String get positionExternal => 'Ouvrir dans Google Maps';
 }

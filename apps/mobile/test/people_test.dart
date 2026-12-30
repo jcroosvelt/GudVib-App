@@ -16,6 +16,7 @@ import 'package:gudvib/features/people/data/device_people.dart';
 import 'package:gudvib/features/people/data/finders_repository.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fakes.dart';
@@ -165,8 +166,14 @@ void main() {
 
   testWidgets('a position leaves only once confirmed', (tester) async {
     final chats = _Chats();
+    final asked = <Uri>[];
+    final tile = img.encodePng(img.Image(width: 256, height: 256));
     await pumpApp(
       tester,
+      client: MockClient((request) async {
+        asked.add(request.url);
+        return http.Response.bytes(tile, 200);
+      }),
       overrides: [
         chatsProvider.overrideWith(() => chats),
         devicePeopleProvider.overrideWithValue(_Phone()),
@@ -183,6 +190,10 @@ void main() {
     await tester.tap(find.text('Envoyer ma position'));
     await tester.pumpAndSettle();
     expect(chats.sent!.latitude, 18.2341);
+    // With its picture of the map, so that the other side asks nothing.
+    expect(chats.sent!.picture, isNotEmpty);
+    expect(asked, isNotEmpty);
+    expect(asked.every((uri) => uri.host == 'tile.openstreetmap.org'), isTrue);
   });
 
   test('a photo already seen stays when the server refuses', () async {

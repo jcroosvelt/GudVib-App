@@ -1204,7 +1204,6 @@
   "positionOff": "Activez la localisation du téléphone, puis réessayez.",
   "positionUnknown": "Position introuvable pour le moment. Réessayez près d’une fenêtre ou dehors.",
   "position": "Position",
-  "positionAsk": "Envoyer votre position actuelle ?",
   "positionSend": "Envoyer ma position",
   "positionMap": "Ouvrir la carte",
   "nearbyWithin": "à moins de {km} km",
@@ -1258,5 +1257,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "positionMine": "Ma position",
+  "positionAdjust": "Déplacez la carte pour ajuster le point.",
+  "positionExternal": "Ouvrir dans Google Maps"
 }
