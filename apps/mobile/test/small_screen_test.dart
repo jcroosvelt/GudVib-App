@@ -23,6 +23,12 @@ const _pages = [
   Routes.statusAudience,
   Routes.favorites,
   Routes.newGroup,
+  Routes.notifications,
+  Routes.help,
+  Routes.subscription,
+  Routes.backup,
+  Routes.myData,
+  Routes.newCall,
   '/nothing-here',
 ];
 
