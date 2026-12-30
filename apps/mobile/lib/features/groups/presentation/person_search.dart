@@ -6,12 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
-import '../../../core/widgets/avatar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../chats/chats_controller.dart';
 import '../../../features/account/failure_message.dart';
+import '../../account/avatars.dart';
 
 /// Finds accounts by the start of their username.
 class PersonSearch extends ConsumerStatefulWidget {
@@ -119,7 +119,7 @@ class _PersonSearchState extends ConsumerState<PersonSearch> {
           ..._results,
         ].where((p) => !widget.exclude.contains(p.username)))
           ListTile(
-            leading: Avatar(person.displayName, photo: false),
+            leading: PersonAvatar(person.username, person.displayName),
             title: Text(person.displayName),
             subtitle: Text('@${person.username}'),
             trailing: widget.trailing?.call(person),

@@ -1661,7 +1661,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get faqContactsA =>
-      'GudVib no usa números de teléfono. Toca «Añadir contacto» y escribe el nombre de usuario.';
+      'Busque su nombre, su seudónimo, su correo o su número y envíe una solicitud de conexión. Debajo de sus contactos, GudVib también puede sugerir personas de su agenda, y «Cerca de mí» muestra a quienes están cerca y también buscan.';
 
   @override
   String get faqEncryptionQ => '¿Mis mensajes son privados?';
@@ -2788,4 +2788,104 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backgroundLater => 'Más tarde';
+
+  @override
+  String get suggestions => 'Sugerencias';
+
+  @override
+  String get suggestionsNone => 'Nadie de su agenda que sugerir por ahora.';
+
+  @override
+  String get phonebookTitle => 'Encuentre a los suyos';
+
+  @override
+  String get phonebookWhy =>
+      'GudVib compara los números de su agenda con los de las cuentas. Solo se guardan huellas ilegibles, ni nombres ni números, y puede dejarlo cuando quiera.';
+
+  @override
+  String get phonebookAllow => 'Usar mi agenda';
+
+  @override
+  String get phonebookRefused =>
+      'Acceso a la agenda rechazado. Puede permitirlo en los ajustes del teléfono.';
+
+  @override
+  String get phonebookStop => 'Dejar de usar mi agenda';
+
+  @override
+  String get phonebookAddNumber =>
+      'Añada su número para que los suyos también le encuentren';
+
+  @override
+  String get connect => 'Conectar';
+
+  @override
+  String get nearby => 'Cerca de mí';
+
+  @override
+  String get nearbyWhy =>
+      'Toque el botón para ver a las personas cercanas que también buscan. Verán su nombre y que está a menos de 1 o 5 km, nunca su posición. Seguirá visible 30 minutos.';
+
+  @override
+  String get nearbyNoPhone => 'Esto requiere un teléfono con ubicación.';
+
+  @override
+  String get nearbySearch => 'Buscar a mi alrededor';
+
+  @override
+  String get nearbyAgain => 'Buscar de nuevo';
+
+  @override
+  String get nearbyNone =>
+      'Nadie cerca por ahora. Pida a los suyos que abran esta pantalla a la vez que usted.';
+
+  @override
+  String get nearbyVisible => 'Es visible cerca durante 30 minutos.';
+
+  @override
+  String get nearbyStop => 'Dejar de estar visible';
+
+  @override
+  String get nearbyHidden => 'Ya no es visible cerca.';
+
+  @override
+  String get positionRefused =>
+      'Acceso a la ubicación rechazado. Puede permitirlo en los ajustes del teléfono.';
+
+  @override
+  String get positionOff =>
+      'Active la ubicación del teléfono y vuelva a intentarlo.';
+
+  @override
+  String get positionUnknown =>
+      'No se encuentra la posición. Inténtelo cerca de una ventana o fuera.';
+
+  @override
+  String get position => 'Ubicación';
+
+  @override
+  String get positionAsk => '¿Enviar su ubicación actual?';
+
+  @override
+  String get positionSend => 'Enviar mi ubicación';
+
+  @override
+  String get positionMap => 'Abrir el mapa';
+
+  @override
+  String nearbyWithin(int km) {
+    return 'a menos de $km km';
+  }
+
+  @override
+  String get tickWaiting => 'Esperando la red';
+
+  @override
+  String get tickSent => 'Enviado';
+
+  @override
+  String get tickDelivered => 'Entregado';
+
+  @override
+  String get tickRead => 'Leído';
 }

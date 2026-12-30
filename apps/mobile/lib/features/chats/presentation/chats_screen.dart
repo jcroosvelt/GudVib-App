@@ -432,15 +432,29 @@ class ConversationList extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      subtitle: Text(
-                        chat.locked
-                            ? '🔒 ${l10n.lockedChat}'
-                            : typing.contains(chat.id)
-                            ? l10n.typingNow
-                            : preview(chat),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: scheme.onSurfaceVariant),
+                      subtitle: Row(
+                        spacing: 4,
+                        children: [
+                          // My own last message says so, and how far it went.
+                          if (!chat.locked && !typing.contains(chat.id))
+                            if (chat.messages.lastOrNull case final last?
+                                when last.mine &&
+                                    !last.deleted &&
+                                    last.call == null)
+                              _Ticks(last),
+                          Expanded(
+                            child: Text(
+                              chat.locked
+                                  ? '🔒 ${l10n.lockedChat}'
+                                  : typing.contains(chat.id)
+                                  ? l10n.typingNow
+                                  : preview(chat),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: scheme.onSurfaceVariant),
+                            ),
+                          ),
+                        ],
                       ),
                       onLongPress: () => _actions(context, ref, chat),
                       trailing: Column(
@@ -479,12 +493,6 @@ class ConversationList extends ConsumerWidget {
                               label: Text('${chat.unread}'),
                               backgroundColor: scheme.primary,
                               textColor: scheme.onPrimary,
-                            )
-                          else if (chat.messages.lastOrNull?.waiting ?? false)
-                            Icon(
-                              Icons.schedule,
-                              size: 18,
-                              color: scheme.onSurfaceVariant,
                             )
                           else
                             const SizedBox(height: 18),
@@ -593,6 +601,38 @@ class ChatTile extends StatelessWidget {
         ),
       ),
       onTap: () => context.push(Routes.chat(chat.id)),
+    );
+  }
+}
+
+/// Before my last message in the list: one mark once sent, two once received,
+/// two blue ones once read, a clock while it waits for the network.
+class _Ticks extends StatelessWidget {
+  const _Ticks(this.message);
+
+  final ChatMessage message;
+
+  static const readBlue = Color(0xFF1C9BEF);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final (icon, label) = message.failed
+        ? (Icons.error_outline, l10n.messageNotSent)
+        : message.waiting
+        ? (Icons.schedule, l10n.tickWaiting)
+        : message.status >= ChatMessage.read
+        ? (Icons.done_all, l10n.tickRead)
+        : message.status >= ChatMessage.delivered
+        ? (Icons.done_all, l10n.tickDelivered)
+        : (Icons.done, l10n.tickSent);
+    return Icon(
+      icon,
+      size: 17,
+      semanticLabel: label,
+      color: !message.waiting && message.status >= ChatMessage.read
+          ? readBlue
+          : Theme.of(context).colorScheme.onSurfaceVariant,
     );
   }
 }

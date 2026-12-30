@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
-import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
@@ -12,6 +11,7 @@ import '../../contacts/presentation/my_contacts_screen.dart'
     show contactsProvider;
 import '../../settings/preferences.dart';
 import '../../settings/presentation/settings_widgets.dart';
+import '../../chats/presentation/chat_avatar.dart';
 
 /// Who gets my statuses, and whose I set aside.
 class StatusAudienceScreen extends ConsumerWidget {
@@ -98,12 +98,7 @@ class StatusAudienceScreen extends ConsumerWidget {
           for (final chat in muted)
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-              leading: Avatar(
-                chat.displayName,
-                photo: false,
-                group: chat.isGroup,
-                image: chat.photoBytes,
-              ),
+              leading: ChatAvatar(chat),
               title: Text(chat.displayName),
               trailing: TextButton(
                 onPressed: () => set(

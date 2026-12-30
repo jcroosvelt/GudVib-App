@@ -7,7 +7,6 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/ask_text.dart';
 import '../../../core/widgets/info_parts.dart';
 import '../../../core/widgets/photo_view.dart';
-import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../stories/presentation/status_actions.dart';
@@ -22,6 +21,7 @@ import '../../chats/presentation/chat_options.dart';
 import 'group_photo.dart';
 import 'group_photo_button.dart';
 import 'person_search.dart';
+import '../../account/avatars.dart';
 
 /// Members of a group, and what this account may do with them.
 class GroupInfoScreen extends ConsumerStatefulWidget {
@@ -152,7 +152,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Avatar(member.displayName, radius: 34, photo: false),
+            PersonAvatar(member.username, member.displayName, radius: 34),
             const SizedBox(height: Spacing.s),
             Text(
               member.displayName,
@@ -416,7 +416,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
       _ => null,
     };
     return ListTile(
-      leading: Avatar(member.displayName, radius: 24, photo: false),
+      leading: PersonAvatar(member.username, member.displayName, radius: 24),
       title: Text(
         me ? l10n.me : member.displayName,
         maxLines: 1,

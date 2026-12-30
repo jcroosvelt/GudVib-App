@@ -9,6 +9,8 @@ import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
 import '../../broadcast/broadcast_screens.dart';
+import '../../people/presentation/nearby_screen.dart';
+import '../../people/presentation/suggestions_section.dart';
 import '../../search/unified_search.dart';
 import 'contact_tile.dart';
 import 'invite_sheet.dart';
@@ -19,7 +21,7 @@ final contactsProvider = FutureProvider.autoDispose<List<Contact>>(
 );
 
 /// Opened by the "new message" button: the people of GudVib this account keeps
-/// or already talks with. The phone book of the device is never read.
+/// or already talks with, then those it could: suggestions and people nearby.
 class MyContactsScreen extends ConsumerStatefulWidget {
   const MyContactsScreen({this.forCall = false, super.key});
 
@@ -56,7 +58,10 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
       leading: const BackButton(),
       title: Text(widget.forCall ? l10n.newCall : l10n.contactsTitle),
       body: RefreshIndicator(
-        onRefresh: () => ref.refresh(contactsProvider.future),
+        onRefresh: () {
+          ref.invalidate(suggestionsProvider);
+          return ref.refresh(contactsProvider.future);
+        },
         child: ListView(
           padding: const EdgeInsets.only(bottom: Spacing.m),
           children: [
@@ -97,6 +102,16 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
                     ),
                   ),
                 ),
+              if (!widget.forCall)
+                action(
+                  Icons.near_me,
+                  l10n.nearby,
+                  () => Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const NearbyScreen(),
+                    ),
+                  ),
+                ),
               action(Icons.share, l10n.invite, () => invite(context, ref)),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -132,6 +147,7 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
                 ),
               for (final contact in found)
                 ContactTile(contact, forCall: widget.forCall),
+              if (!widget.forCall) const SuggestionsSection(),
             ],
           ],
         ),

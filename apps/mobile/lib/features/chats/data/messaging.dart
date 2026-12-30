@@ -17,6 +17,7 @@ import '../../lives/data/live_invite.dart';
 import '../../media/data/media_cipher.dart';
 import '../../media/data/media_models.dart';
 import '../../media/data/media_source.dart';
+import '../../people/data/device_people.dart';
 import '../../stories/data/status_models.dart';
 import 'chat_models.dart';
 
@@ -782,6 +783,7 @@ class Messaging {
         message
           ..deleted = true
           ..media = null
+          ..place = null
           ..preview = null
           ..text = ''
           ..voiceSeconds = null
@@ -830,6 +832,12 @@ class Messaging {
   Future<bool> sendVoice(String chatId, Voice voice, {String? replyTo}) =>
       _locked(() async => _sendOrHold(chatId, voice.label, replyTo, voice));
 
+  Future<bool> sendPlace(String chatId, Place place, {String? replyTo}) =>
+      _locked(
+        () async =>
+            _sendOrHold(chatId, placeLabel, replyTo, null, place: place),
+      );
+
   /// Rings the other person: the key of the call travels like a message.
   Future<void> sendCall(
     String chatId,
@@ -854,6 +862,7 @@ class Messaging {
     String? aboutId,
     String? quote,
     MediaRef? media,
+    Place? place,
     Map<String, String>? call,
     LinkPreview? preview,
     String? messageId,
@@ -892,7 +901,9 @@ class Messaging {
             'v': 1,
             if (call != null) ...{'type': 'call', 'call': call},
             'id': id,
-            'text': text,
+            // A version that does not know positions shows the link.
+            'text': place == null ? text : '📍 ${place.map}',
+            'place': ?place?.toJson(),
             'sentAt': sentAt.toUtc().toIso8601String(),
             'replyTo': ?replyTo,
             'status': ?aboutId,
@@ -943,6 +954,7 @@ class Messaging {
         statusQuote: quote,
         voiceSeconds: voice?.seconds,
         media: media,
+        place: place,
         call: call?['media'],
         preview: preview,
         // A message that waited starts its time when it leaves.
@@ -1344,6 +1356,7 @@ class Messaging {
     }
     final about = content['status'];
     final media = MediaRef.fromJson(content['media']);
+    final place = Place.fromJson(content['place']);
     IncomingCall? call;
     if (type == 'call') {
       final invite = content['call'];
@@ -1361,7 +1374,8 @@ class Messaging {
     }
     final message = ChatMessage(
       id: id,
-      text: text,
+      text: place == null ? text : placeLabel,
+      place: place,
       call: call == null
           ? null
           : call.video

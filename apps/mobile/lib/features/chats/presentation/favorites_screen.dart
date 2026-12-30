@@ -3,10 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
-import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../l10n/app_localizations.dart';
 import '../chats_controller.dart';
+import 'chat_avatar.dart';
 
 /// Favourite conversations and messages, all kept on this device.
 class FavoritesScreen extends ConsumerWidget {
@@ -20,12 +20,7 @@ class FavoritesScreen extends ConsumerWidget {
       for (final chat in chats)
         if (chat.favorite && !chat.locked)
           ListTile(
-            leading: Avatar(
-              chat.displayName,
-              photo: false,
-              group: chat.isGroup,
-              image: chat.photoBytes,
-            ),
+            leading: ChatAvatar(chat),
             title: Text(chat.displayName),
             subtitle: Text(
               chat.isGroup ? chat.displayName : '@${chat.username}',

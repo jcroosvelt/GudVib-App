@@ -1645,7 +1645,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqContactsA =>
-      'GudVib uses no phone numbers. Tap “Add a contact” and type the person’s username.';
+      'Search their name, username, email address or number, then send a connection request. Under your contacts, GudVib can also suggest people from your phone book, and “Nearby” shows those close to you who are looking too.';
 
   @override
   String get faqEncryptionQ => 'Are my messages private?';
@@ -2775,4 +2775,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backgroundLater => 'Later';
+
+  @override
+  String get suggestions => 'Suggestions';
+
+  @override
+  String get suggestionsNone => 'Nobody from your phone book to suggest yet.';
+
+  @override
+  String get phonebookTitle => 'Find your people';
+
+  @override
+  String get phonebookWhy =>
+      'GudVib compares the numbers of your phone book with those of accounts. Only unreadable fingerprints are kept, no names and no numbers, and you can stop whenever you want.';
+
+  @override
+  String get phonebookAllow => 'Use my phone book';
+
+  @override
+  String get phonebookRefused =>
+      'Access to the phone book was refused. You can allow it in the phone settings.';
+
+  @override
+  String get phonebookStop => 'Stop using my phone book';
+
+  @override
+  String get phonebookAddNumber =>
+      'Add your number so your people can find you too';
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String get nearby => 'Nearby';
+
+  @override
+  String get nearbyWhy =>
+      'Touch the button to see people close by who are looking too. They will see your name and that you are within 1 or 5 km, never your position. You stay visible for 30 minutes.';
+
+  @override
+  String get nearbyNoPhone => 'This needs a phone with location.';
+
+  @override
+  String get nearbySearch => 'Search around me';
+
+  @override
+  String get nearbyAgain => 'Search again';
+
+  @override
+  String get nearbyNone =>
+      'Nobody nearby right now. Ask your people to open this screen at the same time as you.';
+
+  @override
+  String get nearbyVisible => 'You are visible nearby for 30 minutes.';
+
+  @override
+  String get nearbyStop => 'Stop being visible';
+
+  @override
+  String get nearbyHidden => 'You are no longer visible nearby.';
+
+  @override
+  String get positionRefused =>
+      'Access to your position was refused. You can allow it in the phone settings.';
+
+  @override
+  String get positionOff => 'Turn on the phone’s location, then try again.';
+
+  @override
+  String get positionUnknown =>
+      'Position not found for now. Try again near a window or outside.';
+
+  @override
+  String get position => 'Location';
+
+  @override
+  String get positionAsk => 'Send your current location?';
+
+  @override
+  String get positionSend => 'Send my location';
+
+  @override
+  String get positionMap => 'Open the map';
+
+  @override
+  String nearbyWithin(int km) {
+    return 'within $km km';
+  }
+
+  @override
+  String get tickWaiting => 'Waiting for the network';
+
+  @override
+  String get tickSent => 'Sent';
+
+  @override
+  String get tickDelivered => 'Delivered';
+
+  @override
+  String get tickRead => 'Read';
 }

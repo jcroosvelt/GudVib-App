@@ -23,9 +23,22 @@ import io.flutter.plugin.common.MethodChannel
 
 // The fingerprint and face prompt needs a fragment activity.
 class MainActivity : FlutterFragmentActivity() {
+    private val nearby by lazy { NearbyChannel(this) }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        nearby.answered(requestCode, grantResults)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         createNotificationChannels()
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/nearby")
+            .setMethodCallHandler(nearby)
         // Refuses screenshots and recordings while a protected screen is shown,
         // and keeps the screen lit during a live broadcast.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/screen")

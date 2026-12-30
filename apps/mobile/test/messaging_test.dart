@@ -11,6 +11,7 @@ import 'package:gudvib/core/network/api_client.dart';
 import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
 import 'package:gudvib/features/chats/data/chat_models.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
+import 'package:gudvib/features/people/data/device_people.dart';
 import 'package:gudvib/features/keys/device_keys.dart';
 import 'package:gudvib/features/media/data/media_models.dart';
 
@@ -61,6 +62,31 @@ void main() {
       defaultTimer: () => usualTimer,
     );
   }
+
+  test('a shared position arrives, even written without a network', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    await ann.send(chat, 'me voici');
+    await ben.sync();
+
+    relay.down.add('ann');
+    expect(await ann.sendPlace(chat, const Place(18.2341, -72.5353)), isTrue);
+    relay.down.remove('ann');
+    await ann.flush();
+    await ben.sync();
+    final got = (await ben.conversations()).single.messages.last;
+    expect(got.text, placeLabel);
+    expect(got.place!.latitude, 18.2341);
+    expect(got.place!.longitude, -72.5353);
+    expect(got.canEdit, isFalse);
+
+    final sent = (await ann.conversations()).single.messages.last;
+    await ann.deleteForAll(chat, sent.id);
+    await ben.sync();
+    expect((await ben.conversations()).single.messages.last.place, isNull);
+  });
 
   test('a message is kept before it is sent', () async {
     final relay = FakeRelay();

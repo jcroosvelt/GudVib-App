@@ -6,7 +6,6 @@ import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/network/net_client_web.dart'
     if (dart.library.io) '../../../core/network/net_client_io.dart';
-import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../l10n/app_localizations.dart';
@@ -14,6 +13,7 @@ import '../../chats/chats_controller.dart';
 import '../../chats/data/chat_models.dart';
 import '../../chats/presentation/chat_options.dart';
 import 'network_screens.dart';
+import '../../chats/presentation/chat_avatar.dart';
 
 /// Space taken on this device by each conversation, and how to free it.
 class StorageScreen extends ConsumerWidget {
@@ -215,12 +215,7 @@ class StorageScreen extends ConsumerWidget {
             const Divider(),
             for (final chat in chats)
               ListTile(
-                leading: Avatar(
-                  chat.displayName,
-                  photo: false,
-                  group: chat.isGroup,
-                  image: chat.photoBytes,
-                ),
+                leading: ChatAvatar(chat),
                 title: Text(
                   chat.displayName,
                   maxLines: 1,

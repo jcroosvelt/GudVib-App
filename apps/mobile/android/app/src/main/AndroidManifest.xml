@@ -20,6 +20,14 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <!-- A messaging application must hear from the server while asleep. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <!-- Contact suggestions, only once asked for. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <!-- People nearby, and a position shared in a conversation. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-feature android:name="android.hardware.location" android:required="false"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+    <uses-feature android:name="android.hardware.location.network" android:required="false"/>
     <!-- Asked once signed in (Android 13 and later). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>

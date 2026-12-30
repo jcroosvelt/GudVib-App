@@ -3108,7 +3108,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqContactsA.
   ///
   /// In fr, this message translates to:
-  /// **'GudVib n’utilise pas de numéro de téléphone. Touchez « Ajouter un contact » et tapez le pseudo de la personne.'**
+  /// **'Cherchez son nom, son pseudo, son adresse e-mail ou son numéro, puis envoyez une demande de connexion. Sous vos contacts, GudVib peut aussi proposer les personnes de votre répertoire, et « À proximité » montre celles qui sont près de vous et cherchent aussi.'**
   String get faqContactsA;
 
   /// No description provided for @faqEncryptionQ.
@@ -5090,6 +5090,186 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Plus tard'**
   String get backgroundLater;
+
+  /// No description provided for @suggestions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suggestions'**
+  String get suggestions;
+
+  /// No description provided for @suggestionsNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne de votre répertoire à proposer pour le moment.'**
+  String get suggestionsNone;
+
+  /// No description provided for @phonebookTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retrouvez vos proches'**
+  String get phonebookTitle;
+
+  /// No description provided for @phonebookWhy.
+  ///
+  /// In fr, this message translates to:
+  /// **'GudVib compare les numéros de votre répertoire avec ceux des comptes. Seules des empreintes illisibles sont gardées, ni noms ni numéros, et vous pouvez arrêter quand vous voulez.'**
+  String get phonebookWhy;
+
+  /// No description provided for @phonebookAllow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser mon répertoire'**
+  String get phonebookAllow;
+
+  /// No description provided for @phonebookRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès au répertoire refusé. Vous pouvez l’autoriser dans les réglages du téléphone.'**
+  String get phonebookRefused;
+
+  /// No description provided for @phonebookStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne plus utiliser mon répertoire'**
+  String get phonebookStop;
+
+  /// No description provided for @phonebookAddNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez votre numéro pour que vos proches vous trouvent aussi'**
+  String get phonebookAddNumber;
+
+  /// No description provided for @connect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get connect;
+
+  /// No description provided for @nearby.
+  ///
+  /// In fr, this message translates to:
+  /// **'À proximité'**
+  String get nearby;
+
+  /// No description provided for @nearbyWhy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le bouton pour voir les personnes proches qui cherchent aussi. Elles verront votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position. Vous restez visible 30 minutes.'**
+  String get nearbyWhy;
+
+  /// No description provided for @nearbyNoPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fonction demande un téléphone avec localisation.'**
+  String get nearbyNoPhone;
+
+  /// No description provided for @nearbySearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher autour de moi'**
+  String get nearbySearch;
+
+  /// No description provided for @nearbyAgain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher à nouveau'**
+  String get nearbyAgain;
+
+  /// No description provided for @nearbyNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne à proximité pour le moment. Demandez à vos proches d’ouvrir cet écran en même temps que vous.'**
+  String get nearbyNone;
+
+  /// No description provided for @nearbyVisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes visible à proximité pendant 30 minutes.'**
+  String get nearbyVisible;
+
+  /// No description provided for @nearbyStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne plus être visible'**
+  String get nearbyStop;
+
+  /// No description provided for @nearbyHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n’êtes plus visible à proximité.'**
+  String get nearbyHidden;
+
+  /// No description provided for @positionRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès à la position refusé. Vous pouvez l’autoriser dans les réglages du téléphone.'**
+  String get positionRefused;
+
+  /// No description provided for @positionOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez la localisation du téléphone, puis réessayez.'**
+  String get positionOff;
+
+  /// No description provided for @positionUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position introuvable pour le moment. Réessayez près d’une fenêtre ou dehors.'**
+  String get positionUnknown;
+
+  /// No description provided for @position.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position'**
+  String get position;
+
+  /// No description provided for @positionAsk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer votre position actuelle ?'**
+  String get positionAsk;
+
+  /// No description provided for @positionSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer ma position'**
+  String get positionSend;
+
+  /// No description provided for @positionMap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la carte'**
+  String get positionMap;
+
+  /// No description provided for @nearbyWithin.
+  ///
+  /// In fr, this message translates to:
+  /// **'à moins de {km} km'**
+  String nearbyWithin(int km);
+
+  /// No description provided for @tickWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente du réseau'**
+  String get tickWaiting;
+
+  /// No description provided for @tickSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé'**
+  String get tickSent;
+
+  /// No description provided for @tickDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get tickDelivered;
+
+  /// No description provided for @tickRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lu'**
+  String get tickRead;
 }
 
 class _AppLocalizationsDelegate

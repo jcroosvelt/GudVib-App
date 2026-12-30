@@ -18,7 +18,7 @@ import 'crop_screen.dart';
 import 'gallery_screen.dart';
 import 'media_views.dart';
 
-enum _Source { gallery, photo, video, camera, camcorder, file }
+enum _Source { gallery, photo, video, camera, camcorder, file, position }
 
 typedef ComposedMedia = ({MediaDraft draft, String caption, bool download});
 
@@ -36,6 +36,7 @@ Future<ComposedMedia?> composeMedia(
   BuildContext context, {
   bool status = false,
   String? chatId,
+  VoidCallback? onPosition,
 }) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -131,6 +132,13 @@ Future<ComposedMedia?> composeMedia(
                   l10n.mediaDocument,
                   const Color(0xFF455A64),
                 ),
+              if (onPosition != null)
+                tile(
+                  _Source.position,
+                  Icons.location_on,
+                  l10n.position,
+                  const Color(0xFF2E7D32),
+                ),
             ],
           ),
         ),
@@ -138,6 +146,10 @@ Future<ComposedMedia?> composeMedia(
     },
   );
   if (source == null) return null;
+  if (source == _Source.position) {
+    onPosition!();
+    return null;
+  }
   if (source == _Source.file) return _composeFile(navigator, messenger, l10n);
   final picker = ImagePicker();
   final MediaDraft draft;

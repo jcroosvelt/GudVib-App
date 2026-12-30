@@ -45,7 +45,6 @@ Une case n'est cochée que lorsque la fonction marche vraiment et qu'elle est te
 Faisables sans rien attendre :
 - [x] Transférer un message à un autre contact ou groupe
 - [x] Page des médias, documents et liens partagés d’une discussion
-- [ ] Partager sa position
 - [ ] Alertes de nouvelles publications des canaux
 - [ ] Autocollants
 - [ ] Contrôle parental et contenu 18+ (démo seulement)
@@ -161,3 +160,8 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [ ] Notifications application fermée : autorisation de rester actif demandée, session gardée vivante en arrière-plan (dans le prochain APK ; à essayer sur le téléphone)
 - [ ] Appel entrant qui sonne en plein écran, application fermée (aujourd'hui : une simple notification)
 - [ ] « Powered by JC Multimedia Studio » en bas du menu (dans le prochain APK)
+- [ ] Suggestions de contacts par le répertoire (l'un a le numéro de l'autre), sur accord (dans le prochain APK)
+- [ ] « À proximité » : trouver des personnes proches par la position, sur accord (dans le prochain APK)
+- [ ] Partager sa position dans les discussions (dans le prochain APK ; sans aperçu de carte)
+- [ ] Photos de profil stables (dans le prochain APK ; à vérifier sur le téléphone)
+- [ ] Coches « envoyé, reçu, lu » dans la liste des discussions (dans le prochain APK)

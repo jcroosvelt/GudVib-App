@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
@@ -19,34 +19,51 @@ import '../media/presentation/pick_picture.dart';
 import 'account_repository.dart';
 import 'failure_message.dart';
 
-/// The photo of an account, asked for once. Null when there is none to see.
-final avatarProvider = FutureProvider.family<Uint8List?, String>((
-  ref,
-  username,
-) async {
-  if (username.isEmpty) return null;
-  final account = ref.watch(accountRepositoryProvider);
-  final session = ref.watch(authRepositoryProvider);
-  // Photos already seen stay there without a network.
-  final kept = session is RemoteAuthRepository ? session.cache : null;
-  final key = 'gudvib.avatar.$username';
-  try {
-    final photo = await account.avatar(username);
-    try {
-      photo == null ? await kept?.delete(key) : await kept?.put(key, photo);
-    } on Exception {
-      // Only missing the next time there is no network.
+/// Worth asking again: no network, too many requests at once, or a fault of
+/// the server.
+bool _passing(Object error) =>
+    error is AuthFailure && (error.unreachable || error.status == 429);
+
+/// The photo of an account. Null when there is none to see. The copy kept on
+/// the phone is shown at once and stays whatever goes wrong: only the server
+/// saying there is no photo takes it away.
+final avatarProvider = StreamProvider.family<Uint8List?, String>(
+  (ref, username) async* {
+    if (username.isEmpty) {
+      yield null;
+      return;
     }
-    return photo;
-  } on AuthFailure catch (error) {
-    if (!error.unreachable) return null;
+    final account = ref.watch(accountRepositoryProvider);
+    final session = ref.watch(authRepositoryProvider);
+    final cache = session is RemoteAuthRepository ? session.cache : null;
+    final key = 'gudvib.avatar.$username';
+    Uint8List? kept;
     try {
-      return await kept?.get(key);
+      kept = await cache?.get(key);
     } on Exception {
-      return null;
+      kept = null;
     }
-  }
-}, retry: (_, _) => null);
+    if (kept != null) yield kept;
+    try {
+      final photo = await account.avatar(username);
+      try {
+        photo == null ? await cache?.delete(key) : await cache?.put(key, photo);
+      } on Exception {
+        // Only missing the next time there is no network.
+      }
+      // The same picture is not handed over twice: it would blink.
+      if (!listEquals(photo, kept)) yield photo;
+      if (photo == null && kept == null) yield null;
+    } on AuthFailure catch (error) {
+      if (kept != null) return;
+      if (_passing(error)) rethrow;
+      yield null;
+    }
+  },
+  retry: (count, error) => _passing(error) && count < 8
+      ? Duration(seconds: count < 4 ? 2 << count : 30)
+      : null,
+);
 
 /// An [Avatar] showing the person's photo when we may see it.
 class PersonAvatar extends ConsumerWidget {

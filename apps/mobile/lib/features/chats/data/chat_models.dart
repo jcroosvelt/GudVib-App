@@ -3,6 +3,10 @@ import 'dart:typed_data';
 
 import '../../browser/link_preview.dart';
 import '../../media/data/media_models.dart';
+import '../../people/data/device_people.dart';
+
+/// What lists, quotes and exports show for a shared position.
+const placeLabel = '📍 Position';
 
 /// A message as kept on this device.
 class ChatMessage {
@@ -15,6 +19,7 @@ class ChatMessage {
     this.statusQuote,
     this.voiceSeconds,
     this.media,
+    this.place,
     this.toFetch = false,
     this.waiting = false,
     this.toUpload = false,
@@ -61,6 +66,9 @@ class ChatMessage {
 
   /// Photo or video, gone once deleted for everyone.
   MediaRef? media;
+
+  /// A position shared once, gone once deleted for everyone.
+  Place? place;
 
   /// Its file is still to be brought to this device.
   bool toFetch;
@@ -117,6 +125,7 @@ class ChatMessage {
       !deleted &&
       voiceSeconds == null &&
       media == null &&
+      place == null &&
       call == null &&
       DateTime.now().difference(sentAt) < const Duration(minutes: 15);
   bool get canDeleteForAll =>
@@ -142,6 +151,7 @@ class ChatMessage {
     'statusQuote': ?statusQuote,
     'voice': ?voiceSeconds,
     'media': ?media?.toJson(),
+    'place': ?place?.toJson(),
     if (toFetch) 'fetch': true,
     if (waiting) 'waiting': true,
     if (toUpload) 'upload': true,
@@ -172,6 +182,7 @@ class ChatMessage {
     statusQuote: json['statusQuote'] as String?,
     voiceSeconds: json['voice'] as int?,
     media: MediaRef.fromJson(json['media']),
+    place: Place.fromJson(json['place']),
     toFetch: json['fetch'] == true,
     waiting: json['waiting'] == true,
     toUpload: json['upload'] == true,

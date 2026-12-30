@@ -55,6 +55,8 @@ import { DirectoryService } from './modules/profile/directory.service.js';
 import { PresenceService } from './modules/profile/presence.service.js';
 import { PrivacyService } from './modules/profile/privacy.service.js';
 import { PeopleController } from './modules/profile/people.controller.js';
+import { FindersController } from './modules/profile/finders.controller.js';
+import { FindersService } from './modules/profile/finders.service.js';
 import { PeopleService } from './modules/profile/people.service.js';
 import { ProfileController } from './modules/profile/profile.controller.js';
 import { PAYMENT_GATEWAY, paymentGateway } from './modules/premium/payment-gateway.js';
@@ -74,6 +76,7 @@ import { AdminToolsService } from './modules/admin/admin.service.js';
     AccountDataController,
     ProfileController,
     PeopleController,
+    FindersController,
     DevicesController,
     BackupController,
     KeysController,
@@ -131,6 +134,7 @@ import { AdminToolsService } from './modules/admin/admin.service.js';
     PresenceService,
     DirectoryService,
     PeopleService,
+    FindersService,
     DevicesService,
     BackupService,
     KeysService,

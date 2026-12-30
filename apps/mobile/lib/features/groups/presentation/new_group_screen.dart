@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../core/widgets/avatar.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
@@ -20,6 +19,7 @@ import '../../auth/data/auth_repository.dart';
 import '../../chats/chats_controller.dart';
 import 'group_photo.dart';
 import 'group_photo_button.dart';
+import '../../account/avatars.dart';
 
 /// Creating a group in two steps: who is in it, then its name.
 class NewGroupScreen extends ConsumerStatefulWidget {
@@ -231,7 +231,7 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
         leading: Stack(
           clipBehavior: Clip.none,
           children: [
-            Avatar(person.displayName, photo: false),
+            PersonAvatar(person.username, person.displayName),
             if (chosen)
               Positioned(
                 right: -2,
@@ -415,7 +415,7 @@ class _Chosen extends StatelessWidget {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Avatar(person.displayName, photo: false),
+                  PersonAvatar(person.username, person.displayName),
                   if (onRemove != null)
                     Positioned(
                       right: -4,

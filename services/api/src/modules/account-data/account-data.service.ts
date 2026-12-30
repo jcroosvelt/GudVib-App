@@ -27,6 +27,10 @@ const EXPORT: Record<string, string> = {
   contacts: `SELECT p.username_normalized AS username, c.created_at
                FROM user_contacts c JOIN user_profiles p ON p.user_id = c.contact_id
               WHERE c.owner_id = $1`,
+  // Kept as fingerprints only: how many, not which.
+  phonebookNumbers: 'SELECT count(*)::int AS count FROM phonebook_entries WHERE user_id = $1',
+  nearbyPosition: `SELECT latitude, longitude, expires_at FROM nearby_positions
+                    WHERE user_id = $1 AND expires_at > now()`,
   supportRequests: `SELECT category, details, created_at FROM support_requests WHERE user_id = $1`,
   reportsMade: 'SELECT reason_code, details, created_at FROM user_reports WHERE reporter_id = $1',
   privacy: `SELECT discoverable_by, invitable_by, avatar_visibility, bio_visibility,

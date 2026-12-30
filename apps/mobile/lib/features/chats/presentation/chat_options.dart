@@ -60,7 +60,8 @@ String transcript(BuildContext context, Conversation chat) {
     for (final message in chat.messages.where((m) => !m.deleted))
       '[${dates.formatCompactDate(message.sentAt)} '
           '${dates.formatTimeOfDay(TimeOfDay.fromDateTime(message.sentAt))}] '
-          '${message.mine ? l10n.me : chat.authorOf(message)}: ${message.text}',
+          '${message.mine ? l10n.me : chat.authorOf(message)}: '
+          '${message.place?.map ?? message.text}',
   ].join('\n');
 }
 

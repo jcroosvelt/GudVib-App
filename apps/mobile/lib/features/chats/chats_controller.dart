@@ -8,6 +8,7 @@ import '../account/account_repository.dart';
 import '../account/avatars.dart';
 import '../auth/auth_controller.dart';
 import '../browser/link_preview.dart';
+import '../people/data/device_people.dart';
 import '../keys/device_keys.dart';
 import '../auth/data/auth_repository.dart';
 import '../settings/preferences.dart';
@@ -406,6 +407,12 @@ class ChatsController extends Notifier<ChatsState> {
     );
   }
 
+  Future<void> sendPlace(String chatId, Place place, {String? replyTo}) async {
+    await _leaves(
+      () => state.messaging!.sendPlace(chatId, place, replyTo: replyTo),
+    );
+  }
+
   Future<void> sendCall(
     String chatId,
     String callId,
@@ -460,6 +467,8 @@ class ChatsController extends Notifier<ChatsState> {
         ),
         caption: message.text == media.label ? '' : message.text,
       );
+    } else if (message.place case final place?) {
+      await sendPlace(to, place);
     } else {
       await send(to, message.text);
     }

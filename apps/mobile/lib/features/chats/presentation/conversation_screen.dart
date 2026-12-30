@@ -36,6 +36,8 @@ import '../../media/presentation/media_views.dart';
 import '../../media/presentation/pick_media.dart';
 import 'emoji_panel.dart';
 import 'voice_player.dart';
+import '../../people/data/device_people.dart';
+import '../../people/presentation/place_card.dart';
 
 /// A real, end-to-end encrypted conversation.
 class ConversationScreen extends ConsumerStatefulWidget {
@@ -174,8 +176,28 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   }
 
   Future<void> _attach() async {
-    final picked = await composeMedia(context, chatId: widget.chatId);
+    final picked = await composeMedia(
+      context,
+      chatId: widget.chatId,
+      // Only a phone knows where it is.
+      onPosition: ref.read(devicePeopleProvider) == null
+          ? null
+          : _sharePosition,
+    );
     await _sendPicked(picked);
+  }
+
+  /// Finds where the phone is, shows it, and sends it only if confirmed.
+  Future<void> _sharePosition() async {
+    final phone = ref.read(devicePeopleProvider);
+    if (phone == null) return;
+    final place = await askPosition(context, phone);
+    if (place == null || !mounted) return;
+    await _deliver(
+      () => ref
+          .read(chatsProvider.notifier)
+          .sendPlace(widget.chatId, place, replyTo: _replyTo),
+    );
   }
 
   /// A photo taken just before Android closed the application.
@@ -372,7 +394,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       case 'forward':
         await _forward(message);
       case 'copy':
-        await Clipboard.setData(ClipboardData(text: message.text));
+        await Clipboard.setData(
+          ClipboardData(text: message.place?.map.toString() ?? message.text),
+        );
         messenger.showSnackBar(SnackBar(content: Text(l10n.copied)));
       case 'star':
         onMessage((m) => m.starred = !message.starred);
@@ -762,6 +786,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                 },
                           child: message.call != null
                               ? _CallTrace(message)
+                              : message.place != null
+                              ? PlaceCard(message.place!, mine: message.mine)
                               : message.media != null
                               ? MediaContent(
                                   message.media!,
