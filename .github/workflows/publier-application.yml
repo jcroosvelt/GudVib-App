@@ -26,7 +26,8 @@ jobs:
       - name: Publier la version qui attend
         run: |
           set -euo pipefail
-          waiting=$(curl -fsS --retry 3 "$API/app/release/waiting")
+          # A server that does not answer is tried again next time.
+          waiting=$(curl -fsS --retry 3 "$API/app/release/waiting") || exit 0
           tag=$(jq -r '.release.tag // empty' <<<"$waiting")
           [ -n "$tag" ] || exit 0
           [[ "$tag" =~ ^v([0-9]+(\.[0-9]+)+)-([0-9]+)$ ]]
