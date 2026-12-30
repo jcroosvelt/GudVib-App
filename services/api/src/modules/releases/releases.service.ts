@@ -45,8 +45,8 @@ export class ReleasesService {
   }
 
   /** The file just added: the team tells everyone, with the button. */
-  async publish(adminId: string, notes: string): Promise<void> {
-    const file = await this.apk();
+  async publish(adminId: string, tag: string, notes: string): Promise<void> {
+    const file = await this.apk(tag);
     const [, version, code] = APK_NAME.exec(file.name)!;
     const build = Number(code);
     const sha256 = /^sha256:([0-9a-f]{64})$/.exec(file.digest ?? '')?.[1];
@@ -86,10 +86,10 @@ export class ReleasesService {
     await this.log(adminId, 'release.withdraw', id);
   }
 
-  private async apk(): Promise<ReleaseFile> {
+  private async apk(tag: string): Promise<ReleaseFile> {
     let files: ReleaseFile[];
     try {
-      files = await this.source.latest();
+      files = await this.source.files(tag);
     } catch {
       throw new ServiceUnavailableException({ reason: 'releases_unreachable' });
     }

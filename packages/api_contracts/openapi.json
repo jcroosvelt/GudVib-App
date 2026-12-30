@@ -7806,9 +7806,6 @@
       "AdminReleaseList": {
         "type": "object",
         "properties": {
-          "page": {
-            "type": "string"
-          },
           "items": {
             "type": "array",
             "items": {
@@ -7817,18 +7814,22 @@
           }
         },
         "required": [
-          "page",
           "items"
         ]
       },
       "ReleaseBody": {
         "type": "object",
         "properties": {
+          "tag": {
+            "type": "string",
+            "example": "v1.1.1-5"
+          },
           "notes": {
             "type": "string"
           }
         },
         "required": [
+          "tag",
           "notes"
         ]
       }

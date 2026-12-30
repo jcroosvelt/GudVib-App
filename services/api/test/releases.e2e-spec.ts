@@ -65,7 +65,7 @@ describe('Updates of the application (real PostgreSQL)', () => {
       .overrideProvider(GOOGLE_VERIFIER)
       .useValue(new GoogleVerifier([CLIENT_ID], jwks))
       .overrideProvider(RELEASE_SOURCE)
-      .useValue({ latest: () => Promise.resolve(files) })
+      .useValue({ files: () => Promise.resolve(files) })
       .compile();
     app = module.createNestApplication<NestExpressApplication>({ bodyParser: false });
     configureApp(app);
@@ -100,7 +100,7 @@ describe('Updates of the application (real PostgreSQL)', () => {
       url: `https://example.test/GudVib-${build}.apk`,
     });
     const announce = (who: typeof boss) =>
-      who.post('/v1/admin/releases').send({ notes: 'Corrections.' });
+      who.post('/v1/admin/releases').send({ tag: 'v1.1.5-5', notes: 'Corrections.' });
     const latest = async () =>
       (
         (await reader.get('/v1/app/release').expect(200)).body as {
@@ -138,10 +138,8 @@ describe('Updates of the application (real PostgreSQL)', () => {
     await announce(boss).expect(409);
 
     const list = (await boss.get('/v1/admin/releases').expect(200)).body as {
-      page: string;
       items: { id: string; status: string }[];
     };
-    expect(list.page).toContain('/releases/new');
     expect(list.items[0]).toMatchObject({ status: 'published' });
     await boss.delete(`/v1/admin/releases/${list.items[0]!.id}`).expect(204);
     expect(await latest()).toBeNull();

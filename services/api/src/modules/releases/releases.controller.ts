@@ -16,7 +16,6 @@ import { AdminGuard } from '../admin/admin.guard.js';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
 import { AdminReleaseList, LatestRelease, ReleaseBody } from './dto.js';
-import { RELEASE_PAGE } from './release-source.js';
 import { ReleasesService } from './releases.service.js';
 
 @ApiTags('releases')
@@ -45,14 +44,14 @@ export class AdminReleasesController {
   @Get()
   @ApiOkResponse({ type: AdminReleaseList })
   async list(): Promise<AdminReleaseList> {
-    return { page: RELEASE_PAGE, items: await this.releases.list() };
+    return { items: await this.releases.list() };
   }
 
-  /** Announces the file added to the latest release. */
+  /** Announces the file sent to that release. */
   @Post()
   @HttpCode(204)
   publish(@Auth() auth: AccessClaims, @Body() body: ReleaseBody): Promise<void> {
-    return this.releases.publish(auth.userId, body.notes);
+    return this.releases.publish(auth.userId, body.tag, body.notes);
   }
 
   @Delete(':id')

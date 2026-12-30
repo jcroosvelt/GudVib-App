@@ -1,7 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, MaxLength } from 'class-validator';
+import { IsString, Matches, MaxLength } from 'class-validator';
 
 export class ReleaseBody {
+  /** The release that holds the file just sent. */
+  @ApiProperty({ example: 'v1.1.1-5' })
+  @IsString()
+  @Matches(/^v\d{1,3}(\.\d{1,3}){1,3}-\d{1,9}$/)
+  tag: string;
+
   /** What is new, shown in the team's message. */
   @ApiProperty()
   @IsString()
@@ -34,7 +40,5 @@ export class AdminRelease {
 }
 
 export class AdminReleaseList {
-  /** Where the operator adds the file before announcing it. */
-  @ApiProperty() page: string;
   @ApiProperty({ type: [AdminRelease] }) items: AdminRelease[];
 }

@@ -26,6 +26,9 @@ wasm-bindgen = "=0.2.131"
 [profile.release]
 strip = true
 lto = true
+# The smallest code: the library travels inside every download.
+opt-level = "z"
+codegen-units = 1
 
 [dev-dependencies]
 base64 = "0.22"

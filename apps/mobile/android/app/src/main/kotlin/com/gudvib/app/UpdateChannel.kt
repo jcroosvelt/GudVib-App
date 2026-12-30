@@ -41,6 +41,24 @@ object UpdateChannel {
                     }
                     result.success(null)
                 }
+                // What a chosen file holds, if it is GudVib.
+                "inspect" -> {
+                    val about = activity.packageManager
+                        .getPackageArchiveInfo(call.arguments as String, 0)
+                    result.success(
+                        about?.takeIf { it.packageName == activity.packageName }?.let {
+                            mapOf(
+                                "version" to it.versionName,
+                                "build" to if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                    it.longVersionCode.toInt()
+                                } else {
+                                    @Suppress("DEPRECATION")
+                                    it.versionCode
+                                },
+                            )
+                        },
+                    )
+                }
                 "install" -> {
                     val path = call.arguments as String
                     // Copying some forty megabytes is not for the screen's thread.

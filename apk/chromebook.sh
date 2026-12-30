@@ -5,7 +5,7 @@ set -euo pipefail
 
 main() {
   local base=https://github.com/jcroosvelt/GudVib-App/raw/main/apk/beta
-  local device=arc:5555 apk=GudVib.apk file abi tries=0
+  local device=arc:5555 apk=GudVib.apk file tries=0
 
   if ! command -v adb >/dev/null; then
     echo "Préparation…"
@@ -23,9 +23,6 @@ main() {
     fi
     sleep 2
   done
-
-  abi=$(adb -s $device shell getprop ro.product.cpu.abi </dev/null | tr -d '\r')
-  case $abi in x86*) apk=GudVib-intel.apk ;; esac
 
   echo "Téléchargement de GudVib…"
   file=$(mktemp --suffix=.apk)

@@ -203,7 +203,7 @@ List<Widget> _overview(BuildContext context, WidgetRef ref, Json data) {
           ),
           door(
             Icons.system_update,
-            'Nouvelle version',
+            'Versions de l’application',
             const AdminReleasesScreen(),
           ),
           door(Icons.tune, 'Réglages et services', const AdminSettingsScreen()),

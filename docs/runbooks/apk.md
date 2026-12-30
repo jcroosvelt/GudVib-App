@@ -28,29 +28,30 @@ pousser que les versions à signer.
 ## Version bêta à télécharger
 Lien fixe : https://github.com/jcroosvelt/GudVib-App/raw/main/apk/beta/GudVib.apk
 
-Chaque nouvelle version **remplace** les deux fichiers ci-dessous, aux mêmes liens.
+Chaque nouvelle version **remplace** le fichier `apk/beta/GudVib.apk`, au même lien.
 Avant de compiler, augmenter le numéro après `+` dans `apps/mobile/pubspec.yaml`, et
 signer avec la même clé : le téléphone met alors l'application à jour sans la désinstaller.
 Les anciennes versions restent dans l'historique Git.
 
-## Deux fichiers : Android, et Intel à part
+## Un seul fichier
 
-| Fichier dans `apk/beta/` | Processeurs | Pour |
-|---|---|---|
-| `GudVib.apk` (lien principal) | `arm64-v8a`, `armeabi-v7a` | tous les téléphones et tablettes Android, Chromebook ARM |
-| `GudVib-intel.apk` | `x86_64` | Chromebook et PC à processeur Intel ou AMD |
+`GudVib.apk` contient `arm64-v8a` et `armeabi-v7a` : tous les téléphones et tablettes
+Android. Un Chromebook à processeur Intel ou AMD l'exécute par la traduction ARM de
+ChromeOS (pas encore essayé avec GudVib).
 
-La compilation produit un APK avec les trois processeurs. Avant de signer : le compresser
-(`zipalign -z -P 16 4`), puis en faire deux copies en retirant des dossiers
-`lib/<processeur>/` (`zip -qd`), réaligner sans recompresser (`zipalign -f -P 16 4`) et
-signer chacune.
+La compilation produit un APK avec trois processeurs. Avant de signer : le compresser
+(`zipalign -z -P 16 4`), retirer `lib/x86_64/` (`zip -qd`), réaligner sans recompresser
+(`zipalign -f -P 16 4`) et signer.
+
+Pour la mise à jour depuis l'application : Administration → Versions de l'application (voir
+`docs/ADMIN.md`).
 
 Sur ChromeOS, la fenêtre s'ouvre agrandie (manifeste). Un APK ne s'installe pas
 directement sous Windows ou macOS.
 
 ## Installer sur un Chromebook
 
-Débogage ADB activé, dans le Terminal Linux (le script choisit le bon fichier) :
+Débogage ADB activé, dans le Terminal Linux  :
 
 ```bash
 wget -qO- https://github.com/jcroosvelt/GudVib-App/raw/main/apk/chromebook.sh | bash

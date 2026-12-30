@@ -31,15 +31,20 @@ L'administration ne lit aucun contenu chiffré : le serveur ne le peut pas. Les 
 
 ## Nouvelle version de l'application
 
-1. Administration → Nouvelle version → « Ouvrir GitHub » : déposer l'APK, nommé
-   `GudVib-<version>-<numéro>.apk` (exemple `GudVib-1.1.1-5.apk`), puis publier.
-   `.github/workflows/derniere-version.yml` retire les versions précédentes.
-2. De retour dans l'application : « Annoncer cette version ». Le serveur lit le
-   fichier sur GitHub (taille, empreinte SHA-256, numéro), l'Équipe GudVib écrit à
-   tout le monde avec le bouton « Mettre à jour ».
-3. Sur le téléphone, le fichier est téléchargé, comparé à l'empreinte, puis
-   installé. Android demande une seule fois d'autoriser GudVib à installer ; à
-   partir d'Android 12 les mises à jour suivantes passent sans question, puis une
-   notification permet de rouvrir l'application.
+Administration → Versions de l'application : « Choisir un fichier » (l'APK signé),
+les nouveautés si vous voulez, puis « Publier la version ». L'application lit sa
+version, l'envoie dans les releases
+GitHub, fait écrire l'Équipe GudVib à tout le monde avec le bouton « Mettre à
+jour », puis supprime la version précédente.
+
+La première fois, elle demande une clé GitHub (jeton « fine-grained » limité au
+dépôt GudVib-App, droit « Contents : Read and write »). La clé reste chiffrée sur
+le téléphone, n'est envoyée qu'à GitHub et disparaît à la déconnexion. Elle permet
+aussi de modifier le code du dépôt : la révoquer sur GitHub si le téléphone est
+perdu.
+
+Sur les téléphones, Android demande une seule fois d'autoriser GudVib à installer ;
+à partir d'Android 12 les mises à jour suivantes passent sans question, puis une
+notification permet de rouvrir l'application.
 
 Ne pas publier l'application sur Google Play avec ce mécanisme : Google l'interdit.

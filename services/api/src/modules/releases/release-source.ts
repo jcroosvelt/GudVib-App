@@ -2,9 +2,6 @@
 
 export const RELEASE_SOURCE = Symbol('RELEASE_SOURCE');
 
-/** The page where the operator adds a new file. */
-export const RELEASE_PAGE = 'https://github.com/jcroosvelt/GudVib-App/releases/new';
-
 const REPOSITORY = 'jcroosvelt/GudVib-App';
 
 export interface ReleaseFile {
@@ -16,13 +13,14 @@ export interface ReleaseFile {
 }
 
 export interface ReleaseSource {
-  /** The files of the latest release; none when there is no release. */
-  latest(): Promise<ReleaseFile[]>;
+  /** The files of one release; none when it does not exist. */
+  files(tag: string): Promise<ReleaseFile[]>;
 }
 
 export class GitHubReleases implements ReleaseSource {
-  async latest(): Promise<ReleaseFile[]> {
-    const response = await fetch(`https://api.github.com/repos/${REPOSITORY}/releases/latest`, {
+  async files(tag: string): Promise<ReleaseFile[]> {
+    const address = `https://api.github.com/repos/${REPOSITORY}/releases/tags/${encodeURIComponent(tag)}`;
+    const response = await fetch(address, {
       headers: { accept: 'application/vnd.github+json', 'user-agent': 'gudvib-api' },
       signal: AbortSignal.timeout(8000),
     });

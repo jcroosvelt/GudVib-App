@@ -151,11 +151,12 @@ class DemoAdminRepository implements AdminRepository {
           ],
         },
         'releases' => {
-          'page': 'https://github.com/jcroosvelt/GudVib-App/releases/new',
           'items': [
             {
               'id': 'r1',
               'version': '1.1.1',
+              'build': 5,
+              'size': 39000000,
               'status': 'published',
               'at': '2026-12-30T12:00:00Z',
             },
