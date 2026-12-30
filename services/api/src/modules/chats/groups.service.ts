@@ -35,7 +35,7 @@ export class GroupsService {
   ) {}
 
   /** Adds those who allow it, and invites those who only accept invitations. */
-  async create(userId: string, usernames: string[]): Promise<Chat> {
+  async create(userId: string, usernames: string[], anonymous = false): Promise<Chat> {
     await withinLimit(this.pool, userId, 'group');
     const others = new Map<string, boolean>();
     for (const username of usernames) {
@@ -48,7 +48,8 @@ export class GroupsService {
     const chosen = (direct: boolean) => [...others].filter((o) => o[1] === direct).map((o) => o[0]);
     const id = await this.transaction(async (db) => {
       const { rows } = await db.query<{ id: string }>(
-        `INSERT INTO chats (kind) VALUES ('group') RETURNING id`,
+        `INSERT INTO chats (kind, owner_anonymous) VALUES ('group', $1) RETURNING id`,
+        [anonymous],
       );
       const chatId = rows[0]!.id;
       await db.query(`INSERT INTO chat_members (chat_id, user_id, role) VALUES ($1, $2, 'owner')`, [
@@ -105,10 +106,15 @@ export class GroupsService {
   async invitations(userId: string): Promise<Invitation[]> {
     const { rows } = await this.pool.query<Peer & { id: string; chatId: string }>(
       `SELECT i.id, i.chat_id AS "chatId", p.user_id AS "userId",
-              p.username_normalized AS username, p.display_name AS "displayName",
-              p.name_color AS "nameColor"
+              CASE WHEN h.hidden THEN '' ELSE p.username_normalized END AS username,
+              CASE WHEN h.hidden THEN 'Admin' ELSE p.display_name END AS "displayName",
+              CASE WHEN h.hidden THEN 0 ELSE p.name_color END AS "nameColor"
          FROM chat_invitations i
          JOIN user_profiles p ON p.user_id = i.inviter_id
+        CROSS JOIN LATERAL (
+              SELECT EXISTS (SELECT 1 FROM chats c JOIN chat_members m ON m.chat_id = c.id
+                              WHERE c.id = i.chat_id AND c.owner_anonymous
+                                AND m.user_id = i.inviter_id AND m.role = 'owner') AS hidden) AS h
         WHERE i.invitee_id = $1 AND i.status = 'pending' AND i.expires_at > now()
           AND NOT EXISTS (SELECT 1 FROM user_blocks b
                            WHERE b.blocker_id = $1 AND b.blocked_id = i.inviter_id)
@@ -283,12 +289,32 @@ export class GroupsService {
     return this.chats.read(userId, chatId);
   }
 
+  /** Whether the owner is named to the others: theirs alone to choose. */
+  async setAnonymous(userId: string, chatId: string, anonymous: boolean): Promise<Chat> {
+    await this.transaction(async (db) => {
+      await this.require(db, userId, chatId, ['owner']);
+      await db.query('UPDATE chats SET owner_anonymous = $2 WHERE id = $1', [chatId, anonymous]);
+      await this.record(db, chatId, userId, userId, 'metadata_changed');
+    });
+    const { rows } = await this.pool.query<{ user_id: string }>(
+      'SELECT user_id FROM chat_members WHERE chat_id = $1 AND left_at IS NULL',
+      [chatId],
+    );
+    await this.signal(
+      rows.map((row) => row.user_id),
+      chatId,
+    );
+    return this.chats.read(userId, chatId);
+  }
+
   async leave(userId: string, chatId: string): Promise<void> {
     await this.transaction(async (db) => {
       const role = await this.require(db, userId, chatId, ['owner', 'admin', 'member']);
       await this.drop(db, chatId, userId);
       await this.record(db, chatId, userId, userId, 'member_left');
       if (role !== 'owner') return;
+      // The one who takes over chooses anew whether to be named.
+      await db.query('UPDATE chats SET owner_anonymous = false WHERE id = $1', [chatId]);
       // The group keeps an owner: the longest-standing administrator, or member.
       await db.query(
         `UPDATE chat_members SET role = 'owner'

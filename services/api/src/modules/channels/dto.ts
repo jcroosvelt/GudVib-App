@@ -50,6 +50,12 @@ export class CreateChannelBody {
   @IsOptional()
   @IsBoolean()
   adult?: boolean;
+
+  /** For a public group: its owner is shown to others as "Admin". */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  ownerAnonymous?: boolean;
 }
 
 export class UpdateChannelBody {
@@ -88,6 +94,11 @@ export class UpdateChannelBody {
   @IsOptional()
   @IsBoolean()
   adult?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  ownerAnonymous?: boolean;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -330,6 +341,7 @@ export class Channel {
   @ApiProperty() reactionsEnabled: boolean;
   @ApiProperty() forwardingAllowed: boolean;
   @ApiProperty() adult: boolean;
+  @ApiProperty() ownerAnonymous: boolean;
   @ApiProperty() subscribers: number;
   /** Null when the reader has not subscribed. */
   @ApiProperty({ type: String, nullable: true, enum: ['owner', 'admin', 'subscriber'] })

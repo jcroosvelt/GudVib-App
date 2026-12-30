@@ -16,6 +16,7 @@ import { Throttle } from '../../common/rate-limit.js';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
 import {
+  AnonymityBody,
   Chat,
   CreateGroupBody,
   GroupSettings,
@@ -37,7 +38,7 @@ export class GroupsController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOkResponse({ type: Chat })
   create(@Auth() auth: AccessClaims, @Body() body: CreateGroupBody): Promise<Chat> {
-    return this.groups.create(auth.userId, body.usernames);
+    return this.groups.create(auth.userId, body.usernames, body.anonymous ?? false);
   }
 
   @Post(':id/members')
@@ -81,6 +82,17 @@ export class GroupsController {
     @Body() body: GroupSettings,
   ): Promise<Chat> {
     return this.groups.setSettings(auth.userId, id, body);
+  }
+
+  /** The owner is named to the others, or shown as "Admin". */
+  @Put(':id/anonymity')
+  @ApiOkResponse({ type: Chat })
+  anonymity(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: AnonymityBody,
+  ): Promise<Chat> {
+    return this.groups.setAnonymous(auth.userId, id, body.anonymous);
   }
 
   @Post(':id/leave')

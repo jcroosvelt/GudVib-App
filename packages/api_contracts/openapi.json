@@ -1952,6 +1952,51 @@
         ]
       }
     },
+    "/v1/chats/{id}/anonymity": {
+      "put": {
+        "operationId": "GroupsController_anonymity_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnonymityBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chat"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "groups"
+        ]
+      }
+    },
     "/v1/chats/{id}/leave": {
       "post": {
         "operationId": "GroupsController_leave_v1",
@@ -5590,6 +5635,9 @@
           "peer": {
             "$ref": "#/components/schemas/Peer"
           },
+          "ownerAnonymous": {
+            "type": "boolean"
+          },
           "members": {
             "type": "array",
             "items": {
@@ -5803,6 +5851,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "anonymous": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5833,6 +5884,17 @@
         },
         "required": [
           "role"
+        ]
+      },
+      "AnonymityBody": {
+        "type": "object",
+        "properties": {
+          "anonymous": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "anonymous"
         ]
       },
       "Channel": {
@@ -5884,6 +5946,9 @@
           "adult": {
             "type": "boolean"
           },
+          "ownerAnonymous": {
+            "type": "boolean"
+          },
           "subscribers": {
             "type": "number"
           },
@@ -5923,6 +5988,7 @@
           "reactionsEnabled",
           "forwardingAllowed",
           "adult",
+          "ownerAnonymous",
           "subscribers",
           "role",
           "muted",
@@ -5965,6 +6031,9 @@
             ]
           },
           "adult": {
+            "type": "boolean"
+          },
+          "ownerAnonymous": {
             "type": "boolean"
           }
         },
@@ -6132,6 +6201,9 @@
             "type": "boolean"
           },
           "adult": {
+            "type": "boolean"
+          },
+          "ownerAnonymous": {
             "type": "boolean"
           },
           "forwardingAllowed": {

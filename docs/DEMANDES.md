@@ -210,3 +210,12 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
       pannes trouvées et corrigées (inscriptions refusées derrière une même adresse ; blocage de la
       base quand beaucoup lisent les mêmes publications ; demandes en erreur faute de connexions à
       la base)
+- [ ] Contenu pour adultes (30/12/2026) : date de naissance de 18 ans ou plus exigée pour voir ou
+      créer un espace 18+, même par un lien ; écran d'avertissement ; photos et vidéos floutées tant
+      qu'on ne les touche pas
+- [ ] Propriétaire d'un groupe privé ou public anonyme au choix : affiché « Admin », sans photo ni
+      pseudo, pour tous les autres, administrateurs compris (30/12/2026)
+- [ ] Choisir les sons de notification parmi les fichiers audio (MP3) du téléphone, avec une liste
+      intégrée à l'application (30/12/2026)
+- [ ] Barre du bas (Discussions, Statuts, Espaces, Appels) : des icônes originales propres à GudVib
+      à la place des icônes courantes (30/12/2026)

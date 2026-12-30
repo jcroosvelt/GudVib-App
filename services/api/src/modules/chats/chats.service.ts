@@ -99,8 +99,10 @@ export class ChatsService {
 
   async read(userId: string, chatId: string): Promise<Chat> {
     await this.member(this.pool, userId, chatId);
-    const { rows } = await this.pool.query<Member & { left: boolean; kind: 'direct' | 'group' }>(
-      `SELECT c.kind, m.role, m.left_at IS NOT NULL AS left, m.user_id AS "userId",
+    const { rows } = await this.pool.query<
+      Member & { left: boolean; kind: 'direct' | 'group'; anonymous: boolean }
+    >(
+      `SELECT c.kind, c.owner_anonymous AS anonymous, m.role, m.left_at IS NOT NULL AS left, m.user_id AS "userId",
               p.username_normalized AS username, p.display_name AS "displayName",
               p.name_color AS "nameColor"
          FROM chats c
@@ -111,15 +113,21 @@ export class ChatsService {
       [chatId],
     );
     const kind = rows[0]?.kind ?? 'direct';
+    const anonymous = rows[0]?.anonymous ?? false;
     const present = rows
       .filter((row) => !row.left)
-      .map(({ userId, username, displayName, nameColor, role }) => ({
-        userId,
-        username,
-        displayName,
-        nameColor,
-        role,
-      }));
+      .map((row) =>
+        // Nobody else learns the name, the handle or the colour of such an owner.
+        anonymous && row.role === 'owner' && row.userId !== userId
+          ? { userId: row.userId, username: '', displayName: 'Admin', nameColor: 0, role: row.role }
+          : {
+              userId: row.userId,
+              username: row.username,
+              displayName: row.displayName,
+              nameColor: row.nameColor,
+              role: row.role,
+            },
+      );
     const peer = present.find((member) => member.userId !== userId);
     if (kind === 'direct' && !peer) throw new NotFoundException();
     const devices = await this.pool.query<ChatDevice>(DEVICES, [chatId]);
@@ -150,6 +158,7 @@ export class ChatsService {
           }
         : {
             members: present,
+            ownerAnonymous: anonymous,
             formerMemberIds: rows.filter((row) => row.left).map((row) => row.userId),
             invited: invited!.rows,
             settings: await groupSettings(this.pool, chatId),

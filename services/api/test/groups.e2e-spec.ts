@@ -244,4 +244,42 @@ describe('Encrypted groups (real PostgreSQL)', () => {
     const last = await as(ann).put(`/v1/chats/${chat}/settings`).send(closed).expect(200);
     expect(last.body.settings).toEqual(closed);
   });
+
+  it('keeps the owner of a group anonymous to all the others, if they ask', async () => {
+    const [boss, two, late] = [await ready('gh'), await ready('gi'), await ready('gj')];
+    const as = (who: typeof boss) => call(who.accessToken);
+    await as(late).patch('/v1/me/privacy').send({ invitableBy: 'contacts' }).expect(200);
+    const created = await as(boss)
+      .post('/v1/chats/group')
+      .send({ usernames: [two.username, late.username], anonymous: true })
+      .expect(200);
+    const chat = created.body.id as string;
+    type Seen = { role: string; username: string; displayName: string };
+    const owner = (body: { members: Seen[] }) => body.members.find((m) => m.role === 'owner')!;
+    // The owner sees their own name.
+    expect(created.body.ownerAnonymous).toBe(true);
+    expect(owner(created.body).username).toBe(boss.username);
+
+    await as(boss)
+      .put(`/v1/chats/${chat}/members/${two.username}/role`)
+      .send({ role: 'admin' })
+      .expect(200);
+    const seen = await as(two).get(`/v1/chats/${chat}`).expect(200);
+    expect(owner(seen.body)).toMatchObject({ username: '', displayName: 'Admin', nameColor: 0 });
+    expect(JSON.stringify(seen.body)).not.toContain(boss.username);
+    const invited = await as(late).get('/v1/me/invitations').expect(200);
+    expect(invited.body.items[0].inviter).toMatchObject({ username: '', displayName: 'Admin' });
+
+    // Not even an administrator decides for them.
+    await as(two).put(`/v1/chats/${chat}/anonymity`).send({ anonymous: false }).expect(403);
+    await as(boss).put(`/v1/chats/${chat}/anonymity`).send({ anonymous: false }).expect(200);
+    const named = await as(two).get(`/v1/chats/${chat}`).expect(200);
+    expect(owner(named.body).username).toBe(boss.username);
+
+    // Whoever takes over chooses anew.
+    await as(boss).put(`/v1/chats/${chat}/anonymity`).send({ anonymous: true }).expect(200);
+    await as(boss).post(`/v1/chats/${chat}/leave`).expect(204);
+    const after = await as(two).get(`/v1/chats/${chat}`).expect(200);
+    expect(after.body.ownerAnonymous).toBe(false);
+  });
 });

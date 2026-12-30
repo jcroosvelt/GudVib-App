@@ -86,6 +86,18 @@ export class CreateGroupBody {
   @IsString({ each: true })
   @MaxLength(31, { each: true })
   usernames: string[];
+
+  /** The one who creates it is shown to others as "Admin". */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  anonymous?: boolean;
+}
+
+export class AnonymityBody {
+  @ApiProperty()
+  @IsBoolean()
+  anonymous: boolean;
 }
 
 export class MemberBody {
@@ -118,6 +130,10 @@ export class Chat {
   /** The other person of a direct chat. */
   @ApiPropertyOptional({ type: Peer })
   peer?: Peer;
+
+  /** The owner of this group is shown to others as "Admin". */
+  @ApiPropertyOptional()
+  ownerAnonymous?: boolean;
 
   /** Members of a group. */
   @ApiPropertyOptional({ type: [Member] })

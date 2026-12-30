@@ -32,9 +32,22 @@ const PAGE = 30;
 
 type Role = 'owner' | 'admin' | 'subscriber' | null;
 
+/**
+ * Said to be an adult: a date of birth, given by the person, of 18 years ago or
+ * more. Without one, what is reserved to adults stays closed. $1 is the reader.
+ */
+const ADULT = `EXISTS (SELECT 1 FROM user_details d
+  WHERE d.user_id = $1 AND d.birth_date <= current_date - interval '18 years')`;
+
+/** What stands for the name of an owner who stays anonymous. */
+const ANONYMOUS = 'Admin';
+
 /** $1 is the reader. */
 const CHANNEL = `
-  SELECT c.id, c.kind, c.handle, c.name, c.description, c.photo, c.verified,
+  SELECT c.id, c.kind, c.handle, c.name, c.description, c.verified,
+         c.owner_anonymous AS "ownerAnonymous",
+         -- Neither the picture nor the words of an adult place for others.
+         CASE WHEN NOT c.adult OR ${ADULT} THEN c.photo END AS photo,
          -- Nobody answers an official account.
          c.comments_enabled AND c.official IS NULL AS "commentsEnabled",
          c.reactions_enabled AND c.official IS NULL AS "reactionsEnabled",
@@ -53,6 +66,7 @@ const CHANNEL = `
                         ELSE '📷' END)
             FROM channel_posts p
            WHERE p.channel_id = c.id AND p.publish_at <= now() AND p.status_until IS NULL
+             AND (NOT c.adult OR ${ADULT})
            ORDER BY p.publish_at DESC LIMIT 1) AS "lastText",
          (SELECT max(p.publish_at) FROM channel_posts p
            WHERE p.channel_id = c.id AND p.publish_at <= now()
@@ -69,8 +83,6 @@ const CHANNEL = `
  * encrypted end to end, and subscribers are never listed to each other.
  */
 /** $1 said they are under eighteen. */
-const MINOR = `EXISTS (SELECT 1 FROM user_details d
-  WHERE d.user_id = $1 AND d.birth_date > current_date - interval '18 years')`;
 
 /** Who runs a channel: the only ones told the names of those who do. */
 const staff = (channel: Channel): boolean => channel.role === 'owner' || channel.role === 'admin';
@@ -164,7 +176,7 @@ export class ChannelsService {
       `${CHANNEL} WHERE c.handle IS NOT NULL AND NOT c.suspended
           AND (c.handle LIKE lower($2) OR c.name ILIKE $2)
           AND ($3::text IS NULL OR c.kind = $3)
-          AND (NOT c.adult OR ($4 AND NOT ${MINOR}))
+          AND (NOT c.adult OR ($4 AND ${ADULT}))
         ORDER BY c.verified DESC, subscribers DESC, c.name LIMIT 30`,
       [userId, like, kind === 'channel' || kind === 'group' ? kind : null, adult],
     );
@@ -182,17 +194,31 @@ export class ChannelsService {
     return rows[0];
   }
 
+  private async adultsOnly(userId: string): Promise<void> {
+    const adult = await this.pool.query(`SELECT 1 WHERE ${ADULT}`, [userId]);
+    if (!adult.rowCount) throw new ForbiddenException('adult');
+  }
+
+  /** The channel, for one who may see what it publishes. */
+  private async content(userId: string, channelId: string): Promise<Channel> {
+    const channel = await this.read(userId, channelId);
+    if (channel.adult) await this.adultsOnly(userId);
+    return channel;
+  }
+
   async create(userId: string, body: CreateChannelBody): Promise<Channel> {
     const name = body.name.trim();
     if (!name) throw new BadRequestException();
     await withinLimit(this.pool, userId, body.kind ?? 'channel');
+    if (body.adult) await this.adultsOnly(userId);
     const client = await this.pool.connect();
     let id: string;
     try {
       await client.query('BEGIN');
       const { rows } = await client.query<{ id: string }>(
-        `INSERT INTO channels (owner_id, handle, invite_code, name, description, kind, adult)
-         VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (handle) DO NOTHING RETURNING id`,
+        `INSERT INTO channels
+           (owner_id, handle, invite_code, name, description, kind, adult, owner_anonymous)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (handle) DO NOTHING RETURNING id`,
         [
           userId,
           body.handle,
@@ -201,6 +227,7 @@ export class ChannelsService {
           body.description?.trim() ?? '',
           body.kind ?? 'channel',
           body.adult ?? false,
+          body.kind === 'group' && (body.ownerAnonymous ?? false),
         ],
       );
       if (!rows[0]) throw new ConflictException('handle_taken');
@@ -222,8 +249,12 @@ export class ChannelsService {
   /** Those who run it change its picture, name, description and options. */
   async update(userId: string, channelId: string, body: UpdateChannelBody): Promise<Channel> {
     await this.require(userId, channelId, ['owner', 'admin']);
+    // Only the owner decides to be named or not.
+    if (body.ownerAnonymous !== undefined) await this.require(userId, channelId, ['owner']);
+    if (body.adult) await this.adultsOnly(userId);
     await this.pool.query(
       `UPDATE channels SET
+         owner_anonymous = coalesce($9, owner_anonymous) AND kind = 'group',
          name = coalesce($2, name), description = coalesce($3, description),
          comments_enabled = coalesce($4, comments_enabled),
          reactions_enabled = coalesce($5, reactions_enabled),
@@ -240,6 +271,7 @@ export class ChannelsService {
         body.forwardingAllowed ?? null,
         body.photo ?? null,
         body.adult ?? null,
+        body.ownerAnonymous ?? null,
       ],
     );
     return this.read(userId, channelId);
@@ -252,10 +284,7 @@ export class ChannelsService {
 
   /** Anyone may follow any channel, and join any public group with room left. */
   async subscribe(userId: string, channelId: string): Promise<Channel> {
-    if ((await this.read(userId, channelId)).adult) {
-      const minor = await this.pool.query(`SELECT 1 WHERE ${MINOR}`, [userId]);
-      if (minor.rowCount) throw new ForbiddenException('adult');
-    }
+    await this.content(userId, channelId);
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -350,7 +379,7 @@ export class ChannelsService {
     channelId: string,
     before?: string,
   ): Promise<{ posts: ChannelPost[]; more: boolean }> {
-    const channel = await this.read(userId, channelId);
+    const channel = await this.content(userId, channelId);
     const staff = channel.role === 'owner' || channel.role === 'admin';
     const start = before && !Number.isNaN(Date.parse(before)) ? new Date(before) : null;
     const { rows } = await this.pool.query<{ id: string }>(
@@ -387,7 +416,7 @@ export class ChannelsService {
   }
 
   async publish(userId: string, channelId: string, body: PostBody): Promise<ChannelPost> {
-    const channel = await this.read(userId, channelId);
+    const channel = await this.content(userId, channelId);
     const group = channel.kind === 'group';
     // In a group every member writes, under their own name and at once.
     if (!(group ? channel.role : staff(channel))) throw new ForbiddenException();
@@ -460,7 +489,7 @@ export class ChannelsService {
     postId: string,
     body: EditPostBody,
   ): Promise<ChannelPost> {
-    const channel = await this.read(userId, channelId);
+    const channel = await this.content(userId, channelId);
     const settings = body.pinned !== undefined || body.commentsEnabled !== undefined;
     if (settings && !staff(channel)) throw new ForbiddenException();
     await this.allowedOn(userId, channel, postId, body.text !== undefined);
@@ -500,7 +529,7 @@ export class ChannelsService {
     postId: string,
     emoji: string,
   ): Promise<ChannelPost> {
-    const channel = await this.read(userId, channelId);
+    const channel = await this.content(userId, channelId);
     if (!channel.reactionsEnabled) throw new ForbiddenException();
     await this.visible(channelId, postId);
     if (emoji) {
@@ -520,7 +549,7 @@ export class ChannelsService {
 
   /** Comments carry no name: readers never learn who else follows a channel. */
   async comments(userId: string, channelId: string, postId: string): Promise<ChannelComment[]> {
-    await this.read(userId, channelId);
+    await this.content(userId, channelId);
     await this.visible(channelId, postId);
     const { rows } = await this.pool.query<ChannelComment>(
       `SELECT k.id, k.public_text AS text, k.reply_to AS "replyTo", k.created_at AS "createdAt",
@@ -543,11 +572,15 @@ export class ChannelsService {
     await this.require(userId, channelId, ['owner', 'admin']);
     await this.read(userId, channelId);
     const { rows } = await this.pool.query<ChannelAdmin>(
-      `SELECT p.display_name AS "displayName", p.username_normalized AS username, m.role
+      `SELECT CASE WHEN hidden THEN $3 ELSE p.display_name END AS "displayName",
+              CASE WHEN hidden THEN '' ELSE p.username_normalized END AS username, m.role
          FROM channel_members m JOIN user_profiles p ON p.user_id = m.user_id
+         JOIN channels c ON c.id = m.channel_id
+        CROSS JOIN LATERAL (SELECT c.owner_anonymous AND m.role = 'owner'
+                                   AND m.user_id <> $2 AS hidden) AS h
         WHERE m.channel_id = $1 AND m.role IN ('owner', 'admin')
         ORDER BY m.role = 'owner' DESC, p.display_name`,
-      [channelId],
+      [channelId, userId, ANONYMOUS],
     );
     return rows;
   }
@@ -558,7 +591,7 @@ export class ChannelsService {
     postId: string,
     body: CommentBody,
   ): Promise<ChannelComment[]> {
-    const channel = await this.read(userId, channelId);
+    const channel = await this.content(userId, channelId);
     const post = await this.visible(channelId, postId);
     if (!channel.role || !channel.commentsEnabled || !post.commentsEnabled) {
       throw new ForbiddenException();
@@ -607,9 +640,11 @@ export class ChannelsService {
   private async list(userId: string, ids: string[], channel: Channel): Promise<ChannelPost[]> {
     const { rows } = await this.pool.query<ChannelPost>(
       `SELECT p.id, p.public_text AS text,
-              CASE WHEN p.signed AND ($4 OR $5) THEN a.display_name END AS author,
-              CASE WHEN $5 THEN a.username_normalized END AS "authorUsername",
-              CASE WHEN p.signed AND ($4 OR $5) THEN a.name_color END AS "authorColor",
+              CASE WHEN p.signed AND ($4 OR $5)
+                   THEN CASE WHEN h.hidden THEN $6 ELSE a.display_name END END AS author,
+              CASE WHEN $5 AND NOT h.hidden THEN a.username_normalized END AS "authorUsername",
+              CASE WHEN p.signed AND ($4 OR $5) AND NOT h.hidden
+                   THEN a.name_color END AS "authorColor",
               p.author_id IS NOT DISTINCT FROM $2 AS mine,
               p.publish_at AS "publishAt", p.publish_at > now() AS scheduled,
               p.edited_at IS NOT NULL AS edited, p.pinned, p.link_preview AS preview, p.media, p.view_count AS views,
@@ -623,11 +658,14 @@ export class ChannelsService {
                          WHERE post_id = p.id AND user_id = $2), '') AS "myReaction"
          FROM channel_posts p
          LEFT JOIN user_profiles a ON a.user_id = p.author_id
+         JOIN channels c ON c.id = p.channel_id
+        CROSS JOIN LATERAL (SELECT coalesce(c.owner_anonymous AND p.author_id = c.owner_id
+                                            AND p.author_id <> $2, false) AS hidden) AS h
         WHERE p.id = ANY($1)
           AND NOT EXISTS (SELECT 1 FROM user_blocks b
                            WHERE b.blocker_id = $2 AND b.blocked_id = p.author_id)
         ORDER BY p.publish_at DESC`,
-      [ids, userId, channel.commentsEnabled, staff(channel), channel.kind === 'group'],
+      [ids, userId, channel.commentsEnabled, staff(channel), channel.kind === 'group', ANONYMOUS],
     );
     return rows;
   }

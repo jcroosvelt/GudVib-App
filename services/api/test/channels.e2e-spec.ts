@@ -231,13 +231,20 @@ describe('Channels (real PostgreSQL)', () => {
     const adult = await account('adgrown');
     const minor = await account('adyoung');
     const handle = `adult${run.slice(-8)}`;
+    const born = (who: typeof owner, birthDate: string) =>
+      who.put('/v1/me/details').send({ birthDate }).expect(200);
+    // Without a date of birth, nothing reserved to adults can be made.
+    await owner.post('/v1/channels').send({ name: 'x', handle, adult: true }).expect(403);
+    await born(owner, '1990-05-01');
+    await born(adult, '1990-05-01');
     const made = await owner
       .post('/v1/channels')
       .send({ name: 'Réservé', handle, adult: true })
       .expect(200);
     const { id } = made.body as { id: string };
     expect(made.body).toMatchObject({ adult: true });
-    await minor.put('/v1/me/details').send({ birthDate: '2015-05-01' }).expect(200);
+    await born(minor, '2015-05-01');
+    await owner.post(`/v1/channels/${id}/posts`).send({ text: 'secret' }).expect(200);
     const found = async (who: typeof adult, extra = '') =>
       (
         (await who.get(`/v1/channels/discover?q=${handle}${extra}`).expect(200)).body
@@ -247,6 +254,14 @@ describe('Channels (real PostgreSQL)', () => {
     expect(await found(adult, '&adult=true')).toBe(1);
     expect(await found(minor, '&adult=true')).toBe(0);
     await minor.post(`/v1/channels/${id}/subscription`).expect(403);
+    // Not even by the link: its page says it is there, and nothing of what it holds.
+    const shown = await minor.get(`/v1/channels/${id}`).expect(200);
+    expect(shown.body).toMatchObject({ adult: true, lastText: null, photo: null });
+    await minor.get(`/v1/channels/${id}/posts`).expect(403);
+    const unsaid = await account('adsilent');
+    await unsaid.get(`/v1/channels/${id}/posts`).expect(403);
+    await unsaid.post(`/v1/channels/${id}/subscription`).expect(403);
+    await adult.get(`/v1/channels/${id}/posts`).expect(200);
     await adult.post(`/v1/channels/${id}/subscription`).expect(200);
     await owner.patch(`/v1/channels/${id}`).send({ adult: false }).expect(200);
     expect(await found(minor)).toBe(1);
@@ -263,6 +278,47 @@ describe('Channels (real PostgreSQL)', () => {
     expect(said.body).toMatchObject({ authorColor: 3 });
     await owner.delete(`/v1/channels/${id}`).expect(204);
     await owner.delete(`/v1/channels/${place}`).expect(204);
+  });
+
+  it('shows an anonymous owner of a public group as Admin to everyone else', async () => {
+    const boss = await account('hidboss');
+    const member = await account('hidmember');
+    const made = await boss
+      .post('/v1/channels')
+      .send({
+        name: 'Discret',
+        handle: `hid${run.slice(-8)}`,
+        kind: 'group',
+        ownerAnonymous: true,
+      })
+      .expect(200);
+    const { id } = made.body as { id: string };
+    expect(made.body).toMatchObject({ ownerAnonymous: true });
+    await member.post(`/v1/channels/${id}/subscription`).expect(200);
+    await boss.post(`/v1/channels/${id}/posts`).send({ text: 'Bienvenue' }).expect(200);
+    const read = async (who: typeof boss) =>
+      (
+        (await who.get(`/v1/channels/${id}/posts`).expect(200)).body as {
+          posts: Record<string, unknown>[];
+        }
+      ).posts[0]!;
+    const seen = await read(member);
+    expect(seen).toMatchObject({ author: 'Admin', authorUsername: null, authorColor: null });
+    expect(JSON.stringify(seen)).not.toContain(boss.username);
+    // Themselves, and an administrator, see what is meant for each.
+    expect((await read(boss)).author).not.toBe('Admin');
+    await boss
+      .put(`/v1/channels/${id}/members/${member.username}/role`)
+      .send({ role: 'admin' })
+      .expect(204);
+    const staff = await member.get(`/v1/channels/${id}/admins`).expect(200);
+    expect(JSON.stringify(staff.body)).not.toContain(boss.username);
+    expect(JSON.stringify(staff.body)).toContain('"Admin"');
+    // Theirs alone to change.
+    await member.patch(`/v1/channels/${id}`).send({ ownerAnonymous: false }).expect(403);
+    await boss.patch(`/v1/channels/${id}`).send({ ownerAnonymous: false }).expect(200);
+    expect((await read(member)).author).not.toBe('Admin');
+    await boss.delete(`/v1/channels/${id}`).expect(204);
   });
 
   it('lets an account without a subscription own 20 channels and 20 groups', async () => {
