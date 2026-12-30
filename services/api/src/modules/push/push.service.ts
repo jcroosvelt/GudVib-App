@@ -109,6 +109,8 @@ interface Target {
   language: string;
   /** The sound chosen for this kind of notification, if the phone said. */
   tone: number | null;
+  /** Messages of that chat not fetched yet. */
+  waiting?: number;
 }
 
 const channelOf = (kind: 'messages' | 'calls', tone: number | null) =>
@@ -317,7 +319,9 @@ export class PushService {
     const { rows } = await this.pool.query<Target>(
       `SELECT t.id, t.token, t.language, c.id AS chat,
               CASE WHEN $5::boolean THEN t.ringtone
-                   WHEN c.kind = 'direct' THEN t.tone_direct ELSE t.tone_groups END AS tone
+                   WHEN c.kind = 'direct' THEN t.tone_direct ELSE t.tone_groups END AS tone,
+              (SELECT count(*)::int FROM message_envelopes e
+                WHERE e.recipient_device_id = d.id AND e.chat_id = c.id AND e.notifies) AS waiting
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
          JOIN chats c ON c.id = COALESCE($1::uuid, (
@@ -362,6 +366,7 @@ export class PushService {
           : alert.kind === 'message'
             ? target.chat
             : `${alert.kind}-${target.chat}`,
+      ...(alert.kind === 'message' && target.waiting && { count: target.waiting }),
       data: { kind: alert.kind, chat: target.chat },
       seconds: SECONDS[alert.kind],
     }));

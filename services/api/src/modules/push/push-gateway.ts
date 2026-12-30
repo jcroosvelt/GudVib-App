@@ -11,6 +11,8 @@ export interface PushMessage {
   channel: string;
   /** A newer notification with the same tag replaces the older one. */
   tag: string;
+  /** How many messages wait behind it, for the icon of the application. */
+  count?: number;
   data: Record<string, string>;
   /** After this long, not worth showing. */
   seconds: number;
@@ -89,7 +91,11 @@ export class FcmGateway implements PushGateway {
         android: {
           priority: 'HIGH',
           ttl: `${message.seconds}s`,
-          notification: { channel_id: message.channel, tag: message.tag },
+          notification: {
+            channel_id: message.channel,
+            tag: message.tag,
+            ...(message.count && { notification_count: message.count }),
+          },
         },
       },
     });

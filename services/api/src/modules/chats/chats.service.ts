@@ -245,6 +245,7 @@ export class ChatsService {
         'message',
         body.clientMessageId,
         Buffer.from(body.ciphertext, 'base64'),
+        body.notify === true,
       );
       return devices;
     });
@@ -388,6 +389,7 @@ export class ChatsService {
     kind: string,
     messageId: string,
     ciphertext: Buffer,
+    notifies = false,
   ) {
     const shared =
       ciphertext.length > INLINE_MAX * 8 ||
@@ -403,10 +405,10 @@ export class ChatsService {
     await db.query(
       `INSERT INTO message_envelopes
          (chat_id, sender_device_id, recipient_device_id, client_message_id,
-          protocol_version, kind, ciphertext, payload_id)
-       SELECT $1, $2, recipient, $3, 1, $4, $5, $7 FROM unnest($6::uuid[]) AS recipient
+          protocol_version, kind, ciphertext, payload_id, notifies)
+       SELECT $1, $2, recipient, $3, 1, $4, $5, $7, $8 FROM unnest($6::uuid[]) AS recipient
        ON CONFLICT (sender_device_id, client_message_id, recipient_device_id) DO NOTHING`,
-      [chatId, sender, messageId, kind, payload ? null : ciphertext, recipients, payload],
+      [chatId, sender, messageId, kind, payload ? null : ciphertext, recipients, payload, notifies],
     );
   }
 

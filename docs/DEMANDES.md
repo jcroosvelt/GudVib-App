@@ -220,5 +220,5 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
       intégrée à l'application (30/12/2026) (codé, dans le prochain APK ; à essayer sur un téléphone)
 - [ ] Barre du bas (Discussions, Statuts, Espaces, Appels) : des icônes originales propres à GudVib
       à la place des icônes courantes (30/12/2026)
-- [ ] Badge sur l'icône de l'application, qui compte les notifications (30/12/2026)
+- [ ] Badge sur l'icône de l'application, qui compte les notifications (30/12/2026) (codé, dans le prochain APK ; à essayer sur un téléphone)
 - [ ] Widget Android (30/12/2026)

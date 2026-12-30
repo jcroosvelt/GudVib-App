@@ -210,7 +210,8 @@ describe('Notifications (real PostgreSQL)', () => {
     await sounds({ direct: 3, groups: 0, ringtone: 5 }).expect(204);
     await write(lea, chatId, true);
     const [message] = await received(`${run}-max`);
-    expect(message).toMatchObject({ channel: 'messages_3' });
+    // With the number of messages that wait, for the icon.
+    expect(message).toMatchObject({ channel: 'messages_3', count: 1 });
     // Registering again keeps them.
     sent.length = 0;
     await register(max, `${run}-max`).expect(204);

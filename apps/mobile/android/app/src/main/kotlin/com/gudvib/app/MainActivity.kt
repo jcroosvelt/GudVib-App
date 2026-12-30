@@ -36,6 +36,13 @@ class MainActivity : FlutterFragmentActivity() {
         nearby.answered(requestCode, grantResults)
     }
 
+    // Once the application is looked at, what warned of it goes, and with it
+    // the number on the icon.
+    override fun onResume() {
+        super.onResume()
+        getSystemService(NotificationManager::class.java).cancelAll()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         createNotificationChannels()
