@@ -30,7 +30,6 @@ class SettingsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final demo = ref.watch(demoModeProvider);
     Widget row(IconData icon, String label, Widget screen) => SettingsRow(
       icon: icon,
       label: label,
@@ -44,9 +43,7 @@ class SettingsSection extends ConsumerWidget {
         SettingsRow(
           icon: Icons.notifications_none,
           label: l10n.menuNotifications,
-          onTap: () => demo
-              ? openSection(context, const NotificationsSection())
-              : _go(context, Routes.notifications),
+          onTap: () => _go(context, Routes.notifications),
         ),
         row(Icons.chat_bubble_outline, l10n.tabChats, const ChatsSection()),
         row(Icons.palette_outlined, l10n.appearance, const AppearanceSection()),
@@ -334,54 +331,6 @@ Future<void> manageLock(BuildContext context, WidgetRef ref) async {
   change
       ? await choosePin(context, ref)
       : await ref.read(lockProvider.notifier).remove();
-}
-
-class NotificationsSection extends StatelessWidget {
-  const NotificationsSection({super.key});
-
-  @override
-  Widget build(BuildContext context) => SectionPage(
-    title: 'Notifications',
-    children: [
-      for (final kind in const [
-        'Discussions privées',
-        'Groupes',
-        'Statuts',
-        'Directs',
-      ]) ...[
-        SectionTitle(kind),
-        const DemoSwitch('Afficher les notifications'),
-        const DemoSwitch('Aperçu du message'),
-        const DemoChoice('Son', ['GudVib', 'Carillon', 'Bulle', 'Silencieux']),
-        const DemoChoice('Vibration', [
-          'Normale',
-          'Courte',
-          'Longue',
-          'Aucune',
-        ]),
-        const DemoChoice('Priorité', ['Élevée', 'Normale', 'Discrète']),
-        const DemoChoice('Exceptions', ['Aucune']),
-      ],
-      const SectionTitle('Appels'),
-      const DemoChoice('Sonnerie', ['GudVib', 'Classique', 'Silencieux']),
-      const DemoSwitch('Vibrer'),
-      const SectionTitle('Dans l’application'),
-      const DemoSwitch('Sons'),
-      const DemoSwitch('Vibrations'),
-      const DemoSwitch('Bannière en haut de l’écran'),
-      const SectionTitle('Compteur sur l’icône'),
-      const DemoSwitch('Afficher le compteur'),
-      const DemoSwitch('Compter les discussions en sourdine', initial: false),
-      const SectionTitle('Ne pas déranger'),
-      const DemoSwitch('Plages horaires silencieuses', initial: false),
-      const DemoChoice('Horaires', ['22:00 – 07:00', '23:00 – 06:00']),
-      const DemoSwitch('Réactions à mes messages'),
-      const SettingsRow(
-        icon: Icons.restore,
-        label: 'Réinitialiser toutes les notifications',
-      ),
-    ],
-  );
 }
 
 class ParentalSection extends StatelessWidget {
