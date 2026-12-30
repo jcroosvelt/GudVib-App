@@ -6125,7 +6125,8 @@
             "type": "string",
             "enum": [
               "team",
-              "ads"
+              "ads",
+              "admin"
             ],
             "nullable": true
           },
@@ -7403,11 +7404,15 @@
               "restore",
               "sign_out",
               "grant_premium",
-              "remove_premium"
+              "remove_premium",
+              "message"
             ]
           },
           "months": {
             "type": "number"
+          },
+          "text": {
+            "type": "string"
           }
         },
         "required": [

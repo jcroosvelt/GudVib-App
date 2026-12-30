@@ -246,6 +246,7 @@ const _actions = {
   'user.sign_out': 'Appareils déconnectés',
   'user.grant_premium': 'Premium offert',
   'user.remove_premium': 'Premium retiré',
+  'user.message': 'Message privé envoyé',
   'report.dismiss': 'Signalement ignoré',
   'report.act': 'Signalement suivi d’une suspension',
   'report.delete_post': 'Message public supprimé',

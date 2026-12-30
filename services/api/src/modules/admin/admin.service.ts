@@ -10,6 +10,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import { MEDIA_STORE, R2Store, type MediaStore } from '../media/media-store.js';
 import { checkLiveKit } from '../meetings/media-rooms.js';
 import { PUSH_GATEWAY, type PushGateway } from '../push/push-gateway.js';
+import { PushService } from '../push/push.service.js';
 import type {
   AdminChannel,
   AdminEntry,
@@ -42,6 +43,7 @@ export class AdminToolsService {
     @Inject(ENV) private readonly env: Env,
     @Inject(MEDIA_STORE) private readonly store: MediaStore | null,
     @Inject(PUSH_GATEWAY) private readonly gateway: PushGateway | null,
+    @Inject(PushService) private readonly push: PushService,
   ) {}
 
   async overview(): Promise<AdminOverview> {
@@ -148,19 +150,50 @@ export class AdminToolsService {
           [userId],
         );
         break;
-      case 'grant_premium':
-        await this.pool.query(
-          `UPDATE users SET premium_until =
+      case 'grant_premium': {
+        const months = body.months ?? 1;
+        const granted = await this.pool.query<{ until: Date; username: string | null }>(
+          `UPDATE users u SET premium_until =
              greatest(coalesce(premium_until, now()), now()) + make_interval(months => $2)
-            WHERE id = $1`,
-          [userId, body.months ?? 1],
+            WHERE u.id = $1
+            RETURNING u.premium_until AS until,
+              (SELECT username_normalized FROM user_profiles p WHERE p.user_id = u.id) AS username`,
+          [userId, months],
+        );
+        const { until, username } = granted.rows[0]!;
+        const length = months === 12 ? '1 an' : `${months} mois`;
+        const last = until.toLocaleDateString('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
+        await this.write(
+          adminId,
+          userId,
+          `Salut ${username ? `@${username}` : ''}, nous vous avons offert ${length} ` +
+            `de GudVib Premium. Il est actif jusqu’au ${last}. Profitez-en !`,
         );
         break;
+      }
+      case 'message': {
+        const text = body.text?.trim();
+        if (!text) throw new BadRequestException();
+        await this.write(adminId, userId, text);
+        break;
+      }
       case 'remove_premium':
         await this.pool.query('UPDATE users SET premium_until = NULL WHERE id = $1', [userId]);
         break;
     }
     await this.log(adminId, `user.${body.action}`, userId);
+  }
+
+  /** "@admin" writes to one person, who alone is served it. */
+  private async write(adminId: string, userId: string, text: string): Promise<void> {
+    const { rows } = await this.pool.query<{ channel: string }>(
+      `INSERT INTO channel_posts
+         (channel_id, author_id, public_text, comments_enabled, recipient_id)
+       SELECT id, $1, $3, false, $2 FROM channels WHERE official = 'admin'
+       RETURNING channel_id AS channel`,
+      [adminId, userId, text],
+    );
+    this.push.addressed(rows[0]!.channel, userId);
   }
 
   async reports(): Promise<AdminReport[]> {

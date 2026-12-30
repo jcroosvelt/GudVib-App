@@ -88,6 +88,7 @@ erDiagram
   users ||--o{ channel_members : user_id
   channels ||--o{ channel_posts : channel_id
   users ||--o{ channel_posts : author_id
+  users ||--o{ channel_posts : recipient_id
   channel_posts ||--o{ channel_post_views : post_id
   users ||--o{ channel_post_views : user_id
   channel_posts ||--o{ channel_post_reactions : post_id
@@ -825,6 +826,7 @@ erDiagram
 | media_id | uuid | oui |  |  |
 | status_until | timestamp with time zone | oui |  |  |
 | status_style | jsonb | oui |  |  |
+| recipient_id | uuid | oui |  | users (CASCADE) |
 
 ### channel_post_views
 

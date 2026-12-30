@@ -282,6 +282,29 @@ export class PushService {
     );
   }
 
+  /** Tells one person that "@admin" wrote to them. */
+  addressed(channelId: string, userId: string): void {
+    if (!this.gateway) return;
+    waitUntil(
+      (async () => {
+        const { rows } = await this.pool.query<Target>(
+          `SELECT t.id, t.token, t.language, $1::uuid AS chat, t.tone_direct AS tone
+             FROM push_tokens t
+             JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
+            WHERE d.user_id = $2
+              AND t.revoked_at IS NULL AND t.expires_at > now()
+              AND EXISTS (SELECT 1 FROM device_sessions s
+                           WHERE s.device_id = d.id AND s.revoked_at IS NULL
+                             AND s.expires_at > now())`,
+          [channelId, userId],
+        );
+        await this.official(rows);
+      })().catch((error: unknown) => {
+        this.logger.warn(`Notification not sent: ${(error as Error).name}`);
+      }),
+    );
+  }
+
   /** Tells every phone that the team wrote, behind the answer. */
   announce(channelId: string, from: string): void {
     if (!this.gateway) return;
@@ -305,6 +328,10 @@ export class PushService {
                        WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())`,
       [channelId, from],
     );
+    await this.official(rows);
+  }
+
+  private async official(rows: Target[]) {
     await this.deliver(rows, (target) => ({
       token: target.token,
       body: (TEXT[target.language] ?? TEXT.fr!).message,

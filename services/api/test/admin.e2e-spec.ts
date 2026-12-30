@@ -166,6 +166,40 @@ describe('Administration (real PostgreSQL)', () => {
 
     await act(target.id, { action: 'grant_premium', months: 2 }).expect(204);
     expect((await find(bad.username)).premiumUntil).not.toBeNull();
+    // "@admin" told them, and nobody else is served that message.
+    const inbox = async (token: string) =>
+      (
+        (await call(token).get('/v1/channels').expect(200)).body as {
+          channels: {
+            id: string;
+            official: string | null;
+            lastText: string | null;
+            unread: number;
+            role: string;
+          }[];
+        }
+      ).channels.find((c) => c.official === 'admin');
+    const got = (await inbox(bad.token))!;
+    expect(got.lastText).toContain(`Salut @${bad.username}`);
+    expect(got.lastText).toContain('2 mois');
+    expect([got.unread, got.role]).toEqual([1, 'subscriber']);
+    expect(await inbox(reporter.token)).toBeUndefined();
+    expect(await inbox(boss.token)).toBeUndefined();
+    await act(target.id, { action: 'message', text: 'Bonjour à toi seul' }).expect(204);
+    await act(target.id, { action: 'message', text: '  ' }).expect(400);
+    const posts = async (token: string) =>
+      (
+        (await call(token).get(`/v1/channels/${got.id}/posts`).expect(200)).body as {
+          posts: { text: string }[];
+        }
+      ).posts.map((p) => p.text);
+    expect(await posts(bad.token)).toHaveLength(2);
+    expect(await posts(reporter.token)).toEqual([]);
+    expect(await posts(boss.token)).toEqual([]);
+    await call(boss.token)
+      .post(`/v1/channels/${got.id}/posts`)
+      .send({ text: 'À tous' })
+      .expect(403);
     await act(target.id, { action: 'remove_premium' }).expect(204);
     expect((await find(bad.username)).premiumUntil).toBeNull();
     await act(own.id, { action: 'suspend' }).expect(400);

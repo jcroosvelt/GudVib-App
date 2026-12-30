@@ -14,9 +14,15 @@ import '../channels/channels_repository.dart';
 const officialTeam = 'team';
 const officialAds = 'ads';
 
+/// Writes to one person at a time.
+const officialAdmin = 'admin';
+
 /// Proper names, the same in every language.
-String officialName(String kind) =>
-    kind == officialAds ? 'Annonces' : 'Équipe GudVib';
+String officialName(String kind) => switch (kind) {
+  officialAds => 'Annonces',
+  officialAdmin => '@admin',
+  _ => 'Équipe GudVib',
+};
 
 /// Red, so that nobody takes another account for one of these.
 class OfficialBadge extends StatelessWidget {
@@ -53,7 +59,14 @@ class OfficialAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    Widget avatar = kind == officialAds
+    Widget avatar = kind == officialAdmin
+        ? CircleAvatar(
+            radius: radius,
+            backgroundColor: const Color(0xFF12305E),
+            foregroundColor: Colors.white,
+            child: Icon(Icons.support_agent, size: radius * 1.15),
+          )
+        : kind == officialAds
         ? CircleAvatar(
             radius: radius,
             backgroundColor: const Color(0xFFE2761B),
@@ -127,7 +140,7 @@ final seenOfficialProvider = AsyncNotifierProvider<LocalIds, Set<String>>(
 final officialChannelsProvider = Provider.autoDispose<List<Channel>>((ref) {
   final channels = ref.watch(myChannelsProvider).value ?? const <Channel>[];
   return [
-    for (final kind in const [officialTeam, officialAds])
+    for (final kind in const [officialTeam, officialAds, officialAdmin])
       for (final channel in channels)
         if (channel.official == kind) channel,
   ];

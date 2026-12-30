@@ -93,6 +93,7 @@ Future<void> _actions(BuildContext context, WidgetRef ref, Json user) async {
                 '${until == null ? '' : ' · Premium jusqu’au ${day(context, until)}'}',
               ),
             ),
+            line(Icons.mail_outline, 'Écrire en privé (@admin)', 'message'),
             line(
               Icons.card_giftcard,
               'Offrir 1 mois Premium',
@@ -135,10 +136,46 @@ Future<void> _actions(BuildContext context, WidgetRef ref, Json user) async {
     return;
   }
   if (!context.mounted) return;
+  String? text;
+  if (action == 'message') {
+    text = await _write(context, '${user['username']}');
+    if (text == null || !context.mounted) return;
+  }
   await adminDo(context, ref, 'POST', 'users/${user['id']}/action', {
     'action': action,
     if (months > 0) 'months': months,
+    'text': ?text,
   });
+}
+
+/// What "@admin" says to one person. Null when nothing is to be sent.
+Future<String?> _write(BuildContext context, String username) async {
+  final field = TextEditingController(text: 'Salut @$username, ');
+  final text = await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('Écrire à @$username'),
+      content: TextField(
+        controller: field,
+        autofocus: true,
+        minLines: 3,
+        maxLines: 8,
+        maxLength: 2000,
+        textCapitalization: TextCapitalization.sentences,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Annuler'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, field.text.trim()),
+          child: const Text('Envoyer'),
+        ),
+      ],
+    ),
+  );
+  return text == null || text.isEmpty ? null : text;
 }
 
 class AdminReportsScreen extends StatelessWidget {

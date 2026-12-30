@@ -56,6 +56,8 @@ const CHANNEL = `
            WHERE s.channel_id = c.id AND s.role <> 'banned') AS subscribers,
          c.official,
          CASE WHEN c.official IS NULL THEN nullif(m.role, 'banned')
+              -- Nobody publishes to all there: it is written from the admin pages.
+              WHEN c.official = 'admin' THEN 'subscriber'
               WHEN (SELECT u.is_admin FROM users u WHERE u.id = $1) THEN 'admin'
               ELSE 'subscriber' END AS role,
          coalesce(m.muted, false) AS muted,
@@ -66,14 +68,17 @@ const CHANNEL = `
                         ELSE '📷' END)
             FROM channel_posts p
            WHERE p.channel_id = c.id AND p.publish_at <= now() AND p.status_until IS NULL
+             AND (p.recipient_id IS NULL OR p.recipient_id = $1)
              AND (NOT c.adult OR ${ADULT})
            ORDER BY p.publish_at DESC LIMIT 1) AS "lastText",
          (SELECT max(p.publish_at) FROM channel_posts p
            WHERE p.channel_id = c.id AND p.publish_at <= now()
+             AND (p.recipient_id IS NULL OR p.recipient_id = $1)
              AND p.status_until IS NULL) AS "lastAt",
          CASE WHEN m.id IS NULL OR m.role = 'banned' THEN 0 ELSE
            (SELECT count(*)::int FROM channel_posts p
              WHERE p.channel_id = c.id AND p.publish_at > m.read_at AND p.publish_at <= now()
+               AND (p.recipient_id IS NULL OR p.recipient_id = $1)
                AND p.status_until IS NULL AND p.author_id IS DISTINCT FROM $1) END AS unread
     FROM channels c
     LEFT JOIN channel_members m ON m.channel_id = c.id AND m.user_id = $1`;
@@ -103,12 +108,14 @@ export class ChannelsService {
     const { rows } = await this.pool.query<Channel>(
       `${CHANNEL} WHERE m.role <> 'banned' AND NOT c.suspended
           AND (c.official IS NULL
-               OR (SELECT u.is_admin FROM users u WHERE u.id = $1)
+               OR (c.official <> 'admin' AND (SELECT u.is_admin FROM users u WHERE u.id = $1))
                OR EXISTS (SELECT 1 FROM channel_posts p
                            WHERE p.channel_id = c.id AND p.publish_at <= now()
+                             AND (p.recipient_id IS NULL OR p.recipient_id = $1)
                              AND p.status_until IS NULL))
         ORDER BY (SELECT max(p.publish_at) FROM channel_posts p
                    WHERE p.channel_id = c.id AND p.publish_at <= now()
+                     AND (p.recipient_id IS NULL OR p.recipient_id = $1)
                      AND p.status_until IS NULL) DESC NULLS LAST,
                  c.created_at DESC`,
       [userId],
@@ -386,8 +393,9 @@ export class ChannelsService {
       `SELECT id FROM channel_posts
         WHERE channel_id = $1 AND ($2 OR publish_at <= now()) AND status_until IS NULL
           AND ($3::timestamptz IS NULL OR publish_at < $3)
+          AND (recipient_id IS NULL OR recipient_id = $5)
         ORDER BY publish_at DESC LIMIT $4`,
-      [channelId, staff, start, PAGE + 1],
+      [channelId, staff, start, PAGE + 1, userId],
     );
     const ids = rows.slice(0, PAGE).map((row) => row.id);
     await this.pool.query(

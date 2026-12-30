@@ -66,6 +66,7 @@ export const USER_ACTIONS = [
   'sign_out',
   'grant_premium',
   'remove_premium',
+  'message',
 ] as const;
 
 export class UserActionBody {
@@ -79,6 +80,13 @@ export class UserActionBody {
   @Min(1)
   @Max(24)
   months?: number;
+
+  /** For `message`: what "@admin" writes to this person. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  text?: string;
 }
 
 export class AdminReport {

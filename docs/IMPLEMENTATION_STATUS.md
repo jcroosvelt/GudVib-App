@@ -417,3 +417,9 @@ le compte.
 les appareils, 10 jours au plus. La sauvegarde du texte est un objet R2 (3 Mo au plus).
 Canaux, groupes publics et statuts gardent leurs durées. Les versions 1.1.2 et
 antérieures voient seulement « 🎤 0:12 » pour un vocal envoyé par la 1.1.3.
+
+**30/12/2026, @admin** : troisième compte officiel, qui écrit à une personne à la
+fois (Administration > Utilisateurs > Écrire en privé), et de lui-même quand Premium
+est offert. Le message n'est servi qu'à son destinataire ; il n'est pas chiffré de
+bout en bout (comme les autres comptes officiels) et on ne peut pas y répondre.
+Visible à partir de la 1.1.3.

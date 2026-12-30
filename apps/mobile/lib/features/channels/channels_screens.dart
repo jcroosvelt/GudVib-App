@@ -1250,7 +1250,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                           Text(
                             switch (channel.official) {
                               officialAds => 'Publicité',
-                              officialTeam => 'Compte officiel',
+                              officialTeam ||
+                              officialAdmin => 'Compte officiel',
                               _ => _count(l10n, channel),
                             },
                             style: TextStyle(

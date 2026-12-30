@@ -327,8 +327,8 @@ export class ChannelReportBody {
 
 export class Channel {
   /** `team` or `ads` for the operator's own accounts, followed by everyone. */
-  @ApiPropertyOptional({ enum: ['team', 'ads'], nullable: true })
-  official?: 'team' | 'ads' | null;
+  @ApiPropertyOptional({ enum: ['team', 'ads', 'admin'], nullable: true })
+  official?: 'team' | 'ads' | 'admin' | null;
 
   @ApiProperty() id: string;
   @ApiProperty({ enum: ['channel', 'group'] }) kind: 'channel' | 'group';
