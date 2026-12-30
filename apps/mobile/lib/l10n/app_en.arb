@@ -1153,11 +1153,5 @@
   "phoneSoundPick": "Choose from the phone",
   "phoneSoundsNone": "No audio file on this phone.",
   "phoneSoundsRefused": "Allow access to audio files to see them here.",
-  "choose": "Choose",
-  "widgetOpen": "Tap to open",
-  "widgetHidden": "Names hidden by your code",
-  "widgetEmpty": "No conversation",
-  "widgetMessage": "Message",
-  "widgetStatus": "Status",
-  "widgetCall": "Call"
+  "choose": "Choose"
 }

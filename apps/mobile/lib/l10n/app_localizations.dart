@@ -6140,42 +6140,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Choisir'**
   String get choose;
-
-  /// No description provided for @widgetOpen.
-  ///
-  /// In fr, this message translates to:
-  /// **'Toucher pour ouvrir'**
-  String get widgetOpen;
-
-  /// No description provided for @widgetHidden.
-  ///
-  /// In fr, this message translates to:
-  /// **'Noms masqués par votre code'**
-  String get widgetHidden;
-
-  /// No description provided for @widgetEmpty.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucune discussion'**
-  String get widgetEmpty;
-
-  /// No description provided for @widgetMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Message'**
-  String get widgetMessage;
-
-  /// No description provided for @widgetStatus.
-  ///
-  /// In fr, this message translates to:
-  /// **'Statut'**
-  String get widgetStatus;
-
-  /// No description provided for @widgetCall.
-  ///
-  /// In fr, this message translates to:
-  /// **'Appel'**
-  String get widgetCall;
 }
 
 class _AppLocalizationsDelegate

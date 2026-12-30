@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="gudvib_widget_ground">#17181F</color>
-    <color name="gudvib_widget_ink">#F1F2F8</color>
-    <color name="gudvib_widget_accent">#8FA8FF</color>
-    <color name="gudvib_widget_soft">#242634</color>
-</resources>

@@ -3365,22 +3365,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get choose => 'Elegir';
-
-  @override
-  String get widgetOpen => 'Toca para abrir';
-
-  @override
-  String get widgetHidden => 'Nombres ocultos por su código';
-
-  @override
-  String get widgetEmpty => 'Ninguna conversación';
-
-  @override
-  String get widgetMessage => 'Mensaje';
-
-  @override
-  String get widgetStatus => 'Estado';
-
-  @override
-  String get widgetCall => 'Llamada';
 }

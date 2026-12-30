@@ -3380,22 +3380,4 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get choose => 'Choisir';
-
-  @override
-  String get widgetOpen => 'Toucher pour ouvrir';
-
-  @override
-  String get widgetHidden => 'Noms masqués par votre code';
-
-  @override
-  String get widgetEmpty => 'Aucune discussion';
-
-  @override
-  String get widgetMessage => 'Message';
-
-  @override
-  String get widgetStatus => 'Statut';
-
-  @override
-  String get widgetCall => 'Appel';
 }

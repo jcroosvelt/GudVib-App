@@ -3351,22 +3351,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choose => 'Choose';
-
-  @override
-  String get widgetOpen => 'Tap to open';
-
-  @override
-  String get widgetHidden => 'Names hidden by your code';
-
-  @override
-  String get widgetEmpty => 'No conversation';
-
-  @override
-  String get widgetMessage => 'Message';
-
-  @override
-  String get widgetStatus => 'Status';
-
-  @override
-  String get widgetCall => 'Call';
 }
