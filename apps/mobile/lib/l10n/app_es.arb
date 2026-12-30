@@ -1041,5 +1041,6 @@
   "phoneSoundPick": "Elegir del teléfono",
   "phoneSoundsNone": "No hay archivos de audio en este teléfono.",
   "phoneSoundsRefused": "Permita el acceso a los archivos de audio para verlos aquí.",
-  "choose": "Elegir"
+  "choose": "Elegir",
+  "premiumLive": "Hacer directos"
 }

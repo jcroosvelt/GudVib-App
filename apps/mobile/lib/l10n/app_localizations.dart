@@ -6140,6 +6140,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Choisir'**
   String get choose;
+
+  /// No description provided for @premiumLive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire des directs'**
+  String get premiumLive;
 }
 
 class _AppLocalizationsDelegate

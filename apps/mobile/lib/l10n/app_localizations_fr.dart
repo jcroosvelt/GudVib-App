@@ -3380,4 +3380,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get choose => 'Choisir';
+
+  @override
+  String get premiumLive => 'Faire des directs';
 }

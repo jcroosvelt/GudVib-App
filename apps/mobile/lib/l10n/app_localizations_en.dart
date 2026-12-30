@@ -3351,4 +3351,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choose => 'Choose';
+
+  @override
+  String get premiumLive => 'Go live';
 }

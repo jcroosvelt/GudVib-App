@@ -1415,5 +1415,6 @@
   "phoneSoundPick": "Choisir dans le téléphone",
   "phoneSoundsNone": "Aucun fichier audio sur ce téléphone.",
   "phoneSoundsRefused": "Autorisez l'accès aux fichiers audio pour les voir ici.",
-  "choose": "Choisir"
+  "choose": "Choisir",
+  "premiumLive": "Faire des directs"
 }

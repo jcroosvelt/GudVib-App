@@ -1153,5 +1153,6 @@
   "phoneSoundPick": "Choose from the phone",
   "phoneSoundsNone": "No audio file on this phone.",
   "phoneSoundsRefused": "Allow access to audio files to see them here.",
-  "choose": "Choose"
+  "choose": "Choose",
+  "premiumLive": "Go live"
 }

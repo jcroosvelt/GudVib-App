@@ -304,6 +304,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               l10n.premiumBroadcast,
               l10n.premiumStatus,
               l10n.premiumStyles,
+              l10n.premiumLive,
             ]),
             included(l10n.planFree, [
               l10n.freeEncrypted,

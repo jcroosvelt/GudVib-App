@@ -3365,4 +3365,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get choose => 'Escolher';
+
+  @override
+  String get premiumLive => 'Fazer diretos';
 }
