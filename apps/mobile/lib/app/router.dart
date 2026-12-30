@@ -167,11 +167,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: Routes.newCall,
           builder: (context, state) => const MyContactsScreen(forCall: true),
         ),
-        GoRoute(
-          path: Routes.notifications,
-          builder: (context, state) => const NotificationsScreen(),
-        ),
       ],
+      // What these set stays on the phone: the demo shows the real screens.
+      GoRoute(
+        path: Routes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: Routes.storage,
+        builder: (context, state) => const DataScreen(),
+      ),
       GoRoute(
         path: '/official/:id',
         builder: (context, state) => ChannelScreen(state.pathParameters['id']!),
@@ -211,10 +216,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ],
       if (!demo) ...[
-        GoRoute(
-          path: Routes.storage,
-          builder: (context, state) => const DataScreen(),
-        ),
         GoRoute(
           path: Routes.favorites,
           builder: (context, state) => const FavoritesScreen(),

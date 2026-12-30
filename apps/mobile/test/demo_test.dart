@@ -75,6 +75,24 @@ void main() {
     }
   });
 
+  testWidgets('every settings rubric opens a real page', (tester) async {
+    _phone(tester);
+    await pumpApp(tester, demo: true);
+    await _enter(tester);
+    await tester.tap(find.byTooltip('Ouvrir le menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Paramètres'));
+    await tester.pumpAndSettle();
+    for (final rubric in ['Notifications', 'Stockage']) {
+      await tester.tap(find.text(rubric));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('404'), findsNothing, reason: rubric);
+      expect(tester.takeException(), isNull, reason: rubric);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('the new message button opens the contacts', (tester) async {
     _phone(tester);
     await pumpApp(tester, demo: true);
