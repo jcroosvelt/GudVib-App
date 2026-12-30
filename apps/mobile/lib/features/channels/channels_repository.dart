@@ -11,6 +11,7 @@ import '../auth/data/remote_auth_repository.dart';
 import '../browser/link_preview.dart';
 import '../media/data/media_cipher.dart';
 import '../media/data/media_models.dart';
+import '../media/data/media_shelf.dart';
 import '../../core/storage/blob_store.dart';
 import '../auth/data/session_store.dart';
 import '../official/demo_channels.dart';
@@ -212,6 +213,9 @@ class ChannelsRepository {
   final RemoteAuthRepository _session;
   final BlobStore _blobs;
 
+  /// The GudVib folders of the phone, null where there are none.
+  MediaShelf? shelf;
+
   Future<Map<String, Object?>> _get(String path, [Map<String, String>? query]) {
     Future<Map<String, Object?>> ask(String token) =>
         _session.client.getJson(path, query: query, token: token);
@@ -406,6 +410,8 @@ class ChannelsRepository {
   /// What was once read stays on the device. Null when it is gone or does not
   /// match its key.
   Future<Uint8List?> mediaBytes(MediaRef ref) async {
+    final filed = await shelf?.read(ref.id, size: ref.size);
+    if (filed != null) return filed;
     final kept = await _blobs.get(_fileKey(ref.id));
     final key = base64.decode(ref.key);
     if (kept != null) return openMedia(kept, key, ref.size);
@@ -430,6 +436,7 @@ class ChannelsRepository {
 
   /// Whether this device already has a publication's file.
   Future<bool> hasFile(MediaRef ref) async {
+    if (await shelf?.has(ref.id) == true) return true;
     if (_held.contains(ref.id)) return true;
     if (await _blobs.get(_fileKey(ref.id)) == null) return false;
     _held.add(ref.id);
@@ -445,6 +452,34 @@ class ChannelsRepository {
     } on Exception {
       // Another time.
       return false;
+    }
+  }
+
+  /// Moves a publication's file into the phone's folders, out of the gallery
+  /// when [private].
+  Future<void> shelve(MediaRef ref, {required bool private}) async {
+    final shelf = this.shelf;
+    if (shelf == null) return;
+    try {
+      if (await shelf.has(ref.id)) return;
+      final sealed = await _blobs.get(_fileKey(ref.id));
+      if (sealed == null) return;
+      final clear = await openMedia(sealed, base64.decode(ref.key), ref.size);
+      if (clear == null) return;
+      final kind = kindOf(ref);
+      if (await shelf.put(
+        ref.id,
+        clear,
+        kind: kind,
+        mime: ref.mime,
+        name: ref.name,
+        private: private && kind.inGallery,
+      )) {
+        await _blobs.delete(_fileKey(ref.id));
+        _held.remove(ref.id);
+      }
+    } on Exception {
+      // It stays readable inside the application.
     }
   }
 
@@ -495,7 +530,8 @@ final channelsRepositoryProvider = Provider<ChannelsRepository?>((ref) {
   if (ref.watch(demoModeProvider)) return DemoChannelsRepository();
   final session = ref.watch(authRepositoryProvider);
   return session is RemoteAuthRepository
-      ? ChannelsRepository(session, deviceBlobs(const SecureSessionStore()))
+      ? (ChannelsRepository(session, deviceBlobs(const SecureSessionStore()))
+          ..shelf = MediaShelf())
       : null;
 });
 

@@ -2908,7 +2908,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mediaPlaceHint =>
-      'Photos, vidéos et documents reçus, qui restent chiffrés. Les messages restent dans le téléphone.';
+      'Le dossier GudVib de vos fichiers : photos, vidéos, documents et messages vocaux. Les messages restent dans le téléphone.';
 
   @override
   String get mediaMoving => 'Déplacement des fichiers…';
@@ -2954,11 +2954,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ruleNothing => 'Rien';
 
   @override
-  String get galleryTitle => 'Enregistrer dans la galerie';
+  String get galleryTitle => 'Afficher dans la galerie';
 
   @override
   String get galleryHint =>
-      'Sauf les messages éphémères et les discussions protégées contre les captures.';
+      'Tout est rangé dans le dossier GudVib de vos fichiers. Ce réglage décide ce que la galerie affiche. Les messages éphémères ou protégés n’y vont jamais.';
 
   @override
   String get streamTitle => 'Lire les vidéos pendant le téléchargement';

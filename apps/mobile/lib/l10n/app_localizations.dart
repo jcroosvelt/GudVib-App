@@ -5292,7 +5292,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaPlaceHint.
   ///
   /// In fr, this message translates to:
-  /// **'Photos, vidéos et documents reçus, qui restent chiffrés. Les messages restent dans le téléphone.'**
+  /// **'Le dossier GudVib de vos fichiers : photos, vidéos, documents et messages vocaux. Les messages restent dans le téléphone.'**
   String get mediaPlaceHint;
 
   /// No description provided for @mediaMoving.
@@ -5382,13 +5382,13 @@ abstract class AppLocalizations {
   /// No description provided for @galleryTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Enregistrer dans la galerie'**
+  /// **'Afficher dans la galerie'**
   String get galleryTitle;
 
   /// No description provided for @galleryHint.
   ///
   /// In fr, this message translates to:
-  /// **'Sauf les messages éphémères et les discussions protégées contre les captures.'**
+  /// **'Tout est rangé dans le dossier GudVib de vos fichiers. Ce réglage décide ce que la galerie affiche. Les messages éphémères ou protégés n’y vont jamais.'**
   String get galleryHint;
 
   /// No description provided for @streamTitle.

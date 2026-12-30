@@ -9,10 +9,12 @@ import 'package:gudvib/core/network/api_client.dart';
 import 'package:gudvib/core/storage/blob_store.dart';
 import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
 import 'package:gudvib/features/calls/data/calls_repository.dart';
+import 'package:gudvib/features/chats/data/chat_models.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
 import 'package:gudvib/features/keys/device_keys.dart';
 import 'package:gudvib/features/media/data/media_cipher.dart';
 import 'package:gudvib/features/media/data/media_models.dart';
+import 'package:gudvib/features/media/data/media_shelf.dart';
 import 'package:gudvib/features/media/data/photo_effects.dart';
 import 'package:gudvib/features/media/data/media_prepare.dart';
 import 'package:image/image.dart' as img;
@@ -129,20 +131,88 @@ void main() {
       final chat = await ann.open('ben');
       await ann.sendMedia(chat, photo);
       await ben.sync();
-      final brought = <bool>[];
-      ben
-        ..mayFetch = ((_) async => false)
-        ..onFetched = (group, ref) async => brought.add(group);
+      ben.mayFetch = (_) async => false;
       expect(await ben.fetchFiles(), isFalse);
       var message = (await ben.conversations()).single.messages.single;
       expect(message.toFetch, isTrue);
       expect(await ben.hasFile(message.media!), isFalse);
-      // Touched: downloaded, then treated like any other file received.
+      // Touched: downloaded, and no longer waited for.
       expect(await ben.mediaBytes(message.media!), _file);
       expect(await ben.fetchFiles(), isTrue);
-      expect(brought, [false]);
       message = (await ben.conversations()).single.messages.single;
       expect(message.toFetch, isFalse);
+    });
+
+    test('files are filed by kind, one copy, and taken back', () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final phone = await Directory.systemTemp.createTemp('phone');
+      final state = await Directory.systemTemp.createTemp('state');
+      addTearDown(() => phone.delete(recursive: true));
+      addTearDown(() => state.delete(recursive: true));
+      ben
+        ..shelf = MediaShelf(
+          state: () async => state,
+          roots: () async => [phone.path],
+        )
+        ..inGallery = (group, ref) async => true;
+      List<String> filed() => [
+        for (final entry in phone.listSync(recursive: true))
+          if (entry is File) entry.path.split('GudVib/Media/').last,
+      ];
+
+      final chat = await ann.open('ben');
+      await ann.sendMedia(chat, photo);
+      await ann.sendVoice(chat, const Voice([1, 2, 3], 'audio/mp4', 2));
+      await ben.sync();
+      expect(await ben.fetchFiles(), isTrue);
+      expect(
+        filed(),
+        unorderedMatches([
+          matches(r'^GudVib Photos/IMG-\d{8}-\d{6}\.jpg$'),
+          matches(r'^GudVib Messages vocaux/VOC-\d{8}-\d{6}\.m4a$'),
+          'GudVib Messages vocaux/.nomedia',
+        ]),
+      );
+      final messages = (await ben.conversations()).single.messages;
+      final picture = messages.firstWhere((m) => m.media != null);
+      final spoken = messages.firstWhere((m) => m.voiceSeconds != null);
+      // Read from the folders: the server has nothing left.
+      relay.files.clear();
+      expect(await ben.mediaBytes(picture.media!), _file);
+      expect((await ben.voice(spoken))!.bytes, [1, 2, 3]);
+      expect((await ben.sizes()).values.single.media, _file.length);
+
+      // Taken back by its author: gone from the folder too.
+      await ann.deleteForAll(
+        chat,
+        (await ann.conversations()).single.messages
+            .firstWhere((m) => m.media != null)
+            .id,
+      );
+      await ben.sync();
+      expect(filed().where((path) => path.endsWith('.jpg')), isEmpty);
+    });
+
+    test('what disappears never leaves the application', () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final phone = await Directory.systemTemp.createTemp('phone');
+      final state = await Directory.systemTemp.createTemp('state');
+      addTearDown(() => phone.delete(recursive: true));
+      addTearDown(() => state.delete(recursive: true));
+      ben.shelf = MediaShelf(
+        state: () async => state,
+        roots: () async => [phone.path],
+      );
+      final chat = await ann.open('ben');
+      await ann.setTimer(chat, 86400);
+      await ann.sendMedia(chat, photo);
+      await ben.sync();
+      expect(await ben.fetchFiles(), isTrue);
+      expect(phone.listSync(recursive: true), isEmpty);
     });
 
     test('a photo status is shared, and taken back for everyone', () async {

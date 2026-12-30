@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import '../../core/network/connection.dart';
-import '../media/data/gallery_keeper.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -447,11 +446,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final network = await ref.read(networkProvider)();
     final allowed = prefs.downloadsOn(network)?.allows(media) ?? false;
     if (!await repository.keepFile(media, allowed: allowed)) return;
-    await keepInGallery(
-      media,
-      group ? prefs.saveGroups : prefs.saveChannels,
-      () => repository.mediaBytes(media),
-    );
+    final gallery = group ? prefs.saveGroups : prefs.saveChannels;
+    await repository.shelve(media, private: !gallery.allows(media));
   }
 
   Future<void> _refresh() async {

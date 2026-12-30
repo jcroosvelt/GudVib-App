@@ -16,6 +16,7 @@ import '../../calls/data/calls_repository.dart';
 import '../../lives/data/live_invite.dart';
 import '../../media/data/media_cipher.dart';
 import '../../media/data/media_models.dart';
+import '../../media/data/media_shelf.dart';
 import '../../media/data/media_source.dart';
 import '../../people/data/device_people.dart';
 import '../../stories/data/status_models.dart';
@@ -113,8 +114,11 @@ class Messaging {
   /// Whether a file received may be downloaded without asking, right now.
   Future<bool> Function(MediaRef ref)? mayFetch;
 
-  /// Told of each file brought in that way.
-  Future<void> Function(bool group, MediaRef ref)? onFetched;
+  /// The GudVib folders of the phone, null where there are none.
+  MediaShelf? shelf;
+
+  /// Whether a photo or a video received may show in the phone's gallery.
+  Future<bool> Function(bool group, MediaRef ref)? inGallery;
 
   /// Conversations where nobody can receive for now: what is written there
   /// waits for their return.
@@ -208,7 +212,7 @@ class Messaging {
     for (final message in chat.messages) {
       if (message.voiceSeconds == null || message.starred) continue;
       if (!chosen(message)) continue;
-      await blobs.delete(_voiceKey(message.id));
+      await _forgetVoice(message.id);
       message.voiceSeconds = null;
     }
   }
@@ -236,9 +240,7 @@ class Messaging {
           in (chat as Map<String, Object?>)['messages']! as List) {
         final map = message as Map<String, Object?>;
         if (ids.contains(map['id'])) continue;
-        if (map['voice'] != null) {
-          await blobs.delete(_voiceKey(map['id']! as String));
-        }
+        if (map['voice'] != null) await _forgetVoice(map['id']! as String);
         if (map['media'] case {'id': final String file}) {
           await _forgetMedia(file);
         }
@@ -246,7 +248,20 @@ class Messaging {
     }
   }
 
+  Future<void> _forgetVoice(String id) async {
+    await blobs.delete(_voiceKey(id));
+    await shelf?.remove(id);
+  }
+
   Future<Voice?> voice(ChatMessage message) async {
+    final filed = await shelf?.read(message.id);
+    if (filed != null) {
+      return Voice(
+        filed,
+        await shelf!.mimeOf(message.id) ?? 'audio/mp4',
+        message.voiceSeconds ?? 0,
+      );
+    }
     final blob = await blobs.get(_voiceKey(message.id));
     if (blob == null) return null;
     // The type, a zero byte, then the sound.
@@ -318,13 +333,19 @@ class Messaging {
       var voices = 0;
       for (final message in chat.messages) {
         if (message.voiceSeconds == null) continue;
-        voices += (await blobs.get(_voiceKey(message.id)))?.length ?? 0;
+        voices +=
+            (await blobs.get(_voiceKey(message.id)))?.length ??
+            await shelf?.length(message.id) ??
+            0;
       }
       var files = 0;
       for (final message in chat.messages) {
         final ref = message.media;
         if (ref == null) continue;
-        files += (await blobs.get(_mediaKey(ref.id)))?.length ?? 0;
+        files +=
+            (await blobs.get(_mediaKey(ref.id)))?.length ??
+            await shelf?.length(ref.id) ??
+            0;
       }
       result[chat.id] = (
         messages: utf8.encode(jsonEncode(chat.toJson())).length,
@@ -782,9 +803,7 @@ class Messaging {
           ..preview = null
           ..edited = true;
       case 'delete' when _wrote(message, sender):
-        if (message.voiceSeconds != null) {
-          await blobs.delete(_voiceKey(message.id));
-        }
+        if (message.voiceSeconds != null) await _forgetVoice(message.id);
         if (message.media != null) await _forgetMedia(message.media!.id);
         message
           ..deleted = true

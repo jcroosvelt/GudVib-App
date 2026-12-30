@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,15 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/network/net_client_web.dart'
     if (dart.library.io) '../../../core/network/net_client_io.dart';
-import '../../../core/storage/raw_blobs_io.dart'
-    if (dart.library.js_interop) '../../../core/storage/raw_blobs_web.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../chats/chats_controller.dart';
+import '../../media/data/media_shelf.dart';
 import '../data/media_rules.dart';
 import '../preferences.dart';
 import 'network_screens.dart';
 import 'settings_widgets.dart';
 import 'storage_screen.dart';
+
+final mediaShelfProvider = Provider((ref) => MediaShelf());
 
 /// What the application keeps and downloads.
 class DataScreen extends ConsumerStatefulWidget {
@@ -29,8 +29,10 @@ class _DataScreenState extends ConsumerState<DataScreen> {
   late Future<int?> _space = _spaceUsed();
   late Future<(int, int)> _usage = keepUsage();
 
-  /// The folder of the memory card, when media are kept there.
-  String? _card;
+  late final _shelf = ref.read(mediaShelfProvider);
+
+  /// Whether the media folders are on the memory card.
+  var _card = false;
   var _moving = false;
 
   @override
@@ -40,12 +42,8 @@ class _DataScreenState extends ConsumerState<DataScreen> {
   }
 
   Future<void> _where() async {
-    try {
-      final folder = await mediaFolder();
-      if (mounted) setState(() => _card = folder);
-    } on MissingPluginException {
-      // No files here.
-    }
+    final card = await _shelf.onCard();
+    if (mounted) setState(() => _card = card);
   }
 
   Future<int?> _spaceUsed() async {
@@ -100,31 +98,31 @@ class _DataScreenState extends ConsumerState<DataScreen> {
   Future<void> _choosePlace() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    String? card;
-    try {
-      card = await cardFolder();
-    } on MissingPluginException {
-      card = null;
-    }
+    final available = await _shelf.cardAvailable();
     if (!mounted) return;
-    if (card == null && _card == null) {
+    if (!available) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.noCard)));
       return;
     }
     final chosen = await _choose<bool>(
       l10n.mediaPlace,
       {false: l10n.placePhone, true: l10n.placeCard},
-      _card != null,
+      _card,
       hint: l10n.mediaPlaceHint,
     );
-    if (chosen == null || chosen == (_card != null) || !mounted) return;
+    if (chosen == null || chosen == _card || !mounted) return;
     setState(() => _moving = true);
     messenger.showSnackBar(SnackBar(content: Text(l10n.mediaMoving)));
-    await moveMedia(chosen ? card : null);
+    try {
+      await _shelf.moveTo(card: chosen);
+    } on Exception {
+      // The card is full or was taken out: what moved stays readable.
+    }
+    final card = await _shelf.onCard();
     if (!mounted) return;
     setState(() {
       _moving = false;
-      _card = chosen ? card : null;
+      _card = card;
     });
   }
 
@@ -216,7 +214,7 @@ class _DataScreenState extends ConsumerState<DataScreen> {
                 l10n.mediaPlace,
                 icon: Icons.sd_card,
                 iconColor: const Color(0xFFE8941A),
-                value: _card == null ? l10n.placePhone : l10n.placeCard,
+                value: _card ? l10n.placeCard : l10n.placePhone,
                 onTap: _moving ? null : _choosePlace,
               ),
           ],

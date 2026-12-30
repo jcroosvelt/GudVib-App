@@ -1,6 +1,7 @@
 package com.gudvib.app
 
 import android.content.Context
+import android.media.MediaScannerConnection
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
@@ -14,6 +15,18 @@ object DeviceChannel {
         MethodChannel(messenger, "gudvib/device").setMethodCallHandler { call, result ->
             when (call.method) {
                 "network" -> result.success(network(context))
+                // Creates the folders Android keeps for the application.
+                "mediaDirs" -> result.success(
+                    context.externalMediaDirs.filterNotNull().map { it.absolutePath },
+                )
+                // So that the gallery sees a file at once, or forgets it.
+                "scan" -> {
+                    val path = call.arguments as? String
+                    if (path != null) {
+                        MediaScannerConnection.scanFile(context, arrayOf(path), null, null)
+                    }
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }

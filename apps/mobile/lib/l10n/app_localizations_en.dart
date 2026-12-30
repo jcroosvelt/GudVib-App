@@ -2884,7 +2884,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaPlaceHint =>
-      'Photos, videos and documents received, kept encrypted. Messages stay in the phone.';
+      'The GudVib folder of your files: photos, videos, documents and voice messages. Messages stay in the phone.';
 
   @override
   String get mediaMoving => 'Moving files…';
@@ -2930,11 +2930,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ruleNothing => 'Nothing';
 
   @override
-  String get galleryTitle => 'Save to the gallery';
+  String get galleryTitle => 'Show in the gallery';
 
   @override
   String get galleryHint =>
-      'Except disappearing messages and chats protected from screenshots.';
+      'Everything is filed in the GudVib folder of your files. This setting decides what the gallery shows. Disappearing or protected messages never go there.';
 
   @override
   String get streamTitle => 'Play videos while they download';

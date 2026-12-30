@@ -47,10 +47,3 @@ Future<void> wipeRawBlobs() async {
       .objectStore(_name)
       .clear();
 }
-
-/// A browser has one place only.
-Future<String?> mediaFolder() async => null;
-
-Future<String?> cardFolder() async => null;
-
-Future<void> moveMedia(String? folder) async {}

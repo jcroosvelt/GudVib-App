@@ -3,7 +3,7 @@ import '../../../core/network/connection.dart';
 import '../../../core/storage/blob_store.dart';
 import '../../auth/data/session_store.dart';
 import '../../keys/device_keys.dart';
-import '../../media/data/gallery_keeper.dart';
+import '../../media/data/media_shelf.dart';
 import '../../settings/preferences.dart';
 import 'messaging.dart';
 
@@ -32,9 +32,9 @@ Messaging messagingFor({
       final rules = preferences().downloadsOn(await currentNetwork());
       return rules?.allows(ref) ?? false;
     }
-    ..onFetched = (group, ref) => keepInGallery(
-      ref,
-      group ? preferences().saveGroups : preferences().saveChats,
-      () => messaging.mediaBytes(ref),
-    );
+    ..shelf = MediaShelf()
+    ..inGallery = (group, ref) async =>
+        (group ? preferences().saveGroups : preferences().saveChats).allows(
+          ref,
+        );
 }

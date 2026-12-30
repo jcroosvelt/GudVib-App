@@ -65,7 +65,7 @@ extension MessagingMedia on Messaging {
   /// To read a video while it downloads. Null when this device already holds
   /// the file: it is then read whole.
   Future<MediaSource?> mediaSource(MediaRef ref) async {
-    if (await blobs.get(_mediaKey(ref.id)) != null) return null;
+    if (await hasFile(ref)) return null;
     Future<String> ask() async =>
         (await _get('media/${ref.id}'))['url']! as String;
     var link = await ask();
@@ -97,11 +97,14 @@ extension MessagingMedia on Messaging {
 
   /// Whether this device already has the file.
   Future<bool> hasFile(MediaRef ref) async =>
+      await shelf?.has(ref.id) == true ||
       await blobs.get(_mediaKey(ref.id)) != null;
 
   /// The file in clear, from this device or from the server while it has it.
   /// Null when it is no longer available or does not match its key.
   Future<Uint8List?> mediaBytes(MediaRef ref) async {
+    final filed = await shelf?.read(ref.id, size: ref.size);
+    if (filed != null) return filed;
     final kept = await blobs.get(_mediaKey(ref.id));
     final key = base64.decode(ref.key);
     if (kept != null) return openMedia(kept, key, ref.size);
@@ -144,25 +147,15 @@ extension MessagingMedia on Messaging {
         for (final chat in (await _load()).values)
           for (final message in chat.messages)
             if (message.toFetch && message.media != null && !message.expired)
-              (
-                chat.id,
-                chat.isGroup,
-                // Not out of the application when the sender protects it.
-                !chat.noCapture && message.expiresAt == null,
-                message.id,
-                message.media!,
-              ),
+              (chat.id, message.id, message.media!),
       ];
-      for (final (chatId, group, mayLeave, messageId, ref) in waiting) {
+      for (final (chatId, messageId, ref) in waiting) {
         try {
           // Left for later, unless the person already asked for it.
           if (!await hasFile(ref) && !(await mayFetch?.call(ref) ?? true)) {
             continue;
           }
-          if (await mediaBytes(ref) != null) {
-            came = true;
-            if (mayLeave) await onFetched?.call(group, ref);
-          }
+          if (await mediaBytes(ref) != null) came = true;
         } on Exception {
           // Another time.
           continue;
@@ -176,10 +169,76 @@ extension MessagingMedia on Messaging {
         // Cleared or taken back while it was on its way.
         if (!still) await _forgetMedia(ref.id);
       }
+      await _locked(_shelve);
     } finally {
       _fetching = false;
     }
     return came;
+  }
+
+  /// Moves into the phone's folders what is still kept inside: files received
+  /// or sent, and voice notes. What disappears, or what its sender protects
+  /// from copies, stays sealed in the application.
+  Future<void> _shelve() async {
+    final shelf = this.shelf;
+    if (shelf == null) return;
+    for (final chat in (await _load()).values) {
+      if (chat.noCapture) continue;
+      for (final message in chat.messages) {
+        if (message.expiresAt != null || message.waiting || message.failed) {
+          continue;
+        }
+        try {
+          final ref = message.media;
+          if (ref != null && !await shelf.has(ref.id)) {
+            await _shelveMedia(shelf, ref, chat.isGroup, sent: message.mine);
+          }
+          if (message.voiceSeconds != null && !await shelf.has(message.id)) {
+            final sound = await voice(message);
+            if (sound != null &&
+                await shelf.put(
+                  message.id,
+                  Uint8List.fromList(sound.bytes),
+                  kind: MediaKind.voice,
+                  mime: sound.mime,
+                  sent: message.mine,
+                )) {
+              await blobs.delete(_voiceKey(message.id));
+            }
+          }
+        } on Exception {
+          // Another time.
+          continue;
+        }
+      }
+    }
+  }
+
+  Future<void> _shelveMedia(
+    MediaShelf shelf,
+    MediaRef ref,
+    bool group, {
+    required bool sent,
+  }) async {
+    final sealed = await blobs.get(_mediaKey(ref.id));
+    if (sealed == null) return;
+    final clear = await openMedia(sealed, base64.decode(ref.key), ref.size);
+    if (clear == null) return;
+    final kind = kindOf(ref);
+    final filed = await shelf.put(
+      ref.id,
+      clear,
+      kind: kind,
+      mime: ref.mime,
+      name: ref.name,
+      sent: sent,
+      private:
+          !sent &&
+          kind.inGallery &&
+          !(await inGallery?.call(group, ref) ?? false),
+    );
+    // One copy only.
+    if (filed) await blobs.delete(_mediaKey(ref.id));
   }
 
   /// Sends a photo or a video, with an optional caption.
@@ -211,7 +270,10 @@ extension MessagingMedia on Messaging {
     );
   }
 
-  Future<void> _forgetMedia(String id) => blobs.delete(_mediaKey(id));
+  Future<void> _forgetMedia(String id) async {
+    await blobs.delete(_mediaKey(id));
+    await shelf?.remove(id);
+  }
 
   /// Frees the space photos and videos of a conversation take on this device.
   /// Favourites stay.

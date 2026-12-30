@@ -2898,7 +2898,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mediaPlaceHint =>
-      'Fotos, vídeos y documentos recibidos, cifrados. Los mensajes quedan en el teléfono.';
+      'La carpeta GudVib de sus archivos: fotos, vídeos, documentos y mensajes de voz. Los mensajes quedan en el teléfono.';
 
   @override
   String get mediaMoving => 'Moviendo archivos…';
@@ -2944,11 +2944,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ruleNothing => 'Nada';
 
   @override
-  String get galleryTitle => 'Guardar en la galería';
+  String get galleryTitle => 'Mostrar en la galería';
 
   @override
   String get galleryHint =>
-      'Excepto mensajes temporales y chats protegidos contra capturas.';
+      'Todo se guarda en la carpeta GudVib de sus archivos. Este ajuste decide lo que muestra la galería. Los mensajes temporales o protegidos nunca van ahí.';
 
   @override
   String get streamTitle => 'Reproducir vídeos mientras se descargan';
