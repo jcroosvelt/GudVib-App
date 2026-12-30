@@ -1043,5 +1043,10 @@
   "phoneSoundsRefused": "Permita o acesso aos ficheiros de áudio para os ver aqui.",
   "choose": "Escolher",
   "premiumLive": "Fazer diretos",
-  "payUnavailable": "Indisponível por enquanto"
+  "payUnavailable": "Indisponível por enquanto",
+  "updateNow": "Atualizar",
+  "updateDownloading": "Baixando",
+  "updateInstalling": "Instalando…",
+  "updateAllow": "Permita que o GudVib instale as atualizações e toque novamente em «Atualizar».",
+  "updateFailed": "Não foi possível instalar a atualização. Tente novamente."
 }

@@ -12,6 +12,7 @@ import '../official/official.dart';
 import 'admin_money.dart';
 import 'admin_official.dart';
 import 'admin_platform.dart';
+import 'admin_releases.dart';
 import 'admin_repository.dart';
 import 'admin_widgets.dart';
 
@@ -199,6 +200,11 @@ List<Widget> _overview(BuildContext context, WidgetRef ref, Json data) {
             Icons.notifications_active_outlined,
             'Bandeau d’information',
             const AdminAnnouncementsScreen(),
+          ),
+          door(
+            Icons.system_update,
+            'Nouvelle version',
+            const AdminReleasesScreen(),
           ),
           door(Icons.tune, 'Réglages et services', const AdminSettingsScreen()),
           door(Icons.history, 'Journal', const AdminJournalScreen()),

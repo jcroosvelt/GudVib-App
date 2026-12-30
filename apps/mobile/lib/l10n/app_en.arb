@@ -1155,5 +1155,10 @@
   "phoneSoundsRefused": "Allow access to audio files to see them here.",
   "choose": "Choose",
   "premiumLive": "Go live",
-  "payUnavailable": "Not available for now"
+  "payUnavailable": "Not available for now",
+  "updateNow": "Update",
+  "updateDownloading": "Downloading",
+  "updateInstalling": "Installing…",
+  "updateAllow": "Allow GudVib to install its updates, then tap “Update” again.",
+  "updateFailed": "The update could not be installed. Try again."
 }

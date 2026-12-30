@@ -150,6 +150,17 @@ class DemoAdminRepository implements AdminRepository {
             _entry('gift.create', ''),
           ],
         },
+        'releases' => {
+          'page': 'https://github.com/jcroosvelt/GudVib-App/releases/new',
+          'items': [
+            {
+              'id': 'r1',
+              'version': '1.1.1',
+              'status': 'published',
+              'at': '2026-12-30T12:00:00Z',
+            },
+          ],
+        },
         _ => {},
       };
 

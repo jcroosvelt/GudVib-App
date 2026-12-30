@@ -257,6 +257,8 @@ const _actions = {
   'gift.create': 'Code cadeau créé',
   'gift.close': 'Code cadeau fermé',
   'announcement.publish': 'Annonce publiée',
+  'release.publish': 'Nouvelle version annoncée',
+  'release.withdraw': 'Version retirée',
   'announcement.withdraw': 'Annonce retirée',
   'settings.change': 'Réglages modifiés',
   'official.publish': 'Publication officielle',

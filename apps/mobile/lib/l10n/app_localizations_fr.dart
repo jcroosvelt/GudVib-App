@@ -3386,4 +3386,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get payUnavailable => 'Indisponible pour le moment';
+
+  @override
+  String get updateNow => 'Mettre à jour';
+
+  @override
+  String get updateDownloading => 'Téléchargement';
+
+  @override
+  String get updateInstalling => 'Installation…';
+
+  @override
+  String get updateAllow =>
+      'Autorisez GudVib à installer ses mises à jour, puis touchez à nouveau « Mettre à jour ».';
+
+  @override
+  String get updateFailed =>
+      'La mise à jour n’a pas pu être installée. Réessayez.';
 }

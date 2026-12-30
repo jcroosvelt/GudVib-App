@@ -1417,5 +1417,10 @@
   "phoneSoundsRefused": "Autorisez l'accès aux fichiers audio pour les voir ici.",
   "choose": "Choisir",
   "premiumLive": "Faire des directs",
-  "payUnavailable": "Indisponible pour le moment"
+  "payUnavailable": "Indisponible pour le moment",
+  "updateNow": "Mettre à jour",
+  "updateDownloading": "Téléchargement",
+  "updateInstalling": "Installation…",
+  "updateAllow": "Autorisez GudVib à installer ses mises à jour, puis touchez à nouveau « Mettre à jour ».",
+  "updateFailed": "La mise à jour n’a pas pu être installée. Réessayez."
 }

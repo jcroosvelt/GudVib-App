@@ -2,4 +2,6 @@
 <resources>
     <string name="channel_messages">Mensajes</string>
     <string name="channel_calls">Llamadas</string>
+    <string name="updated_title">GudVib está al día</string>
+    <string name="updated_text">Toca para abrir</string>
 </resources>

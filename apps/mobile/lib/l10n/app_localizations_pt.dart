@@ -3371,4 +3371,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get payUnavailable => 'Indisponível por enquanto';
+
+  @override
+  String get updateNow => 'Atualizar';
+
+  @override
+  String get updateDownloading => 'Baixando';
+
+  @override
+  String get updateInstalling => 'Instalando…';
+
+  @override
+  String get updateAllow =>
+      'Permita que o GudVib instale as atualizações e toque novamente em «Atualizar».';
+
+  @override
+  String get updateFailed =>
+      'Não foi possível instalar a atualização. Tente novamente.';
 }

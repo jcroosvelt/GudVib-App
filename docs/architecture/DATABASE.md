@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-72 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+73 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -107,6 +107,8 @@ erDiagram
   users ||--o{ gift_redemptions : user_id
   users ||--o{ phonebook_entries : user_id
   users ||--o{ nearby_positions : user_id
+  channel_posts ||--o{ app_releases : post_id
+  users ||--o{ app_releases : created_by
 ```
 
 ## Dictionnaire des données
@@ -997,3 +999,19 @@ erDiagram
 | latitude | double precision | non |  |  |
 | longitude | double precision | non |  |  |
 | expires_at | timestamp with time zone | non |  |  |
+
+### app_releases
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| version | text | non |  |  |
+| build | integer | non |  |  |
+| byte_size | bigint | non |  |  |
+| sha256 | text | non |  |  |
+| notes | text | non | `''::text` |  |
+| url | text | non |  |  |
+| status | text | non | `'published'::text` |  |
+| post_id | uuid | oui |  | channel_posts (SET NULL) |
+| created_by | uuid | oui |  | users (SET NULL) |
+| created_at | timestamp with time zone | non | `now()` |  |

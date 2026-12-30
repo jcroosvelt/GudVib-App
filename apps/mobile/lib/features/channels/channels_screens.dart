@@ -38,6 +38,7 @@ import 'channels_repository.dart';
 import 'adult.dart';
 import 'post_media.dart';
 import '../official/official.dart';
+import '../update/update_button.dart';
 
 Future<void> _push(BuildContext context, Widget screen) => Navigator.of(
   context,
@@ -929,6 +930,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
           ),
         if (post.text.isNotEmpty) LinkText(post.text),
         if (post.preview case final preview?) LinkCard(preview),
+        if (channel.official == officialTeam) UpdateButton(post.id),
         if (reacts && post.reactions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),

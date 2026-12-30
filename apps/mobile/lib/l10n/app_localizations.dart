@@ -6152,6 +6152,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Indisponible pour le moment'**
   String get payUnavailable;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre à jour'**
+  String get updateNow;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargement'**
+  String get updateDownloading;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In fr, this message translates to:
+  /// **'Installation…'**
+  String get updateInstalling;
+
+  /// No description provided for @updateAllow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez GudVib à installer ses mises à jour, puis touchez à nouveau « Mettre à jour ».'**
+  String get updateAllow;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La mise à jour n’a pas pu être installée. Réessayez.'**
+  String get updateFailed;
 }
 
 class _AppLocalizationsDelegate

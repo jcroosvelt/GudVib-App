@@ -47,6 +47,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         createNotificationChannels()
         DeviceChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        UpdateChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/share")
             .setMethodCallHandler(ShareChannel(applicationContext))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/nearby")
