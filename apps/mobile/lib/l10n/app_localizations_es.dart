@@ -1465,7 +1465,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get myDataDurations =>
-      'Mensajes no entregados: 30 días como máximo. Archivos y notas de voz de un chat: borrados 2 días después de recibirse, 10 días como máximo. Archivos de un canal o grupo público: 45 días. Llamadas: 30 días. Actividad de seguridad: 90 días.';
+      'Mensajes no entregados: 30 días como máximo. Archivos y notas de voz de un chat: borrados 2 días después de descargarse, 10 días como máximo. Archivos de un canal o grupo público: 45 días. Llamadas: 30 días. Actividad de seguridad: 90 días.';
 
   @override
   String get myDataSealed =>
@@ -2881,7 +2881,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get autoDownloadHint =>
-      'Lo que no se descarga se obtiene con un toque. Un archivo queda en el servidor 10 días como máximo, 2 días después de recibirse (45 en canales y grupos públicos).';
+      'Lo que no se descarga se obtiene con un toque. Un archivo queda en el servidor 10 días como máximo, 2 días después de descargarse (45 en canales y grupos públicos).';
 
   @override
   String get rulePhotos => 'Fotos';

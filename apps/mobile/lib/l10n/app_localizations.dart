@@ -2742,7 +2742,7 @@ abstract class AppLocalizations {
   /// No description provided for @myDataDurations.
   ///
   /// In fr, this message translates to:
-  /// **'Messages non remis : 30 jours au plus. Fichiers et vocaux d’une discussion : effacés 2 jours après leur réception, 10 jours au plus. Fichiers d’un canal ou d’un groupe public : 45 jours. Appels : 30 jours. Activité de sécurité : 90 jours.'**
+  /// **'Messages non remis : 30 jours au plus. Fichiers et vocaux d’une discussion : effacés 2 jours après leur téléchargement, 10 jours au plus. Fichiers d’un canal ou d’un groupe public : 45 jours. Appels : 30 jours. Activité de sécurité : 90 jours.'**
   String get myDataDurations;
 
   /// No description provided for @myDataSealed.
@@ -5262,7 +5262,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoDownloadHint.
   ///
   /// In fr, this message translates to:
-  /// **'Ce qui n’est pas téléchargé se récupère d’un toucher. Un fichier reste sur le serveur 10 jours au plus, 2 jours après sa réception (45 jours dans les canaux et les groupes publics), puis il n’est plus disponible.'**
+  /// **'Ce qui n’est pas téléchargé se récupère d’un toucher. Un fichier reste sur le serveur 10 jours au plus, 2 jours après son téléchargement (45 jours dans les canaux et les groupes publics), puis il n’est plus disponible.'**
   String get autoDownloadHint;
 
   /// No description provided for @rulePhotos.
