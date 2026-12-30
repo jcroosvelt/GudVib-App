@@ -41,17 +41,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
-    // One list, menu and settings together, all usable.
+    // What one sets is under « Paramètres »; all of it is usable.
     expect(tiles.skip(1).map((tile) => (tile.title! as Text).data), [
-      'Compte',
-      'Confidentialité et sécurité',
-      'Notifications',
-      'Discussions',
-      'Apparence',
-      'Langue',
-      'Stockage',
+      'Paramètres',
       'Appareils connectés',
-      'Accessibilité',
       'Inviter une personne',
       'Abonnement',
       'Aide & Support',
@@ -59,6 +52,20 @@ void main() {
       'Changer de compte',
     ]);
     expect(tiles.every((tile) => tile.onTap != null), isTrue);
+
+    await tester.tap(find.widgetWithText(ListTile, 'Paramètres'));
+    await tester.pumpAndSettle();
+    final settings = tester.widgetList<ListTile>(find.byType(ListTile));
+    expect(settings.map((tile) => (tile.title! as Text).data), [
+      'Compte',
+      'Confidentialité et sécurité',
+      'Notifications',
+      'Discussions',
+      'Apparence',
+      'Langue',
+      'Stockage',
+      'Accessibilité',
+    ]);
   });
 
   testWidgets('is translated to English', (tester) async {

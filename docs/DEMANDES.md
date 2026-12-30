@@ -157,3 +157,4 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [ ] Tirer une bulle sur le côté pour répondre (dans le prochain APK)
 - [ ] La ligne « Vu aujourd'hui à… » défile quand elle est trop longue (dans le prochain APK)
 - [ ] Épingler un message dans une discussion (ne faisait rien ; dans le prochain APK)
+- [ ] Menu : un bouton « Paramètres » regroupe Compte, Confidentialité et sécurité, Notifications, Discussions, Apparence, Langue, Stockage et Accessibilité (dans le prochain APK)

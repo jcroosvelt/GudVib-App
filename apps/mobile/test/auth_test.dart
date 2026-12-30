@@ -264,7 +264,9 @@ void main() {
     await tester.tap(find.byTooltip('Ouvrir le menu'));
     await tester.pumpAndSettle();
     expect(find.text('@nouveau.pseudo'), findsOneWidget);
-    // Signing out is under « Compte », at its foot.
+    // Signing out is at the foot of « Compte », under « Paramètres ».
+    await tester.tap(find.widgetWithText(ListTile, 'Paramètres'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Compte'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(

@@ -21,9 +21,8 @@ import '../theme/app_theme.dart';
 import '../../features/admin/admin_repository.dart';
 import '../../features/admin/admin_screen.dart';
 
-/// Side menu of the mock-ups. Security, devices, storage and reporting are
-/// reached through the settings. Outside demo mode, an entry without a screen
-/// is disabled: no button may pretend to work.
+/// Side menu of the mock-ups. What one sets (account, privacy, appearance…)
+/// is gathered under « Paramètres »; the rest stays here.
 class AppMenu extends ConsumerWidget {
   const AppMenu({super.key});
 
@@ -45,7 +44,6 @@ class AppMenu extends ConsumerWidget {
       Scaffold.of(context).closeDrawer();
     }
 
-    // The menu and the settings are one list: everything shows at a touch.
     Widget tile(
       IconData icon,
       String label,
@@ -97,43 +95,9 @@ class AppMenu extends ConsumerWidget {
                   const Divider(height: 8, indent: 22, endIndent: 22),
                 ],
                 tile(
-                  Icons.person_outline,
-                  l10n.account,
-                  () => section(const AccountSection()),
-                ),
-                tile(
-                  Icons.lock_outline,
-                  l10n.privacySecurity,
-                  () => section(const PrivacySection()),
-                ),
-                tile(
-                  Icons.notifications_none,
-                  l10n.menuNotifications,
-                  () => demo
-                      ? section(const NotificationsSection())
-                      : open(Routes.notifications),
-                ),
-                tile(
-                  Icons.chat_bubble_outline,
-                  l10n.tabChats,
-                  () => section(const ChatsSection()),
-                ),
-                tile(
-                  Icons.palette_outlined,
-                  l10n.appearance,
-                  () => section(const AppearanceSection()),
-                ),
-                tile(
-                  Icons.language,
-                  l10n.language,
-                  () => section(const LanguageSection()),
-                ),
-                tile(
-                  Icons.sd_storage_outlined,
-                  l10n.menuStorage,
-                  () => demo
-                      ? section(const DataSection())
-                      : open(Routes.storage),
+                  Icons.settings_outlined,
+                  l10n.menuSettings,
+                  () => section(const SettingsSection()),
                 ),
                 tile(
                   Icons.desktop_windows_outlined,
@@ -146,11 +110,6 @@ class AppMenu extends ConsumerWidget {
                     'Contrôle parental',
                     () => section(const ParentalSection()),
                   ),
-                tile(
-                  Icons.accessibility_new,
-                  l10n.accessibility,
-                  () => section(const AccessibilitySection()),
-                ),
                 tile(Icons.person_add_alt, l10n.invite, () {
                   invite(context, ref);
                   Scaffold.of(context).closeDrawer();

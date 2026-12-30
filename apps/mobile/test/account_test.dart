@@ -35,12 +35,19 @@ Future<void> _menu(WidgetTester tester, String entry) async {
   await tester.pumpAndSettle();
 }
 
+/// An entry of the settings, themselves behind the menu.
+Future<void> _setting(WidgetTester tester, String entry) async {
+  await _menu(tester, 'Paramètres');
+  await tester.tap(find.widgetWithText(ListTile, entry));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('a privacy switch keeps its new value', (tester) async {
     _phone(tester);
     await pumpApp(tester, demo: true, signedIn: false);
     await _enter(tester);
-    await _menu(tester, 'Confidentialité et sécurité');
+    await _setting(tester, 'Confidentialité et sécurité');
     await tester.tap(find.text('Confidentialité').last);
     await tester.pumpAndSettle();
     final receipts = find.widgetWithText(SwitchListTile, 'Accusés de lecture');
@@ -95,7 +102,7 @@ void main() {
     _phone(tester);
     await pumpApp(tester, demo: true, signedIn: false);
     await _enter(tester);
-    await _menu(tester, 'Compte');
+    await _setting(tester, 'Compte');
     await tester.tap(find.widgetWithText(ListTile, 'Prénom'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Alex');

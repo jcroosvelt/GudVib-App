@@ -28,6 +28,51 @@ import 'wallpaper_picker.dart';
 /// Leaves the settings pages, then opens a screen of the router.
 void _go(BuildContext context, String route) => context.push(route);
 
+/// What one sets, gathered behind « Paramètres » in the menu.
+class SettingsSection extends ConsumerWidget {
+  const SettingsSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final demo = ref.watch(demoModeProvider);
+    Widget row(IconData icon, String label, Widget screen) => SettingsRow(
+      icon: icon,
+      label: label,
+      onTap: () => openSection(context, screen),
+    );
+    return SectionPage(
+      title: l10n.menuSettings,
+      children: [
+        row(Icons.person_outline, l10n.account, const AccountSection()),
+        row(Icons.lock_outline, l10n.privacySecurity, const PrivacySection()),
+        SettingsRow(
+          icon: Icons.notifications_none,
+          label: l10n.menuNotifications,
+          onTap: () => demo
+              ? openSection(context, const NotificationsSection())
+              : _go(context, Routes.notifications),
+        ),
+        row(Icons.chat_bubble_outline, l10n.tabChats, const ChatsSection()),
+        row(Icons.palette_outlined, l10n.appearance, const AppearanceSection()),
+        row(Icons.language, l10n.language, const LanguageSection()),
+        SettingsRow(
+          icon: Icons.sd_storage_outlined,
+          label: l10n.menuStorage,
+          onTap: () => demo
+              ? openSection(context, const DataSection())
+              : _go(context, Routes.storage),
+        ),
+        row(
+          Icons.accessibility_new,
+          l10n.accessibility,
+          const AccessibilitySection(),
+        ),
+      ],
+    );
+  }
+}
+
 class AccountSection extends ConsumerWidget {
   const AccountSection({super.key});
 
