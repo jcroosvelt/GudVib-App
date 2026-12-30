@@ -3132,7 +3132,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get showAdultHint =>
-      'Canais e grupos para adultos nas pesquisas. Nunca para uma conta de menores de 18 anos.';
+      'Canais e grupos 18+ na pesquisa. Exige uma data de nascimento de 18 anos ou mais.';
 
   @override
   String get directShare => 'Partilha direta';
@@ -3319,4 +3319,38 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get pinNotShared =>
       'Fixado só neste telefone: não foi possível enviar.';
+
+  @override
+  String get adultAskBirth =>
+      'Indique a sua data de nascimento para continuar. Continua privada.';
+
+  @override
+  String get adultGiveBirth => 'Indicar a minha data';
+
+  @override
+  String get adultWarningTitle => 'Conteúdo para adultos';
+
+  @override
+  String get adultWarningText =>
+      'Apenas para maiores de 18 anos. As fotos e os vídeos ficam desfocados até lhes tocar.';
+
+  @override
+  String get adultEnter => 'Entrar';
+
+  @override
+  String get adultBack => 'Voltar';
+
+  @override
+  String get tapToReveal => 'Toque para ver';
+
+  @override
+  String get anonymousOwner => 'Ficar anónimo';
+
+  @override
+  String get anonymousOwnerHint =>
+      'Os outros, incluindo os administradores, veem «Admin» em vez do seu nome, sem foto nem pseudónimo.';
+
+  @override
+  String get anonymousNoReply =>
+      'Um admin anónimo não recebe respostas privadas.';
 }

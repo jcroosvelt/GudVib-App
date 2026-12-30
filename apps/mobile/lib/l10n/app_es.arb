@@ -973,7 +973,7 @@
   "adultOnlyHint": "Solo aparece en las búsquedas de quienes piden este contenido.",
   "adultRefused": "Solo para adultos.",
   "showAdult": "Mostrar contenido 18+",
-  "showAdultHint": "Canales y grupos para adultos en las búsquedas. Nunca para una cuenta de menores de 18 años.",
+  "showAdultHint": "Canales y grupos 18+ en la búsqueda. Requiere una fecha de nacimiento de 18 años o más.",
   "directShare": "Compartir directo",
   "directShareHint": "Tus chats recientes aparecen en el menú Compartir del teléfono. Ninguno si la aplicación tiene código o un icono discreto.",
   "shareTo": "Enviar a",
@@ -1027,5 +1027,15 @@
   "exceptionsTitle": "Excepciones",
   "noExceptions": "Ninguna. Lo que silencie aparece aquí.",
   "sameSoundAsGroups": "El sonido es el de los grupos.",
-  "pinNotShared": "Fijado solo en este teléfono: no se pudo enviar."
+  "pinNotShared": "Fijado solo en este teléfono: no se pudo enviar.",
+  "adultAskBirth": "Indique su fecha de nacimiento para continuar. Sigue siendo privada.",
+  "adultGiveBirth": "Indicar mi fecha",
+  "adultWarningTitle": "Contenido para adultos",
+  "adultWarningText": "Solo para mayores de 18 años. Las fotos y los vídeos se ven borrosos hasta que los toque.",
+  "adultEnter": "Entrar",
+  "adultBack": "Volver",
+  "tapToReveal": "Toque para ver",
+  "anonymousOwner": "Permanecer anónimo",
+  "anonymousOwnerHint": "Los demás, incluidos los administradores, ven «Admin» en lugar de su nombre, sin foto ni seudónimo.",
+  "anonymousNoReply": "Un admin anónimo no recibe respuestas privadas."
 }

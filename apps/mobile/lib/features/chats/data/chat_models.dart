@@ -328,6 +328,9 @@ class Conversation {
   /// Names of those who are gone: what they wrote stays signed.
   final Map<String, String> formerNames;
 
+  /// The owner of this group is shown to the others as "Admin".
+  var ownerAnonymous = false;
+
   /// Usernames invited to the group who have not answered.
   List<String> invited;
 
@@ -342,6 +345,9 @@ class Conversation {
   String photo;
 
   bool _admin(String? userId) => members[userId]?.admin ?? false;
+
+  /// Whether this member is the owner shown to us as "Admin" alone.
+  bool hides(String? userId) => members[userId]?.username.isEmpty ?? false;
   bool maySend(String? userId) => !isGroup || membersCanSend || _admin(userId);
   bool mayAdd(String? userId) => membersCanAdd || _admin(userId);
 
@@ -425,6 +431,7 @@ class Conversation {
       if (invited.isNotEmpty) 'invited': invited,
       'membersCanSend': membersCanSend,
       'membersCanAdd': membersCanAdd,
+      if (ownerAnonymous) 'ownerAnonymous': true,
       if (description.isNotEmpty) 'description': description,
       if (photo.isNotEmpty) 'photo': photo,
     },
@@ -475,5 +482,5 @@ class Conversation {
       for (final message in json['messages']! as List)
         ChatMessage.fromJson(message as Map<String, Object?>),
     ],
-  );
+  )..ownerAnonymous = json['ownerAnonymous'] == true;
 }

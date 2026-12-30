@@ -43,6 +43,7 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
   var _naming = false;
   var _creating = false;
   var _photo = '';
+  var _anonymous = false;
 
   @override
   void dispose() {
@@ -103,7 +104,12 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
     try {
       final id = await ref
           .read(chatsProvider.notifier)
-          .createGroup(_name.text.trim(), _chosen.keys.toList(), photo: _photo);
+          .createGroup(
+            _name.text.trim(),
+            _chosen.keys.toList(),
+            photo: _photo,
+            anonymous: _anonymous,
+          );
       router.pushReplacement(Routes.chat(id));
     } on AuthFailure catch (error) {
       messenger.showSnackBar(
@@ -371,7 +377,15 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
           ),
         ],
       ),
-      const SizedBox(height: Spacing.l),
+      const SizedBox(height: Spacing.s),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.anonymousOwner),
+        subtitle: Text(l10n.anonymousOwnerHint),
+        value: _anonymous,
+        onChanged: _creating ? null : (on) => setState(() => _anonymous = on),
+      ),
+      const SizedBox(height: Spacing.m),
       Text(
         l10n.memberCount(_chosen.length + 1),
         style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w800),

@@ -5730,7 +5730,7 @@ abstract class AppLocalizations {
   /// No description provided for @showAdultHint.
   ///
   /// In fr, this message translates to:
-  /// **'Canaux et groupes réservés aux adultes, dans la recherche. Jamais pour un compte de moins de 18 ans.'**
+  /// **'Canaux et groupes 18+ dans la recherche. Demande une date de naissance de 18 ans ou plus.'**
   String get showAdultHint;
 
   /// No description provided for @directShare.
@@ -6056,6 +6056,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Épinglé sur ce téléphone seulement : l’envoi a échoué.'**
   String get pinNotShared;
+
+  /// No description provided for @adultAskBirth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez votre date de naissance pour continuer. Elle reste privée.'**
+  String get adultAskBirth;
+
+  /// No description provided for @adultGiveBirth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquer ma date'**
+  String get adultGiveBirth;
+
+  /// No description provided for @adultWarningTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu pour adultes'**
+  String get adultWarningTitle;
+
+  /// No description provided for @adultWarningText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé aux 18 ans et plus. Les photos et les vidéos restent floues tant que vous ne les touchez pas.'**
+  String get adultWarningText;
+
+  /// No description provided for @adultEnter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrer'**
+  String get adultEnter;
+
+  /// No description provided for @adultBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get adultBack;
+
+  /// No description provided for @tapToReveal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toucher pour voir'**
+  String get tapToReveal;
+
+  /// No description provided for @anonymousOwner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester anonyme'**
+  String get anonymousOwner;
+
+  /// No description provided for @anonymousOwnerHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les autres, administrateurs compris, voient « Admin » à la place de votre nom, sans photo ni pseudo.'**
+  String get anonymousOwnerHint;
+
+  /// No description provided for @anonymousNoReply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un admin anonyme ne reçoit pas de réponse privée.'**
+  String get anonymousNoReply;
 }
 
 class _AppLocalizationsDelegate

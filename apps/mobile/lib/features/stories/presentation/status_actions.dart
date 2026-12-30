@@ -129,7 +129,10 @@ class _Actions extends ReelActions {
   @override
   Future<String?> reply(Reel reel, ReelPart part, String text) =>
       _try(() async {
-        await _chats.replyToStatus(_post(part), text);
+        final post = _post(part);
+        final group = ref.read(chatsProvider).byId(post.group ?? '');
+        if (group?.hides(post.author) ?? false) return l10n.anonymousNoReply;
+        await _chats.replyToStatus(post, text);
         return l10n.replySent;
       });
 
@@ -234,7 +237,7 @@ void viewStories(
           ? null
           : [
               for (final MapEntry(:key, :value) in post.viewers.entries)
-                (name: _nameOf(state, key), liked: value),
+                (name: _nameOf(state, key, post.group), liked: value),
             ],
     );
   }
@@ -269,7 +272,13 @@ String? _myName(BuildContext context) {
   return auth is SignedIn ? auth.account.displayName : null;
 }
 
-String _nameOf(ChatsState state, String userId) {
+/// The name to give a viewer. In a group, an anonymous owner stays "Admin",
+/// even to someone who is also connected to them.
+String _nameOf(ChatsState state, String userId, String? group) {
+  final place = state.byId(group ?? '');
+  if (place != null && place.hides(userId)) {
+    return place.members[userId]!.displayName;
+  }
   for (final chat in state.conversations) {
     if (!chat.isGroup && chat.peerId == userId) return chat.displayName;
     final member = chat.members[userId];

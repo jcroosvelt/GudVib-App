@@ -973,7 +973,7 @@
   "adultOnlyHint": "Só aparece nas pesquisas de quem pede este conteúdo.",
   "adultRefused": "Apenas para adultos.",
   "showAdult": "Mostrar conteúdo 18+",
-  "showAdultHint": "Canais e grupos para adultos nas pesquisas. Nunca para uma conta de menores de 18 anos.",
+  "showAdultHint": "Canais e grupos 18+ na pesquisa. Exige uma data de nascimento de 18 anos ou mais.",
   "directShare": "Partilha direta",
   "directShareHint": "As conversas recentes aparecem no menu Partilhar do telefone. Nenhuma se a aplicação tiver código ou um ícone discreto.",
   "shareTo": "Enviar para",
@@ -1027,5 +1027,15 @@
   "exceptionsTitle": "Exceções",
   "noExceptions": "Nenhuma. O que silenciar aparece aqui.",
   "sameSoundAsGroups": "O som é o dos grupos.",
-  "pinNotShared": "Fixado só neste telefone: não foi possível enviar."
+  "pinNotShared": "Fixado só neste telefone: não foi possível enviar.",
+  "adultAskBirth": "Indique a sua data de nascimento para continuar. Continua privada.",
+  "adultGiveBirth": "Indicar a minha data",
+  "adultWarningTitle": "Conteúdo para adultos",
+  "adultWarningText": "Apenas para maiores de 18 anos. As fotos e os vídeos ficam desfocados até lhes tocar.",
+  "adultEnter": "Entrar",
+  "adultBack": "Voltar",
+  "tapToReveal": "Toque para ver",
+  "anonymousOwner": "Ficar anónimo",
+  "anonymousOwnerHint": "Os outros, incluindo os administradores, veem «Admin» em vez do seu nome, sem foto nem pseudónimo.",
+  "anonymousNoReply": "Um admin anónimo não recebe respostas privadas."
 }

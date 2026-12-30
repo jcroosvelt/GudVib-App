@@ -352,6 +352,20 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                   ),
               ],
             ),
+          if (owner && !chat.left)
+            InfoCard(
+              children: [
+                SwitchListTile(
+                  title: Text(l10n.anonymousOwner),
+                  subtitle: Text(l10n.anonymousOwnerHint),
+                  value: chat.ownerAnonymous,
+                  onChanged: _busy
+                      ? null
+                      : (on) =>
+                            _run(() => _chats.setAnonymous(widget.chatId, on)),
+                ),
+              ],
+            ),
           InfoCard(
             title: l10n.members,
             children: [
@@ -423,7 +437,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w800),
       ),
-      subtitle: Text('@${member.username}'),
+      subtitle: member.username.isEmpty ? null : Text('@${member.username}'),
       trailing: role != null
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

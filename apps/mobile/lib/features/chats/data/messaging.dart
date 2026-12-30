@@ -388,6 +388,7 @@ class Messaging {
                 GroupMember.fromJson(item),
         }
         ..left = false
+        ..ownerAnonymous = chat['ownerAnonymous'] == true
         ..invited = [
           for (final item in (chat['invited'] as List?) ?? const [])
             (item as Map<String, Object?>)['username']! as String,
@@ -469,9 +470,13 @@ class Messaging {
     String name,
     List<String> usernames, {
     String photo = '',
+    bool anonymous = false,
   }) async {
     final id = await _locked(() async {
-      final chat = await _post('chats/group', {'usernames': usernames});
+      final chat = await _post('chats/group', {
+        'usernames': usernames,
+        if (anonymous) 'anonymous': true,
+      });
       final chats = await _load();
       final conversation = _conversation(chats, chat)
         ..name = name
@@ -504,6 +509,18 @@ class Messaging {
       }
     }
   });
+
+  /// The owner of a group is named to the others, or shown as "Admin".
+  Future<void> setAnonymous(String chatId, bool anonymous) async {
+    final chat = await session.authorised(
+      (token) => session.client.putJson(
+        'chats/$chatId/anonymity',
+        token: token,
+        body: {'anonymous': anonymous},
+      ),
+    );
+    await _locked(() => _remember(chat));
+  }
 
   /// Changes the name, the picture or the description. An empty picture
   /// removes it.

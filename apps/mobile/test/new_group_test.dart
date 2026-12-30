@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/features/account/account_repository.dart';
+import 'package:gudvib/features/chats/data/chat_models.dart';
 import 'package:gudvib/features/groups/presentation/new_group_screen.dart';
 import 'package:gudvib/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,6 +52,11 @@ void main() {
     await tester.tap(find.byTooltip('Suivant'));
     await tester.pumpAndSettle();
     expect(find.text('2 membres'), findsOneWidget);
+    // Whoever creates it may stay anonymous.
+    expect(find.text('Rester anonyme'), findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await tester.pump();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
     await tester.enterText(find.byType(TextField), 'Plage');
     await tester.pump();
     expect(find.byTooltip('Créer un groupe'), findsOneWidget);
@@ -58,5 +64,27 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byTooltip('Suivant'), findsOneWidget);
+  });
+
+  test('an anonymous owner stays Admin, once saved too', () {
+    final chat = Conversation(
+      id: 'g',
+      isGroup: true,
+      members: {
+        'o': const GroupMember(
+          username: '',
+          displayName: 'Admin',
+          role: 'owner',
+        ),
+        'm': const GroupMember(
+          username: 'mira',
+          displayName: 'Mira',
+          role: 'member',
+        ),
+      },
+    )..ownerAnonymous = true;
+    expect(chat.hides('o'), isTrue);
+    expect(chat.hides('m'), isFalse);
+    expect(Conversation.fromJson(chat.toJson()).ownerAnonymous, isTrue);
   });
 }

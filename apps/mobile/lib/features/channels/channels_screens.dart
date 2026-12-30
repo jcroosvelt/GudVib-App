@@ -35,6 +35,7 @@ import '../chats/presentation/bubble_shapes.dart';
 import '../chats/presentation/chat_options.dart';
 import '../settings/preferences.dart';
 import 'channels_repository.dart';
+import 'adult.dart';
 import 'post_media.dart';
 import '../official/official.dart';
 
@@ -199,6 +200,7 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
   final _about = TextEditingController();
   final _handle = TextEditingController();
   var _adult = false;
+  var _anonymous = false;
   var _busy = false;
   String? _error;
 
@@ -231,6 +233,7 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
         handle,
         group: widget.group,
         adult: _adult,
+        anonymous: widget.group && _anonymous,
       );
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
@@ -296,8 +299,19 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
             title: Text(l10n.adultOnly),
             subtitle: Text(l10n.adultOnlyHint),
             value: _adult,
-            onChanged: (on) => setState(() => _adult = on),
+            onChanged: (on) async {
+              if (on && !await ensureAdult(context, ref)) return;
+              if (mounted) setState(() => _adult = on);
+            },
           ),
+          if (widget.group)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.anonymousOwner),
+              subtitle: Text(l10n.anonymousOwnerHint),
+              value: _anonymous,
+              onChanged: (on) => setState(() => _anonymous = on),
+            ),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(Spacing.m),
@@ -443,6 +457,14 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
   DateTime? _at;
   String? _failed;
 
+  /// Whether the warning of an adult place was passed.
+  var _entered = false;
+
+  /// Nothing of an adult place is read before entering it. Those who run it
+  /// are inside already.
+  bool get _outside =>
+      (_channel?.adult ?? false) && !(_channel?.runs ?? false) && !_entered;
+
   ChannelsRepository get _repository => ref.read(channelsRepositoryProvider)!;
 
   Timer? _fresh;
@@ -475,7 +497,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
 
   Future<void> _refresh() async {
     final talks = _channel?.group == true || _channel?.official != null;
-    if (!talks || ModalRoute.of(context)?.isCurrent != true) {
+    if (_outside || !talks || ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
     try {
@@ -508,6 +530,15 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
   Future<void> _load() async {
     try {
       final channel = await _repository.read(widget.id);
+      if (!mounted) return;
+      if (channel.adult && !channel.runs && !_entered) {
+        setState(() {
+          _channel = channel;
+          _posts = const [];
+          _failed = null;
+        });
+        return;
+      }
       final (posts, more) = await _repository.posts(widget.id);
       if (!mounted) return;
       setState(() {
@@ -525,6 +556,12 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
             : failureMessage(l10n, error.reason),
       );
     }
+  }
+
+  Future<void> _enter() async {
+    if (!await ensureAdult(context, ref) || !mounted) return;
+    setState(() => _entered = true);
+    await _load();
   }
 
   Future<void> _older() => _try(context, () async {
@@ -784,7 +821,11 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         ),
       if (channel.runs || (channel.group && post.mine))
         menuItem('delete', l10n.delete),
-      if (channel.group && channel.runs && !post.mine)
+      // An anonymous owner cannot be named, let alone put out.
+      if (channel.group &&
+          channel.runs &&
+          !post.mine &&
+          post.authorUsername != null)
         menuItem('expel', l10n.groupExpel),
       if (!channel.runs && !post.mine && channel.official == null)
         menuItem('report', l10n.channelReport),
@@ -880,14 +921,22 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
             ),
           ),
         if (post.media case final media?)
-          PostFile(
-            media,
-            () => _repository.mediaBytes(media),
-            keep: () => _keepPost(media),
-            held: () => _repository.hasFile(media),
+          Veiled(
+            key: ValueKey('veil-${media.id}'),
+            on:
+                channel.adult &&
+                (media.mime.startsWith('image/') ||
+                    media.mime.startsWith('video/')),
+            child: PostFile(
+              media,
+              () => _repository.mediaBytes(media),
+              keep: () => _keepPost(media),
+              held: () => _repository.hasFile(media),
+            ),
           ),
         if (post.text.isNotEmpty) LinkText(post.text),
-        if (post.preview case final preview?) LinkCard(preview),
+        if (post.preview case final preview?)
+          Veiled(on: channel.adult, child: LinkCard(preview)),
         if (reacts && post.reactions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -1252,6 +1301,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
               )
             : channel == null
             ? const Center(child: CircularProgressIndicator())
+            : _outside
+            ? AdultWarning(onEnter: _enter)
             : Column(
                 children: [
                   Padding(
@@ -1614,7 +1665,9 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
-                          subtitle: Text('@${admin.username}'),
+                          subtitle: admin.username.isEmpty
+                              ? null
+                              : Text('@${admin.username}'),
                           trailing: Text(
                             admin.owner ? l10n.roleOwner : l10n.roleAdmin,
                             style: TextStyle(
@@ -1645,7 +1698,28 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
                         channel.forwardingAllowed,
                         'forwardingAllowed',
                       ),
-                      option(l10n.adultOnly, channel.adult, 'adult'),
+                      SwitchListTile(
+                        title: Text(l10n.adultOnly),
+                        value: channel.adult,
+                        onChanged: (on) async {
+                          if (on && !await ensureAdult(context, ref)) return;
+                          if (!mounted) return;
+                          await _do(
+                            () => _repository.update(widget.id, {'adult': on}),
+                          );
+                        },
+                      ),
+                      if (owner && channel.group)
+                        SwitchListTile(
+                          title: Text(l10n.anonymousOwner),
+                          subtitle: Text(l10n.anonymousOwnerHint),
+                          value: channel.ownerAnonymous,
+                          onChanged: (on) => _do(
+                            () => _repository.update(widget.id, {
+                              'ownerAnonymous': on,
+                            }),
+                          ),
+                        ),
                     ],
                   ),
                 if (channel.role != null)

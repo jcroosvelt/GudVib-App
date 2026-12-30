@@ -502,13 +502,22 @@ class ChatsController extends Notifier<ChatsState> {
     String name,
     List<String> usernames, {
     String photo = '',
+    bool anonymous = false,
   }) async {
     try {
-      return await state.messaging!.createGroup(name, usernames, photo: photo);
+      return await state.messaging!.createGroup(
+        name,
+        usernames,
+        photo: photo,
+        anonymous: anonymous,
+      );
     } finally {
       await _reload(state.failure);
     }
   }
+
+  Future<void> setAnonymous(String chatId, bool anonymous) =>
+      _then(() => state.messaging!.setAnonymous(chatId, anonymous));
 
   Future<void> editGroup(
     String chatId, {
@@ -610,6 +619,10 @@ class ChatsController extends Notifier<ChatsState> {
 
   /// Answers privately to whoever published [post].
   Future<void> replyToStatus(StatusPost post, String text) async {
+    // Answering an anonymous owner in private would name them.
+    if (state.byId(post.group ?? '')?.hides(post.author) ?? false) {
+      throw AuthFailure(AuthFailureReason.server, 403);
+    }
     var chat = state.conversations
         .where((c) => !c.isGroup && c.peerId == post.author)
         .firstOrNull

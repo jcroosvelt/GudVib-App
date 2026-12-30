@@ -39,6 +39,7 @@ class Channel {
       reactionsEnabled = json['reactionsEnabled'] == true,
       forwardingAllowed = json['forwardingAllowed'] == true,
       adult = json['adult'] == true,
+      ownerAnonymous = json['ownerAnonymous'] == true,
       subscribers = json['subscribers'] as int? ?? 0,
       role = json['role'] as String?,
       muted = json['muted'] == true,
@@ -68,6 +69,9 @@ class Channel {
 
   /// Reserved to adults by those who run it.
   final bool adult;
+
+  /// Its owner is shown to the others as "Admin".
+  final bool ownerAnonymous;
   final int subscribers;
 
   /// `owner`, `admin`, `subscriber`, or null before subscribing.
@@ -294,9 +298,11 @@ class ChannelsRepository {
     String handle, {
     bool group = false,
     bool adult = false,
+    bool anonymous = false,
   }) async => Channel.fromJson(
     await _post('channels', {
       if (adult) 'adult': true,
+      if (anonymous) 'ownerAnonymous': true,
       if (group) 'kind': 'group',
       'name': name,
       'description': description,

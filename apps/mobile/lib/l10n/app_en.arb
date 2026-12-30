@@ -1085,7 +1085,7 @@
   "adultOnlyHint": "Only appears in searches for those who ask for such content.",
   "adultRefused": "Adults only.",
   "showAdult": "Show 18+ content",
-  "showAdultHint": "Adult channels and groups in searches. Never for an account under 18.",
+  "showAdultHint": "18+ channels and groups in search. Requires a date of birth showing 18 or over.",
   "directShare": "Direct share",
   "directShareHint": "Your recent chats appear in the phone's Share menu. None if the app is protected by a code or wears a discreet icon.",
   "shareTo": "Send to",
@@ -1139,5 +1139,15 @@
   "exceptionsTitle": "Exceptions",
   "noExceptions": "None. What you mute appears here.",
   "sameSoundAsGroups": "The sound is the one of groups.",
-  "pinNotShared": "Pinned on this phone only: it could not be sent."
+  "pinNotShared": "Pinned on this phone only: it could not be sent.",
+  "adultAskBirth": "Enter your date of birth to continue. It stays private.",
+  "adultGiveBirth": "Enter my date",
+  "adultWarningTitle": "Adult content",
+  "adultWarningText": "For people aged 18 and over. Photos and videos stay blurred until you touch them.",
+  "adultEnter": "Enter",
+  "adultBack": "Go back",
+  "tapToReveal": "Tap to see",
+  "anonymousOwner": "Stay anonymous",
+  "anonymousOwnerHint": "Everyone else, administrators included, sees “Admin” instead of your name, with no photo or handle.",
+  "anonymousNoReply": "An anonymous admin cannot get a private reply."
 }

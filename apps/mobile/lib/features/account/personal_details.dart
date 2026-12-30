@@ -118,13 +118,7 @@ class PersonalDetailsRows extends ConsumerWidget {
         initialDatePickerMode: DatePickerMode.year,
       );
       if (picked == null) return;
-      await saveNow(
-        (d) => d.copyWith(
-          birthDate:
-              '${picked.year}-${'${picked.month}'.padLeft(2, '0')}-'
-              '${'${picked.day}'.padLeft(2, '0')}',
-        ),
-      );
+      await saveNow((d) => d.copyWith(birthDate: isoDay(picked)));
     }
 
     Future<void> pickSituation() async {
@@ -366,3 +360,8 @@ class _FieldDialogState extends State<_FieldDialog> {
     );
   }
 }
+
+/// A day as the server writes it: 2001-05-09.
+String isoDay(DateTime day) =>
+    '${day.year}-${'${day.month}'.padLeft(2, '0')}-'
+    '${'${day.day}'.padLeft(2, '0')}';

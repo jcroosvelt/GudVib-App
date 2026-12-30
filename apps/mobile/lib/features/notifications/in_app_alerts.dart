@@ -186,7 +186,14 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
     final prefs = ref.read(preferencesProvider);
     if (news == null || !prefs.notifyChats) return;
     final who = news.substring(news.indexOf(' ') + 1);
+    final about = news.substring(0, news.indexOf(' '));
+    final group = state.byId(
+      state.statuses.where((p) => p.mine && p.id == about).firstOrNull?.group ??
+          '',
+    );
     final name = [
+      // In a group, an anonymous owner stays "Admin".
+      if (group?.hides(who) ?? false) group!.members[who]!.displayName,
       for (final chat in state.conversations)
         if (!chat.isGroup && chat.peerId == who)
           chat.displayName

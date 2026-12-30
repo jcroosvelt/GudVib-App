@@ -12,6 +12,7 @@ import '../../chats/presentation/chats_screen.dart';
 import '../preferences.dart';
 import 'history_screen.dart';
 import 'settings_widgets.dart';
+import '../../channels/adult.dart';
 
 /// What conversations do: gestures, links, media and sounds.
 class ChatsSection extends ConsumerWidget {
@@ -130,11 +131,14 @@ class ChatsSection extends ConsumerWidget {
               (on) => prefs.copyWith(directShare: on),
               hint: l10n.directShareHint,
             ),
-            toggle(
+            CardRow(
               l10n.showAdult,
-              prefs.showAdult,
-              (on) => prefs.copyWith(showAdult: on),
               hint: l10n.showAdultHint,
+              on: prefs.showAdult,
+              onChanged: (on) async {
+                if (on && !await ensureAdult(context, ref)) return;
+                if (context.mounted) set(prefs.copyWith(showAdult: on));
+              },
             ),
             toggle(
               l10n.enterSends,
