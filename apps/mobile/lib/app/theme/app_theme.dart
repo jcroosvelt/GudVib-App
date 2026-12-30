@@ -129,16 +129,7 @@ abstract final class AppTheme {
         backgroundColor: scheme.surface,
         indicatorColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(color: tabColor(states), size: 27),
-        ),
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
-            fontSize: 12,
-            color: tabColor(states),
-            fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : FontWeight.w600,
-          ),
+          (states) => IconThemeData(color: tabColor(states), size: 29),
         ),
       ),
     );

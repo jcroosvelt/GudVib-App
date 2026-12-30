@@ -1,50 +1,116 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The round speech bubble of the mock-ups' first tab. Follows the
-/// surrounding icon theme, like a font icon.
-class BubbleIcon extends StatelessWidget {
-  const BubbleIcon({super.key});
+/// The icons of the four tabs, drawn around the wave of the logo. Like a font
+/// icon, each follows the surrounding icon theme.
+enum TabGlyph { chats, spaces, statuses, calls }
+
+class TabIcon extends StatelessWidget {
+  const TabIcon(this.glyph, {super.key});
+
+  final TabGlyph glyph;
 
   @override
   Widget build(BuildContext context) {
     final theme = IconTheme.of(context);
     return CustomPaint(
       size: Size.square(theme.size ?? 24),
-      painter: _Bubble(theme.color ?? Colors.black),
+      painter: _Tab(glyph, theme.color ?? Colors.black),
     );
   }
 }
 
-class _Bubble extends CustomPainter {
-  const _Bubble(this.color);
+/// Drawn on a grid of 24.
+class _Tab extends CustomPainter {
+  const _Tab(this.glyph, this.color);
 
+  final TabGlyph glyph;
   final Color color;
+
+  Paint _line(double width, {bool cut = false}) => Paint()
+    ..color = color
+    ..blendMode = cut ? BlendMode.clear : BlendMode.srcOver
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+
+  static Path _bubble(Rect body) => Path.combine(
+    PathOperation.union,
+    Path()..addOval(body),
+    Path()
+      ..moveTo(body.left + body.width * .17, body.top + body.height * .72)
+      ..lineTo(body.left + body.width * .06, body.bottom + body.height * .17)
+      ..lineTo(body.left + body.width * .48, body.bottom - body.height * .05)
+      ..close(),
+  );
+
+  /// The wave of the logo, centred on [at], [w] wide.
+  static Path _wave(Offset at, double w) => Path()
+    ..moveTo(at.dx - w / 2, at.dy + w * .10)
+    ..cubicTo(
+      at.dx - w * .34,
+      at.dy - w * .30,
+      at.dx - w * .12,
+      at.dy - w * .24,
+      at.dx,
+      at.dy,
+    )
+    ..cubicTo(
+      at.dx + w * .12,
+      at.dy + w * .24,
+      at.dx + w * .34,
+      at.dy + w * .30,
+      at.dx + w / 2,
+      at.dy - w * .10,
+    );
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / 24;
-    canvas.scale(s);
-    final bubble = Path.combine(
-      PathOperation.union,
-      Path()..addOval(const Rect.fromLTWH(2, 3, 20, 17)),
-      Path()
-        ..moveTo(5, 15)
-        ..lineTo(3, 22)
-        ..lineTo(11, 19)
-        ..close(),
-    );
-    final dots = Path();
-    for (final x in const [7.5, 12.0, 16.5]) {
-      dots.addOval(Rect.fromCircle(center: Offset(x, 11.5), radius: 1.5));
+    final fill = Paint()..color = color;
+    // A layer of its own, so that what is cut out shows what is behind.
+    canvas.saveLayer(Offset.zero & size, Paint());
+    canvas.scale(size.width / 24);
+    switch (glyph) {
+      case TabGlyph.chats:
+        canvas.drawPath(_bubble(const Rect.fromLTWH(2, 2.5, 20, 17)), fill);
+        canvas.drawPath(_wave(const Offset(12, 11), 11), _line(2.3, cut: true));
+      case TabGlyph.spaces:
+        canvas.drawPath(_bubble(const Rect.fromLTWH(9, 1.5, 14, 12)), fill);
+        final front = _bubble(const Rect.fromLTWH(1, 7, 17, 13.5));
+        canvas.drawPath(front, _line(2.6, cut: true));
+        canvas.drawPath(front, fill);
+        canvas.drawPath(_wave(const Offset(9.5, 13.8), 9), _line(2, cut: true));
+      case TabGlyph.statuses:
+        final ring = Rect.fromCircle(center: const Offset(12, 12), radius: 10);
+        for (var i = 0; i < 3; i++) {
+          canvas.drawArc(ring, -1.35 + i * 2.0944, 1.62, false, _line(2.2));
+        }
+        canvas.drawPath(_wave(const Offset(12, 12), 10), _line(2.4));
+      case TabGlyph.calls:
+        canvas.drawPath(
+          Path()
+            ..moveTo(7, 6)
+            ..cubicTo(5.5, 11.5, 12.5, 18.5, 18, 17),
+          _line(3),
+        );
+        canvas.drawLine(
+          const Offset(6.6, 5.4),
+          const Offset(8.6, 8.4),
+          _line(5),
+        );
+        canvas.drawLine(
+          const Offset(15.6, 15.4),
+          const Offset(18.6, 17.4),
+          _line(5),
+        );
+        canvas.drawPath(_wave(const Offset(17, 6.2), 9), _line(2.1));
     }
-    canvas.drawPath(
-      Path.combine(PathOperation.difference, bubble, dots),
-      Paint()..color = color,
-    );
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_Bubble oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(_Tab oldDelegate) =>
+      oldDelegate.glyph != glyph || oldDelegate.color != color;
 }
 
 /// Gold crown of the Premium card.

@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/brand_icons.dart';
 import '../../l10n/app_localizations.dart';
 
-/// The four tabs of the specification, drawn as in the mock-ups.
+/// The four tabs of the specification: icons alone. Their names stay for
+/// screen readers and on a long press.
 class BrandNavBar extends StatelessWidget {
   const BrandNavBar({
     super.key,
@@ -24,7 +25,8 @@ class BrandNavBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final bar = NavigationBar(
-      height: 68,
+      height: 60,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
       selectedIndex: index ?? 0,
       onDestinationSelected: onSelected,
       destinations: [
@@ -33,13 +35,13 @@ class BrandNavBar extends StatelessWidget {
             Badge(
               isLabelVisible: news > 0,
               label: Text(news > 99 ? '99+' : '$news'),
-              child: const BubbleIcon(),
+              child: const TabIcon(TabGlyph.chats),
             ),
             l10n.tabChats,
           ),
-          (const Icon(Icons.groups), l10n.tabSpaces),
-          (const Icon(Icons.play_circle_fill), l10n.tabStories),
-          (const Icon(Icons.call), l10n.tabCalls),
+          (const TabIcon(TabGlyph.spaces), l10n.tabSpaces),
+          (const TabIcon(TabGlyph.statuses), l10n.tabStories),
+          (const TabIcon(TabGlyph.calls), l10n.tabCalls),
         ])
           NavigationDestination(icon: icon, label: label),
       ],
@@ -59,10 +61,7 @@ class BrandNavBar extends StatelessWidget {
       data: theme.copyWith(
         navigationBarTheme: theme.navigationBarTheme.copyWith(
           iconTheme: WidgetStatePropertyAll(
-            IconThemeData(color: muted, size: 27),
-          ),
-          labelTextStyle: WidgetStatePropertyAll(
-            TextStyle(fontSize: 12, color: muted, fontWeight: FontWeight.w600),
+            IconThemeData(color: muted, size: 29),
           ),
         ),
       ),
