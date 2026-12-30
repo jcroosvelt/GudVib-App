@@ -67,6 +67,7 @@ import { AdminGuard, AdminService } from './modules/admin/admin.guard.js';
 import { AdminToolsService } from './modules/admin/admin.service.js';
 import {
   AdminReleasesController,
+  ReleaseRobotController,
   ReleasesController,
 } from './modules/releases/releases.controller.js';
 import { ReleasesService } from './modules/releases/releases.service.js';
@@ -101,6 +102,7 @@ import { GitHubReleases, RELEASE_SOURCE } from './modules/releases/release-sourc
     AnnouncementsController,
     AdminController,
     ReleasesController,
+    ReleaseRobotController,
     AdminReleasesController,
   ],
   providers: [

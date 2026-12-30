@@ -76,6 +76,29 @@ class ApiClient {
     await _file(request);
   }
 
+  /// Sends a large file to its link as it is read, saying how far it is.
+  Future<void> putStream(
+    String link,
+    Stream<List<int>> bytes,
+    int length,
+    void Function(double done) progress,
+  ) async {
+    var sent = 0;
+    final request =
+        _Stream(
+            'PUT',
+            _link(link),
+            bytes.map((chunk) {
+              sent += chunk.length;
+              progress(sent / length);
+              return chunk;
+            }),
+          )
+          ..contentLength = length
+          ..headers['content-type'] = 'application/octet-stream';
+    await _file(request);
+  }
+
   Future<Uint8List> getBytes(String link) async =>
       (await _file(http.Request('GET', _link(link)))).bodyBytes;
 
@@ -91,7 +114,7 @@ class ApiClient {
         : Uint8List.sublistView(response.bodyBytes, start, end);
   }
 
-  Future<http.Response> _file(http.Request request) async {
+  Future<http.Response> _file(http.BaseRequest request) async {
     // A large video on a slow network takes minutes.
     const limit = Duration(minutes: 15);
     final http.Response response;
@@ -163,6 +186,18 @@ class ApiClient {
       // Falls through: an unreadable body is a server failure.
     }
     throw ApiFailure(response.statusCode);
+  }
+}
+
+class _Stream extends http.BaseRequest {
+  _Stream(super.method, super.url, this._bytes);
+
+  final Stream<List<int>> _bytes;
+
+  @override
+  http.ByteStream finalize() {
+    super.finalize();
+    return http.ByteStream(_bytes);
   }
 }
 

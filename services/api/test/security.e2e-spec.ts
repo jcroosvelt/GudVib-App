@@ -114,6 +114,10 @@ describe('Every route against strangers and junk (real PostgreSQL)', () => {
     'get /v1/health/push',
     'get /v1/health/payments',
     'get /v1/meta/compatibility',
+    // For the repository's robot: the file to publish is public, and the
+    // announcement happens only for what GitHub shows.
+    'get /v1/app/release/waiting',
+    'post /v1/app/release/confirm',
     'post /v1/auth/google',
     'post /v1/auth/refresh',
     'post /v1/auth/logout',

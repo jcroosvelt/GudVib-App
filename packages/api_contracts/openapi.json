@@ -4558,6 +4558,48 @@
         ]
       }
     },
+    "/v1/app/release/waiting": {
+      "get": {
+        "operationId": "ReleaseRobotController_waiting_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextRelease"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "releases"
+        ]
+      }
+    },
+    "/v1/app/release/confirm": {
+      "post": {
+        "operationId": "ReleaseRobotController_confirm_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Confirmation"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "releases"
+        ]
+      }
+    },
     "/v1/admin/releases": {
       "get": {
         "operationId": "AdminReleasesController_list_v1",
@@ -4584,7 +4626,7 @@
         ]
       },
       "post": {
-        "operationId": "AdminReleasesController_publish_v1",
+        "operationId": "AdminReleasesController_prepare_v1",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -4596,6 +4638,41 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseUpload"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/releases/{id}/submit": {
+      "post": {
+        "operationId": "AdminReleasesController_submit_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": ""
@@ -7772,6 +7849,61 @@
           "release"
         ]
       },
+      "WaitingRelease": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "version",
+          "size",
+          "sha256",
+          "url"
+        ]
+      },
+      "NextRelease": {
+        "type": "object",
+        "properties": {
+          "release": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitingRelease"
+              }
+            ]
+          }
+        },
+        "required": [
+          "release"
+        ]
+      },
+      "Confirmation": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ]
+      },
       "AdminRelease": {
         "type": "object",
         "properties": {
@@ -7820,17 +7952,44 @@
       "ReleaseBody": {
         "type": "object",
         "properties": {
-          "tag": {
+          "version": {
             "type": "string",
-            "example": "v1.1.1-5"
+            "example": "1.1.1"
+          },
+          "build": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          },
+          "sha256": {
+            "type": "string"
           },
           "notes": {
             "type": "string"
           }
         },
         "required": [
-          "tag",
+          "version",
+          "build",
+          "size",
+          "sha256",
           "notes"
+        ]
+      },
+      "ReleaseUpload": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "uploadUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "uploadUrl"
         ]
       }
     }

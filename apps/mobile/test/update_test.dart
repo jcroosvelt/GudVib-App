@@ -1,14 +1,13 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/core/config/app_config.dart';
 import 'package:gudvib/core/network/api_client.dart';
 import 'package:gudvib/features/admin/admin_releases.dart';
 import 'package:gudvib/features/admin/admin_repository.dart';
 import 'package:gudvib/features/admin/apk_file.dart';
-import 'package:gudvib/features/admin/github_releases.dart';
 import 'package:gudvib/features/update/app_update.dart';
 import 'package:gudvib/features/update/update_button.dart';
 import 'package:gudvib/features/update/update_installer.dart';
@@ -54,8 +53,10 @@ class _Admin implements AdminRepository {
 
   @override
   Future<Json> send(String method, String path, [Json? body]) async {
-    sent.add('$method $path ${body?['tag']}');
-    return {};
+    sent.add('$method $path ${body?['build'] ?? ''}'.trim());
+    return path == 'releases'
+        ? {'id': 'r9', 'uploadUrl': 'media/content/x'}
+        : {};
   }
 
   @override
@@ -63,37 +64,26 @@ class _Admin implements AdminRepository {
 }
 
 void main() {
-  testWidgets('choose the file, publish: sent, announced, old ones gone', (
+  testWidgets('choose the file, publish: sent, then left to the robot', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 2400);
     addTearDown(tester.view.reset);
     final admin = _Admin();
-    final asked = <String>[];
-    String? kept;
+    var received = <int>[];
     final client = MockClient.streaming((request, body) async {
-      asked.add('${request.method} ${request.url.host}');
-      await body.drain<void>();
-      final answer = request.method == 'GET'
-          ? <Object>[]
-          : {
-              'id': 3,
-              'upload_url': 'https://uploads.github.com/repos/o/r/releases/3/assets{?name}',
-            };
-      return http.StreamedResponse(
-        Stream.value(utf8.encode(jsonEncode(answer))),
-        request.method == 'DELETE' ? 204 : 200,
-      );
+      expect(request.url.toString(), 'https://api.example/v1/media/content/x');
+      received = await body.toBytes();
+      return http.StreamedResponse(const Stream.empty(), 200);
     });
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           adminRepositoryProvider.overrideWithValue(admin),
+          apiBaseUrlProvider.overrideWithValue(
+            Uri.parse('https://api.example'),
+          ),
           httpClientProvider.overrideWithValue(client),
-          releaseKeyProvider.overrideWithValue((
-            read: () async => kept,
-            write: (String? key) async => kept = key,
-          )),
           apkPickerProvider.overrideWithValue(
             () async => ApkFile(
               version: '1.1.2',
@@ -110,23 +100,15 @@ void main() {
     // Nothing to publish before a file is chosen.
     await tester.tap(find.text('Publier la version'));
     await tester.pumpAndSettle();
-    expect(asked, isEmpty);
+    expect(admin.sent, isEmpty);
     await tester.tap(find.text('Choisir un fichier'));
     await tester.pumpAndSettle();
     expect(find.textContaining('GudVib 1.1.2'), findsOneWidget);
-    // The first time, the key is asked, whatever was copied around it.
     await tester.tap(find.text('Publier la version'));
-    // The bar behind the question never stops moving.
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    final key = 'github_pat_${'b2' * 20}';
-    await tester.enterText(find.byType(TextField).last, ' "$key" ');
-    await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
-    expect(kept, key);
-    expect(admin.sent, ['POST releases v1.1.2-6']);
-    expect(asked, contains('POST uploads.github.com'));
-    expect(find.text('GudVib 1.1.2 est publiée.'), findsOneWidget);
+    expect(received, [1, 2, 3]);
+    expect(admin.sent, ['POST releases 6', 'POST releases/r9/submit']);
+    expect(find.textContaining('Le robot GitHub'), findsOneWidget);
   });
 
   testWidgets('one button, under the message that announces it', (
@@ -209,75 +191,5 @@ void main() {
     expect(await fetch(expected: '0' * 64), isFalse);
     expect(await fetch(size: 999), isFalse);
     expect(await fetch(size: 1001), isFalse);
-  });
-
-  test('a pasted key is found whatever surrounds it', () {
-    final key = 'github_pat_${'A1' * 20}';
-    expect(githubKey('  "$key" \n'), key);
-    expect(githubKey('GITHUB_TOKEN=$key'), key);
-    expect(githubKey('mon mot de passe'), isNull);
-  });
-
-  test('a new version is uploaded whole, then replaces the others', () async {
-    final asked = <String>[];
-    final releases = [
-      {
-        'id': 1,
-        'tag_name': 'v1.1.1-5',
-        'assets': [
-          {'name': 'GudVib-1.1.1-5.apk'},
-        ],
-      },
-      {'id': 2, 'tag_name': 'notes', 'assets': <Object>[]},
-    ];
-    var received = 0;
-    final client = MockClient.streaming((request, body) async {
-      final to = '${request.method} ${request.url.host}${request.url.path}';
-      asked.add(to);
-      expect(request.headers['authorization'], 'Bearer k');
-      final bytes = await body.toBytes();
-      Object answer = {};
-      if (request.url.host == 'uploads.github.com') {
-        received = bytes.length;
-      } else if (request.method == 'GET') {
-        answer = releases;
-      } else if (request.method == 'POST') {
-        answer = {
-          'id': 9,
-          'upload_url':
-              'https://uploads.github.com/repos/o/r/releases/9/assets{?name}',
-        };
-      }
-      return http.StreamedResponse(
-        Stream.value(utf8.encode(jsonEncode(answer))),
-        request.method == 'DELETE' ? 204 : 200,
-      );
-    });
-    final github = GitHubReleases(client, 'k');
-    final done = <double>[];
-    final tag = await github.upload(
-      version: '1.1.2',
-      build: 6,
-      bytes: Stream.fromIterable([
-        [1, 2],
-        [3, 4],
-      ]),
-      length: 4,
-      progress: done.add,
-    );
-    expect(tag, 'v1.1.2-6');
-    expect(received, 4);
-    expect(done, [0.5, 1.0]);
-    // Shown to everyone only once whole.
-    expect(
-      asked.last,
-      endsWith('PATCH api.github.com/repos/jcroosvelt/GudVib-App/releases/9'),
-    );
-    asked.clear();
-    await github.keepOnly(tag);
-    expect(
-      asked.where((a) => a.startsWith('DELETE')).map((a) => a.split('/').last),
-      ['1', 'v1.1.1-5'],
-    );
   });
 }

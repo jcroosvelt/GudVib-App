@@ -32,16 +32,18 @@ L'administration ne lit aucun contenu chiffré : le serveur ne le peut pas. Les 
 ## Nouvelle version de l'application
 
 Administration → Versions de l'application : « Choisir un fichier » (l'APK signé),
-les nouveautés si vous voulez, puis « Publier la version ». L'application lit sa
-version, l'envoie dans les releases
-GitHub, fait écrire l'Équipe GudVib à tout le monde avec le bouton « Mettre à
-jour », puis supprime la version précédente.
+les nouveautés si vous voulez, puis « Publier la version ». Le fichier est envoyé au
+stockage, puis le **robot GitHub** (`.github/workflows/publier-application.yml`) :
 
-La première fois, elle demande une clé GitHub (jeton « fine-grained » limité au
-dépôt GudVib-App, droit « Contents : Read and write »). La clé reste chiffrée sur
-le téléphone, n'est envoyée qu'à GitHub et disparaît à la déconnexion. Elle permet
-aussi de modifier le code du dépôt : la révoquer sur GitHub si le téléphone est
-perdu.
+1. le récupère et vérifie son empreinte SHA-256 ;
+2. le dépose dans les releases GitHub ;
+3. le fait annoncer : le serveur ne publie le message de l'Équipe GudVib, avec le
+   bouton « Mettre à jour », que si GitHub montre exactement ce fichier ;
+4. supprime les versions précédentes (et le fichier en attente est effacé).
+
+Aucune clé à créer. GitHub passe le robot à intervalles : compter quelques
+minutes, parfois plus. Pour ne pas attendre : GitHub → Actions → « Publier
+l'application » → Run workflow.
 
 Sur les téléphones, Android demande une seule fois d'autoriser GudVib à installer ;
 à partir d'Android 12 les mises à jour suivantes passent sans question, puis une

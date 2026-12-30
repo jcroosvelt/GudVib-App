@@ -1010,8 +1010,9 @@ erDiagram
 | byte_size | bigint | non |  |  |
 | sha256 | text | non |  |  |
 | notes | text | non | `''::text` |  |
-| url | text | non |  |  |
-| status | text | non | `'published'::text` |  |
+| url | text | oui |  |  |
+| status | text | non | `'uploading'::text` |  |
 | post_id | uuid | oui |  | channel_posts (SET NULL) |
 | created_by | uuid | oui |  | users (SET NULL) |
 | created_at | timestamp with time zone | non | `now()` |  |
+| object_key | uuid | non | `gen_random_uuid()` |  |

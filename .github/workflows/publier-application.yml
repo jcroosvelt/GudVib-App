@@ -1,0 +1,56 @@
+# The robot that publishes the application: when the administrator has sent a
+# new version from the app, it puts it in the releases, has it announced, and
+# removes the previous ones. It needs no secret but the repository's own.
+name: Publier l'application
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: publier-application
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      API: https://gud-vib-app.vercel.app/v1
+    steps:
+      - name: Publier la version qui attend
+        run: |
+          set -euo pipefail
+          waiting=$(curl -fsS --retry 3 "$API/app/release/waiting")
+          tag=$(jq -r '.release.tag // empty' <<<"$waiting")
+          [ -n "$tag" ] || exit 0
+          [[ "$tag" =~ ^v([0-9]+(\.[0-9]+)+)-([0-9]+)$ ]]
+          version=${BASH_REMATCH[1]}
+          file="GudVib-$version-${BASH_REMATCH[3]}.apk"
+          curl -fsSL --retry 3 -o "$file" "$(jq -r '.release.url' <<<"$waiting")"
+          echo "$(jq -r '.release.sha256' <<<"$waiting")  $file" | sha256sum -c -
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$file" --clobber
+          else
+            gh release create "$tag" "$file" --title "GudVib $version" --notes "" --latest
+          fi
+
+          done=$(curl -fsS --retry 3 -X POST "$API/app/release/confirm" | jq -r '.done')
+          [ "$done" = true ] || { echo "Pas encore annoncée : au prochain passage."; exit 0; }
+
+          has_apk='any(.assets[].name; test("^gudvib-.*[.]apk$"; "i"))'
+          NEW="$tag" gh api "repos/$GH_REPO/releases?per_page=100" \
+            --jq ".[] | select(.tag_name != env.NEW and $has_apk) | .tag_name" |
+          while IFS= read -r old; do
+            gh release delete "$old" --yes --cleanup-tag
+          done
+
+      # GitHub stops a timetable after two months without a change.
+      - name: Garder le robot actif
+        run: gh api -X PUT "repos/$GH_REPO/actions/workflows/publier-application.yml/enable"

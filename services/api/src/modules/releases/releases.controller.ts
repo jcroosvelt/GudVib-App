@@ -15,8 +15,36 @@ import { Throttle } from '../../common/rate-limit.js';
 import { AdminGuard } from '../admin/admin.guard.js';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
-import { AdminReleaseList, LatestRelease, ReleaseBody } from './dto.js';
+import {
+  AdminReleaseList,
+  Confirmation,
+  LatestRelease,
+  NextRelease,
+  ReleaseBody,
+  ReleaseUpload,
+} from './dto.js';
 import { ReleasesService } from './releases.service.js';
+
+/** What the repository's robot asks, with no account. */
+@ApiTags('releases')
+@Throttle({ default: { limit: 30, ttl: 60_000 } })
+@Controller('app/release')
+export class ReleaseRobotController {
+  constructor(@Inject(ReleasesService) private readonly releases: ReleasesService) {}
+
+  @Get('waiting')
+  @ApiOkResponse({ type: NextRelease })
+  async waiting(): Promise<NextRelease> {
+    return { release: await this.releases.next() };
+  }
+
+  @Post('confirm')
+  @HttpCode(200)
+  @ApiOkResponse({ type: Confirmation })
+  async confirm(): Promise<Confirmation> {
+    return { done: await this.releases.confirm() };
+  }
+}
 
 @ApiTags('releases')
 @ApiBearerAuth()
@@ -47,11 +75,17 @@ export class AdminReleasesController {
     return { items: await this.releases.list() };
   }
 
-  /** Announces the file sent to that release. */
   @Post()
+  @HttpCode(200)
+  @ApiOkResponse({ type: ReleaseUpload })
+  prepare(@Auth() auth: AccessClaims, @Body() body: ReleaseBody): Promise<ReleaseUpload> {
+    return this.releases.prepare(auth.userId, body);
+  }
+
+  @Post(':id/submit')
   @HttpCode(204)
-  publish(@Auth() auth: AccessClaims, @Body() body: ReleaseBody): Promise<void> {
-    return this.releases.publish(auth.userId, body.tag, body.notes);
+  submit(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.releases.submit(auth.userId, id);
   }
 
   @Delete(':id')
