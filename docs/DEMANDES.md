@@ -195,3 +195,5 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
       éphémères (autosuppression), partager le contact, bloquer, renommer, supprimer le contact, offrir
       un cadeau (un abonnement premium), créer un raccourci, signaler ; « échange secret » sans objet
       (toutes les discussions sont déjà chiffrées)
+- [ ] Espace de stockage propre pour les médias, visible dans les fichiers du téléphone comme WhatsApp et
+      Telegram, avec dossiers et sous-dossiers par catégorie de média (30/12/2026)

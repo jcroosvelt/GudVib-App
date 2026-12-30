@@ -12,6 +12,7 @@ import '../../../core/network/api_client.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/device_people.dart';
 import '../data/map_tiles.dart';
+import '../../../core/widgets/brand_scaffold.dart';
 
 LatLng _point(Place place) => LatLng(place.latitude, place.longitude);
 
@@ -156,8 +157,9 @@ class _PlacePickerState extends ConsumerState<PlacePicker> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final chosen = _chosen;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.position)),
+    return BrandScaffold(
+      leading: const BackButton(),
+      title: Text(l10n.position),
       body: chosen == null
           ? Center(
               child: Padding(
@@ -231,8 +233,9 @@ class PlaceViewer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.position)),
+    return BrandScaffold(
+      leading: const BackButton(),
+      title: Text(l10n.position),
       body: Column(
         children: [
           Expanded(

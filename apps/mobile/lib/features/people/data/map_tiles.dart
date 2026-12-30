@@ -66,6 +66,9 @@ Future<Uint8List?> mapPicture(
           tile,
           dstX: column * _tile - left,
           dstY: row * _tile - top,
+          // Said outright: left to itself, a tile is squeezed to fit.
+          dstW: _tile,
+          dstH: _tile,
         );
       }
     }
