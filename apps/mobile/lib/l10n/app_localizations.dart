@@ -3756,7 +3756,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelPublicHint.
   ///
   /// In fr, this message translates to:
-  /// **'Tout le monde peut le trouver et le suivre.'**
+  /// **'Tout le monde peut le trouver et s’y abonner.'**
   String get channelPublicHint;
 
   /// No description provided for @channelHandle.
@@ -3828,7 +3828,7 @@ abstract class AppLocalizations {
   /// No description provided for @channelUnsubscribe.
   ///
   /// In fr, this message translates to:
-  /// **'Ne plus suivre ce canal'**
+  /// **'Se désabonner de ce canal'**
   String get channelUnsubscribe;
 
   /// No description provided for @channelInfo.
@@ -5462,6 +5462,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ouvrir dans Google Maps'**
   String get positionExternal;
+
+  /// No description provided for @groupMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre'**
+  String get groupMember;
+
+  /// No description provided for @groupAdminUsername.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pseudo d’un membre'**
+  String get groupAdminUsername;
 }
 
 class _AppLocalizationsDelegate

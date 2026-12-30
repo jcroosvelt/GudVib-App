@@ -832,7 +832,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final choices = _choices(post);
     // Who wrote it, where the name of the page does not already say it.
     final author = channel.group
-        ? (post.mine ? null : post.author ?? l10n.channelFollower)
+        ? (post.mine ? null : post.author ?? l10n.groupMember)
         : post.author;
     final wide = post.media != null || post.preview != null;
     final width = MediaQuery.sizeOf(context).width * 0.8;
@@ -1393,7 +1393,9 @@ class _InfoState extends ConsumerState<ChannelInfoScreen> {
           controller: field,
           autocorrect: false,
           decoration: InputDecoration(
-            labelText: l10n.channelAdminUsername,
+            labelText: _channel?.group == true
+                ? l10n.groupAdminUsername
+                : l10n.channelAdminUsername,
             prefixText: '@',
           ),
         ),

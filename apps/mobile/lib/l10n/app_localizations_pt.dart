@@ -2001,7 +2001,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get channelAbout => 'Descrição';
 
   @override
-  String get channelPublicHint => 'Qualquer pessoa pode encontrar e seguir.';
+  String get channelPublicHint =>
+      'Qualquer pessoa pode encontrá-lo e inscrever-se.';
 
   @override
   String get channelHandle => 'Identificador do canal';
@@ -2036,10 +2037,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get channelOlder => 'Ver anteriores';
 
   @override
-  String get channelSubscribe => 'Seguir';
+  String get channelSubscribe => 'Inscrever-se';
 
   @override
-  String get channelUnsubscribe => 'Deixar de seguir';
+  String get channelUnsubscribe => 'Cancelar a inscrição';
 
   @override
   String get channelInfo => 'Dados do canal';
@@ -2090,7 +2091,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get channelComment => 'Comentar';
 
   @override
-  String get channelSubscribeToComment => 'Siga o canal para comentar.';
+  String get channelSubscribeToComment => 'Inscreva-se para comentar.';
 
   @override
   String get channelReport => 'Denunciar';
@@ -2123,7 +2124,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get channelAdmins => 'Administradores';
 
   @override
-  String get channelAdminUsername => 'Nome de usuário de um seguidor';
+  String get channelAdminUsername => 'Nome de usuário de um inscrito';
 
   @override
   String get channelMakeAdmin => 'Nomear';
@@ -2146,9 +2147,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seguidores',
-      one: '1 seguidor',
-      zero: 'sem seguidores',
+      other: '$count inscritos',
+      one: '1 inscrito',
+      zero: 'sem inscritos',
     );
     return '$_temp0';
   }
@@ -2172,7 +2173,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get delete => 'Excluir';
 
   @override
-  String get channelFollower => 'Seguidor';
+  String get channelFollower => 'Inscrito';
 
   @override
   String get channelsEmptyTitle => 'Nenhum canal';
@@ -2987,4 +2988,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get positionExternal => 'Abrir no Google Maps';
+
+  @override
+  String get groupMember => 'Membro';
+
+  @override
+  String get groupAdminUsername => 'Nome de usuário de um membro';
 }

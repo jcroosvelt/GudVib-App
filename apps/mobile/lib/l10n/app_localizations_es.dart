@@ -1994,7 +1994,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get findChannels => 'Buscar canales';
 
   @override
-  String get noChannels => 'Aún no sigues ningún canal. Crea uno o busca uno.';
+  String get noChannels =>
+      'Aún no está suscrito a ningún canal. Cree uno o busque uno.';
 
   @override
   String get channelsFailed => 'No se pudieron cargar los canales.';
@@ -2006,7 +2007,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get channelAbout => 'Descripción';
 
   @override
-  String get channelPublicHint => 'Cualquiera puede encontrarlo y seguirlo.';
+  String get channelPublicHint => 'Cualquiera puede encontrarlo y suscribirse.';
 
   @override
   String get channelHandle => 'Identificador del canal';
@@ -2041,10 +2042,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get channelOlder => 'Ver anteriores';
 
   @override
-  String get channelSubscribe => 'Seguir';
+  String get channelSubscribe => 'Suscribirse';
 
   @override
-  String get channelUnsubscribe => 'Dejar de seguir';
+  String get channelUnsubscribe => 'Cancelar la suscripción';
 
   @override
   String get channelInfo => 'Info del canal';
@@ -2095,7 +2096,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get channelComment => 'Comentar';
 
   @override
-  String get channelSubscribeToComment => 'Sigue el canal para comentar.';
+  String get channelSubscribeToComment => 'Suscríbase para comentar.';
 
   @override
   String get channelReport => 'Denunciar';
@@ -2128,7 +2129,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get channelAdmins => 'Administradores';
 
   @override
-  String get channelAdminUsername => 'Usuario de un seguidor';
+  String get channelAdminUsername => 'Usuario de un suscriptor';
 
   @override
   String get channelMakeAdmin => 'Nombrar';
@@ -2151,9 +2152,9 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count seguidores',
-      one: '1 seguidor',
-      zero: 'sin seguidores',
+      other: '$count suscriptores',
+      one: '1 suscriptor',
+      zero: 'sin suscriptores',
     );
     return '$_temp0';
   }
@@ -2177,7 +2178,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get delete => 'Eliminar';
 
   @override
-  String get channelFollower => 'Seguidor';
+  String get channelFollower => 'Suscriptor';
 
   @override
   String get channelsEmptyTitle => 'Ningún canal';
@@ -2988,4 +2989,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get positionExternal => 'Abrir en Google Maps';
+
+  @override
+  String get groupMember => 'Miembro';
+
+  @override
+  String get groupAdminUsername => 'Usuario de un miembro';
 }

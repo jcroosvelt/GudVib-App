@@ -808,7 +808,7 @@
   "channelsFailed": "Les canaux ne se chargent pas.",
   "channelName": "Nom du canal",
   "channelAbout": "Description",
-  "channelPublicHint": "Tout le monde peut le trouver et le suivre.",
+  "channelPublicHint": "Tout le monde peut le trouver et s’y abonner.",
   "channelHandle": "Identifiant du canal",
   "channelHandleTaken": "Cet identifiant est déjà pris.",
   "channelFieldsError": "Donnez un nom, et pour un canal public un identifiant de 3 à 30 lettres, chiffres, points ou _ commençant par une lettre.",
@@ -820,7 +820,7 @@
   "channelNoPost": "Aucune publication pour le moment.",
   "channelOlder": "Voir les précédentes",
   "channelSubscribe": "S’abonner",
-  "channelUnsubscribe": "Ne plus suivre ce canal",
+  "channelUnsubscribe": "Se désabonner de ce canal",
   "channelInfo": "Infos du canal",
   "channelSign": "Signer",
   "channelAllowComments": "Commentaires",
@@ -1260,5 +1260,7 @@
   },
   "positionMine": "Ma position",
   "positionAdjust": "Déplacez la carte pour ajuster le point.",
-  "positionExternal": "Ouvrir dans Google Maps"
+  "positionExternal": "Ouvrir dans Google Maps",
+  "groupMember": "Membre",
+  "groupAdminUsername": "Pseudo d’un membre"
 }

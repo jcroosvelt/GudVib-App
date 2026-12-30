@@ -2009,7 +2009,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get channelAbout => 'Description';
 
   @override
-  String get channelPublicHint => 'Tout le monde peut le trouver et le suivre.';
+  String get channelPublicHint =>
+      'Tout le monde peut le trouver et s’y abonner.';
 
   @override
   String get channelHandle => 'Identifiant du canal';
@@ -2047,7 +2048,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get channelSubscribe => 'S’abonner';
 
   @override
-  String get channelUnsubscribe => 'Ne plus suivre ce canal';
+  String get channelUnsubscribe => 'Se désabonner de ce canal';
 
   @override
   String get channelInfo => 'Infos du canal';
@@ -2999,4 +3000,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get positionExternal => 'Ouvrir dans Google Maps';
+
+  @override
+  String get groupMember => 'Membre';
+
+  @override
+  String get groupAdminUsername => 'Pseudo d’un membre';
 }

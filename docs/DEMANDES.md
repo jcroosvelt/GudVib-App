@@ -199,4 +199,4 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
       Telegram, avec dossiers et sous-dossiers par catégorie de média (30/12/2026) (codé, dans le prochain
       APK ; à essayer sur un téléphone)
 - [ ] Statuts des groupes et des canaux, pour leurs membres et leurs abonnés (30/12/2026)
-- [ ] Vocabulaire partout : un groupe a des « membres », un canal a des « abonnés » (30/12/2026)
+- [x] Vocabulaire partout : un groupe a des « membres », un canal a des « abonnés » (30/12/2026)
