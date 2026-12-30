@@ -65,6 +65,12 @@ import { PremiumService } from './modules/premium/premium.service.js';
 import { AdminController, AnnouncementsController } from './modules/admin/admin.controller.js';
 import { AdminGuard, AdminService } from './modules/admin/admin.guard.js';
 import { AdminToolsService } from './modules/admin/admin.service.js';
+import {
+  AdminReleasesController,
+  ReleasesController,
+} from './modules/releases/releases.controller.js';
+import { ReleasesService } from './modules/releases/releases.service.js';
+import { GitHubReleases, RELEASE_SOURCE } from './modules/releases/release-source.js';
 
 @Module({
   imports: [ConfigModule, DatabaseModule],
@@ -94,11 +100,15 @@ import { AdminToolsService } from './modules/admin/admin.service.js';
     PremiumController,
     AnnouncementsController,
     AdminController,
+    ReleasesController,
+    AdminReleasesController,
   ],
   providers: [
     AdminService,
     AdminGuard,
     AdminToolsService,
+    ReleasesService,
+    { provide: RELEASE_SOURCE, useFactory: () => new GitHubReleases() },
     AccountDataService,
     {
       provide: PUSH_GATEWAY,
