@@ -921,22 +921,14 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
             ),
           ),
         if (post.media case final media?)
-          Veiled(
-            key: ValueKey('veil-${media.id}'),
-            on:
-                channel.adult &&
-                (media.mime.startsWith('image/') ||
-                    media.mime.startsWith('video/')),
-            child: PostFile(
-              media,
-              () => _repository.mediaBytes(media),
-              keep: () => _keepPost(media),
-              held: () => _repository.hasFile(media),
-            ),
+          PostFile(
+            media,
+            () => _repository.mediaBytes(media),
+            keep: () => _keepPost(media),
+            held: () => _repository.hasFile(media),
           ),
         if (post.text.isNotEmpty) LinkText(post.text),
-        if (post.preview case final preview?)
-          Veiled(on: channel.adult, child: LinkCard(preview)),
+        if (post.preview case final preview?) LinkCard(preview),
         if (reacts && post.reactions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),

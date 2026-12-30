@@ -3317,17 +3317,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adultWarningTitle => 'Adult content';
 
   @override
-  String get adultWarningText =>
-      'For people aged 18 and over. Photos and videos stay blurred until you touch them.';
+  String get adultWarningText => 'For people aged 18 and over.';
 
   @override
   String get adultEnter => 'Enter';
 
   @override
   String get adultBack => 'Go back';
-
-  @override
-  String get tapToReveal => 'Tap to see';
 
   @override
   String get anonymousOwner => 'Stay anonymous';

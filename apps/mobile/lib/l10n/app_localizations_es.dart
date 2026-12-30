@@ -3331,17 +3331,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adultWarningTitle => 'Contenido para adultos';
 
   @override
-  String get adultWarningText =>
-      'Solo para mayores de 18 años. Las fotos y los vídeos se ven borrosos hasta que los toque.';
+  String get adultWarningText => 'Solo para mayores de 18 años.';
 
   @override
   String get adultEnter => 'Entrar';
 
   @override
   String get adultBack => 'Volver';
-
-  @override
-  String get tapToReveal => 'Toque para ver';
 
   @override
   String get anonymousOwner => 'Permanecer anónimo';

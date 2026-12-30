@@ -6078,7 +6078,7 @@ abstract class AppLocalizations {
   /// No description provided for @adultWarningText.
   ///
   /// In fr, this message translates to:
-  /// **'Réservé aux 18 ans et plus. Les photos et les vidéos restent floues tant que vous ne les touchez pas.'**
+  /// **'Réservé aux 18 ans et plus.'**
   String get adultWarningText;
 
   /// No description provided for @adultEnter.
@@ -6092,12 +6092,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retour'**
   String get adultBack;
-
-  /// No description provided for @tapToReveal.
-  ///
-  /// In fr, this message translates to:
-  /// **'Toucher pour voir'**
-  String get tapToReveal;
 
   /// No description provided for @anonymousOwner.
   ///

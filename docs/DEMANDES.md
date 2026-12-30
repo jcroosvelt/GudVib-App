@@ -211,8 +211,9 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
       base quand beaucoup lisent les mêmes publications ; demandes en erreur faute de connexions à
       la base)
 - [ ] Contenu pour adultes (30/12/2026) : date de naissance de 18 ans ou plus exigée pour voir ou
-      créer un espace 18+, même par un lien ; écran d'avertissement ; photos et vidéos floutées tant
-      qu'on ne les touche pas (codé, dans le prochain APK ; l'âge est déclaré, pas vérifié)
+      créer un espace 18+, même par un lien ; écran d'avertissement, sans flou sur les photos et
+      vidéos (flou retiré à la demande du 30/12/2026) (codé, dans le prochain APK ; l'âge est
+      déclaré, pas vérifié)
 - [ ] Propriétaire d'un groupe privé ou public anonyme au choix : affiché « Admin », sans photo ni
       pseudo, pour tous les autres, administrateurs compris (30/12/2026) (codé, dans le prochain APK)
 - [ ] Choisir les sons de notification parmi les fichiers audio (MP3) du téléphone, avec une liste

@@ -104,37 +104,4 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
-
-  testWidgets('a picture stays blurred until touched', (tester) async {
-    var seen = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('fr'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        home: Scaffold(
-          body: Center(
-            child: Veiled(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => seen++,
-                child: const SizedBox(width: 200, height: 200),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    expect(find.text('Toucher pour voir'), findsOneWidget);
-    // The first touch only lifts the veil.
-    await tester.tap(find.text('Toucher pour voir'));
-    await tester.pumpAndSettle();
-    expect(seen, 0);
-    expect(find.text('Toucher pour voir'), findsNothing);
-    await tester.tapAt(tester.getCenter(find.byType(Scaffold)));
-    expect(seen, 1);
-  });
 }

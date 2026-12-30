@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -120,82 +118,6 @@ class AdultWarning extends StatelessWidget {
               child: Text(l10n.adultBack),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A picture or a video of an adult place: blurred until touched.
-class Veiled extends StatefulWidget {
-  const Veiled({required this.child, this.on = true, super.key});
-
-  final bool on;
-  final Widget child;
-
-  @override
-  State<Veiled> createState() => _VeiledState();
-}
-
-class _VeiledState extends State<Veiled> {
-  var _seen = false;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!widget.on || _seen) return widget.child;
-    final l10n = AppLocalizations.of(context);
-    return Semantics(
-      button: true,
-      label: l10n.tapToReveal,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => _seen = true),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Stack(
-            children: [
-              ImageFiltered(
-                imageFilter: ImageFilter.blur(
-                  sigmaX: 28,
-                  sigmaY: 28,
-                  tileMode: TileMode.clamp,
-                ),
-                child: IgnorePointer(
-                  child: ExcludeSemantics(child: widget.child),
-                ),
-              ),
-              Positioned.fill(
-                child: ColoredBox(
-                  color: Colors.black38,
-                  child: Center(
-                    // Shrinks to fit a small picture.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Padding(
-                        padding: const EdgeInsets.all(Spacing.s),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.visibility_off_outlined,
-                              color: Colors.white,
-                            ),
-                            Text(
-                              l10n.tapToReveal,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
