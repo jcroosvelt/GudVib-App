@@ -590,6 +590,9 @@ class ChatsController extends Notifier<ChatsState> {
   Future<void> deleteStatus(String id) =>
       _then(() => state.messaging!.deleteStatus(id));
 
+  Future<void> tellShared(StatusPost post) =>
+      _then(() => state.messaging!.tellShared(post));
+
   Future<void> seeStatus(StatusPost post, {bool? liked}) =>
       _then(() => state.messaging!.seeStatus(post, liked: liked));
 

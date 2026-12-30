@@ -2749,4 +2749,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get livePremium =>
       'Only GudVib Premium subscribers can go live. Everyone can watch.';
+
+  @override
+  String statusShared(String name) {
+    return '$name shared your status';
+  }
 }

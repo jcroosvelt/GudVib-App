@@ -152,3 +152,7 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [ ] Heure des messages : celle du téléphone (dans le prochain APK)
 - [ ] Émojis récents affichés sur les téléphones plus anciens (dans le prochain APK)
 - [ ] Statut repartagé : plus aucune mention « Repartagé de… » (dans le prochain APK)
+- [ ] Statut repartagé : une notification avertit son auteur (dans le prochain APK)
+- [ ] Comptes officiels et bouton d'administration qui manquaient parfois à la connexion (dans le prochain APK)
+- [ ] Tirer une bulle sur le côté pour répondre (dans le prochain APK)
+- [ ] La ligne « Vu aujourd'hui à… » défile quand elle est trop longue (dans le prochain APK)

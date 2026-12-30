@@ -25,8 +25,10 @@ class StatusPost {
     this.liked = false,
     List<String>? targets,
     Map<String, bool>? viewers,
+    Set<String>? sharedBy,
   }) : targets = targets ?? [],
-       viewers = viewers ?? {};
+       viewers = viewers ?? {},
+       sharedBy = sharedBy ?? {};
 
   final String id;
 
@@ -73,6 +75,9 @@ class StatusPost {
   /// Of mine: who saw it, and whether they liked it.
   final Map<String, bool> viewers;
 
+  /// Of mine: who shared it again.
+  final Set<String> sharedBy;
+
   bool get expired => DateTime.now().difference(at) >= statusLife * days;
 
   /// What quotes and lists show.
@@ -112,6 +117,7 @@ class StatusPost {
     'liked': liked,
     'targets': targets,
     'viewers': viewers,
+    'sharedBy': sharedBy.toList(),
   };
 
   static StatusPost fromJson(Map<String, Object?> json) => StatusPost(
@@ -135,6 +141,7 @@ class StatusPost {
     liked: json['liked'] == true,
     targets: (json['targets'] as List?)?.cast<String>().toList(),
     viewers: (json['viewers'] as Map?)?.cast<String, bool>(),
+    sharedBy: (json['sharedBy'] as List?)?.cast<String>().toSet(),
   );
 }
 

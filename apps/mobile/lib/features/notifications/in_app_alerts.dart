@@ -57,6 +57,9 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
   /// Broadcasts already known; null until the first look.
   Set<String>? _lives;
 
+  /// Who shared my statuses again, as last seen; null until the first look.
+  Set<String>? _shares;
+
   @override
   void dispose() {
     _reminder?.cancel();
@@ -141,13 +144,46 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
     }
   }
 
+  /// A banner when someone shares a status of mine again.
+  void _announceShares(ChatsState state) {
+    final now = {
+      for (final post in state.statuses)
+        if (post.mine)
+          for (final who in post.sharedBy) '${post.id} $who',
+    };
+    final before = _shares;
+    _shares = now;
+    if (before == null) return;
+    final news = now.difference(before).firstOrNull;
+    final prefs = ref.read(preferencesProvider);
+    if (news == null || !prefs.notifyChats) return;
+    final who = news.substring(news.indexOf(' ') + 1);
+    final name = [
+      for (final chat in state.conversations)
+        if (!chat.isGroup && chat.peerId == who)
+          chat.displayName
+        else
+          ?chat.members[who]?.displayName,
+    ].firstOrNull;
+    if (name == null) return;
+    final l10n = AppLocalizations.of(widget.messenger.currentContext!);
+    _signal(prefs, false);
+    widget.messenger.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(l10n.statusShared(name)), persist: false),
+      );
+  }
+
   void _look(ChatsState state) {
     if (state.loading) {
       _unread = null;
       _lives = null;
+      _shares = null;
       return;
     }
     _announceLives(state);
+    _announceShares(state);
     final before = _unread;
     _unread = {for (final c in state.conversations) c.id: c.unread};
     if (before == null) return;

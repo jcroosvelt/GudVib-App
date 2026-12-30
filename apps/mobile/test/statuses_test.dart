@@ -96,6 +96,25 @@ void main() {
     },
   );
 
+  test('sharing a status again tells its author alone', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    await ann.send(chat, 'salut');
+    await ben.sync();
+    await ann.publishStatus(text: 'à répéter', chatIds: [chat]);
+    await ben.sync();
+
+    await ben.tellShared((await ben.statuses()).single);
+    expect(relay.shared, ['ann']);
+    await ann.sync();
+    final mine = (await ann.statuses()).single;
+    expect(mine.sharedBy, hasLength(1));
+    // Not a message, and not a view.
+    expect((await ann.conversations()).single.messages, hasLength(1));
+  });
+
   test('without read receipts a view stays private, a like does not', () async {
     final relay = FakeRelay();
     final ann = await person(relay, 'ann');

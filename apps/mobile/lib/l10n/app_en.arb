@@ -957,5 +957,11 @@
   "emojiSymbols": "Symbols",
   "emojiFlags": "Flags",
   "emojiMore": "Another emoji",
-  "livePremium": "Only GudVib Premium subscribers can go live. Everyone can watch."
+  "livePremium": "Only GudVib Premium subscribers can go live. Everyone can watch.",
+  "statusShared": "{name} shared your status",
+  "@statusShared": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  }
 }

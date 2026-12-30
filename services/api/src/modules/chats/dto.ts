@@ -191,6 +191,15 @@ export class SendBody {
   @IsOptional()
   @IsBoolean()
   notify?: boolean;
+
+  /**
+   * The account whose status this says was shared again: its phone alone is
+   * told, in neutral words.
+   */
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  shared?: string;
 }
 
 export class Epoch {

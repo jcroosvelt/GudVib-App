@@ -89,3 +89,10 @@ String normalizeUsername(String value) =>
 /// Same shape rule as the server, to answer without a round trip.
 bool isValidUsername(String normalized) =>
     _username.hasMatch(normalized) && !_badPunctuation.hasMatch(normalized);
+
+/// For a provider: asks again while the server cannot be reached, so that what
+/// a slow start missed appears by itself.
+Duration? retryWhileUnreachable(int count, Object error) =>
+    error is AuthFailure && error.unreachable
+    ? Duration(seconds: count < 4 ? 2 << count : 30)
+    : null;

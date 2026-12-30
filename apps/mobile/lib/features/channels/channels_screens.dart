@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../groups/presentation/group_photo_button.dart';
 import '../groups/presentation/group_photo.dart';
+import '../../core/widgets/swipe_to_reply.dart';
 import '../../core/widgets/photo_view.dart';
 import '../../core/widgets/ask_text.dart';
 import '../../app/theme/app_theme.dart';
@@ -1719,46 +1720,51 @@ class _CommentsState extends ConsumerState<CommentsScreen> {
                 ),
                 const Divider(),
                 for (final comment in comments)
-                  ListTile(
-                    title: Text(
-                      who(comment),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (byId[comment.replyTo] case final quoted?)
-                          Text(
-                            '↪ ${who(quoted)} : ${quoted.text}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        Text(
-                          comment.text,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                      ],
-                    ),
-                    onTap: widget.channel.role == null
+                  SwipeToReply(
+                    onReply: widget.channel.role == null
                         ? null
                         : () => setState(() => _replyTo = comment),
-                    trailing: comment.mine || widget.channel.runs
-                        ? IconButton(
-                            tooltip: l10n.delete,
-                            icon: const Icon(Icons.delete_outline, size: 18),
-                            onPressed: () async {
-                              if (await _try(
-                                context,
-                                () => _repository.deleteComment(
-                                  widget.channel.id,
-                                  comment.id,
-                                ),
-                              )) {
-                                await _load();
-                              }
-                            },
-                          )
-                        : null,
+                    child: ListTile(
+                      title: Text(
+                        who(comment),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (byId[comment.replyTo] case final quoted?)
+                            Text(
+                              '↪ ${who(quoted)} : ${quoted.text}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          Text(
+                            comment.text,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ],
+                      ),
+                      onTap: widget.channel.role == null
+                          ? null
+                          : () => setState(() => _replyTo = comment),
+                      trailing: comment.mine || widget.channel.runs
+                          ? IconButton(
+                              tooltip: l10n.delete,
+                              icon: const Icon(Icons.delete_outline, size: 18),
+                              onPressed: () async {
+                                if (await _try(
+                                  context,
+                                  () => _repository.deleteComment(
+                                    widget.channel.id,
+                                    comment.id,
+                                  ),
+                                )) {
+                                  await _load();
+                                }
+                              },
+                            )
+                          : null,
+                    ),
                   ),
               ],
             ),

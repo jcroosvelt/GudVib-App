@@ -495,4 +495,5 @@ final channelsRepositoryProvider = Provider<ChannelsRepository?>((ref) {
 
 final myChannelsProvider = FutureProvider.autoDispose<List<Channel>>(
   (ref) async => await ref.watch(channelsRepositoryProvider)?.mine() ?? [],
+  retry: retryWhileUnreachable,
 );

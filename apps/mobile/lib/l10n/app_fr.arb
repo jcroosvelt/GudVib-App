@@ -1134,5 +1134,11 @@
   "emojiSymbols": "Symboles",
   "emojiFlags": "Drapeaux",
   "emojiMore": "Autre émoji",
-  "livePremium": "Seuls les abonnés GudVib Premium peuvent lancer un direct. Tout le monde peut les regarder."
+  "livePremium": "Seuls les abonnés GudVib Premium peuvent lancer un direct. Tout le monde peut les regarder.",
+  "statusShared": "{name} a repartagé votre statut",
+  "@statusShared": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  }
 }

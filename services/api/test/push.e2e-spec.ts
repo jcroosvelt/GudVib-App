@@ -220,6 +220,39 @@ describe('Notifications (real PostgreSQL)', () => {
     sent.length = 0;
   });
 
+  it('tells the author of a status that it was shared again, and nobody else', async () => {
+    const ines = await account('ines');
+    const paul = await account('paul');
+    await publish(ines, 13);
+    await publish(paul, 14);
+    const chatId = await directChat(ines, paul);
+    await db.query('INSERT INTO group_key_epochs (chat_id, epoch) VALUES ($1, 1)', [chatId]);
+    await register(ines, `${run}-ines`).expect(204);
+    await register(paul, `${run}-paul`).expect(204);
+    const { rows } = await db.query<{ user_id: string }>(
+      'SELECT user_id FROM user_profiles WHERE username_normalized = $1',
+      [ines.username],
+    );
+    await call(paul.accessToken)
+      .post(`/v1/chats/${chatId}/messages`)
+      .send({
+        clientMessageId: randomUUID(),
+        epoch: 1,
+        ciphertext: Buffer.from('sealed').toString('base64'),
+        shared: rows[0]!.user_id,
+      })
+      .expect(204);
+    const [message] = await received(`${run}-ines`);
+    expect(message).toMatchObject({
+      body: 'Votre statut a été repartagé',
+      data: { kind: 'shared', chat: chatId },
+    });
+    expect(JSON.stringify(message)).not.toContain(paul.username);
+    await settle();
+    expect(sent).toHaveLength(1);
+    sent.length = 0;
+  });
+
   it('tells the other phone of a message, in neutral words, and only of a real one', async () => {
     const nora = await account('nora');
     const omar = await account('omar');

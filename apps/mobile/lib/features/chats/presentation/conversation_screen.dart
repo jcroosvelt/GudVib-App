@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../core/widgets/moving_text.dart';
 import '../../../core/widgets/secure_screen.dart';
+import '../../../core/widgets/swipe_to_reply.dart';
 import '../../../core/widgets/wallpaper.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
@@ -68,6 +70,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
 
   /// Id of the message being answered.
   String? _replyTo;
+  final _writing = FocusNode();
 
   /// Id of the message being corrected.
   String? _editing;
@@ -87,6 +90,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   @override
   void dispose() {
     _input.dispose();
+    _writing.dispose();
     _tick?.cancel();
     _recorder?.dispose();
     super.dispose();
@@ -230,6 +234,16 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   Future<void> _edit(void Function(Conversation chat) change) =>
       ref.read(chatsProvider.notifier).edit(widget.chatId, change);
 
+  /// Writes an answer to the message [id], keyboard open.
+  void _answer(String id) {
+    _editing = null;
+    setState(() {
+      _replyTo = id;
+      _emoji = false;
+    });
+    _writing.requestFocus();
+  }
+
   Future<void> _messageActions(ChatMessage message) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -342,8 +356,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     }
     switch (action) {
       case 'reply':
-        _editing = null;
-        setState(() => _replyTo = message.id);
+        _answer(message.id);
       case 'edit':
         _input.text = message.text;
         setState(() {
@@ -597,13 +610,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          Text(
+                          MovingText(
                             writing
                                 ? l10n.typingNow
                                 : chat.timer > 0
                                 ? '$handle · ⏱ ${timerLabel(l10n, chat.timer)}'
                                 : handle,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12,
                               color: writing
@@ -702,82 +714,87 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       return EncryptionNotice(chat.displayName, group: group);
                     }
                     final message = shown[shown.length - 1 - index];
-                    return GestureDetector(
+                    return SwipeToReply(
                       key: ValueKey(message.id),
-                      onLongPress: () => _messageActions(message),
-                      onSecondaryTap: () => _messageActions(message),
-                      child: Bubble(
-                        DemoMessage(
-                          shownText(message),
-                          dates.formatTimeOfDay(
-                            TimeOfDay.fromDateTime(message.sentAt),
+                      onReply: message.deleted
+                          ? null
+                          : () => _answer(message.id),
+                      child: GestureDetector(
+                        onLongPress: () => _messageActions(message),
+                        onSecondaryTap: () => _messageActions(message),
+                        child: Bubble(
+                          DemoMessage(
+                            shownText(message),
+                            dates.formatTimeOfDay(
+                              TimeOfDay.fromDateTime(message.sentAt),
+                            ),
+                            mine: message.mine,
                           ),
-                          mine: message.mine,
+                          author: group && !message.mine
+                              ? chat.authorOf(message)
+                              : null,
+                          waiting: message.waiting,
+                          failed: message.failed,
+                          received: message.status >= ChatMessage.delivered,
+                          seen: message.status >= ChatMessage.read,
+                          edited: message.edited && !message.deleted
+                              ? l10n.edited
+                              : null,
+                          faded: message.deleted,
+                          preview: message.preview,
+                          style: prefs.bubbleStyle,
+                          reactions: message.reactions,
+                          starred: message.starred,
+                          color: bubbleColor,
+                          textScale: prefs.messageScale,
+                          textColor: messageColors.elementAtOrNull(
+                            prefs.messageColor,
+                          ),
+                          quote: message.statusQuote != null
+                              ? '${l10n.statusReplyLabel} · ${message.statusQuote}'
+                              : message.replyTo == null
+                              ? null
+                              : switch (chat.message(message.replyTo)) {
+                                  final quoted? => shownText(quoted),
+                                  null => l10n.messageUnavailable,
+                                },
+                          child: message.call != null
+                              ? _CallTrace(message)
+                              : message.media != null
+                              ? MediaContent(
+                                  message.media!,
+                                  () => ref
+                                      .read(chatsProvider)
+                                      .messaging!
+                                      .mediaBytes(message.media!),
+                                  caption: message.text == message.media!.label
+                                      ? ''
+                                      : message.text,
+                                  source: message.media!.video
+                                      ? () => ref
+                                            .read(chatsProvider)
+                                            .messaging!
+                                            .mediaSource(message.media!)
+                                      : null,
+                                  captionColor: message.mine
+                                      ? scheme.onPrimary
+                                      : scheme.onSurface,
+                                )
+                              : message.voiceSeconds == null
+                              ? null
+                              : VoicePlayer(
+                                  load: () async => ref
+                                      .read(chatsProvider)
+                                      .messaging
+                                      ?.voice(message),
+                                  label: message.text.replaceFirst('🎤 ', ''),
+                                  color: message.mine
+                                      ? scheme.onPrimary
+                                      : scheme.onSurface,
+                                  playLabel: l10n.play,
+                                  pauseLabel: l10n.pause,
+                                ),
                         ),
-                        author: group && !message.mine
-                            ? chat.authorOf(message)
-                            : null,
-                        waiting: message.waiting,
-                        failed: message.failed,
-                        received: message.status >= ChatMessage.delivered,
-                        seen: message.status >= ChatMessage.read,
-                        edited: message.edited && !message.deleted
-                            ? l10n.edited
-                            : null,
-                        faded: message.deleted,
-                        preview: message.preview,
-                        style: prefs.bubbleStyle,
-                        reactions: message.reactions,
-                        starred: message.starred,
-                        color: bubbleColor,
-                        textScale: prefs.messageScale,
-                        textColor: messageColors.elementAtOrNull(
-                          prefs.messageColor,
-                        ),
-                        quote: message.statusQuote != null
-                            ? '${l10n.statusReplyLabel} · ${message.statusQuote}'
-                            : message.replyTo == null
-                            ? null
-                            : switch (chat.message(message.replyTo)) {
-                                final quoted? => shownText(quoted),
-                                null => l10n.messageUnavailable,
-                              },
-                        child: message.call != null
-                            ? _CallTrace(message)
-                            : message.media != null
-                            ? MediaContent(
-                                message.media!,
-                                () => ref
-                                    .read(chatsProvider)
-                                    .messaging!
-                                    .mediaBytes(message.media!),
-                                caption: message.text == message.media!.label
-                                    ? ''
-                                    : message.text,
-                                source: message.media!.video
-                                    ? () => ref
-                                          .read(chatsProvider)
-                                          .messaging!
-                                          .mediaSource(message.media!)
-                                    : null,
-                                captionColor: message.mine
-                                    ? scheme.onPrimary
-                                    : scheme.onSurface,
-                              )
-                            : message.voiceSeconds == null
-                            ? null
-                            : VoicePlayer(
-                                load: () async => ref
-                                    .read(chatsProvider)
-                                    .messaging
-                                    ?.voice(message),
-                                label: message.text.replaceFirst('🎤 ', ''),
-                                color: message.mine
-                                    ? scheme.onPrimary
-                                    : scheme.onSurface,
-                                playLabel: l10n.play,
-                                pauseLabel: l10n.pause,
-                              ),
                       ),
                     );
                   },
@@ -878,6 +895,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                       Expanded(
                                         child: TextField(
                                           controller: _input,
+                                          focusNode: _writing,
                                           // The keyboard takes the place of
                                           // the emojis.
                                           onTap: () {

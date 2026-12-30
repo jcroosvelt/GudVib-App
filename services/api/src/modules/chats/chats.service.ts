@@ -234,6 +234,17 @@ export class ChatsService {
     if (body.notify) {
       this.push.later({ kind: 'message', chatId, from: userId, devices: recipients });
     }
+    if (body.shared) {
+      // Only among those this very message goes to.
+      const { rows } = await this.pool.query<{ id: string }>(
+        'SELECT id FROM user_devices WHERE id = ANY($1::uuid[]) AND user_id = $2',
+        [recipients, body.shared],
+      );
+      if (rows.length) {
+        const devices = rows.map((row) => row.id);
+        this.push.later({ kind: 'shared', chatId, from: userId, devices });
+      }
+    }
   }
 
   /** Answers as soon as there is news for the device, or after `seconds`. */

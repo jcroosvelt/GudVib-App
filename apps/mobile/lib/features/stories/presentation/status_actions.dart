@@ -165,6 +165,7 @@ class _Actions extends ReelActions {
       motion: post.motion,
       voice: voice,
     );
+    await _chats.tellShared(post);
     // Nothing to announce when there was nobody to send it to.
     return reached == 0 ? null : l10n.statusSent(reached);
   });

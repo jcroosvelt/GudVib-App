@@ -95,6 +95,8 @@ class FirebasePhone implements PushPhone {
       switch ((message?.data['kind'], message?.data['chat'])) {
         (pushLive, _) => pushLive,
         (pushRequest, _) => pushRequest,
+        // My status was shared again: listed with the statuses, like lives.
+        (pushShared, _) => pushLive,
         (pushOfficial, final String chat) => '$pushOfficial:$chat',
         (_, final String chat) => chat,
         _ => null,
@@ -103,6 +105,9 @@ class FirebasePhone implements PushPhone {
 
 /// Someone asks to connect: listed with the conversations.
 const pushRequest = 'request';
+
+/// The kind of the notice that a status of mine was shared again.
+const pushShared = 'shared';
 
 /// A notification about a live broadcast: they are listed with the statuses.
 const pushLive = 'live';

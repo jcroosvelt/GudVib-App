@@ -45,6 +45,9 @@ class FakeRelay {
 
   /// For each message sent, whether phones may be told of it.
   final announced = <bool>[];
+
+  /// Accounts told that a status of theirs was shared again.
+  final shared = <String>[];
   final _owners = <String, String>{};
 
   /// Accounts whose device has no network.
@@ -252,6 +255,7 @@ class FakeRelay {
             _queue(d, chat, 'message', body['ciphertext']! as String);
           }
           announced.add(body['notify'] == true);
+          if (body['shared'] case final String author) shared.add(author);
           return ok({});
       }
     });

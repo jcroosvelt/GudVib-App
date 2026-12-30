@@ -85,29 +85,33 @@ extension MessagingStatuses on Messaging {
   );
 
   /// Encrypts [content] for one conversation, without adding a message there.
-  Future<void> _deliver(String chatId, Map<String, Object?> content) =>
-      _locked(() async {
-        for (var attempt = 0; ; attempt++) {
-          try {
-            await _receive();
-            final chat = (await _load())[chatId];
-            if (content['type'] == 'status' &&
-                chat != null &&
-                !chat.maySend(_userId)) {
-              throw ChatFailure(ChatProblem.adminsOnly);
-            }
-            await _transmit(
-              chatId,
-              await _alignDevices(chatId),
-              newId(),
-              content,
-            );
-            return;
-          } on AuthFailure catch (error) {
-            if (error.status != 409 || attempt >= 2) rethrow;
-          }
+  Future<void> _deliver(
+    String chatId,
+    Map<String, Object?> content, {
+    String? shared,
+  }) => _locked(() async {
+    for (var attempt = 0; ; attempt++) {
+      try {
+        await _receive();
+        final chat = (await _load())[chatId];
+        if (content['type'] == 'status' &&
+            chat != null &&
+            !chat.maySend(_userId)) {
+          throw ChatFailure(ChatProblem.adminsOnly);
         }
-      });
+        await _transmit(
+          chatId,
+          await _alignDevices(chatId),
+          newId(),
+          content,
+          shared: shared,
+        );
+        return;
+      } on AuthFailure catch (error) {
+        if (error.status != 409 || attempt >= 2) rethrow;
+      }
+    }
+  });
 
   /// Publishes to the conversations [chatIds], or in [group]. Returns how many
   /// of them it reached. Throws when it could reach none for lack of a server.
@@ -271,6 +275,29 @@ extension MessagingStatuses on Messaging {
     }
   }
 
+  /// Tells the author of [post] that it was shared again, and their phone.
+  Future<void> tellShared(StatusPost post) async {
+    if (post.mine) return;
+    final chatId =
+        post.group ??
+        (await _load()).values
+            .where((c) => !c.isGroup && c.peerId == post.author)
+            .firstOrNull
+            ?.id;
+    if (chatId == null) return;
+    try {
+      await _deliver(chatId, {
+        'v': 1,
+        'type': 'status-shared',
+        'id': post.id,
+      }, shared: post.author);
+    } on ChatFailure {
+      // The status is out: only the notice is missing.
+    } on AuthFailure {
+      // As above.
+    }
+  }
+
   /// A status, a removal or a view from someone else (or another device of
   /// this account).
   Future<void> _applyStatus(
@@ -293,6 +320,12 @@ extension MessagingStatuses on Messaging {
         if (mine == null || sender == _userId || mine.group != group) return;
         if (group == null && !mine.targets.contains(chat.id)) return;
         mine.viewers[sender] = content['liked'] == true;
+      case 'status-shared':
+        // In a group everyone receives it; it concerns the author alone.
+        final mine = posts.where((p) => p.mine && p.id == id).firstOrNull;
+        if (mine == null || sender == _userId || mine.group != group) return;
+        if (group == null && !mine.targets.contains(chat.id)) return;
+        mine.sharedBy.add(sender);
       case 'status':
         // Every device holds the rule of the group.
         if (at >= 0 || !chat.maySend(sender)) return;

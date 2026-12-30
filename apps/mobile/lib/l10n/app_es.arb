@@ -852,5 +852,6 @@
   "emojiSymbols": "Símbolos",
   "emojiFlags": "Banderas",
   "emojiMore": "Otro emoji",
-  "livePremium": "Solo los suscriptores de GudVib Premium pueden hacer directos. Todos pueden verlos."
+  "livePremium": "Solo los suscriptores de GudVib Premium pueden hacer directos. Todos pueden verlos.",
+  "statusShared": "{name} ha compartido tu estado"
 }

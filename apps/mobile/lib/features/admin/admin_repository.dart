@@ -49,11 +49,14 @@ class RemoteAdminRepository implements AdminRepository {
   @override
   Future<bool> isAdmin() async {
     try {
-      await _session.authorised(
+      // The answer is kept: the button is there without a network.
+      await _session.cached(
+        'admin-me',
         (token) => _api.getJson('admin/me', token: token),
       );
       return true;
-    } on AuthFailure {
+    } on AuthFailure catch (error) {
+      if (error.unreachable) rethrow;
       return false;
     }
   }
@@ -83,7 +86,8 @@ class RemoteAdminRepository implements AdminRepository {
   @override
   Future<List<Announcement>> announcements() async => [
     for (final item in _items(
-      await _session.authorised(
+      await _session.cached(
+        'announcements',
         (token) => _api.getJson('announcements', token: token),
       ),
     ))
@@ -110,17 +114,18 @@ final _who = Provider<String?>((ref) {
 final isAdminProvider = FutureProvider<bool>((ref) async {
   if (ref.watch(_who) == null) return false;
   return await ref.watch(adminRepositoryProvider)?.isAdmin() ?? false;
-}, retry: (_, _) => null);
+}, retry: retryWhileUnreachable);
 
 final announcementsProvider = FutureProvider<List<Announcement>>((ref) async {
   if (ref.watch(_who) == null) return [];
   try {
     return await ref.watch(adminRepositoryProvider)?.announcements() ?? [];
-  } on AuthFailure {
+  } on AuthFailure catch (error) {
+    if (error.unreachable) rethrow;
     // Without them the screen stays as it is.
     return [];
   }
-}, retry: (_, _) => null);
+}, retry: retryWhileUnreachable);
 
 /// One administration page, named by its path and search.
 final adminPageProvider = FutureProvider.autoDispose

@@ -5,7 +5,7 @@ import { PG_POOL } from '../../database/pg-pool.token.js';
 import { PUSH_GATEWAY, type PushGateway, type PushMessage } from './push-gateway.js';
 import type { PushBody, PushSoundsBody } from './dto.js';
 
-export type PushKind = 'message' | 'call' | 'missed' | 'live' | 'request';
+export type PushKind = 'message' | 'call' | 'missed' | 'live' | 'request' | 'shared';
 
 const TEXT: Record<string, Record<PushKind, string>> = {
   fr: {
@@ -14,6 +14,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     missed: 'Appel manqué',
     live: 'Un direct a commencé',
     request: 'Nouvelle demande de connexion',
+    shared: 'Votre statut a été repartagé',
   },
   en: {
     message: 'New message',
@@ -21,6 +22,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     missed: 'Missed call',
     live: 'A live has started',
     request: 'New connection request',
+    shared: 'Your status was shared',
   },
   es: {
     message: 'Mensaje nuevo',
@@ -28,6 +30,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     missed: 'Llamada perdida',
     live: 'Ha empezado un directo',
     request: 'Nueva solicitud de conexión',
+    shared: 'Han compartido tu estado',
   },
   pt: {
     message: 'Nova mensagem',
@@ -35,6 +38,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     missed: 'Chamada perdida',
     live: 'Começou um direto',
     request: 'Novo pedido de ligação',
+    shared: 'O seu estado foi partilhado',
   },
 };
 
@@ -45,6 +49,7 @@ const SECONDS: Record<PushKind, number> = {
   missed: 86_400,
   live: 600,
   request: 1_209_600,
+  shared: 86_400,
 };
 
 /** Sent at once: a group of thousands goes in several rounds. */
@@ -220,7 +225,9 @@ export class PushService {
         ? `call-${target.chat}`
         : alert.kind === 'live'
           ? `live-${target.chat}`
-          : target.chat,
+          : alert.kind === 'shared'
+            ? `shared-${target.chat}`
+            : target.chat,
       data: { kind: alert.kind, chat: target.chat },
       seconds: SECONDS[alert.kind],
     }));

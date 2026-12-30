@@ -628,6 +628,7 @@ class Messaging {
     String messageId,
     Map<String, Object?> content, {
     bool notify = false,
+    String? shared,
   }) async {
     final encrypted = await mls.run({
       'op': 'encrypt',
@@ -640,6 +641,8 @@ class Messaging {
       'ciphertext': encrypted['message'],
       // Something to read: the server may tell phones whose app is closed.
       if (notify) 'notify': true,
+      // Whose status was shared again: their phone alone is told.
+      'shared': ?shared,
     });
   }
 

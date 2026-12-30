@@ -5048,6 +5048,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Seuls les abonnés GudVib Premium peuvent lancer un direct. Tout le monde peut les regarder.'**
   String get livePremium;
+
+  /// No description provided for @statusShared.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a repartagé votre statut'**
+  String statusShared(String name);
 }
 
 class _AppLocalizationsDelegate
