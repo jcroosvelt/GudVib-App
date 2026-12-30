@@ -11,6 +11,7 @@ class SharedIn {
     this.text = '',
     this.files = const [],
     this.chat,
+    this.open,
     this.missed = 0,
   });
 
@@ -19,6 +20,9 @@ class SharedIn {
 
   /// The conversation chosen in the share menu, if one was.
   final String? chat;
+
+  /// A shortcut of the widget: 'message', 'status' or 'call'.
+  final String? open;
 
   /// How many could not be read.
   final int missed;
@@ -56,6 +60,7 @@ class _AndroidShare implements ShareBridge {
             ),
         ],
         chat: taken['chat'] as String?,
+        open: taken['open'] as String?,
         missed: taken['missed'] as int? ?? 0,
       );
     } on MissingPluginException {

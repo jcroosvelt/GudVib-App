@@ -1415,5 +1415,11 @@
   "phoneSoundPick": "Choisir dans le téléphone",
   "phoneSoundsNone": "Aucun fichier audio sur ce téléphone.",
   "phoneSoundsRefused": "Autorisez l'accès aux fichiers audio pour les voir ici.",
-  "choose": "Choisir"
+  "choose": "Choisir",
+  "widgetOpen": "Toucher pour ouvrir",
+  "widgetHidden": "Noms masqués par votre code",
+  "widgetEmpty": "Aucune discussion",
+  "widgetMessage": "Message",
+  "widgetStatus": "Statut",
+  "widgetCall": "Appel"
 }

@@ -18,6 +18,10 @@ const _pauses = [
 ];
 const pinLength = 4;
 
+/// Whether a code closes the application, for what runs while it is closed.
+Future<bool> hasAppCode(SessionStore store) async =>
+    await store.read(_key) != null;
+
 final lockStoreProvider = Provider<SessionStore>(
   (ref) => const SecureSessionStore(),
 );

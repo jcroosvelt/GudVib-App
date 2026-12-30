@@ -1,10 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gudvib_widget/gudvib_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/router.dart';
 import '../../core/device/share_bridge.dart';
+import '../../l10n/app_localizations.dart';
+import '../home_widget/home_widget.dart';
+import '../settings/language.dart';
+import '../stories/presentation/status_actions.dart';
 import '../account/avatars.dart';
 import '../chats/chats_controller.dart';
 import '../chats/data/chat_models.dart';
@@ -26,6 +33,9 @@ class ShareSync extends ConsumerStatefulWidget {
 
 class _ShareSyncState extends ConsumerState<ShareSync> {
   late final _resumed = AppLifecycleListener(onResume: _take);
+
+  /// What the widget last showed.
+  String? _shown;
 
   /// What the share menu was last told.
   String? _told;
@@ -63,6 +73,18 @@ class _ShareSyncState extends ConsumerState<ShareSync> {
       if (shared == null || !mounted) return;
       final navigator = widget.router.routerDelegate.navigatorKey.currentState;
       if (navigator == null) return;
+      if (shared.open case final open?) {
+        switch (open) {
+          case 'message':
+            unawaited(widget.router.push<void>(Routes.contacts));
+          case 'call':
+            unawaited(widget.router.push<void>(Routes.newCall));
+          case 'status':
+            widget.router.go(Routes.stories);
+            unawaited(addStatus(navigator.context, ref));
+        }
+        return;
+      }
       if (shared.empty) {
         // A shortcut of the launcher, without anything to send.
         final chat = ref
@@ -91,7 +113,7 @@ class _ShareSyncState extends ConsumerState<ShareSync> {
     if (!prefs.directShare ||
         messaging == null ||
         ref.read(lockProvider).hasPin ||
-        const ['Notes', 'Calc', 'Weather'].contains(prefs.appIcon)) {
+        disguisedIcons.contains(prefs.appIcon)) {
       return const [];
     }
     DateTime last(Conversation c) =>
@@ -116,6 +138,8 @@ class _ShareSyncState extends ConsumerState<ShareSync> {
     if (!mounted) return;
     // Not yet read is not signed out: the menu keeps what it has.
     if (_told == null && ref.read(chatsProvider).messaging == null) return;
+    await _widget();
+    if (!mounted) return;
     final chats = _recent();
     final targets = <ShareTarget>[
       for (final chat in chats)
@@ -135,8 +159,25 @@ class _ShareSyncState extends ConsumerState<ShareSync> {
     await bridge.recent(targets);
   }
 
+  /// The widget of the home screen follows the conversations.
+  Future<void> _widget() async {
+    final state = ref.read(chatsProvider);
+    final content = homeWidgetContent(
+      l10n: AppLocalizations.of(context),
+      signedIn: state.messaging != null,
+      hasCode: ref.read(lockProvider).hasPin,
+      appIcon: ref.read(preferencesProvider).appIcon,
+      conversations: state.conversations,
+    );
+    final told = jsonEncode(content);
+    if (told == _shown) return;
+    _shown = told;
+    await showOnHomeScreen(content);
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(languageProvider, (_, _) => _changed());
     ref.listen(chatsProvider.select((s) => s.messaging), (_, _) => _take());
     ref.listen(chatsProvider, (_, _) => _changed());
     ref.listen(preferencesProvider, (_, _) => _changed());

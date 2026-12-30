@@ -8,9 +8,15 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gudvib_widget/gudvib_widget.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../../core/network/net_client.dart';
+import '../../l10n/app_localizations.dart';
+import '../chats/data/chat_models.dart';
+import '../home_widget/home_widget.dart';
+import '../lock/app_lock.dart';
+import '../settings/language.dart';
 import '../chats/data/messaging.dart';
 import '../auth/auth_controller.dart';
 import '../auth/data/account_slots.dart';
@@ -132,7 +138,10 @@ Future<bool> _deliver(
 ) async {
   final session = container.read(authRepositoryProvider);
   if (session is! RemoteAuthRepository || !session.isConfigured) return true;
-  if (!await session.hasSession) return true;
+  if (!await session.hasSession) {
+    await _homeWidget(container, preferences, null);
+    return true;
+  }
   final keys = await container.read(deviceKeysProvider.future);
   final mls = await keys?.local();
   if (keys == null || mls == null) return true;
@@ -145,7 +154,29 @@ Future<bool> _deliver(
   await messaging.sync();
   await keepRinging(messaging.store, mls.identity, messaging.takeRinging());
   await messaging.flush();
+  await _homeWidget(container, preferences, await messaging.conversations());
   return !await messaging.hasWaiting();
+}
+
+/// What came while the application was closed also shows on the home screen,
+/// for the account in use.
+Future<void> _homeWidget(
+  ProviderContainer container,
+  Preferences preferences,
+  List<Conversation>? conversations,
+) async {
+  const store = SecureSessionStore();
+  final account = container.read(accountStoreProvider);
+  if (account is _OfAccount && account.slot != await activeSlot(store)) return;
+  await showOnHomeScreen(
+    homeWidgetContent(
+      l10n: lookupAppLocalizations(await savedLanguage(store)),
+      signedIn: conversations != null,
+      hasCode: await hasAppCode(store),
+      appIcon: preferences.appIcon,
+      conversations: conversations ?? const [],
+    ),
+  );
 }
 
 String _ringingKey(String identity) => 'gudvib.ringing.$identity';

@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +14,14 @@ const languages = {
 };
 
 const _key = 'gudvib.language';
+
+/// The language to write in where no screen says it: the chosen one, else the
+/// phone's, else English.
+Future<Locale> savedLanguage(SessionStore store) async {
+  final chosen = await store.read(_key);
+  final code = chosen ?? PlatformDispatcher.instance.locale.languageCode;
+  return Locale(languages.containsKey(code) ? code : 'en');
+}
 
 /// The language chosen in the settings; null follows the system.
 class LanguageController extends Notifier<Locale?> {

@@ -48,11 +48,14 @@ class ShareActivity : Activity() {
         val root = File(cacheDir, "shared")
         forgetOld(root)
         val files = uris.take(MAX_FILES).mapNotNull { copy(it, root) }
-        if (files.isEmpty() && text.isNullOrBlank() && chat == null) return null
+        // A shortcut of the widget on the home screen.
+        val open = intent.getStringExtra("open")
+        if (files.isEmpty() && text.isNullOrBlank() && chat == null && open == null) return null
         return mapOf(
             "text" to (text ?: ""),
             "files" to files,
             "chat" to chat,
+            "open" to open,
             // Told to the person when something could not be read.
             "missed" to uris.size - files.size,
         )

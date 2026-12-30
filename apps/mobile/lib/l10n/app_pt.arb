@@ -1041,5 +1041,11 @@
   "phoneSoundPick": "Escolher no telefone",
   "phoneSoundsNone": "Não há ficheiros de áudio neste telefone.",
   "phoneSoundsRefused": "Permita o acesso aos ficheiros de áudio para os ver aqui.",
-  "choose": "Escolher"
+  "choose": "Escolher",
+  "widgetOpen": "Toque para abrir",
+  "widgetHidden": "Nomes ocultos pelo seu código",
+  "widgetEmpty": "Nenhuma conversa",
+  "widgetMessage": "Mensagem",
+  "widgetStatus": "Status",
+  "widgetCall": "Chamada"
 }
