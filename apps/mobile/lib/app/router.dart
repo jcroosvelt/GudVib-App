@@ -30,7 +30,7 @@ import '../features/profile/presentation/my_profile_screen.dart';
 import '../features/chats/presentation/chat_screen.dart';
 import '../features/chats/presentation/conversation_screen.dart';
 import '../features/chats/presentation/favorites_screen.dart';
-import '../features/settings/presentation/storage_screen.dart';
+import '../features/settings/presentation/data_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/chats/presentation/chats_screen.dart';
 import '../features/groups/presentation/group_info_screen.dart';
@@ -213,7 +213,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!demo) ...[
         GoRoute(
           path: Routes.storage,
-          builder: (context, state) => const StorageScreen(),
+          builder: (context, state) => const DataScreen(),
         ),
         GoRoute(
           path: Routes.favorites,

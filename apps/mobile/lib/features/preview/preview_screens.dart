@@ -268,49 +268,6 @@ class LocationPreview extends StatelessWidget {
   );
 }
 
-class SharedMediaPreview extends StatelessWidget {
-  const SharedMediaPreview({super.key});
-
-  @override
-  Widget build(BuildContext context) => DefaultTabController(
-    length: 3,
-    child: Scaffold(
-      appBar: AppBar(
-        title: const Text('Médias partagés'),
-        bottom: const TabBar(
-          tabs: [
-            Tab(text: 'Médias'),
-            Tab(text: 'Documents'),
-            Tab(text: 'Liens'),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        children: [
-          _grid(9),
-          ListView(
-            children: const [
-              ListTile(
-                leading: Icon(Icons.description),
-                title: Text('Programme.pdf'),
-                trailing: Icon(Icons.star_outline),
-              ),
-            ],
-          ),
-          ListView(
-            children: const [
-              ListTile(
-                leading: Icon(Icons.link),
-                title: Text('https://exemple.org/plage'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
 class BroadcastPreview extends StatefulWidget {
   const BroadcastPreview({super.key});
 

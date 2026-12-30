@@ -1845,12 +1845,6 @@ abstract class AppLocalizations {
   /// **'Messages'**
   String get textMessages;
 
-  /// No description provided for @mediaLater.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les réglages des photos, vidéos et fichiers arriveront avec leur envoi.'**
-  String get mediaLater;
-
   /// No description provided for @seenBy.
   ///
   /// In fr, this message translates to:
@@ -3609,18 +3603,6 @@ abstract class AppLocalizations {
   /// **'Retirer le proxy'**
   String get proxyRemove;
 
-  /// No description provided for @mediaVisibility.
-  ///
-  /// In fr, this message translates to:
-  /// **'Visibilité des médias'**
-  String get mediaVisibility;
-
-  /// No description provided for @mediaVisibilityHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Les photos et vidéos que vous ouvrez sont aussi enregistrées dans la galerie du téléphone.'**
-  String get mediaVisibilityHint;
-
   /// No description provided for @chatHistory.
   ///
   /// In fr, this message translates to:
@@ -5270,6 +5252,204 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Lu'**
   String get tickRead;
+
+  /// No description provided for @dataNetworkSpace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réseau et espace'**
+  String get dataNetworkSpace;
+
+  /// No description provided for @spaceUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espace utilisé'**
+  String get spaceUsed;
+
+  /// No description provided for @dataUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données utilisées'**
+  String get dataUsed;
+
+  /// No description provided for @mediaPlace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Emplacement des médias'**
+  String get mediaPlace;
+
+  /// No description provided for @placePhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get placePhone;
+
+  /// No description provided for @placeCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte SD'**
+  String get placeCard;
+
+  /// No description provided for @noCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune carte SD détectée dans ce téléphone.'**
+  String get noCard;
+
+  /// No description provided for @mediaPlaceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos, vidéos et documents reçus, qui restent chiffrés. Les messages restent dans le téléphone.'**
+  String get mediaPlaceHint;
+
+  /// No description provided for @mediaMoving.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacement des fichiers…'**
+  String get mediaMoving;
+
+  /// No description provided for @autoDownloadTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléchargement automatique'**
+  String get autoDownloadTitle;
+
+  /// No description provided for @onMobile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec les données mobiles'**
+  String get onMobile;
+
+  /// No description provided for @onWifi.
+  ///
+  /// In fr, this message translates to:
+  /// **'En Wi-Fi'**
+  String get onWifi;
+
+  /// No description provided for @onRoaming.
+  ///
+  /// In fr, this message translates to:
+  /// **'En itinérance'**
+  String get onRoaming;
+
+  /// No description provided for @autoDownloadReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rétablir les réglages d’origine'**
+  String get autoDownloadReset;
+
+  /// No description provided for @autoDownloadHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui n’est pas téléchargé se récupère d’un toucher. Un fichier reste sur le serveur 14 jours (45 jours dans les canaux et les groupes publics), puis il n’est plus disponible.'**
+  String get autoDownloadHint;
+
+  /// No description provided for @rulePhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos'**
+  String get rulePhotos;
+
+  /// No description provided for @ruleVideos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéos'**
+  String get ruleVideos;
+
+  /// No description provided for @ruleFiles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Documents'**
+  String get ruleFiles;
+
+  /// No description provided for @ruleMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille maximale des vidéos et documents'**
+  String get ruleMax;
+
+  /// No description provided for @ruleMaxVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille maximale des vidéos'**
+  String get ruleMaxVideo;
+
+  /// No description provided for @ruleOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivé'**
+  String get ruleOff;
+
+  /// No description provided for @ruleNothing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien'**
+  String get ruleNothing;
+
+  /// No description provided for @galleryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer dans la galerie'**
+  String get galleryTitle;
+
+  /// No description provided for @galleryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauf les messages éphémères et les discussions protégées contre les captures.'**
+  String get galleryHint;
+
+  /// No description provided for @streamTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire les vidéos pendant le téléchargement'**
+  String get streamTitle;
+
+  /// No description provided for @streamHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'La lecture commence sans attendre la fin du fichier.'**
+  String get streamHint;
+
+  /// No description provided for @callsData.
+  ///
+  /// In fr, this message translates to:
+  /// **'Économiser les données des appels'**
+  String get callsData;
+
+  /// No description provided for @saverNever.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jamais'**
+  String get saverNever;
+
+  /// No description provided for @saverRoaming.
+  ///
+  /// In fr, this message translates to:
+  /// **'En itinérance'**
+  String get saverRoaming;
+
+  /// No description provided for @saverMobile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur données mobiles'**
+  String get saverMobile;
+
+  /// No description provided for @saverAlways.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours'**
+  String get saverAlways;
+
+  /// No description provided for @saverHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le son et l’image que vous envoyez sont plus petits.'**
+  String get saverHint;
+
+  /// No description provided for @sizeMb.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} Mo'**
+  String sizeMb(int n);
 }
 
 class _AppLocalizationsDelegate

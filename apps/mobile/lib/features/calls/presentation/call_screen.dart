@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/network/connection.dart';
+import '../data/room_options.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/avatars.dart';
 import '../../auth/data/auth_repository.dart';
@@ -284,16 +286,16 @@ class _CallScreenState extends ConsumerState<CallScreen> {
           : await calls.answer(answering.id);
       _id = access.id;
       final key = answering?.key ?? newCallKey();
+      final spare = ref
+          .read(preferencesProvider)
+          .callSaver
+          .applies(await ref.read(networkProvider)());
       final keys = await BaseKeyProvider.create();
       await keys.setSharedKey(key);
       // With encryption set, the library refuses to connect where it cannot
       // encrypt: nothing is ever sent in clear to the media server.
       final room = Room(
-        roomOptions: RoomOptions(
-          adaptiveStream: true,
-          dynacast: true,
-          encryption: E2EEOptions(keyProvider: keys),
-        ),
+        roomOptions: roomOptions(E2EEOptions(keyProvider: keys), spare: spare),
       );
       _room = room;
       _events = room.createListener()

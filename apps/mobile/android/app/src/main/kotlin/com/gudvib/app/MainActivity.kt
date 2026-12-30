@@ -37,6 +37,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         createNotificationChannels()
+        DeviceChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/nearby")
             .setMethodCallHandler(nearby)
         // Refuses screenshots and recordings while a protected screen is shown,

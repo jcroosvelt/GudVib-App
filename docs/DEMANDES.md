@@ -165,3 +165,29 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [ ] Partager sa position dans les discussions (dans le prochain APK ; sans aperçu de carte)
 - [ ] Photos de profil stables (dans le prochain APK ; à vérifier sur le téléphone)
 - [ ] Coches « envoyé, reçu, lu » dans la liste des discussions (dans le prochain APK)
+
+## 30/12/2026, d'après des captures (« Données et stockage » et « Paramètres des échanges »)
+
+- [ ] Données et stockage : utilisation du stockage et des données, emplacement ; téléchargement
+      automatique (données mobiles, Wi-Fi, itinérance, types et taille, réinitialiser) ; enregistrer
+      dans la galerie (discussions, groupes, canaux) ; lecture pendant le téléchargement ;
+      économiser les données des appels ; proxy (codé, dans le prochain APK ; à essayer sur un téléphone)
+- [ ] Carte pour le partage de position
+- [ ] Paramètres des échanges : taille du texte avec aperçu, fond d'écran, couleur du nom, thèmes
+      de couleur, mode nuit, coins des messages, liste sur deux ou trois lignes, icône, geste de
+      glissement sur la liste, navigateur intégré (oui/non), animations, autocollants et emojis,
+      transcription (dictée), média suivant au toucher du bord, écouter à l'oreille, enregistrer à
+      l'oreille, mettre la musique en pause (enregistrement, lecture), choix du micro, partage
+      direct, contenu 18+, Entrée pour envoyer, unités de distance
+- [ ] Notifications et sons (30/12/2026, d'après des captures) : tous les comptes ou le compte
+      courant ; discussions, groupes, canaux, statuts, réactions (avec exceptions) ; appels
+      (vibreur, sonnerie) ; compteur (afficher, inclure les discussions en sourdine, compter les
+      messages) ; dans l'application (sons, vibrations, aperçu, sons dans la discussion, bannière) ;
+      événements (un contact a rejoint, messages épinglés) ; maintenir l'application active,
+      connexion en arrière-plan, répéter les notifications ; tout réinitialiser
+- [ ] Notifications (30/12/2026) : aperçu du message et bouton « Répondre » pour répondre sans ouvrir
+      l'application (l'aperçu est déchiffré sur le téléphone : le serveur et Google ne voient rien)
+- [ ] Profil des canaux et des groupes, d'après des captures (30/12/2026) : grande photo centrée, nom,
+      nombre d'abonnés ou de membres ; boutons notifications, offrir, partager, quitter ; description,
+      lien et code QR ; onglets Médias et Liens en grille ; menu : partager, envoyer un cadeau, créer
+      un raccourci, quitter

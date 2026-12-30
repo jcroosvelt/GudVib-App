@@ -40,8 +40,11 @@ class SharedMediaScreen extends ConsumerWidget {
         for (final (_, _, uri) in findLinks(m.text)) (uri, m),
     ];
     final dates = MaterialLocalizations.of(context);
-    Widget content(ChatMessage m) =>
-        MediaContent(m.media!, () => state.messaging!.mediaBytes(m.media!));
+    Widget content(ChatMessage m) => MediaContent(
+      m.media!,
+      () => state.messaging!.mediaBytes(m.media!),
+      held: m.mine ? null : () => state.messaging!.hasFile(m.media!),
+    );
     Widget nothing(IconData icon) =>
         EmptyState(icon: icon, title: l10n.nothingShared, body: '');
     return DefaultTabController(

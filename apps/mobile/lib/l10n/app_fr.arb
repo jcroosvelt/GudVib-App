@@ -368,7 +368,6 @@
   "removeVoicesHint": "Le texte et les favoris sont gardés.",
   "voiceNotes": "Vocaux",
   "textMessages": "Messages",
-  "mediaLater": "Les réglages des photos, vidéos et fichiers arriveront avec leur envoi.",
   "@keepDays": {
     "placeholders": {
       "days": {
@@ -784,8 +783,6 @@
   "proxyOn": "Proxy activé",
   "proxyOff": "Proxy désactivé",
   "proxyRemove": "Retirer le proxy",
-  "mediaVisibility": "Visibilité des médias",
-  "mediaVisibilityHint": "Les photos et vidéos que vous ouvrez sont aussi enregistrées dans la galerie du téléphone.",
   "chatHistory": "Historique des discussions",
   "chatHistoryHint": "L’historique n’est que sur cet appareil. Exportez une discussion, ou videz tout.",
   "clearAllChats": "Effacer toutes les discussions",
@@ -1094,9 +1091,27 @@
   "lastSeenYesterday": "Vu hier à {time}",
   "lastSeenOn": "Vu le {date}",
   "presenceHint": "« Contacts » désigne vos connexions. Si vous la masquez à tous, vous ne verrez plus celle des autres.",
-  "@lastSeenToday": {"placeholders": {"time": {"type": "String"}}},
-  "@lastSeenYesterday": {"placeholders": {"time": {"type": "String"}}},
-  "@lastSeenOn": {"placeholders": {"date": {"type": "String"}}},
+  "@lastSeenToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@lastSeenYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@lastSeenOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "offlineBanner": "En attente du réseau. Vos messages partiront dès son retour.",
   "waitingNetwork": "En attente du réseau…",
   "searchContactsSection": "Mes contacts",
@@ -1104,7 +1119,13 @@
   "searchGlobalSection": "Recherche globale",
   "backupNeedsDrive": "La sauvegarde se garde dans Google Drive, sur l’application Android.",
   "peopleChosen": "{count, plural, =0{Personne choisie : aucune} =1{1 personne choisie} other{{count} personnes choisies}}",
-  "@peopleChosen": {"placeholders": {"count": {"type": "int"}}},
+  "@peopleChosen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noContactsToChoose": "Ajoutez d’abord des contacts avec la recherche.",
   "crop": "Recadrer",
   "done": "Terminé",
@@ -1112,10 +1133,22 @@
   "renameChannel": "Renommer le canal",
   "channelPhoto": "Photo du canal",
   "requestReceived": "{username} vous demande de vous connecter",
-  "@requestReceived": {"placeholders": {"username": {"type": "String"}}},
+  "@requestReceived": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "profile": "Profil",
   "awayPeer": "{name} n’est pas connecté à GudVib. Vos messages partiront dès son retour.",
-  "@awayPeer": {"placeholders": {"name": {"type": "String"}}},
+  "@awayPeer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "awayGroup": "Aucun autre membre n’est connecté. Vos messages partiront dès que possible.",
   "preparingPhoto": "Préparation de la photo…",
   "cameraDenied": "Autorisez l’appareil photo pour GudVib dans les réglages du téléphone.",
@@ -1138,7 +1171,9 @@
   "statusShared": "{name} a repartagé votre statut",
   "@statusShared": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "backgroundReceive": "Recevoir application fermée",
@@ -1173,9 +1208,55 @@
   "positionSend": "Envoyer ma position",
   "positionMap": "Ouvrir la carte",
   "nearbyWithin": "à moins de {km} km",
-  "@nearbyWithin": {"placeholders": {"km": {"type": "int"}}},
+  "@nearbyWithin": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "tickWaiting": "En attente du réseau",
   "tickSent": "Envoyé",
   "tickDelivered": "Reçu",
-  "tickRead": "Lu"
+  "tickRead": "Lu",
+  "dataNetworkSpace": "Réseau et espace",
+  "spaceUsed": "Espace utilisé",
+  "dataUsed": "Données utilisées",
+  "mediaPlace": "Emplacement des médias",
+  "placePhone": "Téléphone",
+  "placeCard": "Carte SD",
+  "noCard": "Aucune carte SD détectée dans ce téléphone.",
+  "mediaPlaceHint": "Photos, vidéos et documents reçus, qui restent chiffrés. Les messages restent dans le téléphone.",
+  "mediaMoving": "Déplacement des fichiers…",
+  "autoDownloadTitle": "Téléchargement automatique",
+  "onMobile": "Avec les données mobiles",
+  "onWifi": "En Wi-Fi",
+  "onRoaming": "En itinérance",
+  "autoDownloadReset": "Rétablir les réglages d’origine",
+  "autoDownloadHint": "Ce qui n’est pas téléchargé se récupère d’un toucher. Un fichier reste sur le serveur 14 jours (45 jours dans les canaux et les groupes publics), puis il n’est plus disponible.",
+  "rulePhotos": "Photos",
+  "ruleVideos": "Vidéos",
+  "ruleFiles": "Documents",
+  "ruleMax": "Taille maximale des vidéos et documents",
+  "ruleMaxVideo": "Taille maximale des vidéos",
+  "ruleOff": "Désactivé",
+  "ruleNothing": "Rien",
+  "galleryTitle": "Enregistrer dans la galerie",
+  "galleryHint": "Sauf les messages éphémères et les discussions protégées contre les captures.",
+  "streamTitle": "Lire les vidéos pendant le téléchargement",
+  "streamHint": "La lecture commence sans attendre la fin du fichier.",
+  "callsData": "Économiser les données des appels",
+  "saverNever": "Jamais",
+  "saverRoaming": "En itinérance",
+  "saverMobile": "Sur données mobiles",
+  "saverAlways": "Toujours",
+  "saverHint": "Le son et l’image que vous envoyez sont plus petits.",
+  "sizeMb": "{n} Mo",
+  "@sizeMb": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

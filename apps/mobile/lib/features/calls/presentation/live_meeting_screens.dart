@@ -7,6 +7,9 @@ import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
 import 'package:livekit_client/livekit_client.dart' as lk show ConnectionState;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/network/connection.dart';
+import '../../settings/preferences.dart';
+import '../data/room_options.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../auth/data/auth_repository.dart';
 import '../data/meetings_repository.dart';
@@ -65,16 +68,16 @@ class _LiveMeetingHomeState extends ConsumerState<LiveMeetingHome> {
         return;
       }
       final access = await meetings.join(invite);
+      final spare = ref
+          .read(preferencesProvider)
+          .callSaver
+          .applies(await ref.read(networkProvider)());
       final keys = await BaseKeyProvider.create();
       await keys.setSharedKey(invite.key);
       // With encryption set, the library refuses to connect where it cannot
       // encrypt: nothing is ever sent in clear to the media server.
       room = Room(
-        roomOptions: RoomOptions(
-          adaptiveStream: true,
-          dynacast: true,
-          encryption: E2EEOptions(keyProvider: keys),
-        ),
+        roomOptions: roomOptions(E2EEOptions(keyProvider: keys), spare: spare),
       );
       await room.connect(access.url, access.token);
       if (!mounted) {

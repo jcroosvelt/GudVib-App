@@ -122,6 +122,29 @@ void main() {
       expect(await ben.mediaBytes(message.media!), _file);
     });
 
+    test('a file waits when the choices say so, until asked for', () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final chat = await ann.open('ben');
+      await ann.sendMedia(chat, photo);
+      await ben.sync();
+      final brought = <bool>[];
+      ben
+        ..mayFetch = ((_) async => false)
+        ..onFetched = (group, ref) async => brought.add(group);
+      expect(await ben.fetchFiles(), isFalse);
+      var message = (await ben.conversations()).single.messages.single;
+      expect(message.toFetch, isTrue);
+      expect(await ben.hasFile(message.media!), isFalse);
+      // Touched: downloaded, then treated like any other file received.
+      expect(await ben.mediaBytes(message.media!), _file);
+      expect(await ben.fetchFiles(), isTrue);
+      expect(brought, [false]);
+      message = (await ben.conversations()).single.messages.single;
+      expect(message.toFetch, isFalse);
+    });
+
     test('a photo status is shared, and taken back for everyone', () async {
       final relay = FakeRelay();
       final ann = await person(relay, 'ann');

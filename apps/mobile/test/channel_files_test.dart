@@ -57,7 +57,7 @@ void main() {
       height: 1,
     );
 
-    await ChannelsRepository(session, blobs).keepFile(ref);
+    await ChannelsRepository(session, blobs).keepFile(ref, allowed: true);
     gone = true;
     // Read again after the application was closed.
     expect(await ChannelsRepository(session, blobs).mediaBytes(ref), clear);

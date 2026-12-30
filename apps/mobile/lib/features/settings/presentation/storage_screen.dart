@@ -1,23 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../core/network/net_client_web.dart'
-    if (dart.library.io) '../../../core/network/net_client_io.dart';
 import '../../../core/widgets/brand_scaffold.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../chats/chats_controller.dart';
 import '../../chats/data/chat_models.dart';
 import '../../chats/presentation/chat_options.dart';
-import 'network_screens.dart';
 import '../../chats/presentation/chat_avatar.dart';
 
 /// Space taken on this device by each conversation, and how to free it.
-class StorageScreen extends ConsumerWidget {
-  const StorageScreen({super.key});
+class StorageUsageScreen extends ConsumerWidget {
+  const StorageUsageScreen({super.key});
 
   static String _size(int bytes) => bytes < 1024
       ? '$bytes o'
@@ -85,40 +80,10 @@ class StorageScreen extends ConsumerWidget {
     final state = ref.watch(chatsProvider);
     return BrandScaffold(
       leading: const BackButton(),
-      title: Text(l10n.menuStorage),
-      body: Column(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.cloud_upload_outlined),
-            title: Text(l10n.chatBackup),
-            subtitle: Text(l10n.transferChatsHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(Routes.backup),
-          ),
-          ListTile(
-            leading: const Icon(Icons.data_usage),
-            title: Text(l10n.networkUsage),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _show(context, const NetworkUsageScreen()),
-          ),
-          if (canUseProxy)
-            ListTile(
-              leading: const Icon(Icons.vpn_lock_outlined),
-              title: Text(l10n.proxy),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _show(context, const ProxyScreen()),
-            ),
-          const Divider(),
-          Expanded(child: _sizes(context, ref, l10n, scheme, state)),
-        ],
-      ),
+      title: Text(l10n.spaceUsed),
+      body: _sizes(context, ref, l10n, scheme, state),
     );
   }
-
-  static void _show(BuildContext context, Widget screen) => Navigator.of(
-    context,
-    rootNavigator: true,
-  ).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   Widget _sizes(
     BuildContext context,

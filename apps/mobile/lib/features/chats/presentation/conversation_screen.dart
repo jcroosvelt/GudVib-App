@@ -791,6 +791,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                               : message.media != null
                               ? MediaContent(
                                   message.media!,
+                                  held: message.mine
+                                      ? null
+                                      : () => ref
+                                            .read(chatsProvider)
+                                            .messaging!
+                                            .hasFile(message.media!),
                                   () => ref
                                       .read(chatsProvider)
                                       .messaging!

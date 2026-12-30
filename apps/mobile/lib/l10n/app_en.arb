@@ -319,7 +319,6 @@
   "removeVoicesHint": "Text and favourites are kept.",
   "voiceNotes": "Voice",
   "textMessages": "Messages",
-  "mediaLater": "Settings for photos, videos and files will come with sending them.",
   "@keepDays": {
     "placeholders": {
       "days": {
@@ -718,8 +717,6 @@
   "proxyOn": "Proxy on",
   "proxyOff": "Proxy off",
   "proxyRemove": "Remove the proxy",
-  "mediaVisibility": "Media visibility",
-  "mediaVisibilityHint": "Photos and videos you open are also saved to the phone gallery.",
   "chatHistory": "Chat history",
   "chatHistoryHint": "History is only on this device. Export a chat, or clear everything.",
   "clearAllChats": "Clear all chats",
@@ -961,7 +958,9 @@
   "statusShared": "{name} shared your status",
   "@statusShared": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "backgroundReceive": "Receive when the app is closed",
@@ -996,9 +995,48 @@
   "positionSend": "Send my location",
   "positionMap": "Open the map",
   "nearbyWithin": "within {km} km",
-  "@nearbyWithin": {"placeholders": {"km": {"type": "int"}}},
+  "@nearbyWithin": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "tickWaiting": "Waiting for the network",
   "tickSent": "Sent",
   "tickDelivered": "Delivered",
-  "tickRead": "Read"
+  "tickRead": "Read",
+  "dataNetworkSpace": "Network and space",
+  "spaceUsed": "Space used",
+  "dataUsed": "Data used",
+  "mediaPlace": "Where media are kept",
+  "placePhone": "Phone",
+  "placeCard": "SD card",
+  "noCard": "No SD card found in this phone.",
+  "mediaPlaceHint": "Photos, videos and documents received, kept encrypted. Messages stay in the phone.",
+  "mediaMoving": "Moving files…",
+  "autoDownloadTitle": "Automatic download",
+  "onMobile": "On mobile data",
+  "onWifi": "On Wi-Fi",
+  "onRoaming": "While roaming",
+  "autoDownloadReset": "Restore the original settings",
+  "autoDownloadHint": "What is not downloaded is fetched with a touch. A file stays on the server for 14 days (45 in channels and public groups), then it is gone.",
+  "rulePhotos": "Photos",
+  "ruleVideos": "Videos",
+  "ruleFiles": "Documents",
+  "ruleMax": "Largest video or document",
+  "ruleMaxVideo": "Largest video",
+  "ruleOff": "Off",
+  "ruleNothing": "Nothing",
+  "galleryTitle": "Save to the gallery",
+  "galleryHint": "Except disappearing messages and chats protected from screenshots.",
+  "streamTitle": "Play videos while they download",
+  "streamHint": "Playing starts without waiting for the whole file.",
+  "callsData": "Use less data for calls",
+  "saverNever": "Never",
+  "saverRoaming": "While roaming",
+  "saverMobile": "On mobile data",
+  "saverAlways": "Always",
+  "saverHint": "The sound and picture you send are smaller.",
+  "sizeMb": "{n} MB"
 }

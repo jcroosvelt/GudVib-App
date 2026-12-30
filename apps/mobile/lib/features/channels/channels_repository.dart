@@ -428,17 +428,23 @@ class ChannelsRepository {
     }
   }
 
-  /// Brings a publication's file to this device before the server drops it.
-  Future<void> keepFile(MediaRef ref) async {
-    if (ref.size > autoFetchBytes || _held.contains(ref.id)) return;
+  /// Whether this device already has a publication's file.
+  Future<bool> hasFile(MediaRef ref) async {
+    if (_held.contains(ref.id)) return true;
+    if (await _blobs.get(_fileKey(ref.id)) == null) return false;
+    _held.add(ref.id);
+    return true;
+  }
+
+  /// Brings a publication's file to this device before the server drops it,
+  /// when [allowed]. True when it is here.
+  Future<bool> keepFile(MediaRef ref, {required bool allowed}) async {
     try {
-      if (await _blobs.get(_fileKey(ref.id)) != null) {
-        _held.add(ref.id);
-      } else {
-        await mediaBytes(ref);
-      }
+      if (await hasFile(ref)) return true;
+      return allowed && await mediaBytes(ref) != null;
     } on Exception {
       // Another time.
+      return false;
     }
   }
 

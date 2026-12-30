@@ -110,6 +110,12 @@ class Messaging {
   /// Called as soon as a message is kept here before being sent.
   void Function()? onHeld;
 
+  /// Whether a file received may be downloaded without asking, right now.
+  Future<bool> Function(MediaRef ref)? mayFetch;
+
+  /// Told of each file brought in that way.
+  Future<void> Function(bool group, MediaRef ref)? onFetched;
+
   /// Conversations where nobody can receive for now: what is written there
   /// waits for their return.
   final away = <String>{};
@@ -1383,7 +1389,7 @@ class Messaging {
           : 'audio',
       voiceSeconds: voiceSeconds,
       media: media,
-      toFetch: media != null && media.size <= autoFetchBytes,
+      toFetch: media != null,
       preview: LinkPreview.fromJson(content['preview']),
       sentAt: sentAt,
       mine: sender == _userId,

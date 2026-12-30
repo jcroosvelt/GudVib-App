@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import '../../core/network/connection.dart';
+import '../media/data/gallery_keeper.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -436,6 +439,21 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     _fresh = Timer.periodic(const Duration(seconds: 5), (_) => _refresh());
   }
 
+  /// Brings in the file of a publication shown, when the choices allow it.
+  Future<void> _keepPost(MediaRef media) async {
+    final repository = _repository;
+    final prefs = ref.read(preferencesProvider);
+    final group = _channel?.group == true;
+    final network = await ref.read(networkProvider)();
+    final allowed = prefs.downloadsOn(network)?.allows(media) ?? false;
+    if (!await repository.keepFile(media, allowed: allowed)) return;
+    await keepInGallery(
+      media,
+      group ? prefs.saveGroups : prefs.saveChannels,
+      () => repository.mediaBytes(media),
+    );
+  }
+
   Future<void> _refresh() async {
     final talks = _channel?.group == true || _channel?.official != null;
     if (!talks || ModalRoute.of(context)?.isCurrent != true) {
@@ -840,7 +858,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
           PostFile(
             media,
             () => _repository.mediaBytes(media),
-            keep: () => _repository.keepFile(media),
+            keep: () => _keepPost(media),
+            held: () => _repository.hasFile(media),
           ),
         if (post.text.isNotEmpty) LinkText(post.text),
         if (post.preview case final preview?) LinkCard(preview),

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 // The lines written directly in French belong to features that are not
 // connected yet: they only show in the demo.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,9 +58,7 @@ class SettingsSection extends ConsumerWidget {
         SettingsRow(
           icon: Icons.sd_storage_outlined,
           label: l10n.menuStorage,
-          onTap: () => demo
-              ? openSection(context, const DataSection())
-              : _go(context, Routes.storage),
+          onTap: () => _go(context, Routes.storage),
         ),
         row(
           Icons.accessibility_new,
@@ -160,14 +157,6 @@ class ChatsSection extends ConsumerWidget {
           onChanged: (on) => set(prefs.copyWith(enterSends: on)),
         ),
         if (!demo) ...[
-          if (!kIsWeb)
-            SwitchListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-              title: Text(l10n.mediaVisibility),
-              subtitle: Text(l10n.mediaVisibilityHint),
-              value: prefs.saveMedia,
-              onChanged: (on) => set(prefs.copyWith(saveMedia: on)),
-            ),
           SettingsRow(
             icon: Icons.history,
             label: l10n.chatHistory,
@@ -683,124 +672,6 @@ class NotificationsSection extends StatelessWidget {
       ),
     ],
   );
-}
-
-class DataSection extends ConsumerWidget {
-  const DataSection({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final demo = ref.watch(demoModeProvider);
-    return SectionPage(
-      title: l10n.dataStorage,
-      children: [
-        if (!demo) ...[
-          SettingsRow(
-            icon: Icons.sd_storage,
-            label: l10n.menuStorage,
-            onTap: () => _go(context, Routes.storage),
-          ),
-          const _KeepVoices(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(26, 8, 26, 8),
-            child: Text(l10n.mediaLater),
-          ),
-        ],
-        if (demo) ...[
-          const SettingsRow(
-            icon: Icons.sd_storage,
-            label: 'Gérer le stockage',
-            value: '1,4 Go utilisés',
-          ),
-          SettingsRow(
-            icon: Icons.perm_media,
-            label: 'Médias partagés',
-            onTap: () => openPreview(context, const SharedMediaPreview()),
-          ),
-          const SettingsRow(
-            icon: Icons.network_check,
-            label: 'Utilisation du réseau',
-            value: '210 Mo envoyés · 860 Mo reçus',
-          ),
-          const DemoSwitch('Moins de données pour les appels', initial: false),
-          const SectionTitle('Téléchargement automatique'),
-          const DemoChoice('Avec les données mobiles', [
-            'Photos',
-            'Aucun média',
-            'Tous les médias',
-          ]),
-          const DemoChoice('En Wi-Fi', ['Tous les médias', 'Photos', 'Aucun']),
-          const DemoChoice('En itinérance', ['Aucun média', 'Photos']),
-          const DemoChoice('Qualité d’envoi des photos et vidéos', [
-            'Haute qualité',
-            'Économie de données',
-          ]),
-          const DemoChoice('Proxy', ['Désactivé']),
-          SettingsRow(
-            icon: Icons.cloud_upload_outlined,
-            label: l10n.backupTitle,
-            onTap: () => _go(context, Routes.backup),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// How long this device keeps the sound of voice notes.
-class _KeepVoices extends ConsumerWidget {
-  const _KeepVoices();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final prefs = ref.watch(preferencesProvider);
-    final choices = {
-      0: l10n.keepAlways,
-      30: l10n.keepDays(30),
-      90: l10n.keepDays(90),
-      365: l10n.keepDays(365),
-    };
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 26),
-      horizontalTitleGap: 22,
-      leading: const Icon(Icons.mic_none, size: 25),
-      title: Text(
-        l10n.keepVoices,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-      ),
-      subtitle: Text(choices[prefs.keepVoiceDays] ?? l10n.keepAlways),
-      onTap: () async {
-        final days = await showDialog<int>(
-          context: context,
-          builder: (context) => SimpleDialog(
-            title: Text(l10n.keepVoices),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Text(l10n.keepVoicesHint),
-              ),
-              for (final MapEntry(:key, :value) in choices.entries)
-                ListTile(
-                  title: Text(value),
-                  trailing: key == prefs.keepVoiceDays
-                      ? const Icon(Icons.check)
-                      : null,
-                  onTap: () => Navigator.pop(context, key),
-                ),
-            ],
-          ),
-        );
-        if (days == null) return;
-        await ref
-            .read(preferencesProvider.notifier)
-            .change(
-              ref.read(preferencesProvider).copyWith(keepVoiceDays: days),
-            );
-      },
-    );
-  }
 }
 
 class ParentalSection extends StatelessWidget {

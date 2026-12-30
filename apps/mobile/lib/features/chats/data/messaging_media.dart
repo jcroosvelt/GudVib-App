@@ -95,6 +95,10 @@ extension MessagingMedia on Messaging {
     );
   }
 
+  /// Whether this device already has the file.
+  Future<bool> hasFile(MediaRef ref) async =>
+      await blobs.get(_mediaKey(ref.id)) != null;
+
   /// The file in clear, from this device or from the server while it has it.
   /// Null when it is no longer available or does not match its key.
   Future<Uint8List?> mediaBytes(MediaRef ref) async {
@@ -140,11 +144,25 @@ extension MessagingMedia on Messaging {
         for (final chat in (await _load()).values)
           for (final message in chat.messages)
             if (message.toFetch && message.media != null && !message.expired)
-              (chat.id, message.id, message.media!),
+              (
+                chat.id,
+                chat.isGroup,
+                // Not out of the application when the sender protects it.
+                !chat.noCapture && message.expiresAt == null,
+                message.id,
+                message.media!,
+              ),
       ];
-      for (final (chatId, messageId, ref) in waiting) {
+      for (final (chatId, group, mayLeave, messageId, ref) in waiting) {
         try {
-          if (await mediaBytes(ref) != null) came = true;
+          // Left for later, unless the person already asked for it.
+          if (!await hasFile(ref) && !(await mayFetch?.call(ref) ?? true)) {
+            continue;
+          }
+          if (await mediaBytes(ref) != null) {
+            came = true;
+            if (mayLeave) await onFetched?.call(group, ref);
+          }
         } on Exception {
           // Another time.
           continue;

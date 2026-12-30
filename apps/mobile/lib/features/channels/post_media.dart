@@ -11,13 +11,16 @@ final _voice = RegExp(r'^vocal-(\d{1,7})\.(m4a|webm)$');
 /// The file of a publication: a voice note plays, anything else is shown as in
 /// a conversation.
 class PostFile extends StatefulWidget {
-  const PostFile(this.media, this.load, {this.keep, super.key});
+  const PostFile(this.media, this.load, {this.keep, this.held, super.key});
 
   final MediaRef media;
   final MediaLoader load;
 
   /// Brings the file to this device as soon as the publication is shown.
   final Future<void> Function()? keep;
+
+  /// Whether the file is on this device.
+  final Future<bool> Function()? held;
 
   @override
   State<PostFile> createState() => _PostFileState();
@@ -37,7 +40,9 @@ class _PostFileState extends State<PostFile> {
     final seconds = media.mime.startsWith('audio/')
         ? _voice.firstMatch(media.name ?? '')?.group(1)
         : null;
-    if (seconds == null) return MediaContent(media, load);
+    if (seconds == null) {
+      return MediaContent(media, load, held: widget.held);
+    }
     final length = int.parse(seconds);
     return VoicePlayer(
       load: () async {

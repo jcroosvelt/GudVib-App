@@ -1,7 +1,7 @@
+import '../../../core/network/connection.dart';
 import '../../settings/preferences.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 
 // Photos and videos once sent: in a conversation, and full screen.
 import 'dart:typed_data';
@@ -273,6 +273,112 @@ class MediaViewer extends StatelessWidget {
   );
 }
 
+/// A photo in a bubble. One that is not on this device yet is downloaded on
+/// sight only if the choices allow it on this network, otherwise on a touch.
+class _Photo extends StatefulWidget {
+  const _Photo(
+    this.media,
+    this.load,
+    this.held, {
+    required this.waiting,
+    super.key,
+  });
+
+  final MediaRef media;
+  final MediaLoader load;
+
+  /// Whether the file is on this device; null when it always loads.
+  final Future<bool> Function()? held;
+  final Widget waiting;
+
+  @override
+  State<_Photo> createState() => _PhotoState();
+}
+
+class _PhotoState extends State<_Photo> {
+  bool? _wanted;
+
+  @override
+  void initState() {
+    super.initState();
+    _decide();
+  }
+
+  Future<void> _decide() async {
+    var wanted = true;
+    final held = widget.held;
+    if (held != null) {
+      final container = ProviderScope.containerOf(context, listen: false);
+      try {
+        if (!await held()) {
+          final network = await container.read(networkProvider)();
+          wanted =
+              container
+                  .read(preferencesProvider)
+                  .downloadsOn(network)
+                  ?.allows(widget.media) ??
+              false;
+        }
+      } on Exception {
+        // Loading says what is wrong.
+      }
+    }
+    if (mounted) setState(() => _wanted = wanted);
+  }
+
+  @override
+  Widget build(BuildContext context) => switch (_wanted) {
+    null => widget.waiting,
+    true => LoadedMedia(
+      load: widget.load,
+      waiting: widget.waiting,
+      builder: (bytes) => Image.memory(
+        bytes,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        cacheWidth: 690,
+      ),
+    ),
+    false => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() => _wanted = true),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          widget.waiting,
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  Icon(
+                    Icons.download,
+                    color: Colors.white,
+                    semanticLabel: AppLocalizations.of(context).download,
+                  ),
+                  Text(
+                    fileSize(widget.media.size),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  };
+}
+
 /// Inside a bubble. A photo loads when shown, a video when opened.
 class MediaContent extends StatelessWidget {
   const MediaContent(
@@ -282,32 +388,15 @@ class MediaContent extends StatelessWidget {
     this.caption = '',
     this.captionColor,
     this.source,
+    this.held,
   });
 
   final Future<MediaSource?> Function()? source;
 
+  /// Whether the file is on this device, for photos that wait to be asked.
+  final Future<bool> Function()? held;
+
   final Color? captionColor;
-
-  /// Already saved since the app started.
-  static final _kept = <String>{};
-
-  /// When the person asked for what they open to show in their gallery.
-  Future<void> _keepInGallery(BuildContext context) async {
-    if (kIsWeb) return;
-    final wanted = ProviderScope.containerOf(
-      context,
-      listen: false,
-    ).read(preferencesProvider).saveMedia;
-    if (!wanted || !_kept.add(media.id)) return;
-    try {
-      final bytes = await load();
-      if (bytes == null || !await saveToDevice(bytes, media.mime)) {
-        _kept.remove(media.id);
-      }
-    } on Exception {
-      _kept.remove(media.id);
-    }
-  }
 
   final MediaRef media;
   final MediaLoader load;
@@ -336,14 +425,19 @@ class MediaContent extends StatelessWidget {
                 : AppLocalizations.of(context).mediaPhoto,
             child: GestureDetector(
               onTap: () {
-                _keepInGallery(context);
+                final streams =
+                    held == null ||
+                    ProviderScope.containerOf(
+                      context,
+                      listen: false,
+                    ).read(preferencesProvider).streamVideos;
                 Navigator.of(context, rootNavigator: true).push(
                   MaterialPageRoute<void>(
                     builder: (_) => MediaViewer(
                       media,
                       load,
                       caption: caption,
-                      source: source,
+                      source: streams ? source : null,
                     ),
                   ),
                 );
@@ -377,16 +471,12 @@ class MediaContent extends StatelessWidget {
                               ),
                             ],
                           )
-                        : LoadedMedia(
+                        : _Photo(
                             key: ValueKey(media.id),
-                            load: load,
+                            media,
+                            load,
+                            held,
                             waiting: preview,
-                            builder: (bytes) => Image.memory(
-                              bytes,
-                              fit: BoxFit.cover,
-                              gaplessPlayback: true,
-                              cacheWidth: 690,
-                            ),
                           ),
                   ),
                 ),

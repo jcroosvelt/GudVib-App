@@ -951,10 +951,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textMessages => 'Messages';
 
   @override
-  String get mediaLater =>
-      'Les réglages des photos, vidéos et fichiers arriveront avec leur envoi.';
-
-  @override
   String seenBy(int count) {
     return 'Vu par $count';
   }
@@ -1931,13 +1927,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get proxyRemove => 'Retirer le proxy';
 
   @override
-  String get mediaVisibility => 'Visibilité des médias';
-
-  @override
-  String get mediaVisibilityHint =>
-      'Les photos et vidéos que vous ouvrez sont aussi enregistrées dans la galerie du téléphone.';
-
-  @override
   String get chatHistory => 'Historique des discussions';
 
   @override
@@ -2898,4 +2887,110 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tickRead => 'Lu';
+
+  @override
+  String get dataNetworkSpace => 'Réseau et espace';
+
+  @override
+  String get spaceUsed => 'Espace utilisé';
+
+  @override
+  String get dataUsed => 'Données utilisées';
+
+  @override
+  String get mediaPlace => 'Emplacement des médias';
+
+  @override
+  String get placePhone => 'Téléphone';
+
+  @override
+  String get placeCard => 'Carte SD';
+
+  @override
+  String get noCard => 'Aucune carte SD détectée dans ce téléphone.';
+
+  @override
+  String get mediaPlaceHint =>
+      'Photos, vidéos et documents reçus, qui restent chiffrés. Les messages restent dans le téléphone.';
+
+  @override
+  String get mediaMoving => 'Déplacement des fichiers…';
+
+  @override
+  String get autoDownloadTitle => 'Téléchargement automatique';
+
+  @override
+  String get onMobile => 'Avec les données mobiles';
+
+  @override
+  String get onWifi => 'En Wi-Fi';
+
+  @override
+  String get onRoaming => 'En itinérance';
+
+  @override
+  String get autoDownloadReset => 'Rétablir les réglages d’origine';
+
+  @override
+  String get autoDownloadHint =>
+      'Ce qui n’est pas téléchargé se récupère d’un toucher. Un fichier reste sur le serveur 14 jours (45 jours dans les canaux et les groupes publics), puis il n’est plus disponible.';
+
+  @override
+  String get rulePhotos => 'Photos';
+
+  @override
+  String get ruleVideos => 'Vidéos';
+
+  @override
+  String get ruleFiles => 'Documents';
+
+  @override
+  String get ruleMax => 'Taille maximale des vidéos et documents';
+
+  @override
+  String get ruleMaxVideo => 'Taille maximale des vidéos';
+
+  @override
+  String get ruleOff => 'Désactivé';
+
+  @override
+  String get ruleNothing => 'Rien';
+
+  @override
+  String get galleryTitle => 'Enregistrer dans la galerie';
+
+  @override
+  String get galleryHint =>
+      'Sauf les messages éphémères et les discussions protégées contre les captures.';
+
+  @override
+  String get streamTitle => 'Lire les vidéos pendant le téléchargement';
+
+  @override
+  String get streamHint =>
+      'La lecture commence sans attendre la fin du fichier.';
+
+  @override
+  String get callsData => 'Économiser les données des appels';
+
+  @override
+  String get saverNever => 'Jamais';
+
+  @override
+  String get saverRoaming => 'En itinérance';
+
+  @override
+  String get saverMobile => 'Sur données mobiles';
+
+  @override
+  String get saverAlways => 'Toujours';
+
+  @override
+  String get saverHint =>
+      'Le son et l’image que vous envoyez sont plus petits.';
+
+  @override
+  String sizeMb(int n) {
+    return '$n Mo';
+  }
 }

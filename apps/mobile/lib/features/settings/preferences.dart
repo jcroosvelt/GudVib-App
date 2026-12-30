@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../auth/data/session_store.dart';
+import 'data/media_rules.dart';
 
 const _key = 'gudvib.preferences';
 
@@ -40,7 +41,14 @@ class Preferences {
     this.vibrateCalls = true,
     this.reminders = false,
     this.ephemeral = 0,
-    this.saveMedia = true,
+    this.autoMobile = mobileDownloads,
+    this.autoWifi = wifiDownloads,
+    this.autoRoaming = roamingDownloads,
+    this.saveChats = galleryKeeps,
+    this.saveGroups = galleryKeeps,
+    this.saveChannels = galleryKeeps,
+    this.streamVideos = true,
+    this.callSaver = CallSaver.roaming,
     this.bubbleStyle = 0,
     this.accent = 0,
     this.proxy = '',
@@ -95,8 +103,27 @@ class Preferences {
   /// Seconds my messages last in a conversation with no timer of its own.
   final int ephemeral;
 
-  /// Keep what I open also in the phone's gallery.
-  final bool saveMedia;
+  /// What is downloaded without asking, on each kind of network.
+  final MediaRules autoMobile;
+  final MediaRules autoWifi;
+  final MediaRules autoRoaming;
+
+  /// What that arrives also goes to the phone's gallery.
+  final MediaRules saveChats;
+  final MediaRules saveGroups;
+  final MediaRules saveChannels;
+
+  /// Play a video while it downloads.
+  final bool streamVideos;
+  final CallSaver callSaver;
+
+  /// The automatic download rules of [network], null without one.
+  MediaRules? downloadsOn(NetworkKind network) => switch (network) {
+    NetworkKind.wifi => autoWifi,
+    NetworkKind.mobile => autoMobile,
+    NetworkKind.roaming => autoRoaming,
+    NetworkKind.none => null,
+  };
   final int bubbleStyle;
 
   /// Main colour of the application, 0 is GudVib's blue.
@@ -153,7 +180,14 @@ class Preferences {
     bool? vibrateCalls,
     bool? reminders,
     int? ephemeral,
-    bool? saveMedia,
+    MediaRules? autoMobile,
+    MediaRules? autoWifi,
+    MediaRules? autoRoaming,
+    MediaRules? saveChats,
+    MediaRules? saveGroups,
+    MediaRules? saveChannels,
+    bool? streamVideos,
+    CallSaver? callSaver,
     int? bubbleStyle,
     int? accent,
     String? proxy,
@@ -189,7 +223,14 @@ class Preferences {
     vibrateCalls: vibrateCalls ?? this.vibrateCalls,
     reminders: reminders ?? this.reminders,
     ephemeral: ephemeral ?? this.ephemeral,
-    saveMedia: saveMedia ?? this.saveMedia,
+    autoMobile: autoMobile ?? this.autoMobile,
+    autoWifi: autoWifi ?? this.autoWifi,
+    autoRoaming: autoRoaming ?? this.autoRoaming,
+    saveChats: saveChats ?? this.saveChats,
+    saveGroups: saveGroups ?? this.saveGroups,
+    saveChannels: saveChannels ?? this.saveChannels,
+    streamVideos: streamVideos ?? this.streamVideos,
+    callSaver: callSaver ?? this.callSaver,
     bubbleStyle: bubbleStyle ?? this.bubbleStyle,
     accent: accent ?? this.accent,
     proxy: proxy ?? this.proxy,
@@ -227,7 +268,14 @@ class Preferences {
     'vibrateCalls': vibrateCalls,
     'reminders': reminders,
     'ephemeral': ephemeral,
-    'galleryMedia': saveMedia,
+    'autoMobile': autoMobile.toJson(),
+    'autoWifi': autoWifi.toJson(),
+    'autoRoaming': autoRoaming.toJson(),
+    'saveChats': saveChats.toJson(),
+    'saveGroups': saveGroups.toJson(),
+    'saveChannels': saveChannels.toJson(),
+    'streamVideos': streamVideos,
+    'callSaver': callSaver.name,
     'bubbleStyle': bubbleStyle,
     'accent': accent,
     'proxy': proxy,
@@ -249,6 +297,15 @@ class Preferences {
     'mutedChats': mutedChats,
   };
 
+  /// The single "show in the gallery" switch of earlier versions.
+  static MediaRules _gallery(Map<String, Object?> json, String key) =>
+      MediaRules.fromJson(
+        json[key],
+        json['galleryMedia'] == false
+            ? galleryKeeps.copyWith(on: false)
+            : galleryKeeps,
+      );
+
   factory Preferences.fromJson(Map<String, Object?> json) => Preferences(
     themeMode:
         ThemeMode.values.asNameMap()[json['themeMode']] ?? ThemeMode.system,
@@ -267,7 +324,15 @@ class Preferences {
     vibrateCalls: json['vibrateCalls'] != false,
     reminders: json['reminders'] == true,
     ephemeral: json['ephemeral'] as int? ?? 0,
-    saveMedia: json['galleryMedia'] != false,
+    autoMobile: MediaRules.fromJson(json['autoMobile'], mobileDownloads),
+    autoWifi: MediaRules.fromJson(json['autoWifi'], wifiDownloads),
+    autoRoaming: MediaRules.fromJson(json['autoRoaming'], roamingDownloads),
+    saveChats: _gallery(json, 'saveChats'),
+    saveGroups: _gallery(json, 'saveGroups'),
+    saveChannels: _gallery(json, 'saveChannels'),
+    streamVideos: json['streamVideos'] != false,
+    callSaver:
+        CallSaver.values.asNameMap()[json['callSaver']] ?? CallSaver.roaming,
     bubbleStyle: json['bubbleStyle'] as int? ?? 0,
     accent: json['accent'] as int? ?? 0,
     proxy: json['proxy'] as String? ?? '',
