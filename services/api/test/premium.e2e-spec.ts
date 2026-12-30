@@ -205,6 +205,25 @@ describe('Premium and its payment (real PostgreSQL)', () => {
     await forget();
     expect(monthsFromNow((await state(marie.token)).until)).toBeGreaterThan(1.9);
 
+    // Paid after the application stopped waiting: still credited later, and
+    // what the provider said it received is kept.
+    const before = (await state(marie.token)).until;
+    await order(marie.token, 'natcash').expect(201);
+    const late = created.at(-1)!.reference;
+    await db.query(
+      `UPDATE premium_orders SET created_at = now() - interval '5 days', checked_at = NULL
+        WHERE reference = $1`,
+      [late],
+    );
+    paid.set(late, { paid: true, amount: 500 });
+    const after = await state(marie.token);
+    expect(Date.parse(after.until!)).toBeGreaterThan(Date.parse(before!));
+    const kept = await db.query<{ amount: string }>(
+      'SELECT provider_amount AS amount FROM premium_orders WHERE reference = $1',
+      [late],
+    );
+    expect(Number(kept.rows[0]!.amount)).toBe(500);
+
     // What Premium opens: larger files, and statuses kept a week.
     const big = 1_000_000;
     await upload(jean.token, big, 'status').expect(413);
@@ -217,6 +236,6 @@ describe('Premium and its payment (real PostgreSQL)', () => {
     await upload(marie.token, 300_000_000, 'message').expect(413);
 
     const { body: copy } = await call(marie.token).get('/v1/me/export').expect(200);
-    expect((copy as { data: { premiumOrders: unknown[] } }).data.premiumOrders).toHaveLength(2);
+    expect((copy as { data: { premiumOrders: unknown[] } }).data.premiumOrders).toHaveLength(3);
   });
 });

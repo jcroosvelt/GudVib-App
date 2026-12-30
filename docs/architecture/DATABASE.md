@@ -2,7 +2,7 @@
 
 > Fichier généré par `pnpm docs:db` (services/api) depuis la base migrée. Ne pas modifier à la main.
 
-70 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
+72 tables. Source de vérité : `services/api/migrations/`. Contrôle d'accès : voir
 [ARCHITECTURE.md](ARCHITECTURE.md#accès-aux-données). Rétention : voir
 [DATA_RETENTION.md](../privacy/DATA_RETENTION.md).
 
@@ -105,6 +105,8 @@ erDiagram
   users ||--o{ premium_orders : user_id
   gift_codes ||--o{ gift_redemptions : gift_id
   users ||--o{ gift_redemptions : user_id
+  users ||--o{ phonebook_entries : user_id
+  users ||--o{ nearby_positions : user_id
 ```
 
 ## Dictionnaire des données
@@ -145,6 +147,7 @@ erDiagram
 | bio | text | oui |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | updated_at | timestamp with time zone | non | `now()` |  |
+| name_color | smallint | non | `0` |  |
 
 ### username_history
 
@@ -283,6 +286,7 @@ erDiagram
 | disappearing_seconds | integer | oui |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | updated_at | timestamp with time zone | non | `now()` |  |
+| owner_anonymous | boolean | non | `false` |  |
 
 ### chat_members
 
@@ -324,6 +328,7 @@ erDiagram
 | kind | text | non | `'message'::text` |  |
 | seq | bigint | non |  |  |
 | payload_id | uuid | oui |  | envelope_payloads (CASCADE) |
+| notifies | boolean | non | `false` |  |
 
 ### message_delivery_receipts
 
@@ -551,6 +556,16 @@ erDiagram
 | notify_direct | boolean | non | `true` |  |
 | notify_groups | boolean | non | `true` |  |
 | muted_chats | uuid[] | non | `'{}'::uuid[]` |  |
+| tone_direct | integer | oui |  |  |
+| tone_groups | integer | oui |  |  |
+| ringtone | integer | oui |  |  |
+| notify_channels | boolean | non | `false` |  |
+| notify_statuses | boolean | non | `false` |  |
+| notify_reactions | boolean | non | `false` |  |
+| notify_joined | boolean | non | `false` |  |
+| notify_requests | boolean | oui |  |  |
+| notify_pinned | boolean | non | `false` |  |
+| muted_statuses | uuid[] | non | `'{}'::uuid[]` |  |
 
 ### notification_preferences
 
@@ -771,6 +786,9 @@ erDiagram
 | created_at | timestamp with time zone | non | `now()` |  |
 | kind | text | non | `'channel'::text` |  |
 | official | text | oui |  |  |
+| photo | text | non | `''::text` |  |
+| adult | boolean | non | `false` |  |
+| owner_anonymous | boolean | non | `false` |  |
 
 ### channel_members
 
@@ -885,9 +903,10 @@ erDiagram
 | id | uuid | non | `gen_random_uuid()` |  |
 | code | text | non |  |  |
 | months | integer | non |  |  |
-| amount_htg | integer | non |  |  |
+| amount_htg | integer | oui |  |  |
 | active | boolean | non | `true` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| amount_usd_cents | integer | oui |  |  |
 
 ### premium_orders
 
@@ -903,6 +922,8 @@ erDiagram
 | checked_at | timestamp with time zone | oui |  |  |
 | paid_at | timestamp with time zone | oui |  |  |
 | created_at | timestamp with time zone | non | `now()` |  |
+| amount_usd_cents | integer | oui |  |  |
+| provider_amount | numeric | oui |  |  |
 
 ### platform_admins
 
@@ -923,6 +944,7 @@ erDiagram
 | payments_open | boolean | non | `true` |  |
 | created_at | timestamp with time zone | non | `now()` |  |
 | updated_at | timestamp with time zone | non | `now()` |  |
+| htg_per_usd | numeric(8,2) | oui |  |  |
 
 ### announcements
 
@@ -955,3 +977,23 @@ erDiagram
 | gift_id | uuid | non |  | gift_codes (CASCADE) |
 | user_id | uuid | non |  | users (CASCADE) |
 | created_at | timestamp with time zone | non | `now()` |  |
+
+### phonebook_entries
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| phone_hash | text | non |  |  |
+| created_at | timestamp with time zone | non | `now()` |  |
+
+### nearby_positions
+
+| Colonne | Type | Nul | Défaut | Référence |
+|---|---|---|---|---|
+| id | uuid | non | `gen_random_uuid()` |  |
+| user_id | uuid | non |  | users (CASCADE) |
+| created_at | timestamp with time zone | non | `now()` |  |
+| latitude | double precision | non |  |  |
+| longitude | double precision | non |  |  |
+| expires_at | timestamp with time zone | non |  |  |

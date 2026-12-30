@@ -270,6 +270,9 @@ describe('Encrypted groups (real PostgreSQL)', () => {
     const invited = await as(late).get('/v1/me/invitations').expect(200);
     expect(invited.body.items[0].inviter).toMatchObject({ username: '', displayName: 'Admin' });
 
+    // Trying to remove them answers as for a stranger: it names nobody.
+    await as(two).delete(`/v1/chats/${chat}/members/${boss.username}`).expect(404);
+
     // Not even an administrator decides for them.
     await as(two).put(`/v1/chats/${chat}/anonymity`).send({ anonymous: false }).expect(403);
     await as(boss).put(`/v1/chats/${chat}/anonymity`).send({ anonymous: false }).expect(200);

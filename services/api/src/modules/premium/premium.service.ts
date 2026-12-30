@@ -13,8 +13,10 @@ import { PAYMENT_GATEWAY, PAYMENT_METHODS, type PaymentGateway } from './payment
 import { platformSettings } from '../admin/platform.js';
 import { inGourdes, LEAST_GOURDES } from './price.js';
 
-/** A payment not confirmed after this long is no longer asked about on its own. */
+/** After this long, an unpaid order is no longer shown as awaited. */
 const WAIT = "interval '2 days'";
+/** It is still asked about, less often: money may have left without us hearing. */
+const GIVEN_UP = "interval '30 days'";
 
 interface Order {
   id: string;
@@ -167,9 +169,11 @@ export class PremiumService {
       `UPDATE premium_orders SET checked_at = now()
         WHERE id IN (SELECT id FROM premium_orders
                       WHERE user_id = $1 AND status = 'pending'
-                        AND created_at > now() - ${WAIT}
-                        AND (checked_at IS NULL OR checked_at < now() - interval '10 seconds')
-                      ORDER BY created_at DESC LIMIT 3)
+                        AND created_at > now() - ${GIVEN_UP}
+                        AND (checked_at IS NULL OR checked_at < now() -
+                             CASE WHEN created_at > now() - ${WAIT}
+                                  THEN interval '10 seconds' ELSE interval '6 hours' END)
+                      ORDER BY checked_at NULLS FIRST, created_at DESC LIMIT 3)
         RETURNING ${ORDER}`,
       [userId],
     );
@@ -180,6 +184,11 @@ export class PremiumService {
   private async settle(userId: string, order: Order): Promise<void> {
     const state = await this.gateway?.verify(order.reference);
     if (!state?.paid) return;
+    // Kept even when too little, to be looked into.
+    await this.pool.query('UPDATE premium_orders SET provider_amount = $2 WHERE id = $1', [
+      order.id,
+      Number.isFinite(state.amount) ? state.amount : null,
+    ]);
     // A card is charged in US dollars: only the other means report gourdes.
     if (order.method !== 'carte' && !(state.amount >= order.amount)) return;
     await this.pool.query(

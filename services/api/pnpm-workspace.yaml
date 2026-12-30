@@ -1,3 +1,6 @@
 # Telemetry-only postinstall of a transitive dependency: never run it.
 ignoredBuiltDependencies:
   - '@scarf/scarf'
+# A development tool pins a version with a known flaw (GHSA-p9q2-3w37-w9wr).
+overrides:
+  'minimatch@11.0.10': 11.0.27

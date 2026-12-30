@@ -531,6 +531,13 @@ export class ChannelsService {
   ): Promise<ChannelPost> {
     const channel = await this.content(userId, channelId);
     if (!channel.reactionsEnabled) throw new ForbiddenException();
+    // Reading a public place is open to all; taking part is not, once put out.
+    const banned = await this.pool.query(
+      `SELECT 1 FROM channel_members
+        WHERE channel_id = $1 AND user_id = $2 AND role = 'banned'`,
+      [channelId, userId],
+    );
+    if (banned.rowCount) throw new ForbiddenException('removed');
     await this.visible(channelId, postId);
     if (emoji) {
       await this.pool.query(

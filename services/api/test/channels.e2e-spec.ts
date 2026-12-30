@@ -220,6 +220,8 @@ describe('Channels (real PostgreSQL)', () => {
     await ana.delete(`/v1/channels/${id}/subscription`).expect(403);
     await ana.post(`/v1/channels/${id}/subscription`).expect(403);
     await ana.post(`/v1/channels/${id}/posts`).send({ text: 'encore' }).expect(403);
+    await ana.put(`${post}/reaction`).send({ emoji: '👍' }).expect(403);
+    await bob.put(`${post}/reaction`).send({ emoji: '👍' }).expect(200);
     const seen = await bob.get(`/v1/channels/${id}`).expect(200);
     expect(seen.body).toMatchObject({ subscribers: 2 });
     await owner.delete(post).expect(204);

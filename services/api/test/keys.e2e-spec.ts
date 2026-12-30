@@ -192,7 +192,9 @@ describe('Device keys (real PostgreSQL)', () => {
     expect(devices).not.toContain(tia.deviceId);
 
     // A removed device receives nothing, signed out or not.
-    await db.query(`UPDATE user_devices SET status = 'revoked', revoked_at = now() WHERE id = $1`, [other.deviceId]);
+    await db.query(`UPDATE user_devices SET status = 'revoked', revoked_at = now() WHERE id = $1`, [
+      other.deviceId,
+    ]);
     const last = await call(sam.accessToken).get(`/v1/chats/${chat}`).expect(200);
     const left = last.body.devices.map((d: { deviceId: string }) => d.deviceId);
     expect(left).not.toContain(other.deviceId);

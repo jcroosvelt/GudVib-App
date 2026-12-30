@@ -171,6 +171,13 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
                 SELECT 1 FROM channel_posts p
                   JOIN channels c ON c.id = p.channel_id AND NOT c.suspended
                  WHERE p.media_id = u.id
+                   AND (NOT c.adult OR EXISTS (
+                         SELECT 1 FROM user_details d
+                          WHERE d.user_id = $2
+                            AND d.birth_date <= current_date - interval '18 years'))
+                   AND NOT EXISTS (
+                         SELECT 1 FROM channel_members x
+                          WHERE x.channel_id = c.id AND x.user_id = $2 AND x.role = 'banned')
                    AND (p.publish_at <= now() OR EXISTS (
                          SELECT 1 FROM channel_members s
                           WHERE s.channel_id = c.id AND s.user_id = $2

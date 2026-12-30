@@ -12,9 +12,10 @@ CREATE INDEX channel_posts_media_idx ON channel_posts (media_id);
 
 -- Down Migration
 DELETE FROM channel_posts WHERE public_text = '';
+-- The constraint names the column: it goes first, in a statement of its own.
+ALTER TABLE channel_posts DROP CONSTRAINT channel_posts_public_text_check;
 ALTER TABLE channel_posts
   DROP COLUMN media,
   DROP COLUMN media_id,
-  DROP CONSTRAINT channel_posts_public_text_check,
   ADD CONSTRAINT channel_posts_public_text_check
     CHECK (char_length(public_text) BETWEEN 1 AND 4000);

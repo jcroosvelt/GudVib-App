@@ -218,6 +218,13 @@ export class GroupsService {
       if (invited.rowCount) return [];
       const target = await this.member(db, chatId, username);
       if (target.userId === userId) throw new BadRequestException();
+      // A refusal would tell that this username is the owner who stays unnamed.
+      if (target.role === 'owner') {
+        const hidden = await db.query('SELECT 1 FROM chats WHERE id = $1 AND owner_anonymous', [
+          chatId,
+        ]);
+        if (hidden.rowCount) throw new NotFoundException();
+      }
       if (target.role === 'owner' || (target.role === 'admin' && role !== 'owner')) {
         throw new ForbiddenException();
       }
