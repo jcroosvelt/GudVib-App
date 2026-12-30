@@ -106,6 +106,7 @@ class _PushSyncState extends ConsumerState<PushSync> {
       direct: prefs.toneChats,
       groups: prefs.toneGroups,
       ringtone: prefs.ringtone,
+      own: prefs.ownSounds,
     ).ignore();
   }
 

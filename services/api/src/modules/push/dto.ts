@@ -95,23 +95,23 @@ export class PushTokenBody {
   token: string;
 }
 
-/** The sounds chosen on a phone; 0 is silent. */
+/** The sounds chosen on a phone; 0 is silent, large numbers are its own files. */
 export class PushSoundsBody {
   @ApiProperty()
   @IsInt()
   @Min(0)
-  @Max(20)
+  @Max(2_000_000_000)
   direct: number;
 
   @ApiProperty()
   @IsInt()
   @Min(0)
-  @Max(20)
+  @Max(2_000_000_000)
   groups: number;
 
   @ApiProperty()
   @IsInt()
   @Min(0)
-  @Max(20)
+  @Max(2_000_000_000)
   ringtone: number;
 }

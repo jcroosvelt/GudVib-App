@@ -35,6 +35,17 @@ const messageToneNames = [
   'Sintonia',
 ];
 
+/// Numbers from here on are audio files of the phone: this plus the number the
+/// phone gives the file.
+const ownSound = 1000;
+
+/// What the phone's player is asked for; null when [tone] is silence or
+/// unknown.
+String? soundName(String prefix, List<String> names, int tone) {
+  if (tone >= ownSound) return 'media:${tone - ownSound}';
+  return tone < 1 || tone > names.length ? null : '$prefix$tone';
+}
+
 /// The phone's own player, for the sounds of its resources.
 const _device = MethodChannel('gudvib/sound');
 
@@ -52,28 +63,35 @@ Future<bool> _tell(String method, [Map<String, Object?>? arguments]) async {
 
 /// Plays the sound of a new message once; 0 is silent.
 Future<void> playMessageTone(int tone) async {
-  if (tone < 1 || tone > messageToneNames.length) return;
-  await _tell('play', {'name': 'tone_$tone'});
+  final name = soundName('tone_', messageToneNames, tone);
+  if (name == null) return;
+  await _tell('play', {'name': name, if (tone >= ownSound) 'limit': 8000});
 }
 
 /// Plays the start of a ringtone, to choose it.
 Future<void> previewRingtone(int ringtone) async {
-  if (ringtone < 1 || ringtone > ringtoneNames.length) {
+  final name = soundName('ring_', ringtoneNames, ringtone);
+  if (name == null) {
     await _tell('stop');
     return;
   }
-  await _tell('play', {'name': 'ring_$ringtone', 'ring': true, 'limit': 6000});
+  await _tell('play', {'name': name, 'ring': true, 'limit': 6000});
 }
 
 /// Gives the notifications received while the application is closed the sounds
 /// chosen here: Android keeps a sound with each kind of notification.
+/// [own] names the files of the phone that were chosen.
 Future<void> useNotificationSounds({
   required int direct,
   required int groups,
   required int ringtone,
+  Map<String, String> own = const {},
 }) async {
-  String title(List<String> names, int tone) =>
-      tone < 1 || tone > names.length ? '' : names[tone - 1];
+  String title(List<String> names, int tone) => tone >= ownSound
+      ? own['$tone'] ?? ''
+      : tone < 1 || tone > names.length
+      ? ''
+      : names[tone - 1];
   await _tell('channels', {
     'messages': {
       for (final tone in {direct, groups})
@@ -133,12 +151,16 @@ class CallTone {
 
   Future<void> play(Tone tone, {int ringtone = 1}) async {
     if (tone == Tone.incoming) {
-      if (ringtone < 1 || ringtone > ringtoneNames.length) return;
-      _rings = await _tell('play', {
-        'name': 'ring_$ringtone',
-        'ring': true,
-        'loop': true,
-      });
+      final name = soundName('ring_', ringtoneNames, ringtone);
+      if (name == null) return;
+      _rings = await _tell('play', {'name': name, 'ring': true, 'loop': true});
+      if (!_rings && ringtone >= ownSound) {
+        _rings = await _tell('play', {
+          'name': 'ring_1',
+          'ring': true,
+          'loop': true,
+        });
+      }
       if (_stopped && _rings) await _tell('stop');
       return;
     }

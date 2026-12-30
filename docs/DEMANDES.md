@@ -216,6 +216,6 @@ cherchés seulement parmi les siens. Le numéro n'est pas vérifié par SMS.
 - [ ] Propriétaire d'un groupe privé ou public anonyme au choix : affiché « Admin », sans photo ni
       pseudo, pour tous les autres, administrateurs compris (30/12/2026) (codé, dans le prochain APK)
 - [ ] Choisir les sons de notification parmi les fichiers audio (MP3) du téléphone, avec une liste
-      intégrée à l'application (30/12/2026)
+      intégrée à l'application (30/12/2026) (codé, dans le prochain APK ; à essayer sur un téléphone)
 - [ ] Barre du bas (Discussions, Statuts, Espaces, Appels) : des icônes originales propres à GudVib
       à la place des icônes courantes (30/12/2026)

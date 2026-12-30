@@ -4,6 +4,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.ContentUris
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Paint
@@ -15,6 +16,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.MediaStore
 import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -182,8 +184,17 @@ class MainActivity : FlutterFragmentActivity() {
     // The ringtone being played: only one at a time.
     private var ringing: MediaPlayer? = null
 
+    // A sound of the application, or "media:" and the number of an audio file
+    // of the phone.
     private fun soundUri(name: String): Uri =
-        Uri.parse("android.resource://$packageName/raw/$name")
+        if (name.startsWith("media:")) {
+            ContentUris.withAppendedId(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                name.removePrefix("media:").toLong(),
+            )
+        } else {
+            Uri.parse("android.resource://$packageName/raw/$name")
+        }
 
     // The ringer's volume and silent mode apply, not the media's.
     private fun soundUse(ring: Boolean): AudioAttributes = AudioAttributes.Builder()
@@ -209,14 +220,23 @@ class MainActivity : FlutterFragmentActivity() {
             stopRinging()
             ringing = player
         }
+        var done = false
         player.setOnCompletionListener {
+            done = true
             if (ringing === it) ringing = null
             it.release()
         }
         player.start()
         if (limit != null) {
+            // A file of the phone may be a whole song.
             Handler(Looper.getMainLooper()).postDelayed(
-                { if (ringing === player) stopRinging() },
+                {
+                    if (ringing === player) {
+                        stopRinging()
+                    } else if (!done) {
+                        player.release()
+                    }
+                },
                 limit.toLong(),
             )
         }
@@ -248,8 +268,22 @@ class MainActivity : FlutterFragmentActivity() {
                     if (title.isEmpty()) getString(label) else "${getString(label)} · $title"
                 val channel =
                     NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH)
-                if (tone == "0") {
+                val number = tone.toLongOrNull() ?: 0
+                if (number == 0L) {
                     channel.setSound(null, null)
+                } else if (number >= OWN_SOUND) {
+                    val uri = soundUri("media:${number - OWN_SOUND}")
+                    // The system plays it: it must be let read it.
+                    try {
+                        grantUriPermission(
+                            "com.android.systemui",
+                            uri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                        )
+                    } catch (error: SecurityException) {
+                        // It reads the phone's media anyway on most phones.
+                    }
+                    channel.setSound(uri, soundUse(kind == "calls"))
                 } else {
                     channel.setSound(soundUri("$file$tone"), soundUse(kind == "calls"))
                 }
@@ -264,6 +298,9 @@ class MainActivity : FlutterFragmentActivity() {
             .filter { (it.startsWith("messages_") || it.startsWith("calls_")) && it !in wanted }
             .forEach { manager.deleteNotificationChannel(it) }
     }
+
+    // Numbers from here on are audio files of the phone, as in the application.
+    private val OWN_SOUND = 1000L
 
     private val icons = listOf("Default", "Night", "Violet", "Notes", "Calc", "Weather")
     private val disguises = listOf("Notes", "Calc", "Weather")

@@ -1149,5 +1149,10 @@
   "tapToReveal": "Tap to see",
   "anonymousOwner": "Stay anonymous",
   "anonymousOwnerHint": "Everyone else, administrators included, sees “Admin” instead of your name, with no photo or handle.",
-  "anonymousNoReply": "An anonymous admin cannot get a private reply."
+  "anonymousNoReply": "An anonymous admin cannot get a private reply.",
+  "phoneSounds": "Phone sounds",
+  "phoneSoundPick": "Choose from the phone",
+  "phoneSoundsNone": "No audio file on this phone.",
+  "phoneSoundsRefused": "Allow access to audio files to see them here.",
+  "choose": "Choose"
 }

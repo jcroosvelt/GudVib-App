@@ -46,6 +46,7 @@ class Preferences {
     this.toneGroups = 1,
     this.vibrateGroups = true,
     this.ringtone = 1,
+    this.ownSounds = const {},
     this.vibrateCalls = true,
     this.repeatMinutes = 0,
     this.allAccounts = true,
@@ -130,6 +131,9 @@ class Preferences {
 
   /// Sound of an incoming call, 0 is silent.
   final int ringtone;
+
+  /// The titles of the files of the phone chosen as sounds, by their number.
+  final Map<String, String> ownSounds;
   final bool vibrateCalls;
 
   /// Say again, a little later, that something waits to be read.
@@ -312,6 +316,7 @@ class Preferences {
     int? toneGroups,
     bool? vibrateGroups,
     int? ringtone,
+    Map<String, String>? ownSounds,
     bool? vibrateCalls,
     int? repeatMinutes,
     bool? allAccounts,
@@ -382,6 +387,7 @@ class Preferences {
     toneGroups: toneGroups ?? this.toneGroups,
     vibrateGroups: vibrateGroups ?? this.vibrateGroups,
     ringtone: ringtone ?? this.ringtone,
+    ownSounds: ownSounds ?? this.ownSounds,
     vibrateCalls: vibrateCalls ?? this.vibrateCalls,
     repeatMinutes: repeatMinutes ?? this.repeatMinutes,
     allAccounts: allAccounts ?? this.allAccounts,
@@ -454,6 +460,7 @@ class Preferences {
     'toneGroups': toneGroups,
     'vibrateGroups': vibrateGroups,
     'ringtone': ringtone,
+    'ownSounds': ownSounds,
     'vibrateCalls': vibrateCalls,
     'repeatMinutes': repeatMinutes,
     'allAccounts': allAccounts,
@@ -537,6 +544,7 @@ class Preferences {
     toneGroups: json['toneGroups'] as int? ?? 1,
     vibrateGroups: json['vibrateGroups'] != false,
     ringtone: json['ringtone'] as int? ?? 1,
+    ownSounds: (json['ownSounds'] as Map?)?.cast<String, String>() ?? const {},
     vibrateCalls: json['vibrateCalls'] != false,
     // « Reminders » of an earlier version repeated every few minutes.
     repeatMinutes:

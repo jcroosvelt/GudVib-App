@@ -204,7 +204,9 @@ describe('Notifications (real PostgreSQL)', () => {
     await register(max, `${run}-max`).expect(204);
     const sounds = (body: object) =>
       call(max.accessToken).put('/v1/me/device/push/sounds').send(body);
-    await sounds({ direct: 99, groups: 1, ringtone: 1 }).expect(400);
+    await sounds({ direct: -1, groups: 1, ringtone: 1 }).expect(400);
+    // A file of the phone, numbered after it.
+    await sounds({ direct: 1_000_048, groups: 1, ringtone: 1 }).expect(204);
     await sounds({ direct: 3, groups: 0, ringtone: 5 }).expect(204);
     await write(lea, chatId, true);
     const [message] = await received(`${run}-max`);

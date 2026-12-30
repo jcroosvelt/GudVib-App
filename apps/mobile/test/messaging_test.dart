@@ -554,11 +554,14 @@ void main() {
       await cam.refreshGroup(group);
     }
 
-    group = await ann.createGroup('Plage', ['ben', 'cam'], photo: 'aW1n');
+    group = await ann.createGroup('Plage', [
+      'ben',
+      'cam',
+    ], photo: 'cGhvdG8gZGUgbGEgcGxhZ2U=');
     await ben.sync();
     await cam.sync();
-    expect((await of(ben)).photo, 'aW1n');
-    expect(relay.everything, isNot(contains('aW1n')));
+    expect((await of(ben)).photo, 'cGhvdG8gZGUgbGEgcGxhZ2U=');
+    expect(relay.everything, isNot(contains('cGhvdG8gZGUgbGEgcGxhZ2U=')));
 
     // A tick stands for everyone: one member is not enough.
     await ann.send(group, 'on y va ?');
@@ -578,7 +581,7 @@ void main() {
     // Members never change the group; an administrator does.
     await ben.editGroup(group, name: 'Pirate', photo: '', description: 'x');
     await ann.sync();
-    expect((await of(ann)).photo, 'aW1n');
+    expect((await of(ann)).photo, 'cGhvdG8gZGUgbGEgcGxhZ2U=');
     expect((await of(ann)).name, 'Plage');
     expect((await of(ann)).description, isEmpty);
     await ann.editGroup(group, description: 'Sortie du samedi');

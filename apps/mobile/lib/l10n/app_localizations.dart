@@ -6116,6 +6116,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Un admin anonyme ne reçoit pas de réponse privée.'**
   String get anonymousNoReply;
+
+  /// No description provided for @phoneSounds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sons du téléphone'**
+  String get phoneSounds;
+
+  /// No description provided for @phoneSoundPick.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans le téléphone'**
+  String get phoneSoundPick;
+
+  /// No description provided for @phoneSoundsNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun fichier audio sur ce téléphone.'**
+  String get phoneSoundsNone;
+
+  /// No description provided for @phoneSoundsRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez l\'accès aux fichiers audio pour les voir ici.'**
+  String get phoneSoundsRefused;
+
+  /// No description provided for @choose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get choose;
 }
 
 class _AppLocalizationsDelegate

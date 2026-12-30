@@ -3353,4 +3353,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get anonymousNoReply =>
       'Un admin anónimo no recibe respuestas privadas.';
+
+  @override
+  String get phoneSounds => 'Sonidos del teléfono';
+
+  @override
+  String get phoneSoundPick => 'Elegir del teléfono';
+
+  @override
+  String get phoneSoundsNone => 'No hay archivos de audio en este teléfono.';
+
+  @override
+  String get phoneSoundsRefused =>
+      'Permita el acceso a los archivos de audio para verlos aquí.';
+
+  @override
+  String get choose => 'Elegir';
 }

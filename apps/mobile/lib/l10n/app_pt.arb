@@ -1037,5 +1037,10 @@
   "tapToReveal": "Toque para ver",
   "anonymousOwner": "Ficar anónimo",
   "anonymousOwnerHint": "Os outros, incluindo os administradores, veem «Admin» em vez do seu nome, sem foto nem pseudónimo.",
-  "anonymousNoReply": "Um admin anónimo não recebe respostas privadas."
+  "anonymousNoReply": "Um admin anónimo não recebe respostas privadas.",
+  "phoneSounds": "Sons do telefone",
+  "phoneSoundPick": "Escolher no telefone",
+  "phoneSoundsNone": "Não há ficheiros de áudio neste telefone.",
+  "phoneSoundsRefused": "Permita o acesso aos ficheiros de áudio para os ver aqui.",
+  "choose": "Escolher"
 }

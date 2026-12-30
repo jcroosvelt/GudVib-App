@@ -9,6 +9,8 @@ import '../chats/data/chat_models.dart';
 import '../settings/preferences.dart';
 import '../settings/presentation/settings_widgets.dart';
 import 'background_row.dart';
+import 'data/phone_sounds.dart';
+import 'phone_sounds_screen.dart';
 
 /// How often an unread message rings again, in minutes; 0 is never.
 const repeatChoices = [0, 5, 10, 30, 60, 120, 240];
@@ -116,26 +118,49 @@ List<_Exception> _exceptions(WidgetRef ref, NotifyKind kind) {
   }
 }
 
-String _soundName(AppLocalizations l10n, List<String> names, int chosen) =>
-    chosen < 1 || chosen > names.length ? l10n.soundNone : names[chosen - 1];
+String _soundName(
+  AppLocalizations l10n,
+  List<String> names,
+  int chosen,
+  Preferences prefs,
+) => chosen >= ownSound
+    ? prefs.ownSounds['$chosen'] ?? l10n.phoneSounds
+    : chosen < 1 || chosen > names.length
+    ? l10n.soundNone
+    : names[chosen - 1];
 
-/// Asks which of [names] to use, and plays it; 0 is silence.
-Future<int?> _pickSound(
+/// Asks which of [names] to use, and plays it; 0 is silence. A file of the
+/// phone may be picked too: its title is then kept with its number.
+Future<(int, Map<String, String>)?> _pickSound(
   BuildContext context,
+  WidgetRef ref,
   String title,
   List<String> names,
   int current,
-  Future<void> Function(int) play,
-) {
+  Future<void> Function(int) play, {
+  bool ringtone = false,
+}) async {
   final l10n = AppLocalizations.of(context);
-  return showDialog<int>(
+  final prefs = ref.read(preferencesProvider);
+  const fromPhone = -1;
+  final chosen = await showDialog<int>(
     context: context,
     builder: (dialog) => SimpleDialog(
       title: Text(title),
       children: [
+        if (ref.read(phoneSoundsProvider) != null)
+          ListTile(
+            leading: const Icon(Icons.library_music_outlined),
+            title: Text(l10n.phoneSoundPick),
+            subtitle: current >= ownSound
+                ? Text(_soundName(l10n, names, current, prefs))
+                : null,
+            trailing: current >= ownSound ? const Icon(Icons.check) : null,
+            onTap: () => Navigator.pop(dialog, fromPhone),
+          ),
         for (var i = 0; i <= names.length; i++)
           ListTile(
-            title: Text(_soundName(l10n, names, i)),
+            title: Text(_soundName(l10n, names, i, prefs)),
             trailing: i == current ? const Icon(Icons.check) : null,
             onTap: () {
               play(i).ignore();
@@ -145,6 +170,15 @@ Future<int?> _pickSound(
       ],
     ),
   );
+  if (chosen == null) return null;
+  if (chosen != fromPhone) return (chosen, prefs.ownSounds);
+  if (!context.mounted) return null;
+  final sound = await Navigator.of(context).push<PhoneSound>(
+    MaterialPageRoute(builder: (_) => PhoneSoundsScreen(ringtone: ringtone)),
+  );
+  if (sound == null) return null;
+  final tone = ownSound + sound.id;
+  return (tone, {...prefs.ownSounds, '$tone': sound.title});
 }
 
 Future<T?> _choose<T>(
@@ -255,17 +289,20 @@ class NotificationsScreen extends ConsumerWidget {
             ),
             CardRow(
               l10n.ringtoneLabel,
-              value: _soundName(l10n, ringtoneNames, prefs.ringtone),
+              value: _soundName(l10n, ringtoneNames, prefs.ringtone, prefs),
               onTap: () async {
                 final chosen = await _pickSound(
                   context,
+                  ref,
                   l10n.ringtoneLabel,
                   ringtoneNames,
                   prefs.ringtone,
                   previewRingtone,
+                  ringtone: true,
                 );
                 if (chosen != null) {
-                  await set(prefs.copyWith(ringtone: chosen));
+                  final (tone, own) = chosen;
+                  await set(prefs.copyWith(ringtone: tone, ownSounds: own));
                 }
               },
             ),
@@ -444,20 +481,22 @@ class _KindScreen extends ConsumerWidget {
             if (sounds)
               CardRow(
                 l10n.messageSound,
-                value: _soundName(l10n, messageToneNames, tone),
+                value: _soundName(l10n, messageToneNames, tone, prefs),
                 onTap: () async {
                   final chosen = await _pickSound(
                     context,
+                    ref,
                     l10n.messageSound,
                     messageToneNames,
                     tone,
                     playMessageTone,
                   );
                   if (chosen == null) return;
+                  final (picked, own) = chosen;
                   await set(
                     group
-                        ? prefs.copyWith(toneGroups: chosen)
-                        : prefs.copyWith(toneChats: chosen),
+                        ? prefs.copyWith(toneGroups: picked, ownSounds: own)
+                        : prefs.copyWith(toneChats: picked, ownSounds: own),
                   );
                 },
               ),
