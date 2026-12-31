@@ -2774,7 +2774,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nearbyWhy =>
-      'Toque el botón para ver a las personas cercanas que también buscan. Verán su nombre y que está a menos de 1 o 5 km, nunca su posición. Seguirá visible 30 minutos.';
+      'En cuanto GudVib tiene acceso a tu posición, las personas cercanas pueden encontrarte: ven tu nombre y que estás a menos de 1 o 5 km, nunca tu posición exacta. Para dejarlo, toca «Dejar de ser visible».';
 
   @override
   String get nearbyNoPhone => 'Esto requiere un teléfono con ubicación.';
@@ -2786,11 +2786,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nearbyAgain => 'Buscar de nuevo';
 
   @override
-  String get nearbyNone =>
-      'Nadie cerca por ahora. Pida a los suyos que abran esta pantalla a la vez que usted.';
+  String get nearbyNone => 'Nadie cerca por ahora.';
 
   @override
-  String get nearbyVisible => 'Es visible cerca durante 30 minutos.';
+  String get nearbyVisible => 'Eres visible cerca hasta que lo detengas.';
 
   @override
   String get nearbyStop => 'Dejar de estar visible';
@@ -3380,17 +3379,45 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get phoneCopyExplain =>
-      'Sus mensajes y archivos también se guardan, cifrados, en una carpeta del teléfono. Se quedan allí si desinstala GudVib: tras reinstalar, elija la misma carpeta. Se pierden si cambia de teléfono o lo restablece.';
+      'Tus mensajes y archivos también se guardan, cifrados, en la carpeta Documents/GudVib que la aplicación crea sola. Permanecen si desinstalas GudVib. Se pierden si cambias o restableces el teléfono.';
 
   @override
   String get phoneCopyChoose => 'Elegir la carpeta';
 
   @override
-  String get phoneCopyHint => 'Por ejemplo: cree «GudVib» en Documentos.';
+  String get phoneCopyHint =>
+      'Tras reinstalar, toca «Recuperar mis mensajes» y confirma esta carpeta: Android lo exige.';
 
   @override
   String get phoneCopyLater => 'Más tarde';
 
   @override
   String get phoneCopyFailed => 'No se pudo usar esta carpeta. Elija otra.';
+
+  @override
+  String get noticeMarkRead => 'Marcar como leído';
+
+  @override
+  String get noticeDecline => 'Rechazar';
+
+  @override
+  String get noticeAnswer => 'Contestar';
+
+  @override
+  String get phoneCopyFound =>
+      'Una copia de tus mensajes sigue en este teléfono. Para recuperarla, confirma la carpeta Documents/GudVib: Android lo exige tras reinstalar.';
+
+  @override
+  String get phoneCopyFind => 'Recuperar mis mensajes';
+
+  @override
+  String get phoneCopyPick =>
+      'Tus mensajes y archivos también pueden guardarse, cifrados, en una carpeta del teléfono que permanece si desinstalas GudVib. Esta versión de Android te pide elegir esa carpeta.';
+
+  @override
+  String get nearbyNowVisible =>
+      'GudVib tiene acceso a tu posición: las personas cercanas ya pueden encontrarte. Ven tu nombre y una distancia, nunca tu posición exacta. Puedes cambiarlo cuando quieras en «Cerca».';
+
+  @override
+  String get nearbyStayHidden => 'Seguir invisible';
 }

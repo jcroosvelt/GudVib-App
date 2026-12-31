@@ -22,6 +22,11 @@ const _library = '../../packages/crypto/target/release/libgudvib_crypto.so';
 final _file = Uint8List.fromList(List.generate(5000, (i) => (i * 7) % 251));
 
 class _Folder implements CopyFolder {
+  bool old = false;
+
+  @override
+  Future<bool> hasOld() async => old;
+
   final files = <String, Uint8List>{};
   String? chosen;
   final _cipher = AesGcm.with256bits();
@@ -155,5 +160,28 @@ void main() {
     await again.edit(chat, (c) => c.messages.clear());
     await second.save();
     expect(folder.files, hasLength(1));
+  });
+
+  test('uses its own folder at once, unless an old copy is there', () async {
+    final relay = FakeRelay();
+    final ann = await install(relay, 'ann');
+
+    // Nothing to choose: written without asking.
+    final folder = _Folder()..chosen = 'Documents/GudVib';
+    final copy = copyOf(ann, folder);
+    expect(await copy.adopt(), isTrue);
+    expect((await copy.status()).folder, 'Documents/GudVib');
+    expect(folder.files, hasLength(1));
+
+    // An earlier installation left one: the person is asked first.
+    final left = _Folder()
+      ..chosen = 'Documents/GudVib'
+      ..old = true;
+    final other = copyOf(await install(relay, 'ben'), left);
+    expect(await other.adopt(), isFalse);
+    expect(left.files, isEmpty);
+    // Left aside, what comes next is still kept.
+    expect(await other.adopt(beside: true), isTrue);
+    expect(left.files, hasLength(1));
   });
 }

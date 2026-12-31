@@ -2762,7 +2762,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nearbyWhy =>
-      'Touch the button to see people close by who are looking too. They will see your name and that you are within 1 or 5 km, never your position. You stay visible for 30 minutes.';
+      'As soon as GudVib has access to your position, people nearby can find you: they see your name and that you are within 1 or 5 km, never your exact position. To stop, tap “Stop being visible”.';
 
   @override
   String get nearbyNoPhone => 'This needs a phone with location.';
@@ -2774,11 +2774,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nearbyAgain => 'Search again';
 
   @override
-  String get nearbyNone =>
-      'Nobody nearby right now. Ask your people to open this screen at the same time as you.';
+  String get nearbyNone => 'Nobody nearby for now.';
 
   @override
-  String get nearbyVisible => 'You are visible nearby for 30 minutes.';
+  String get nearbyVisible => 'You are visible nearby until you stop it.';
 
   @override
   String get nearbyStop => 'Stop being visible';
@@ -3365,13 +3364,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneCopyExplain =>
-      'Your messages and media are also kept, encrypted, in a folder on your phone. They stay there if you uninstall GudVib: after reinstalling, choose the same folder. They are lost if you change or reset your phone.';
+      'Your messages and media are also kept, encrypted, in the Documents/GudVib folder that the app creates itself. They stay there if you uninstall GudVib. They are lost if you change or reset your phone.';
 
   @override
   String get phoneCopyChoose => 'Choose the folder';
 
   @override
-  String get phoneCopyHint => 'For example: create “GudVib” in Documents.';
+  String get phoneCopyHint =>
+      'After reinstalling, tap “Recover my messages” and confirm this folder: Android requires it.';
 
   @override
   String get phoneCopyLater => 'Later';
@@ -3379,4 +3379,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get phoneCopyFailed =>
       'This folder could not be used. Choose another one.';
+
+  @override
+  String get noticeMarkRead => 'Mark as read';
+
+  @override
+  String get noticeDecline => 'Decline';
+
+  @override
+  String get noticeAnswer => 'Answer';
+
+  @override
+  String get phoneCopyFound =>
+      'A copy of your messages is still on this phone. To recover it, confirm the Documents/GudVib folder: Android requires it after reinstalling.';
+
+  @override
+  String get phoneCopyFind => 'Recover my messages';
+
+  @override
+  String get phoneCopyPick =>
+      'Your messages and media can also be kept, encrypted, in a folder of your phone that stays if you uninstall GudVib. This version of Android asks you to choose that folder.';
+
+  @override
+  String get nearbyNowVisible =>
+      'GudVib has access to your position: people nearby can now find you. They see your name and a distance, never your exact position. You can change this any time in “Nearby”.';
+
+  @override
+  String get nearbyStayHidden => 'Stay hidden';
 }

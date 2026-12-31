@@ -19,6 +19,14 @@ import '../data/calls_repository.dart';
 
 const _back = Color(0xFF101426);
 
+/// A call may show over the locked phone; nothing else of the application may.
+void _leaveLock() {
+  if (kIsWeb) return;
+  const MethodChannel('gudvib/screen')
+      .invokeMethod<void>('overLock', false)
+      .catchError((Object _) {});
+}
+
 /// Only one call screen at a time on a device.
 bool _busy = false;
 
@@ -118,6 +126,7 @@ class IncomingCallScreen extends ConsumerStatefulWidget {
 
 class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
   Timer? _check;
+  bool _accepted = false;
   final _tone = CallTone();
   int _seconds = 0;
   bool _done = false;
@@ -125,6 +134,12 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
   @override
   void initState() {
     super.initState();
+    if (answerAtOnce == widget.call.id) {
+      answerAtOnce = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _accept();
+      });
+    }
     _busy = true;
     final prefs = ref.read(preferencesProvider);
     if (prefs.vibrateCalls) HapticFeedback.vibrate();
@@ -157,6 +172,7 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
     _check?.cancel();
     _tone.stop();
     if (!_done) _busy = false;
+    if (!_accepted) _leaveLock();
     super.dispose();
   }
 
@@ -173,6 +189,7 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
   void _accept() {
     if (_done) return;
     _done = true;
+    _accepted = true;
     _check?.cancel();
     _tone.stop();
     Navigator.of(context).pushReplacement(
@@ -413,6 +430,7 @@ class _CallScreenState extends ConsumerState<CallScreen> {
 
   @override
   void dispose() {
+    _leaveLock();
     _tick?.cancel();
     _tone.stop();
     _events?.dispose();

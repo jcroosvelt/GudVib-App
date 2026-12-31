@@ -14,6 +14,7 @@ void main() {
     );
     expect(pushRegistration(prefs, 'phone', 'es'), {
       'token': 'phone',
+      'rich': true,
       'language': 'es',
       'direct': true,
       'groups': false,

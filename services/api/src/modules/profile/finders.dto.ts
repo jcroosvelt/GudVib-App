@@ -2,8 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsLatitude,
   IsLongitude,
+  IsOptional,
   IsString,
   MaxLength,
 } from 'class-validator';
@@ -42,6 +44,15 @@ export class PositionBody {
   @ApiProperty()
   @IsLongitude()
   longitude: number;
+
+  /**
+   * Stay visible until told otherwise. Sent only by an application that says so
+   * to the person; without it, the older ones keep their half hour.
+   */
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  stay?: boolean;
 }
 
 export class NearbyPerson {

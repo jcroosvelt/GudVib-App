@@ -56,7 +56,7 @@ abstract interface class FindersRepository {
 
   Future<Suggestions> suggestions();
 
-  /// Also makes this account visible to those close by, for half an hour.
+  /// Also makes this account visible to those close by, until [leaveNearby].
   Future<List<Nearby>> nearby(Place place);
 
   Future<void> leaveNearby();
@@ -102,7 +102,11 @@ class RemoteFinders implements FindersRepository {
       (token) => _session.client.putJson(
         'me/nearby',
         token: token,
-        body: {'latitude': place.latitude, 'longitude': place.longitude},
+        body: {
+          'latitude': place.latitude,
+          'longitude': place.longitude,
+          'stay': true,
+        },
       ),
     );
     return [
@@ -153,3 +157,9 @@ final findersProvider = Provider<FindersRepository>((ref) {
     ref.watch(authRepositoryProvider) as RemoteAuthRepository,
   );
 });
+
+/// What this account chose about being found nearby: nothing yet, [nearbyVisible]
+/// or [nearbyHidden].
+String nearbyVisibleKey(String userId) => 'gudvib.nearby.visible.$userId';
+const nearbyVisible = '1';
+const nearbyHidden = '0';

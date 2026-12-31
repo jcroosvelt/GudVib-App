@@ -167,6 +167,22 @@ export class PeopleService {
     return rows;
   }
 
+  /** Who accepted a request of this account, in the last day. */
+  async accepted(userId: string): Promise<Contact[]> {
+    const { rows } = await this.pool.query<Contact>(
+      `SELECT p.username_normalized AS username, p.display_name AS "displayName", true AS saved
+         FROM user_contacts k
+         JOIN user_profiles p ON p.user_id = k.contact_id
+         JOIN users u ON u.id = p.user_id AND u.status = 'active'
+        WHERE k.owner_id = $1 AND k.accepted_at > now() - interval '1 day'
+          AND NOT ${BLOCKED('$1', 'p.user_id')}
+        ORDER BY k.accepted_at DESC
+        LIMIT 5`,
+      [userId],
+    );
+    return rows;
+  }
+
   /** Asks to communicate, or accepts when the other one already asked. */
   async addContact(userId: string, username: string): Promise<void> {
     const contactId = await this.visibleId(userId, username);
@@ -175,7 +191,10 @@ export class PeopleService {
         WHERE owner_id = $2 AND contact_id = $1 AND accepted_at IS NULL`,
       [userId, contactId],
     );
-    if (accepted.rowCount) return this.wake(contactId, userId);
+    if (accepted.rowCount) {
+      this.push.accepted(contactId);
+      return this.wake(contactId, userId);
+    }
     const asked = await this.pool.query(
       `INSERT INTO user_contacts (owner_id, contact_id) VALUES ($1, $2)
        ON CONFLICT DO NOTHING`,

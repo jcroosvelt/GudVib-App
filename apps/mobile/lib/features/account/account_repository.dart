@@ -359,6 +359,11 @@ class RemoteAccountRepository implements AccountRepository {
     for (final item in await _items('me/requests')) ?Contact.fromJson(item),
   ];
 
+  /// Who accepted a request of mine lately, for the notification saying so.
+  Future<List<Contact>> accepted() async => [
+    for (final item in await _items('me/accepted')) ?Contact.fromJson(item),
+  ];
+
   @override
   Future<void> addContact(String username) async {
     await _session.authorised(

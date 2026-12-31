@@ -2782,7 +2782,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nearbyWhy =>
-      'Touchez le bouton pour voir les personnes proches qui cherchent aussi. Elles verront votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position. Vous restez visible 30 minutes.';
+      'Dès que GudVib a accès à votre position, les personnes proches peuvent vous trouver : elles voient votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position exacte. Pour ne plus l’être, touchez « Ne plus être visible ».';
 
   @override
   String get nearbyNoPhone =>
@@ -2795,12 +2795,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nearbyAgain => 'Chercher à nouveau';
 
   @override
-  String get nearbyNone =>
-      'Personne à proximité pour le moment. Demandez à vos proches d’ouvrir cet écran en même temps que vous.';
+  String get nearbyNone => 'Personne à proximité pour le moment.';
 
   @override
   String get nearbyVisible =>
-      'Vous êtes visible à proximité pendant 30 minutes.';
+      'Vous êtes visible à proximité jusqu’à ce que vous l’arrêtiez.';
 
   @override
   String get nearbyStop => 'Ne plus être visible';
@@ -3395,13 +3394,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get phoneCopyExplain =>
-      'Vos messages et médias sont aussi gardés, chiffrés, dans un dossier de votre téléphone. Ils y restent si vous désinstallez GudVib : après la réinstallation, choisissez le même dossier. Ils sont perdus si vous changez de téléphone ou le réinitialisez.';
+      'Vos messages et médias sont aussi gardés, chiffrés, dans le dossier Documents/GudVib que l’application crée elle-même. Ils y restent si vous désinstallez GudVib. Ils sont perdus si vous changez de téléphone ou le réinitialisez.';
 
   @override
   String get phoneCopyChoose => 'Choisir le dossier';
 
   @override
-  String get phoneCopyHint => 'Par exemple : créez « GudVib » dans Documents.';
+  String get phoneCopyHint =>
+      'Après une réinstallation, touchez « Retrouver mes messages » et confirmez ce dossier : Android l’exige.';
 
   @override
   String get phoneCopyLater => 'Plus tard';
@@ -3409,4 +3409,31 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get phoneCopyFailed =>
       'Ce dossier n’a pas pu être utilisé. Choisissez-en un autre.';
+
+  @override
+  String get noticeMarkRead => 'Marquer comme lu';
+
+  @override
+  String get noticeDecline => 'Refuser';
+
+  @override
+  String get noticeAnswer => 'Répondre';
+
+  @override
+  String get phoneCopyFound =>
+      'Une copie de vos messages est restée sur ce téléphone. Pour la retrouver, confirmez le dossier Documents/GudVib : Android l’exige après une réinstallation.';
+
+  @override
+  String get phoneCopyFind => 'Retrouver mes messages';
+
+  @override
+  String get phoneCopyPick =>
+      'Vos messages et médias peuvent aussi être gardés, chiffrés, dans un dossier de votre téléphone, qui reste si vous désinstallez GudVib. Cette version d’Android vous demande de choisir ce dossier.';
+
+  @override
+  String get nearbyNowVisible =>
+      'GudVib a accès à votre position : les personnes proches peuvent maintenant vous trouver. Elles voient votre nom et une distance, jamais votre position exacte. Vous pouvez changer à tout moment dans « À proximité ».';
+
+  @override
+  String get nearbyStayHidden => 'Rester invisible';
 }

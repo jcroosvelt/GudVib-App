@@ -11,6 +11,7 @@ import { MEDIA_ROOMS } from '../src/modules/meetings/media-rooms.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
 import { configureApp } from '../src/setup.js';
 import { PUSH_GATEWAY, type PushMessage } from '../src/modules/push/push-gateway.js';
+import { MaintenanceService } from '../src/modules/maintenance/maintenance.service.js';
 import { befriend } from './support/befriend.js';
 
 // Test values only: no media server is contacted to sign a token.
@@ -56,6 +57,7 @@ describe('Notifications (real PostgreSQL)', () => {
     post: (url: string) => http().post(url).auth(token, { type: 'bearer' }),
     put: (url: string) => http().put(url).auth(token, { type: 'bearer' }),
     patch: (url: string) => http().patch(url).auth(token, { type: 'bearer' }),
+    delete: (url: string) => http().delete(url).auth(token, { type: 'bearer' }),
   });
 
   /** Every account of this file is connected to the others. */
@@ -243,7 +245,7 @@ describe('Notifications (real PostgreSQL)', () => {
   });
 
   it('tells the author of a status that it was shared again, and nobody else', async () => {
-    const ines = await account('ines');
+    const ines = await account('ilan');
     const paul = await account('paul');
     await publish(ines, 13);
     await publish(paul, 14);
@@ -438,6 +440,98 @@ describe('Notifications (real PostgreSQL)', () => {
     await post();
     await settle();
     expect(sent).toEqual([]);
+  });
+
+  it('leaves the words to a phone that writes its own, and tells the newer things', async () => {
+    const ines = await account('nils');
+    const jo = await account('maya');
+    const { rows } = await db.query<{ user_id: string }>(
+      'SELECT user_id FROM user_profiles WHERE username_normalized = $1',
+      [jo.username],
+    );
+    const joId = rows[0]!.user_id;
+    await publish(ines, 31);
+    await publish(jo, 32);
+    const chatId = await directChat(ines, jo);
+    await db.query('INSERT INTO group_key_epochs (chat_id, epoch) VALUES ($1, 1)', [chatId]);
+    await register(jo, `${run}-jo`, { rich: true, muted: [chatId], channels: true }).expect(204);
+
+    // Named in a silenced conversation: told all the same, as data alone.
+    sent.length = 0;
+    await call(ines.accessToken)
+      .post(`/v1/chats/${chatId}/messages`)
+      .send({
+        clientMessageId: randomUUID(),
+        epoch: 1,
+        ciphertext: Buffer.from('sealed').toString('base64'),
+        notify: true,
+        mentions: [joId],
+      })
+      .expect(204);
+    const [mention] = await received(`${run}-jo`);
+    expect(mention).toMatchObject({ silent: true, data: { kind: 'mention', chat: chatId } });
+    await settle();
+    expect(sent).toHaveLength(1);
+
+    // An answer to a comment, and a name written in a public group.
+    const { body: place } = await call(ines.accessToken)
+      .post('/v1/channels')
+      .send({ name: 'Voisins', description: '', handle: `v${run}` })
+      .expect(200);
+    await call(jo.accessToken).post(`/v1/channels/${place.id}/subscription`).expect(200);
+    const { body: post } = await call(ines.accessToken)
+      .post(`/v1/channels/${place.id}/posts`)
+      .send({ text: 'Bonjour' })
+      .expect(200);
+    const comments = `/v1/channels/${place.id}/posts/${post.id}/comments`;
+    const { body: first } = await call(jo.accessToken)
+      .post(comments)
+      .send({ text: 'Salut' })
+      .expect(200);
+    await settle();
+    sent.length = 0;
+    await call(ines.accessToken)
+      .post(comments)
+      .send({ text: 'Merci', replyTo: first.comments[0].id })
+      .expect(200);
+    const [reply] = await received(`${run}-jo`);
+    expect(reply).toMatchObject({ data: { kind: 'reply', chat: place.id } });
+    await settle();
+    sent.length = 0;
+    await call(ines.accessToken)
+      .post(`/v1/channels/${place.id}/posts`)
+      .send({ text: `Voici @${jo.username}.` })
+      .expect(200);
+    const [named] = await received(`${run}-jo`);
+    expect(named).toMatchObject({ data: { kind: 'mention', chat: place.id } });
+    await settle();
+    expect(sent).toHaveLength(1);
+
+    // The one who asked hears that the other accepted.
+    await register(ines, `${run}-ines`, { rich: true }).expect(204);
+    await call(ines.accessToken).delete(`/v1/me/contacts/${jo.username}`).expect(204);
+    await call(ines.accessToken).put(`/v1/me/contacts/${jo.username}`).expect(204);
+    await settle();
+    sent.length = 0;
+    await call(jo.accessToken).put(`/v1/me/contacts/${ines.username}`).expect(204);
+    const [yes] = await received(`${run}-ines`);
+    expect(yes).toMatchObject({ data: { kind: 'accepted' } });
+    const { body: who } = await call(ines.accessToken).get('/v1/me/accepted').expect(200);
+    expect((who as { items: { username: string }[] }).items[0]!.username).toBe(jo.username);
+
+    // Premium about to end: "@admin" says so, once.
+    await db.query(`UPDATE users SET premium_until = now() + interval '2 days' WHERE id = $1`, [
+      joId,
+    ]);
+    await settle();
+    sent.length = 0;
+    const maintenance = app.get(MaintenanceService);
+    await maintenance.premiumEnding();
+    await maintenance.premiumEnding();
+    const [ending] = await received(`${run}-jo`);
+    expect(ending).toMatchObject({ data: { kind: 'official' } });
+    const written = await db.query('SELECT 1 FROM channel_posts WHERE recipient_id = $1', [joId]);
+    expect(written.rowCount).toBe(1);
   });
 
   it('forgets the other accounts of a phone when only one is wanted', async () => {

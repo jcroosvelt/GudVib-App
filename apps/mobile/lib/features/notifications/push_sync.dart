@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../calls/data/calls_repository.dart';
+import '../delivery/delivery.dart';
+import 'data/phone_notices.dart';
 import '../media/presentation/pick_media.dart';
 import '../../app/router.dart';
 import '../../core/network/api_client.dart';
@@ -49,6 +53,8 @@ Map<String, Object?>? pushRegistration(
   }
   return {
     'token': token,
+    // This application writes its notifications itself.
+    'rich': true,
     'language': const {'fr', 'en', 'es', 'pt'}.contains(language)
         ? language
         : 'fr',
@@ -156,8 +162,34 @@ class _PushSyncState extends ConsumerState<PushSync> {
     }
   }
 
+  /// The notifications written by the phone: a touch opens what it is about.
+  Future<void> _written() async {
+    try {
+      await phoneNotices.initialize(
+        settings: noticeSettings,
+        onDidReceiveNotificationResponse: _touched,
+        onDidReceiveBackgroundNotificationResponse: onNoticeAction,
+      );
+      final launch = await phoneNotices.getNotificationAppLaunchDetails();
+      if (mounted && (launch?.didNotificationLaunchApp ?? false)) {
+        _touched(launch!.notificationResponse!);
+      }
+    } catch (_) {
+      // No notifications here, as in a test.
+    }
+  }
+
+  void _touched(NotificationResponse response) {
+    final target = noticeTarget(response.payload);
+    if (target == null || !mounted) return;
+    if (response.actionId == actionAnswer) answerAtOnce = target.call;
+    // A ringing call opens its own screen.
+    if (target.call == null) _open(target.about);
+  }
+
   Future<void> _listen(PushPhone phone) async {
     _listening = true;
+    unawaited(_written());
     _renewed = phone.renewed.listen((_) => _sync());
     _opened = phone.opened.listen(_open);
     final first = await phone.openedWith();

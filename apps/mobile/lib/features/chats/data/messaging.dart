@@ -704,6 +704,8 @@ class Messaging {
       'ciphertext': encrypted['message'],
       // Something to read: the server may tell phones whose app is closed.
       if (notify) 'notify': true,
+      // Those written as "@pseudo" in a group are told even if they muted it.
+      if (notify) 'mentions': ?await _mentioned(chatId, content['text']),
       // Whose status was shared again: their phone alone is told.
       'shared': ?shared,
       // A new status, for those who want to hear of them.
@@ -712,6 +714,14 @@ class Messaging {
       // Whose message was reacted to: their phone alone is told.
       'reactedTo': ?reactedTo,
     });
+  }
+
+  Future<List<String>?> _mentioned(String chatId, Object? text) async {
+    if (text is! String || !text.contains('@')) return null;
+    final chat = (await _load())[chatId];
+    if (chat == null || !chat.isGroup) return null;
+    final named = mentionedMembers(text, chat.members);
+    return named.isEmpty ? null : named;
   }
 
   /// An empty emoji takes the reaction back.
@@ -1498,4 +1508,19 @@ class Messaging {
       }
     }
   }
+}
+
+/// The members written as "@pseudo" in [text], other than this account's own
+/// name, which the group does not list as a recipient.
+List<String> mentionedMembers(String text, Map<String, GroupMember> members) {
+  final written = {
+    for (final match in RegExp(
+      r'@([a-zA-Z][a-zA-Z0-9_.]{2,29})',
+    ).allMatches(text))
+      match.group(1)!.toLowerCase().replaceFirst(RegExp(r'[._]+$'), ''),
+  };
+  return [
+    for (final MapEntry(:key, :value) in members.entries)
+      if (written.contains(value.username.toLowerCase())) key,
+  ].take(50).toList();
 }

@@ -89,6 +89,7 @@ export class CallsService {
       chatId: body.chatId,
       from: auth.userId,
       users: [rows[0].peer],
+      callId: created.rows[0]!.id,
     });
     return this.access(auth, created.rows[0]!.id);
   }

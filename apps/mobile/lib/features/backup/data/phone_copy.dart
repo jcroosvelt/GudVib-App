@@ -1,5 +1,5 @@
-// The copy kept among the phone's own files, in a folder the person chooses
-// once. It stays when the application is removed; a new phone, or a phone
+// The copy kept among the phone's own files, in a folder the application makes
+// itself (Documents/GudVib; before Android 10, one the person chooses). It stays when the application is removed; a new phone, or a phone
 // reset, does not have it. Sealed with a key the server gives back to whoever
 // signs in to this account; the server never has the copy.
 import 'dart:convert';
@@ -15,10 +15,14 @@ import '../../auth/data/session_store.dart';
 import '../../chats/chats_controller.dart';
 import '../../chats/data/messaging.dart';
 
-/// The chosen folder of the phone.
+/// The folder of the phone holding the copy.
 abstract interface class CopyFolder {
-  /// Its name, or null when none is chosen or it may no longer be written.
+  /// Its name, or null when the person has to choose one.
   Future<String?> name();
+
+  /// Whether an earlier installation left a copy that only the person can open
+  /// again, by confirming the folder.
+  Future<bool> hasOld();
 
   /// Asks the person for one; null when they gave up.
   Future<String?> pick();
@@ -41,6 +45,10 @@ class PhoneFolder implements CopyFolder {
 
   @override
   Future<String?> name() => _channel.invokeMethod<String>('folder');
+
+  @override
+  Future<bool> hasOld() async =>
+      await _channel.invokeMethod<bool>('hasOld') ?? false;
 
   @override
   Future<String?> pick() => _channel.invokeMethod<String>('pick');
@@ -140,6 +148,18 @@ class PhoneCopy {
       folder: ready ? name : null,
       savedAt: DateTime.tryParse(await store.read(_lastName) ?? ''),
     );
+  }
+
+  /// Starts using the folder the application made, when there is nothing to
+  /// bring back from it. False when the person has to do something first.
+  /// With [beside], an old copy was left aside: a new one is written next to
+  /// it, without touching it.
+  Future<bool> adopt({bool beside = false}) async {
+    final name = await folder.name();
+    if (name == null || (!beside && await folder.hasOld())) return false;
+    await store.write(_readyName, name);
+    await save();
+    return true;
   }
 
   /// Chooses the folder, brings back what it holds, then writes. Returns how

@@ -5,7 +5,7 @@ import { TokenService } from '../auth/token.service.js';
 import type { NearbyPerson, PositionBody, Suggestions } from './finders.dto.js';
 import { normalizePhone } from './phone.js';
 
-/** How long one stays visible to people nearby after asking. */
+/** How long one stays visible after asking with an older application. */
 const VISIBLE_MINUTES = 30;
 
 /** About 500 m: a position is never kept more precisely. */
@@ -106,7 +106,7 @@ export class FindersService {
   }
 
   /**
-   * Makes this account visible nearby for a while, and lists who else is within
+   * Makes this account visible nearby, until it says otherwise, and lists who else is within
    * about five kilometres. A connected person is seen whatever they chose for
    * search; a stranger only if they may be found by everyone and both are
    * adults, as far as they say.
@@ -117,11 +117,11 @@ export class FindersService {
     await this.pool.query('DELETE FROM nearby_positions WHERE expires_at <= now()');
     await this.pool.query(
       `INSERT INTO nearby_positions (user_id, latitude, longitude, expires_at)
-       VALUES ($1, $2, $3, now() + make_interval(mins => $4))
+       VALUES ($1, $2, $3, CASE WHEN $4 THEN 'infinity'::timestamptz
+                                ELSE now() + make_interval(mins => $5) END)
        ON CONFLICT (user_id) DO UPDATE
-         SET latitude = $2, longitude = $3,
-             expires_at = now() + make_interval(mins => $4)`,
-      [userId, latitude, longitude, VISIBLE_MINUTES],
+         SET latitude = $2, longitude = $3, expires_at = EXCLUDED.expires_at`,
+      [userId, latitude, longitude, position.stay === true, VISIBLE_MINUTES],
     );
     const { rows } = await this.pool.query<NearbyPerson>(
       `SELECT * FROM (

@@ -5064,7 +5064,7 @@ abstract class AppLocalizations {
   /// No description provided for @nearbyWhy.
   ///
   /// In fr, this message translates to:
-  /// **'Touchez le bouton pour voir les personnes proches qui cherchent aussi. Elles verront votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position. Vous restez visible 30 minutes.'**
+  /// **'Dès que GudVib a accès à votre position, les personnes proches peuvent vous trouver : elles voient votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position exacte. Pour ne plus l’être, touchez « Ne plus être visible ».'**
   String get nearbyWhy;
 
   /// No description provided for @nearbyNoPhone.
@@ -5088,13 +5088,13 @@ abstract class AppLocalizations {
   /// No description provided for @nearbyNone.
   ///
   /// In fr, this message translates to:
-  /// **'Personne à proximité pour le moment. Demandez à vos proches d’ouvrir cet écran en même temps que vous.'**
+  /// **'Personne à proximité pour le moment.'**
   String get nearbyNone;
 
   /// No description provided for @nearbyVisible.
   ///
   /// In fr, this message translates to:
-  /// **'Vous êtes visible à proximité pendant 30 minutes.'**
+  /// **'Vous êtes visible à proximité jusqu’à ce que vous l’arrêtiez.'**
   String get nearbyVisible;
 
   /// No description provided for @nearbyStop.
@@ -6168,7 +6168,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneCopyExplain.
   ///
   /// In fr, this message translates to:
-  /// **'Vos messages et médias sont aussi gardés, chiffrés, dans un dossier de votre téléphone. Ils y restent si vous désinstallez GudVib : après la réinstallation, choisissez le même dossier. Ils sont perdus si vous changez de téléphone ou le réinitialisez.'**
+  /// **'Vos messages et médias sont aussi gardés, chiffrés, dans le dossier Documents/GudVib que l’application crée elle-même. Ils y restent si vous désinstallez GudVib. Ils sont perdus si vous changez de téléphone ou le réinitialisez.'**
   String get phoneCopyExplain;
 
   /// No description provided for @phoneCopyChoose.
@@ -6180,7 +6180,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneCopyHint.
   ///
   /// In fr, this message translates to:
-  /// **'Par exemple : créez « GudVib » dans Documents.'**
+  /// **'Après une réinstallation, touchez « Retrouver mes messages » et confirmez ce dossier : Android l’exige.'**
   String get phoneCopyHint;
 
   /// No description provided for @phoneCopyLater.
@@ -6194,6 +6194,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce dossier n’a pas pu être utilisé. Choisissez-en un autre.'**
   String get phoneCopyFailed;
+
+  /// No description provided for @noticeMarkRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer comme lu'**
+  String get noticeMarkRead;
+
+  /// No description provided for @noticeDecline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get noticeDecline;
+
+  /// No description provided for @noticeAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get noticeAnswer;
+
+  /// No description provided for @phoneCopyFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une copie de vos messages est restée sur ce téléphone. Pour la retrouver, confirmez le dossier Documents/GudVib : Android l’exige après une réinstallation.'**
+  String get phoneCopyFound;
+
+  /// No description provided for @phoneCopyFind.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retrouver mes messages'**
+  String get phoneCopyFind;
+
+  /// No description provided for @phoneCopyPick.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos messages et médias peuvent aussi être gardés, chiffrés, dans un dossier de votre téléphone, qui reste si vous désinstallez GudVib. Cette version d’Android vous demande de choisir ce dossier.'**
+  String get phoneCopyPick;
+
+  /// No description provided for @nearbyNowVisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'GudVib a accès à votre position : les personnes proches peuvent maintenant vous trouver. Elles voient votre nom et une distance, jamais votre position exacte. Vous pouvez changer à tout moment dans « À proximité ».'**
+  String get nearbyNowVisible;
+
+  /// No description provided for @nearbyStayHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester invisible'**
+  String get nearbyStayHidden;
 }
 
 class _AppLocalizationsDelegate

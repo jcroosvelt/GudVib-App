@@ -11,6 +11,7 @@ import '../../settings/preferences.dart';
 import '../../account/avatars.dart';
 import '../../account/failure_message.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../chats/chats_controller.dart';
 import '../data/device_people.dart';
 import '../data/finders_repository.dart';
 import 'connect_button.dart';
@@ -27,6 +28,30 @@ class NearbyScreen extends ConsumerStatefulWidget {
 class _NearbyScreenState extends ConsumerState<NearbyScreen> {
   List<Nearby>? _found;
   var _busy = false;
+  var _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final messaging = ref.read(chatsProvider).messaging;
+    if (messaging == null) return;
+    final kept = await messaging.store.read(nearbyVisibleKey(messaging.userId));
+    if (mounted && kept == nearbyVisible) setState(() => _visible = true);
+  }
+
+  Future<void> _remember(bool visible) async {
+    final messaging = ref.read(chatsProvider).messaging;
+    if (mounted) setState(() => _visible = visible);
+    if (messaging == null) return;
+    await messaging.store.write(
+      nearbyVisibleKey(messaging.userId),
+      visible ? nearbyVisible : nearbyHidden,
+    );
+  }
 
   Future<void> _search() async {
     final phone = ref.read(devicePeopleProvider);
@@ -41,6 +66,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
         case Found(:final place):
           final found = await ref.read(findersProvider).nearby(place);
           if (mounted) setState(() => _found = found);
+          await _remember(true);
         case Refused():
           say(l10n.positionRefused);
         case SwitchedOff():
@@ -61,6 +87,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
     try {
       await ref.read(findersProvider).leaveNearby();
       if (mounted) setState(() => _found = null);
+      await _remember(false);
       messenger.showSnackBar(SnackBar(content: Text(l10n.nearbyHidden)));
     } on AuthFailure catch (error) {
       messenger.showSnackBar(
@@ -124,6 +151,8 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                     ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
                     : ConnectButton(person.username, link: person.link),
               ),
+          ],
+          if (_visible || found != null) ...[
             const Divider(),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Spacing.m),

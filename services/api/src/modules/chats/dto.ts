@@ -232,6 +232,14 @@ export class SendBody {
   @IsUUID()
   reactedTo?: string;
 
+  /** Accounts named with "@" in a group message: they are told even if muted. */
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsUUID('all', { each: true })
+  mentions?: string[];
+
   /** A message was just pinned for everyone. */
   @ApiPropertyOptional()
   @IsOptional()

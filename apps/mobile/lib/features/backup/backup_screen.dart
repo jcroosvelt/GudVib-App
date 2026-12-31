@@ -326,12 +326,11 @@ class _PhoneSectionState extends ConsumerState<_PhoneSection> {
                       '${TimeOfDay.fromDateTime(saved).format(context)}',
                     ),
             ),
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Spacing.s),
-            child: Text(l10n.phoneCopyHint),
           ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Spacing.s),
+          child: Text(l10n.phoneCopyHint),
+        ),
         if (_busy) const LinearProgressIndicator(),
         const SizedBox(height: Spacing.s),
         if (folder != null)
@@ -344,7 +343,7 @@ class _PhoneSectionState extends ConsumerState<_PhoneSection> {
           onPressed: _busy
               ? null
               : () => _run((copy) => chooseCopyFolder(context, ref, copy)),
-          child: Text(l10n.phoneCopyChoose),
+          child: Text(l10n.phoneCopyFind),
         ),
       ],
     );

@@ -13,6 +13,7 @@ import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -43,6 +44,34 @@ class MainActivity : FlutterFragmentActivity() {
         nearby.answered(requestCode, grantResults)
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        overLockForCall(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        overLockForCall(intent)
+        super.onNewIntent(intent)
+    }
+
+    // Only a ringing call lifts the screen over the lock; Flutter takes it
+    // back when the call is over.
+    private fun overLockForCall(intent: Intent?) {
+        val payload = intent?.getStringExtra("payload") ?: return
+        if (payload.contains("\"call\":")) overLock(true)
+    }
+
+    private fun overLock(on: Boolean) {
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(on)
+            setTurnScreenOn(on)
+        } else {
+            val flags = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            if (on) window.addFlags(flags) else window.clearFlags(flags)
+        }
+    }
+
     // Once the application is looked at, what warned of it goes, and with it
     // the number on the icon.
     override fun onResume() {
@@ -65,6 +94,11 @@ class MainActivity : FlutterFragmentActivity() {
         // and keeps the screen lit during a live broadcast.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "gudvib/screen")
             .setMethodCallHandler { call, result ->
+                if (call.method == "overLock") {
+                    overLock(call.arguments == true)
+                    result.success(null)
+                    return@setMethodCallHandler
+                }
                 val flag = when (call.method) {
                     "secure" -> WindowManager.LayoutParams.FLAG_SECURE
                     "keepOn" -> WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON

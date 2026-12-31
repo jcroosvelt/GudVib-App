@@ -7,10 +7,16 @@ import 'dart:ui';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../../core/network/net_client.dart';
+import '../account/account_repository.dart';
+import '../channels/channels_repository.dart';
+import '../notifications/data/notice_queue.dart';
+import '../notifications/data/phone_notices.dart';
+import '../notifications/notices.dart';
 import '../chats/data/messaging.dart';
 import '../auth/auth_controller.dart';
 import '../auth/data/account_slots.dart';
@@ -80,10 +86,47 @@ void deliveryDispatcher() {
 }
 
 /// A notification arrived while the application was closed or out of sight.
+/// The server says only what kind of thing and where: the phone writes it.
 @pragma('vm:entry-point')
 Future<void> deliverOnPush(RemoteMessage message) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  const store = SecureSessionStore();
+  final data = <String, Object?>{...message.data};
+  final writes = data['kind'] != null && data['body'] != null;
+  if (writes) await keepNotices(store, [data]);
+  if (await deliverWhileClosed()) return;
+  // Not read yet (no network): say at least what the server said.
+  if (writes && data['kind'] != 'missed') {
+    await showNotice(plainNotice(data), await _language(store));
+  }
+  await scheduleDelivery();
+}
+
+/// A button of a notification, touched while the application is out of sight.
+@pragma('vm:entry-point')
+Future<void> onNoticeAction(NotificationResponse response) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  final target = noticeTarget(response.payload);
+  final act = response.actionId;
+  if (target == null || act == null || target.chat == null) return;
+  await keepNotices(const SecureSessionStore(), [
+    {
+      'act': act,
+      'slot': target.slot,
+      'chat': target.chat,
+      'call': ?target.call,
+      'text': ?response.input,
+    },
+  ]);
   if (await deliverWhileClosed()) return;
   await scheduleDelivery();
+}
+
+Future<Locale> _language(SessionStore store) async {
+  final chosen = await store.read('gudvib.language');
+  return chosen == null ? PlatformDispatcher.instance.locale : Locale(chosen);
 }
 
 /// False if something remains, so that it is tried again.
@@ -113,7 +156,9 @@ Future<bool> _deliverAll(bool Function() mustStop) async {
       ],
     );
     try {
-      if (!await _deliver(container, preferences, mustStop)) done = false;
+      if (!await _deliver(container, preferences, mustStop, slot)) {
+        done = false;
+      }
     } on AuthFailure catch (error) {
       if (error.unreachable) done = false;
     } on DeviceKeysLost {
@@ -122,6 +167,7 @@ Future<bool> _deliverAll(bool Function() mustStop) async {
       container.dispose();
     }
   }
+  if (done) await showLeftNotices(store, await _language(store));
   return done;
 }
 
@@ -129,6 +175,7 @@ Future<bool> _deliver(
   ProviderContainer container,
   Preferences preferences,
   bool Function() mustStop,
+  int slot,
 ) async {
   final session = container.read(authRepositoryProvider);
   if (session is! RemoteAuthRepository || !session.isConfigured) return true;
@@ -140,10 +187,32 @@ Future<bool> _deliver(
     keys: keys,
     mls: mls,
     preferences: () => preferences,
-    sendsReadReceipts: () async => false,
+    sendsReadReceipts: () async {
+      try {
+        final privacy = await container
+            .read(accountRepositoryProvider)
+            .privacy();
+        return privacy.enabled('readReceipts');
+      } on Exception {
+        return false;
+      }
+    },
   )..mustStop = mustStop;
   await messaging.sync();
   await keepRinging(messaging.store, mls.identity, messaging.takeRinging());
+  const store = SecureSessionStore();
+  await settleNotices(
+    NoticeAccount(
+      slot: slot,
+      messaging: messaging,
+      account: container.read(accountRepositoryProvider),
+      channels: container.read(channelsRepositoryProvider),
+      calls: container.read(callsRepositoryProvider),
+    ),
+    store,
+    preferences,
+    await _language(store),
+  );
   await messaging.flush();
   return !await messaging.hasWaiting();
 }

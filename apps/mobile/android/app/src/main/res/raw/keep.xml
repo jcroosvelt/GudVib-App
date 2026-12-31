@@ -1,3 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The sounds are found by their name: the build must not throw them away. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/tone_*,@raw/ring_*" />
+<!-- Named only as text by the notifications written by the phone. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification,@raw/*" />

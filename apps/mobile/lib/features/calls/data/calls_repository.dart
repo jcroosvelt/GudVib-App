@@ -12,6 +12,10 @@ import '../../auth/data/remote_auth_repository.dart';
 typedef CallAccess = ({String id, String url, String token});
 
 /// A call someone is ringing this device about.
+/// A call whose "Answer" was touched on its notification: taken as soon as it
+/// shows.
+String? answerAtOnce;
+
 typedef IncomingCall = ({String chatId, String id, String key, bool video});
 
 class CallRecord {

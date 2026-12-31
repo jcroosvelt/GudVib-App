@@ -86,7 +86,8 @@ abstract interface class DevicePeople {
   /// permission is refused. With [ask] false, never shows the question.
   Future<List<String>?> phonebook({bool ask = true});
 
-  Future<Fix> position({required bool precise});
+  /// With [ask] false, never shows the question: refused without it.
+  Future<Fix> position({required bool precise, bool ask = true});
 }
 
 class AndroidPeople implements DevicePeople {
@@ -107,11 +108,12 @@ class AndroidPeople implements DevicePeople {
   }
 
   @override
-  Future<Fix> position({required bool precise}) async {
+  Future<Fix> position({required bool precise, bool ask = true}) async {
     final Map<String, Object?>? answer;
     try {
       answer = await _channel.invokeMapMethod<String, Object?>('position', {
         'precise': precise,
+        'ask': ask,
       });
     } on PlatformException {
       return const NoFix();

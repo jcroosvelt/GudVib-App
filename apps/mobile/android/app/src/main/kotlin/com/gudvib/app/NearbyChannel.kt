@@ -44,7 +44,7 @@ class NearbyChannel(private val activity: Activity) : MethodChannel.MethodCallHa
                     } else {
                         arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
                     }
-                withPermission(LOCATION, wanted, true) { granted ->
+                withPermission(LOCATION, wanted, call.argument<Boolean>("ask") != false) { granted ->
                     if (granted) position(result) else result.success(null)
                 }
             }

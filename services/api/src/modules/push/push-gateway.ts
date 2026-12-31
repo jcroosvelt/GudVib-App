@@ -16,6 +16,8 @@ export interface PushMessage {
   data: Record<string, string>;
   /** After this long, not worth showing. */
   seconds: number;
+  /** The application writes the notification: the system shows nothing itself. */
+  silent?: boolean;
 }
 
 export interface PushGateway {
@@ -86,16 +88,21 @@ export class FcmGateway implements PushGateway {
       message: {
         // The installation identifier; `token` is its retired form.
         fid: message.token,
-        notification: { title: 'GudVib', body: message.body },
-        data: message.data,
+        ...(!message.silent && { notification: { title: 'GudVib', body: message.body } }),
+        // The neutral words go along: shown if the phone can read nothing more.
+        data: message.silent
+          ? { ...message.data, body: message.body, channel: message.channel, tag: message.tag }
+          : message.data,
         android: {
           priority: 'HIGH',
           ttl: `${message.seconds}s`,
-          notification: {
-            channel_id: message.channel,
-            tag: message.tag,
-            ...(message.count && { notification_count: message.count }),
-          },
+          ...(!message.silent && {
+            notification: {
+              channel_id: message.channel,
+              tag: message.tag,
+              ...(message.count && { notification_count: message.count }),
+            },
+          }),
         },
       },
     });

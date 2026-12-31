@@ -16,7 +16,10 @@ export type PushKind =
   | 'status'
   | 'reaction'
   | 'joined'
-  | 'pinned';
+  | 'pinned'
+  | 'accepted'
+  | 'reply'
+  | 'mention';
 
 const TEXT: Record<string, Record<PushKind, string>> = {
   fr: {
@@ -31,6 +34,9 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     reaction: 'Nouvelle réaction',
     joined: 'Un de vos contacts a rejoint GudVib',
     pinned: 'Message épinglé',
+    accepted: 'Demande de connexion acceptée',
+    reply: 'Réponse à votre commentaire',
+    mention: 'Vous avez été mentionné',
   },
   en: {
     message: 'New message',
@@ -44,6 +50,9 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     reaction: 'New reaction',
     joined: 'One of your contacts joined GudVib',
     pinned: 'Message pinned',
+    accepted: 'Connection request accepted',
+    reply: 'Reply to your comment',
+    mention: 'You were mentioned',
   },
   es: {
     message: 'Mensaje nuevo',
@@ -57,6 +66,9 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     reaction: 'Nueva reacción',
     joined: 'Un contacto tuyo se ha unido a GudVib',
     pinned: 'Mensaje fijado',
+    accepted: 'Solicitud de conexión aceptada',
+    reply: 'Respuesta a tu comentario',
+    mention: 'Te han mencionado',
   },
   pt: {
     message: 'Nova mensagem',
@@ -70,6 +82,9 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     reaction: 'Nova reação',
     joined: 'Um contacto seu entrou no GudVib',
     pinned: 'Mensagem fixada',
+    accepted: 'Pedido de ligação aceite',
+    reply: 'Resposta ao seu comentário',
+    mention: 'Foi mencionado',
   },
 };
 
@@ -86,6 +101,9 @@ const SECONDS: Record<PushKind, number> = {
   reaction: 86_400,
   joined: 1_209_600,
   pinned: 86_400,
+  accepted: 1_209_600,
+  reply: 86_400,
+  mention: 1_209_600,
 };
 
 /** Sent at once: a group of thousands goes in several rounds. */
@@ -100,6 +118,8 @@ export interface Alert {
   /** Who may be told: these devices, or every device of these accounts. */
   devices?: string[];
   users?: string[];
+  /** For a call: which one, so that the phone can refuse it. */
+  callId?: string;
 }
 
 interface Target {
@@ -111,6 +131,8 @@ interface Target {
   tone: number | null;
   /** Messages of that chat not fetched yet. */
   waiting?: number;
+  /** The phone writes the notification itself. */
+  rich: boolean;
 }
 
 const channelOf = (kind: 'messages' | 'calls', tone: number | null) =>
@@ -130,13 +152,13 @@ export class PushService {
       `INSERT INTO push_tokens
          (device_id, provider, token, language, notify_direct, notify_groups, muted_chats,
           notify_channels, notify_statuses, notify_reactions, notify_joined, notify_requests,
-          notify_pinned, muted_statuses)
-       VALUES ($1, 'fcm', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+          notify_pinned, muted_statuses, rich)
+       VALUES ($1, 'fcm', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
        ON CONFLICT (device_id) DO UPDATE
          SET token = $2, language = $3, notify_direct = $4, notify_groups = $5,
              muted_chats = $6, notify_channels = $7, notify_statuses = $8,
              notify_reactions = $9, notify_joined = $10, notify_requests = $11,
-             notify_pinned = $12, muted_statuses = $13,
+             notify_pinned = $12, muted_statuses = $13, rich = $14,
              revoked_at = NULL, expires_at = now() + interval '90 days'`,
       [
         deviceId,
@@ -152,6 +174,7 @@ export class PushService {
         body.requests ?? null,
         body.pinned ?? false,
         body.mutedStatuses ?? [],
+        body.rich ?? false,
       ],
     );
   }
@@ -201,7 +224,7 @@ export class PushService {
 
   private async ring(userId: string) {
     const { rows } = await this.pool.query<Target>(
-      `SELECT t.id, t.token, t.language, '' AS chat, t.tone_direct AS tone
+      `SELECT t.id, t.token, t.rich, t.language, '' AS chat, t.tone_direct AS tone
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
         WHERE d.user_id = $1 AND coalesce(t.notify_requests, t.notify_direct)
@@ -221,20 +244,20 @@ export class PushService {
   }
 
   /** A new publication of a channel or a public group, to those who follow it. */
-  posted(channelId: string, from: string): void {
+  posted(channelId: string, from: string, except: string[] = []): void {
     this.tell(
       'channel',
       channelId,
-      `SELECT t.id, t.token, t.language, $1::uuid AS chat, t.tone_groups AS tone
+      `SELECT t.id, t.token, t.rich, t.language, $1::uuid AS chat, t.tone_groups AS tone
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
          JOIN channel_members m ON m.channel_id = $1 AND m.user_id = d.user_id AND NOT m.muted
-        WHERE d.user_id <> $2 AND t.notify_channels
+        WHERE d.user_id <> $2 AND t.notify_channels AND NOT d.user_id = ANY($3::uuid[])
           AND t.revoked_at IS NULL AND t.expires_at > now()
           AND EXISTS (SELECT 1 FROM device_sessions s
                        WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())
         LIMIT 10000`,
-      [channelId, from],
+      [channelId, from, except],
     );
   }
 
@@ -243,7 +266,7 @@ export class PushService {
     this.tell(
       'joined',
       '',
-      `SELECT t.id, t.token, t.language, '' AS chat, t.tone_direct AS tone
+      `SELECT t.id, t.token, t.rich, t.language, '' AS chat, t.tone_direct AS tone
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
         WHERE t.notify_joined AND d.user_id <> $1
@@ -262,7 +285,12 @@ export class PushService {
     );
   }
 
-  private tell(kind: 'channel' | 'joined', chat: string, sql: string, values: unknown[]) {
+  private tell(
+    kind: 'channel' | 'joined' | 'accepted' | 'reply' | 'mention',
+    chat: string,
+    sql: string,
+    values: unknown[],
+  ) {
     if (!this.gateway) return;
     waitUntil(
       (async () => {
@@ -272,7 +300,7 @@ export class PushService {
           body: (TEXT[target.language] ?? TEXT.fr!)[kind],
           channel: channelOf('messages', target.tone),
           // One notification for each place, however many publications.
-          tag: chat || kind,
+          tag: kind === 'reply' || kind === 'mention' ? `${kind}-${chat}` : chat || kind,
           data: { kind, ...(chat && { chat }) },
           seconds: SECONDS[kind],
         }));
@@ -282,13 +310,46 @@ export class PushService {
     );
   }
 
+  /** Tells the one who asked that the other accepted. */
+  accepted(userId: string): void {
+    this.tell(
+      'accepted',
+      '',
+      `SELECT t.id, t.token, t.rich, t.language, '' AS chat, t.tone_direct AS tone
+         FROM push_tokens t
+         JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
+        WHERE d.user_id = $1 AND coalesce(t.notify_requests, t.notify_direct)
+          AND t.revoked_at IS NULL AND t.expires_at > now()
+          AND EXISTS (SELECT 1 FROM device_sessions s
+                       WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())`,
+      [userId],
+    );
+  }
+
+  /** An answer to a comment, or a name written in a channel or a public group. */
+  addressedIn(kind: 'reply' | 'mention', channelId: string, userIds: string[]): void {
+    if (!userIds.length) return;
+    this.tell(
+      kind,
+      channelId,
+      `SELECT t.id, t.token, t.rich, t.language, $1::uuid AS chat, t.tone_groups AS tone
+         FROM push_tokens t
+         JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
+        WHERE d.user_id = ANY($2::uuid[]) AND t.notify_channels
+          AND t.revoked_at IS NULL AND t.expires_at > now()
+          AND EXISTS (SELECT 1 FROM device_sessions s
+                       WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())`,
+      [channelId, userIds],
+    );
+  }
+
   /** Tells one person that "@admin" wrote to them. */
   addressed(channelId: string, userId: string): void {
     if (!this.gateway) return;
     waitUntil(
       (async () => {
         const { rows } = await this.pool.query<Target>(
-          `SELECT t.id, t.token, t.language, $1::uuid AS chat, t.tone_direct AS tone
+          `SELECT t.id, t.token, t.rich, t.language, $1::uuid AS chat, t.tone_direct AS tone
              FROM push_tokens t
              JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
             WHERE d.user_id = $2
@@ -317,7 +378,7 @@ export class PushService {
 
   private async broadcast(channelId: string, from: string) {
     const { rows } = await this.pool.query<Target>(
-      `SELECT t.id, t.token, t.language, $1::uuid AS chat, t.tone_direct AS tone
+      `SELECT t.id, t.token, t.rich, t.language, $1::uuid AS chat, t.tone_direct AS tone
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
         WHERE d.user_id <> $2
@@ -344,7 +405,7 @@ export class PushService {
 
   private async notify(alert: Alert) {
     const { rows } = await this.pool.query<Target>(
-      `SELECT t.id, t.token, t.language, c.id AS chat,
+      `SELECT t.id, t.token, t.rich, t.language, c.id AS chat,
               CASE WHEN $5::boolean THEN t.ringtone
                    WHEN c.kind = 'direct' THEN t.tone_direct ELSE t.tone_groups END AS tone,
               (SELECT count(*)::int FROM message_envelopes e
@@ -362,12 +423,13 @@ export class PushService {
         WHERE (t.device_id = ANY($3::uuid[]) OR d.user_id = ANY($4::uuid[]))
           AND d.user_id <> $2
           AND t.revoked_at IS NULL AND t.expires_at > now()
-          AND NOT (c.id = ANY(t.muted_chats))
+          AND ($6::text = 'mention' OR NOT (c.id = ANY(t.muted_chats)))
           AND CASE $6::text
                 WHEN 'status' THEN t.notify_statuses
                      AND NOT (c.id = ANY(t.muted_statuses) OR $2::uuid = ANY(t.muted_statuses))
                 WHEN 'pinned' THEN t.notify_pinned
                 WHEN 'reaction' THEN t.notify_reactions
+                WHEN 'mention' THEN true
                 ELSE CASE WHEN c.kind = 'direct' THEN t.notify_direct ELSE t.notify_groups END
               END
           AND EXISTS (SELECT 1 FROM device_sessions s
@@ -394,7 +456,11 @@ export class PushService {
             ? target.chat
             : `${alert.kind}-${target.chat}`,
       ...(alert.kind === 'message' && target.waiting && { count: target.waiting }),
-      data: { kind: alert.kind, chat: target.chat },
+      data: {
+        kind: alert.kind,
+        chat: target.chat,
+        ...(alert.callId && { call: alert.callId }),
+      },
       seconds: SECONDS[alert.kind],
     }));
   }
@@ -404,7 +470,7 @@ export class PushService {
     for (let i = 0; i < rows.length; i += AT_ONCE) {
       await Promise.all(
         rows.slice(i, i + AT_ONCE).map(async (target) => {
-          const sent = await this.gateway!.send(message(target));
+          const sent = await this.gateway!.send({ ...message(target), silent: target.rich });
           if (sent === 'gone') gone.push(target.id);
         }),
       );

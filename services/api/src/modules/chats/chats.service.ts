@@ -251,7 +251,21 @@ export class ChatsService {
     });
     await this.arrivals.wake(recipients);
     if (body.notify) {
-      this.push.later({ kind: 'message', chatId, from: userId, devices: recipients });
+      // Those named are told of that rather than of a message among others.
+      const named = body.mentions?.length
+        ? (
+            await this.pool.query<{ id: string }>(
+              `SELECT id FROM user_devices
+                WHERE id = ANY($1::uuid[]) AND user_id = ANY($2::uuid[])`,
+              [recipients, body.mentions],
+            )
+          ).rows.map((row) => row.id)
+        : [];
+      const others = recipients.filter((id) => !named.includes(id));
+      this.push.later({ kind: 'message', chatId, from: userId, devices: others });
+      if (named.length) {
+        this.push.later({ kind: 'mention', chatId, from: userId, devices: named });
+      }
     }
     if (body.story) {
       this.push.later({ kind: 'status', chatId, from: userId, devices: recipients });

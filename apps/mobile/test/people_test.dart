@@ -32,7 +32,7 @@ class _Phone implements DevicePeople {
   }
 
   @override
-  Future<Fix> position({required bool precise}) async =>
+  Future<Fix> position({required bool precise, bool ask = true}) async =>
       const Found(Place(18.2341, -72.5353));
 }
 

@@ -1,3 +1,11 @@
+import 'dart:ui';
+
+import '../channels/channels_repository.dart';
+import '../notifications/notices.dart';
+import '../settings/language.dart';
+import '../auth/data/account_slots.dart';
+import '../auth/data/session_store.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -189,7 +197,9 @@ class ChatsController extends Notifier<ChatsState> {
       // The job run while closed hands over to the application when it is here.
       deliverFromApp = () async {
         if (!ref.mounted) return false;
-        return await refresh() && !await messaging.hasWaiting();
+        final done = await refresh();
+        await _notices(messaging);
+        return done && !await messaging.hasWaiting();
       };
       state = ChatsState(
         messaging: messaging,
@@ -238,6 +248,30 @@ class ChatsController extends Notifier<ChatsState> {
     } on Exception {
       // The backup screen says when the last copy was made.
     }
+  }
+
+  /// The application is open but out of sight: it writes the notifications.
+  Future<void> _notices(Messaging messaging) async {
+    const store = SecureSessionStore();
+    await settleNotices(
+      NoticeAccount(
+        slot: await activeSlot(store),
+        messaging: messaging,
+        account: ref.read(accountRepositoryProvider),
+        channels: ref.read(channelsRepositoryProvider),
+        calls: ref.read(callsRepositoryProvider),
+      ),
+      store,
+      ref.read(preferencesProvider),
+      ref.read(languageProvider) ?? PlatformDispatcher.instance.locale,
+      ring: false,
+    );
+    await showLeftNotices(
+      store,
+      ref.read(languageProvider) ?? PlatformDispatcher.instance.locale,
+    );
+    // What was answered or marked as read shows at once.
+    await _reload(state.failure);
   }
 
   Future<bool> _sendsReadReceipts() async {

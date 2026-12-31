@@ -180,6 +180,21 @@ describe('Phone book suggestions and people nearby (real PostgreSQL)', () => {
     expect(Number(rows[0]!.minutes)).toBeLessThanOrEqual(30);
   });
 
+  it('stays visible until told otherwise when the application says so', async () => {
+    await around(carol, { ...here, stay: true } as typeof here);
+    const { rows } = await db.query<{ forever: boolean }>(
+      `SELECT expires_at = 'infinity' AS forever FROM nearby_positions WHERE user_id =
+              (SELECT user_id FROM user_profiles WHERE username_normalized = $1)`,
+      [`${run}carol`],
+    );
+    expect(rows[0]!.forever).toBe(true);
+    // Purged like the others, it stays.
+    await db.query('SELECT gudvib_purge_expired()');
+    expect((await around(alice)).map((p) => p.username)).toEqual([`${run}carol`]);
+    await call(carol).delete('/v1/me/nearby').expect(204);
+    expect(await around(alice)).toEqual([]);
+  });
+
   it('does not show a stranger under 18 to anyone nearby', async () => {
     await call(carol).put('/v1/me/details').send({ birthDate: '2015-01-01' }).expect(200);
     await around(carol);

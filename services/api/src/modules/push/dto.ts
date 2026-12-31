@@ -84,6 +84,12 @@ export class PushBody {
   @ArrayMaxSize(1000)
   @IsUUID('all', { each: true })
   mutedStatuses?: string[];
+
+  /** The application writes its notifications itself, from data alone. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  rich?: boolean;
 }
 
 /** The address of this phone, to stop telling it about other accounts. */

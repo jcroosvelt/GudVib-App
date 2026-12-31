@@ -465,7 +465,9 @@ export class ChannelsService {
       }
     } else if (!publishAt) {
       // A scheduled publication rings no phone: nothing runs at that time.
-      this.push.posted(channelId, userId);
+      const named = await this.named(channelId, userId, text);
+      this.push.posted(channelId, userId, named);
+      this.push.addressedIn('mention', channelId, named);
     }
     return this.post(userId, channelId, rows[0]!.id);
   }
@@ -600,6 +602,22 @@ export class ChannelsService {
     return rows;
   }
 
+  /** Followers written as "@pseudo" in [text], other than its author. */
+  private async named(channelId: string, userId: string, text: string): Promise<string[]> {
+    const names = [...text.matchAll(/@([a-z][a-z0-9_.]{2,29})/gi)]
+      .map((match) => match[1]!.toLowerCase().replace(/[._]+$/, ''))
+      .slice(0, 20);
+    if (!names.length) return [];
+    const { rows } = await this.pool.query<{ id: string }>(
+      `SELECT m.user_id AS id FROM channel_members m
+         JOIN user_profiles p ON p.user_id = m.user_id
+        WHERE m.channel_id = $1 AND p.username_normalized = ANY($2::text[])
+          AND m.role <> 'banned' AND m.user_id <> $3`,
+      [channelId, names, userId],
+    );
+    return rows.map((row) => row.id);
+  }
+
   async comment(
     userId: string,
     channelId: string,
@@ -613,11 +631,22 @@ export class ChannelsService {
     }
     const text = body.text.trim();
     if (!text) throw new BadRequestException();
-    await this.pool.query(
+    const { rows } = await this.pool.query<{ answered: string | null }>(
       `INSERT INTO channel_comments (post_id, author_id, reply_to, public_text)
        VALUES ($1, $2,
-               (SELECT id FROM channel_comments WHERE id = $3 AND post_id = $1), $4)`,
+               (SELECT id FROM channel_comments WHERE id = $3 AND post_id = $1), $4)
+       RETURNING (SELECT author_id FROM channel_comments k
+                   WHERE k.id = $3 AND k.post_id = $1) AS answered`,
       [postId, userId, body.replyTo ?? null, text],
+    );
+    const answered = rows[0]?.answered;
+    const reply = answered && answered !== userId ? [answered] : [];
+    this.push.addressedIn('reply', channelId, reply);
+    const named = await this.named(channelId, userId, text);
+    this.push.addressedIn(
+      'mention',
+      channelId,
+      named.filter((id) => !reply.includes(id)),
     );
     return this.comments(userId, channelId, postId);
   }

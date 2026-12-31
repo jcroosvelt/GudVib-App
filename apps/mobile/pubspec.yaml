@@ -45,6 +45,7 @@ dependencies:
   workmanager: ^0.10.11
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
+  flutter_local_notifications: ^23.2.0
 
 dev_dependencies:
   flutter_test:

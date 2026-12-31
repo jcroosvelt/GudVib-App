@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/network/net_client.dart';
 import '../demo/demo_mode.dart';
+import '../features/people/nearby_sync.dart';
 import '../features/backup/copy_sync.dart';
 import '../features/calls/data/calls_repository.dart';
 import '../features/calls/presentation/call_screen.dart';
@@ -67,10 +68,13 @@ class GudVibApp extends ConsumerWidget {
                       router: router,
                       child: CopySync(
                         router: router,
-                        child: InAppAlerts(
-                          messenger: _messenger,
+                        child: NearbySync(
                           router: router,
-                          child: child!,
+                          child: InAppAlerts(
+                            messenger: _messenger,
+                            router: router,
+                            child: child!,
+                          ),
                         ),
                       ),
                     ),

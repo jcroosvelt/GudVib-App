@@ -12,10 +12,13 @@ if (file("google-services.json").exists()) {
 
 android {
     namespace = "com.gudvib.app"
-    compileSdk = flutter.compileSdkVersion
+    // The notifications written by the phone need Android 17's library.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Needed by the notifications written by the phone.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -59,4 +62,5 @@ flutter {
 dependencies {
     // Shortcuts of the share menu, and reading what is shared.
     implementation("androidx.core:core:1.13.1")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

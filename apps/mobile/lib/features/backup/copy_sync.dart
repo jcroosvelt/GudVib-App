@@ -1,5 +1,6 @@
-// Keeps the copy on the phone up to date, and offers it once: without a chosen
-// folder, removing the application would lose the conversations.
+// Keeps the copy on the phone up to date. The application makes its folder by
+// itself; it asks something only to bring back what an earlier installation
+// left (or, before Android 10, for a folder).
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +61,10 @@ class _CopySyncState extends ConsumerState<CopySync> {
   Future<void> _start(PhoneCopy copy) => _quietly(() async {
     final status = await copy.status();
     if (status.folder != null) return copy.save();
+    if (await copy.adopt()) return;
+    final old = await copy.folder.hasOld();
+    // Before Android 10 the application cannot make the folder itself.
+    final pick = await copy.folder.name() == null;
     final asked = 'gudvib.copy.asked.${copy.messaging.userId}';
     if (await copy.store.read(asked) != null) return;
     final context = widget.router.routerDelegate.navigatorKey.currentContext;
@@ -72,7 +77,7 @@ class _CopySyncState extends ConsumerState<CopySync> {
       builder: (context) => AlertDialog(
         title: Text(l10n.phoneCopyTitle),
         content: SingleChildScrollView(
-          child: Text('${l10n.phoneCopyExplain}\n\n${l10n.phoneCopyHint}'),
+          child: Text(old ? l10n.phoneCopyFound : l10n.phoneCopyPick),
         ),
         actions: [
           TextButton(
@@ -81,13 +86,17 @@ class _CopySyncState extends ConsumerState<CopySync> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.phoneCopyChoose),
+            child: Text(pick ? l10n.phoneCopyChoose : l10n.phoneCopyFind),
           ),
         ],
       ),
     );
-    if (yes != true) return;
-    if (context.mounted) await chooseCopyFolder(context, ref, copy);
+    if (yes == true) {
+      if (context.mounted) await chooseCopyFolder(context, ref, copy);
+      return;
+    }
+    // Left aside: what is written from now on is still kept.
+    await copy.adopt(beside: true);
   });
 }
 
