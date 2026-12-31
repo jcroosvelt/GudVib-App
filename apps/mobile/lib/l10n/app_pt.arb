@@ -1355,5 +1355,8 @@
   "capsuleTomorrow": "Amanhã",
   "capsuleInWeek": "Em 1 semana",
   "capsuleInMonth": "Em 1 mês",
-  "capsuleInYear": "Em 1 ano"
+  "capsuleInYear": "Em 1 ano",
+  "scheduleWaiting": "À espera da rede",
+  "scheduleCancelFailed": "Não é possível cancelar sem rede.",
+  "scheduleThreeAtMost": "Até 3 ficheiros num envio programado."
 }

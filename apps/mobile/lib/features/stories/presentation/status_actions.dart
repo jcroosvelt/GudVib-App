@@ -445,7 +445,7 @@ Future<void> addStatus(
     Schedule schedule, {
     String text = '',
     Map<String, Object?> options = const {},
-    MediaDraft? media,
+    List<MediaDraft> media = const [],
     Voice? voice,
   }) async =>
       context.mounted &&
@@ -461,14 +461,31 @@ Future<void> addStatus(
       );
 
   if (kind == 'media') {
-    final picked = await composeMedia(context, status: true, schedulable: true);
+    var queue = Future<void>.value();
+    final picked = await composeMedia(
+      context,
+      status: true,
+      schedulable: true,
+      onScheduled: (drafts, caption, schedule) =>
+          later(schedule, text: caption, media: drafts),
+      onEach: (media) => queue = queue.then(
+        (_) => publish(
+          () => chats.publishStatus(
+            days: days,
+            media: media.draft,
+            text: media.caption,
+            group: group?.id,
+          ),
+        ),
+      ),
+    );
     if (picked == null) return;
     if (picked.schedule case final schedule?) {
       await later(
         schedule,
         text: picked.caption,
         options: {'downloadable': picked.download},
-        media: picked.draft,
+        media: [picked.draft],
       );
       return;
     }

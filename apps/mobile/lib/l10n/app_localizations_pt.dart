@@ -1584,7 +1584,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get personalInfoPrivate =>
-      'Toque no olho para mostrar um dado no seu perfil: as suas conexões aceitas passam a vê-lo. O nome e o sobrenome também servem para encontrar você na busca.';
+      'As suas ligações aceites veem estas informações no seu perfil. Toque no olho para ocultar uma. O nome e o apelido também servem para o encontrarem na pesquisa.';
 
   @override
   String get firstName => 'Nome';
@@ -3920,4 +3920,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get capsuleInYear => 'Em 1 ano';
+
+  @override
+  String get scheduleWaiting => 'À espera da rede';
+
+  @override
+  String get scheduleCancelFailed => 'Não é possível cancelar sem rede.';
+
+  @override
+  String get scheduleThreeAtMost => 'Até 3 ficheiros num envio programado.';
 }

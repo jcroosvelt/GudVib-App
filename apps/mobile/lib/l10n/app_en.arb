@@ -1467,5 +1467,8 @@
   "capsuleTomorrow": "Tomorrow",
   "capsuleInWeek": "In 1 week",
   "capsuleInMonth": "In 1 month",
-  "capsuleInYear": "In 1 year"
+  "capsuleInYear": "In 1 year",
+  "scheduleWaiting": "Waiting for the network",
+  "scheduleCancelFailed": "Cannot cancel without a network.",
+  "scheduleThreeAtMost": "Up to 3 files for a scheduled send."
 }

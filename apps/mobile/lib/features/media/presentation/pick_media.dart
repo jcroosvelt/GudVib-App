@@ -62,6 +62,7 @@ Future<ComposedMedia?> composeMedia(
   VoidCallback? onCard,
   VoidCallback? onCapsule,
   void Function(ComposedMedia)? onEach,
+  Future<void> Function(List<MediaDraft>, String, Schedule)? onScheduled,
   bool schedulable = false,
 }) async {
   final l10n = AppLocalizations.of(context);
@@ -218,7 +219,14 @@ Future<ComposedMedia?> composeMedia(
       if (chosen == null) return null;
       var several = chosen is List<GalleryItem> ? chosen : null;
       if (several != null && several.length > 1) {
-        await _composeSeveral(navigator, messenger, l10n, several, onEach!);
+        await _composeSeveral(
+          navigator,
+          messenger,
+          l10n,
+          several,
+          onEach!,
+          onScheduled,
+        );
         return null;
       }
       final item = several?.single ?? chosen as GalleryItem;
@@ -290,11 +298,26 @@ Future<void> _composeSeveral(
   AppLocalizations l10n,
   List<GalleryItem> items,
   void Function(ComposedMedia) onEach,
+  Future<void> Function(List<MediaDraft>, String, Schedule)? onScheduled,
 ) async {
-  final caption = await navigator.push(
-    MaterialPageRoute<String>(builder: (_) => SeveralPreview(items)),
+  final chosen = await navigator.push(
+    MaterialPageRoute<({String caption, bool later})>(
+      builder: (_) => SeveralPreview(items, schedulable: onScheduled != null),
+    ),
   );
-  if (caption == null) return;
+  if (chosen == null) return;
+  final caption = chosen.caption;
+  Schedule? schedule;
+  if (chosen.later) {
+    if (!navigator.mounted) return;
+    if (items.length > maxScheduledFiles) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.scheduleThreeAtMost)));
+      return;
+    }
+    schedule = await pickSchedule(navigator.context);
+    if (schedule == null) return;
+  }
+  final kept = <MediaDraft>[];
   var failed = 0;
   var first = true;
   // What tells the receiver to show them as one.
@@ -314,6 +337,11 @@ Future<void> _composeSeveral(
         video: item.seconds != null,
         step: ' ${index + 1}/${items.length}',
       );
+      // Scheduled ones leave together, at their hour.
+      if (schedule != null) {
+        kept.add(draft);
+        continue;
+      }
       onEach((
         draft: draft.inAlbum(album),
         caption: first ? caption : '',
@@ -328,6 +356,9 @@ Future<void> _composeSeveral(
   }
   if (failed > 0) {
     messenger.showSnackBar(SnackBar(content: Text(l10n.shareSomeFailed)));
+  }
+  if (schedule != null && kept.isNotEmpty) {
+    await onScheduled!(kept, caption, schedule);
   }
 }
 

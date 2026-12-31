@@ -28,6 +28,7 @@ part 'messaging_capsules.dart';
 part 'messaging_lives.dart';
 part 'messaging_media.dart';
 part 'messaging_outbox.dart';
+part 'messaging_scheduled.dart';
 part 'messaging_statuses.dart';
 
 /// One year: longer values from the other side are ignored.
@@ -1344,6 +1345,8 @@ class Messaging {
           await _removed(chats, chatId);
         } else if (envelope['kind'] == 'welcome') {
           await _join(chats, chatId, envelope['ciphertext']! as String);
+        } else if (envelope['kind'] == 'due') {
+          await _due(chats, chatId, envelope['ciphertext']! as String);
         } else {
           await _process(chats, chatId, envelope);
         }
@@ -1458,6 +1461,29 @@ class Messaging {
       return;
     }
     if (content is! Map<String, Object?>) return;
+    if (content['type'] == 'scheduled') {
+      final {'id': id, 'key': key, 'size': size} = {
+        'id': null,
+        'key': null,
+        'size': null,
+        ...content,
+      };
+      if (id is String && id.length <= 36 && key is String && size is int) {
+        await _keepDueKey(id, sender, chatId, key, size);
+      }
+      return;
+    }
+    await _incoming(chats, chatId, conversation, sender, content);
+  }
+
+  /// What [sender] said in a conversation, once decrypted.
+  Future<void> _incoming(
+    Map<String, Conversation> chats,
+    String chatId,
+    Conversation conversation,
+    String sender,
+    Map<String, Object?> content,
+  ) async {
     final type = content['type'];
     if (type != null && type != 'call') {
       if (type is String && type.startsWith('status')) {
