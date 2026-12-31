@@ -6356,6 +6356,162 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous avez déjà cette version.'**
   String get updateCurrent;
+
+  /// No description provided for @cardTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sondage, liste'**
+  String get cardTile;
+
+  /// No description provided for @cardNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sondage ou liste'**
+  String get cardNew;
+
+  /// No description provided for @cardPoll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sondage'**
+  String get cardPoll;
+
+  /// No description provided for @cardTasks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste de tâches'**
+  String get cardTasks;
+
+  /// No description provided for @cardQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Question'**
+  String get cardQuestion;
+
+  /// No description provided for @cardListTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre de la liste'**
+  String get cardListTitle;
+
+  /// No description provided for @cardChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choix {n}'**
+  String cardChoice(int n);
+
+  /// No description provided for @cardTask.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâche {n}'**
+  String cardTask(int n);
+
+  /// No description provided for @cardAddChoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un choix'**
+  String get cardAddChoice;
+
+  /// No description provided for @cardAddTask.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une tâche'**
+  String get cardAddTask;
+
+  /// No description provided for @cardSeveral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plusieurs réponses'**
+  String get cardSeveral;
+
+  /// No description provided for @cardOneAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une seule réponse'**
+  String get cardOneAnswer;
+
+  /// No description provided for @cardNeeds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez une question et au moins deux choix différents.'**
+  String get cardNeeds;
+
+  /// No description provided for @cardNeedsTask.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez un titre et au moins une tâche.'**
+  String get cardNeedsTask;
+
+  /// No description provided for @cardClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clos'**
+  String get cardClosed;
+
+  /// No description provided for @cardClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clore'**
+  String get cardClose;
+
+  /// No description provided for @cardHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get cardHistory;
+
+  /// No description provided for @cardNoHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien pour le moment.'**
+  String get cardNoHistory;
+
+  /// No description provided for @cardVoters.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun vote} =1{1 votant} other{{count} votants}}'**
+  String cardVoters(int count);
+
+  /// No description provided for @cardDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done} sur {all} faites'**
+  String cardDone(int done, int all);
+
+  /// No description provided for @cardYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous'**
+  String get cardYou;
+
+  /// No description provided for @cardVoted.
+  ///
+  /// In fr, this message translates to:
+  /// **'{who} : a voté {what}'**
+  String cardVoted(String who, String what);
+
+  /// No description provided for @cardUnvoted.
+  ///
+  /// In fr, this message translates to:
+  /// **'{who} : a retiré son vote'**
+  String cardUnvoted(String who);
+
+  /// No description provided for @cardTicked.
+  ///
+  /// In fr, this message translates to:
+  /// **'{who} : a coché {what}'**
+  String cardTicked(String who, String what);
+
+  /// No description provided for @cardUnticked.
+  ///
+  /// In fr, this message translates to:
+  /// **'{who} : a décoché {what}'**
+  String cardUnticked(String who, String what);
+
+  /// No description provided for @cardShut.
+  ///
+  /// In fr, this message translates to:
+  /// **'{who} : a clos'**
+  String cardShut(String who);
 }
 
 class _AppLocalizationsDelegate

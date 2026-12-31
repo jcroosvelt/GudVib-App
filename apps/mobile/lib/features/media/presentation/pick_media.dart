@@ -19,7 +19,7 @@ import 'crop_screen.dart';
 import 'gallery_screen.dart';
 import 'media_views.dart';
 
-enum _Source { gallery, photo, video, camera, camcorder, file, position }
+enum _Source { gallery, photo, video, camera, camcorder, file, position, card }
 
 typedef ComposedMedia = ({MediaDraft draft, String caption, bool download});
 
@@ -41,6 +41,7 @@ Future<ComposedMedia?> composeMedia(
   bool status = false,
   String? chatId,
   VoidCallback? onPosition,
+  VoidCallback? onCard,
   void Function(ComposedMedia)? onEach,
 }) async {
   final l10n = AppLocalizations.of(context);
@@ -137,6 +138,13 @@ Future<ComposedMedia?> composeMedia(
                   l10n.mediaDocument,
                   const Color(0xFF455A64),
                 ),
+              if (onCard != null)
+                tile(
+                  _Source.card,
+                  Icons.poll,
+                  l10n.cardTile,
+                  const Color(0xFFC2185B),
+                ),
               if (onPosition != null)
                 tile(
                   _Source.position,
@@ -153,6 +161,10 @@ Future<ComposedMedia?> composeMedia(
   if (source == null) return null;
   if (source == _Source.position) {
     onPosition!();
+    return null;
+  }
+  if (source == _Source.card) {
+    onCard!();
     return null;
   }
   if (source == _Source.file) return _composeFile(navigator, messenger, l10n);

@@ -21,6 +21,7 @@ import '../../media/data/media_source.dart';
 import '../../people/data/device_people.dart';
 import '../../stories/data/status_models.dart';
 import 'chat_models.dart';
+import 'living_card.dart';
 
 part 'messaging_lives.dart';
 part 'messaging_media.dart';
@@ -729,6 +730,31 @@ class Messaging {
     {'type': 'reaction', 'target': messageId, 'text': emoji},
   );
 
+  /// A poll or a list of tasks, sent like any message.
+  Future<bool> sendCard(String chatId, LivingCard card, {String? replyTo}) =>
+      _locked(
+        () async => _sendOrHold(chatId, card.label, replyTo, null, card: card),
+      );
+
+  /// My answers to a poll; none takes them back.
+  Future<void> vote(String chatId, String messageId, List<int> choices) =>
+      _control(chatId, {
+        'type': 'vote',
+        'target': messageId,
+        'choices': choices,
+      });
+
+  Future<void> tick(String chatId, String messageId, int item, bool done) =>
+      _control(chatId, {
+        'type': 'task',
+        'target': messageId,
+        'item': item,
+        'done': done,
+      });
+
+  Future<void> closeCard(String chatId, String messageId) =>
+      _control(chatId, {'type': 'close', 'target': messageId});
+
   Future<void> correct(String chatId, String messageId, String text) =>
       _control(chatId, {'type': 'edit', 'target': messageId, 'text': text});
 
@@ -861,6 +887,14 @@ class Messaging {
         } else {
           message.otherReactions[sender] = reaction;
         }
+      // Members answer even where administrators alone write.
+      case 'vote' || 'task' || 'close':
+        message.card?.apply(
+          mine ? myself : sender,
+          content,
+          mayClose:
+              _wrote(message, sender) || (chat.members[sender]?.admin ?? false),
+        );
       case 'edit'
           when _wrote(message, sender) &&
               message.voiceSeconds == null &&
@@ -877,6 +911,7 @@ class Messaging {
           ..deleted = true
           ..media = null
           ..place = null
+          ..card = null
           ..preview = null
           ..text = ''
           ..voiceSeconds = null
@@ -957,6 +992,7 @@ class Messaging {
     String? quote,
     MediaRef? media,
     Place? place,
+    LivingCard? card,
     Map<String, String>? call,
     LinkPreview? preview,
     String? messageId,
@@ -996,6 +1032,8 @@ class Messaging {
           // A version that does not know positions shows the link.
           'text': place == null ? text : '📍 ${place.map}',
           'place': ?place?.toJson(),
+          // A version that does not know cards shows the title.
+          'card': ?card?.definition(),
           'sentAt': sentAt.toUtc().toIso8601String(),
           'replyTo': ?replyTo,
           'status': ?aboutId,
@@ -1040,6 +1078,7 @@ class Messaging {
         voiceSeconds: voice?.seconds,
         media: media,
         place: place,
+        card: card,
         call: call?['media'],
         preview: preview,
         // A message that waited starts its time when it leaves.
@@ -1503,6 +1542,7 @@ class Messaging {
       id: id,
       text: place == null ? text : placeLabel,
       place: place,
+      card: LivingCard.received(content['card']),
       call: call == null
           ? null
           : call.video

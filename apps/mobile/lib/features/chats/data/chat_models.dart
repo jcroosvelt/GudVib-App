@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../../browser/link_preview.dart';
 import '../../media/data/media_models.dart';
 import '../../people/data/device_people.dart';
+import 'living_card.dart';
 
 /// What lists, quotes and exports show for a shared position.
 const placeLabel = '📍 Position';
@@ -21,6 +22,7 @@ class ChatMessage {
     this.voiceFile,
     this.media,
     this.place,
+    this.card,
     this.toFetch = false,
     this.waiting = false,
     this.toUpload = false,
@@ -73,6 +75,9 @@ class ChatMessage {
 
   /// A position shared once, gone once deleted for everyone.
   Place? place;
+
+  /// A poll or a list of tasks, with what each one did to it.
+  LivingCard? card;
 
   /// Its file is still to be brought to this device.
   bool toFetch;
@@ -130,6 +135,7 @@ class ChatMessage {
       voiceSeconds == null &&
       media == null &&
       place == null &&
+      card == null &&
       call == null &&
       DateTime.now().difference(sentAt) < const Duration(minutes: 15);
   bool get canDeleteForAll =>
@@ -157,6 +163,7 @@ class ChatMessage {
     'voiceFile': ?voiceFile?.toJson(),
     'media': ?media?.toJson(),
     'place': ?place?.toJson(),
+    'card': ?card?.toJson(),
     if (toFetch) 'fetch': true,
     if (waiting) 'waiting': true,
     if (toUpload) 'upload': true,
@@ -189,6 +196,7 @@ class ChatMessage {
     voiceFile: MediaRef.fromJson(json['voiceFile']),
     media: MediaRef.fromJson(json['media']),
     place: Place.fromJson(json['place']),
+    card: LivingCard.fromJson(json['card']),
     toFetch: json['fetch'] == true,
     waiting: json['waiting'] == true,
     toUpload: json['upload'] == true,

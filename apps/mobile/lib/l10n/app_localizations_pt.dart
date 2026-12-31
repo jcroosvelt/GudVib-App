@@ -3487,4 +3487,108 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updateCurrent => 'Já tem esta versão.';
+
+  @override
+  String get cardTile => 'Enquete, lista';
+
+  @override
+  String get cardNew => 'Enquete ou lista';
+
+  @override
+  String get cardPoll => 'Enquete';
+
+  @override
+  String get cardTasks => 'Lista de tarefas';
+
+  @override
+  String get cardQuestion => 'Pergunta';
+
+  @override
+  String get cardListTitle => 'Título da lista';
+
+  @override
+  String cardChoice(int n) {
+    return 'Opção $n';
+  }
+
+  @override
+  String cardTask(int n) {
+    return 'Tarefa $n';
+  }
+
+  @override
+  String get cardAddChoice => 'Adicionar uma opção';
+
+  @override
+  String get cardAddTask => 'Adicionar uma tarefa';
+
+  @override
+  String get cardSeveral => 'Várias respostas';
+
+  @override
+  String get cardOneAnswer => 'Uma só resposta';
+
+  @override
+  String get cardNeeds =>
+      'Escreva uma pergunta e pelo menos duas opções diferentes.';
+
+  @override
+  String get cardNeedsTask => 'Escreva um título e pelo menos uma tarefa.';
+
+  @override
+  String get cardClosed => 'Encerrado';
+
+  @override
+  String get cardClose => 'Encerrar';
+
+  @override
+  String get cardHistory => 'Histórico';
+
+  @override
+  String get cardNoHistory => 'Nada por enquanto.';
+
+  @override
+  String cardVoters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votantes',
+      one: '1 votante',
+      zero: 'Nenhum voto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cardDone(int done, int all) {
+    return '$done de $all feitas';
+  }
+
+  @override
+  String get cardYou => 'Você';
+
+  @override
+  String cardVoted(String who, String what) {
+    return '$who: votou $what';
+  }
+
+  @override
+  String cardUnvoted(String who) {
+    return '$who: retirou o voto';
+  }
+
+  @override
+  String cardTicked(String who, String what) {
+    return '$who: marcou $what';
+  }
+
+  @override
+  String cardUnticked(String who, String what) {
+    return '$who: desmarcou $what';
+  }
+
+  @override
+  String cardShut(String who) {
+    return '$who: encerrou';
+  }
 }

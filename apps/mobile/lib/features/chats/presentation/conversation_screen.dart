@@ -31,6 +31,7 @@ import '../data/voice_recorder.dart';
 import '../../../core/device/proximity.dart';
 import 'chat_options.dart';
 import 'chat_theme_sheet.dart';
+import 'living_card_view.dart';
 import 'conversation_parts.dart';
 import 'encryption_notice.dart';
 import '../../calls/data/calls_repository.dart';
@@ -271,6 +272,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       onPosition: ref.read(devicePeopleProvider) == null
           ? null
           : _sharePosition,
+      onCard: _newCard,
       onEach: (media) {
         final answering = _replyTo;
         if (answering != null && mounted) setState(() => _replyTo = null);
@@ -289,6 +291,16 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       },
     );
     await _sendPicked(picked);
+  }
+
+  Future<void> _newCard() async {
+    final card = await CardEditor.open(context);
+    if (card == null || !mounted) return;
+    await _deliver(
+      () => ref
+          .read(chatsProvider.notifier)
+          .sendCard(widget.chatId, card, replyTo: _replyTo),
+    );
   }
 
   /// Finds where the phone is, shows it, and sends it only if confirmed.
@@ -980,6 +992,42 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                 )
                               : message.call != null
                               ? _CallTrace(message)
+                              : message.card != null
+                              ? LivingCardView(
+                                  message.card!,
+                                  color: message.mine
+                                      ? scheme.onPrimary
+                                      : scheme.onSurface,
+                                  // Nobody else has it before it has left.
+                                  enabled: !message.waiting && !message.failed,
+                                  canClose:
+                                      message.mine ||
+                                      (chat
+                                              .members[ref
+                                                  .read(chatsProvider)
+                                                  .messaging
+                                                  ?.userId]
+                                              ?.admin ??
+                                          false),
+                                  nameOf: (id) =>
+                                      chat.members[id]?.displayName ??
+                                      chat.displayName,
+                                  onVote: (choices) => _deliver(
+                                    () => ref
+                                        .read(chatsProvider.notifier)
+                                        .vote(chat.id, message.id, choices),
+                                  ),
+                                  onTick: (item, done) => _deliver(
+                                    () => ref
+                                        .read(chatsProvider.notifier)
+                                        .tick(chat.id, message.id, item, done),
+                                  ),
+                                  onClose: () => _deliver(
+                                    () => ref
+                                        .read(chatsProvider.notifier)
+                                        .closeCard(chat.id, message.id),
+                                  ),
+                                )
                               : message.place != null
                               ? PlaceCard(message.place!, mine: message.mine)
                               : message.media != null

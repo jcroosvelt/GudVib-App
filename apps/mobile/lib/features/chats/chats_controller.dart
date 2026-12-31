@@ -21,6 +21,7 @@ import '../keys/device_keys.dart';
 import '../auth/data/auth_repository.dart';
 import '../settings/preferences.dart';
 import '../backup/data/backup_service.dart';
+import 'data/living_card.dart';
 import 'data/chat_models.dart';
 import '../calls/data/calls_repository.dart';
 import '../media/data/media_models.dart';
@@ -455,6 +456,25 @@ class ChatsController extends Notifier<ChatsState> {
     );
   }
 
+  Future<void> sendCard(
+    String chatId,
+    LivingCard card, {
+    String? replyTo,
+  }) async {
+    await _leaves(
+      () => state.messaging!.sendCard(chatId, card, replyTo: replyTo),
+    );
+  }
+
+  Future<void> vote(String chatId, String messageId, List<int> choices) =>
+      _then(() => state.messaging!.vote(chatId, messageId, choices));
+
+  Future<void> tick(String chatId, String messageId, int item, bool done) =>
+      _then(() => state.messaging!.tick(chatId, messageId, item, done));
+
+  Future<void> closeCard(String chatId, String messageId) =>
+      _then(() => state.messaging!.closeCard(chatId, messageId));
+
   Future<void> sendCall(
     String chatId,
     String callId,
@@ -509,6 +529,9 @@ class ChatsController extends Notifier<ChatsState> {
         ),
         caption: message.text == media.label ? '' : message.text,
       );
+    } else if (message.card case final card?) {
+      // A fresh one: the votes stay where they were cast.
+      await sendCard(to, LivingCard.received(card.definition())!);
     } else if (message.place case final place?) {
       await sendPlace(to, place);
     } else {

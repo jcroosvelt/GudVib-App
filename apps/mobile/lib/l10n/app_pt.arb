@@ -1084,5 +1084,106 @@
         "type": "int"
       }
     }
+  },
+  "cardTile": "Enquete, lista",
+  "cardNew": "Enquete ou lista",
+  "cardPoll": "Enquete",
+  "cardTasks": "Lista de tarefas",
+  "cardQuestion": "Pergunta",
+  "cardListTitle": "Título da lista",
+  "cardChoice": "Opção {n}",
+  "@cardChoice": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cardTask": "Tarefa {n}",
+  "@cardTask": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "cardAddChoice": "Adicionar uma opção",
+  "cardAddTask": "Adicionar uma tarefa",
+  "cardSeveral": "Várias respostas",
+  "cardOneAnswer": "Uma só resposta",
+  "cardNeeds": "Escreva uma pergunta e pelo menos duas opções diferentes.",
+  "cardNeedsTask": "Escreva um título e pelo menos uma tarefa.",
+  "cardClosed": "Encerrado",
+  "cardClose": "Encerrar",
+  "cardHistory": "Histórico",
+  "cardNoHistory": "Nada por enquanto.",
+  "cardVoters": "{count, plural, =0{Nenhum voto} =1{1 votante} other{{count} votantes}}",
+  "@cardVoters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardDone": "{done} de {all} feitas",
+  "@cardDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "cardYou": "Você",
+  "cardVoted": "{who}: votou {what}",
+  "@cardVoted": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "cardUnvoted": "{who}: retirou o voto",
+  "@cardUnvoted": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "cardTicked": "{who}: marcou {what}",
+  "@cardTicked": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "cardUnticked": "{who}: desmarcou {what}",
+  "@cardUnticked": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "cardShut": "{who}: encerrou",
+  "@cardShut": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
   }
 }
