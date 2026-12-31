@@ -184,6 +184,15 @@ export class CommitBody {
   @ArrayMaxSize(MAX_DEVICES)
   @IsUUID('all', { each: true })
   welcomeDeviceIds?: string[];
+
+  /**
+   * The sender has no usable group any more (new installation, lost state):
+   * `commit` and `welcome` begin a new one, which replaces the old.
+   */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  reset?: boolean;
 }
 
 export class SendBody {

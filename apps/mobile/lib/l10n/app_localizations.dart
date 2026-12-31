@@ -909,12 +909,6 @@ abstract class AppLocalizations {
   /// **'Cette personne n’a pas encore d’appareil prêt à recevoir des messages chiffrés.'**
   String get peerNotReady;
 
-  /// No description provided for @waitingToBeAdded.
-  ///
-  /// In fr, this message translates to:
-  /// **'Cet appareil n’est pas encore dans la conversation. Il y sera ajouté au prochain message de votre correspondant.'**
-  String get waitingToBeAdded;
-
   /// No description provided for @messageNotSent.
   ///
   /// In fr, this message translates to:
@@ -2916,7 +2910,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsClosedHint.
   ///
   /// In fr, this message translates to:
-  /// **'Application fermée, le téléphone affiche seulement « Nouveau message » ou « Appel entrant », sans nom ni contenu (rien avec une icône discrète). Les sons choisis ici sont aussi ceux de ces notifications.'**
+  /// **'Application fermée, votre téléphone déchiffre lui-même le message et affiche le nom et l’aperçu, avec « Répondre » et « Marquer comme lu ». Un appel sonne en plein écran. Une discussion verrouillée reste muette sur son contenu.'**
   String get notificationsClosedHint;
 
   /// No description provided for @notifyPreview.
@@ -3078,7 +3072,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqNotificationsA.
   ///
   /// In fr, this message translates to:
-  /// **'Application fermée, votre téléphone affiche « Nouveau message », « Appel entrant » ou « Un direct a commencé », si vous avez autorisé les notifications. Les canaux et les groupes publics ne préviennent pas encore. Les messages vous attendent 30 jours au plus.'**
+  /// **'Si vous avez autorisé les notifications, votre téléphone affiche le nom et l’aperçu même application fermée. Il déchiffre lui-même : ni le serveur ni Google ne voient le contenu. Réglez l’aperçu dans Notifications.'**
   String get faqNotificationsA;
 
   /// No description provided for @faqNewPhoneQ.

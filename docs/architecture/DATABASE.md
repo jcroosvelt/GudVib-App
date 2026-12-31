@@ -126,6 +126,7 @@ erDiagram
 | premium_until | timestamp with time zone | oui |  |  |
 | is_admin | boolean | non | `false` |  |
 | last_seen_at | timestamp with time zone | oui |  |  |
+| premium_warned_for | timestamp with time zone | oui |  |  |
 
 ### auth_identities
 
@@ -570,6 +571,7 @@ erDiagram
 | notify_requests | boolean | oui |  |  |
 | notify_pinned | boolean | non | `false` |  |
 | muted_statuses | uuid[] | non | `'{}'::uuid[]` |  |
+| rich | boolean | non | `false` |  |
 
 ### notification_preferences
 

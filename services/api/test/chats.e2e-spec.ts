@@ -241,4 +241,30 @@ describe('Encrypted message relay (real PostgreSQL)', () => {
     await call(ben.accessToken).put(`/v1/me/blocks/${ann.username}`).expect(204);
     await send(ann.accessToken, chat, 1, 'blocked').expect(403);
   });
+
+  it('lets a device that lost the group begin a new one', async () => {
+    const [ann, ben] = [await ready('r'), await ready('s')];
+    const chat = (await open(ann.accessToken, ben.username).expect(200)).body.id as string;
+    const commit = (token: string, body: object) =>
+      call(token).post(`/v1/chats/${chat}/commits`).send(body);
+    const start = (to: string, text: string, epoch: number) => ({
+      epoch,
+      commit: bytes(`commit-${text}`),
+      welcome: bytes(`welcome-${text}`),
+      welcomeDeviceIds: [to],
+    });
+    // Nothing to replace yet.
+    await commit(ann.accessToken, { ...start(ben.deviceId, 'x', 0), reset: true }).expect(400);
+    await commit(ann.accessToken, start(ben.deviceId, 'a', 0)).expect(200, { epoch: 1 });
+    await commit(ann.accessToken, { epoch: 1, commit: bytes('b') }).expect(200, { epoch: 2 });
+
+    const again = { ...start(ann.deviceId, 'c', 2), reset: true };
+    await commit(ben.accessToken, again).expect(200, { epoch: 1 });
+    // Asked twice after a lost answer: done once.
+    await commit(ben.accessToken, again).expect(200, { epoch: 1 });
+    await send(ben.accessToken, chat, 1, 'me again').expect(204);
+    await send(ann.accessToken, chat, 2, 'old group').expect(409);
+    const waiting = await queue(ann.accessToken);
+    expect(waiting.map((e) => e.kind)).toEqual(['welcome', 'message']);
+  });
 });

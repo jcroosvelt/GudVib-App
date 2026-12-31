@@ -303,7 +303,6 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     } on ChatFailure catch (error) {
       explain(switch (error.problem) {
         ChatProblem.peerNotReady => l10n.peerNotReady,
-        ChatProblem.waitingToBeAdded => l10n.waitingToBeAdded,
         ChatProblem.notAMember => l10n.notAMember,
         ChatProblem.adminsOnly => l10n.adminsOnly,
       });

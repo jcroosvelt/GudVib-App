@@ -274,6 +274,41 @@ void main() {
     expect(theirs.unread, 0);
   });
 
+  test(
+    'a new installation writes at once, without waiting for anyone',
+    () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final chat = await ann.open('ben');
+      await ann.send(chat, 'un');
+      await ben.sync();
+      await ben.send(chat, 'deux');
+      await ann.sync();
+
+      // Ann installs again: nothing of the conversation is on this phone, and
+      // Ben does not write.
+      final again = await person(relay, 'ann');
+      await again.open('ben');
+      await again.send(chat, 'me revoilà');
+      await ben.sync();
+      expect(
+        (await ben.conversations()).single.messages.last.text,
+        'me revoilà',
+      );
+      // And both directions go on.
+      await ben.send(chat, 'bienvenue');
+      await again.sync();
+      expect(
+        (await again.conversations()).single.messages.last.text,
+        'bienvenue',
+      );
+      await again.send(chat, 'merci');
+      await ben.sync();
+      expect((await ben.conversations()).single.messages.last.text, 'merci');
+    },
+  );
+
   test('a new device is added, and a revoked one is removed', () async {
     final relay = FakeRelay();
     final ann = await person(relay, 'ann');
@@ -640,18 +675,22 @@ void main() {
     final invitation = (await cam.invitations()).single;
     expect(invitation.from, 'ann');
     await cam.acceptInvitation(invitation.id);
-    await expectLater(cam.send(group, 'trop tôt'), throwsA(isA<ChatFailure>()));
-    // A member who is there lets the newcomer in.
+    // No waiting for a member to let the newcomer in.
+    await cam.send(group, 'me voilà');
     await ben.sync();
-    await ben.refreshGroup(group);
+    await ann.sync();
+    for (final member in [ann, ben]) {
+      expect(
+        (await member.conversations()).single.messages.last.text,
+        'me voilà',
+      );
+    }
+    expect((await ann.conversations()).single.invited, isEmpty);
     await cam.sync();
     final joined = (await cam.conversations()).single;
+    // The name is said again, and nothing from before can be read.
     expect(joined.name, 'Surprise');
-    expect(joined.messages, isEmpty);
-    await cam.send(group, 'me voilà');
-    await ann.sync();
-    expect((await ann.conversations()).single.messages.last.text, 'me voilà');
-    expect((await ann.conversations()).single.invited, isEmpty);
+    expect(joined.messages.map((m) => m.text), ['me voilà']);
   });
 
   test('nobody to receive: the message waits for their return', () async {

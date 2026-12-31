@@ -193,7 +193,9 @@ export class ChatsService {
     const result = await this.transaction(async (db) => {
       await this.lock(db, userId, chatId);
       const current = await this.epoch(db, chatId);
-      if (current === body.epoch + 1) {
+      // A new group counts from the start again.
+      const next = body.reset ? 1 : body.epoch + 1;
+      if (current === next) {
         // The same request again, after a lost answer.
         const same = await db.query(
           `SELECT 1 FROM group_key_epochs
@@ -203,14 +205,20 @@ export class ChatsService {
         if (same.rowCount) return { epoch: current };
       }
       if (current !== body.epoch) throw new ConflictException();
-      await db.query(
-        `UPDATE group_key_epochs SET state = 'superseded', commit_message = NULL
-          WHERE chat_id = $1 AND state = 'active'`,
-        [chatId],
-      );
+      if (body.reset) {
+        // Only a group that exists is replaced, and everyone must be let in.
+        if (current === 0 || !body.welcome) throw new BadRequestException();
+        await db.query('DELETE FROM group_key_epochs WHERE chat_id = $1', [chatId]);
+      } else {
+        await db.query(
+          `UPDATE group_key_epochs SET state = 'superseded', commit_message = NULL
+            WHERE chat_id = $1 AND state = 'active'`,
+          [chatId],
+        );
+      }
       await db.query(
         `INSERT INTO group_key_epochs (chat_id, epoch, commit_message) VALUES ($1, $2, $3)`,
-        [chatId, current + 1, commit],
+        [chatId, next, commit],
       );
       const devices = (await db.query<ChatDevice>(DEVICES, [chatId])).rows.map((d) => d.deviceId);
       const welcomed = body.welcome ? (body.welcomeDeviceIds ?? []) : [];
@@ -218,12 +226,15 @@ export class ChatsService {
       const messageId = randomUUID();
       const others = devices.filter((id) => id !== deviceId && !welcomed.includes(id));
       recipients = [...others, ...welcomed];
-      await this.deliver(db, chatId, deviceId, others, 'commit', messageId, commit);
+      // A commit of the new group says nothing to those still in the old one.
+      if (!body.reset) {
+        await this.deliver(db, chatId, deviceId, others, 'commit', messageId, commit);
+      }
       if (body.welcome) {
         const welcome = Buffer.from(body.welcome, 'base64');
         await this.deliver(db, chatId, deviceId, welcomed, 'welcome', randomUUID(), welcome);
       }
-      return { epoch: current + 1 };
+      return { epoch: next };
     });
     await this.arrivals.wake(recipients);
     return result;

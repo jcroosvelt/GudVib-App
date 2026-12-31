@@ -423,3 +423,10 @@ fois (Administration > Utilisateurs > Écrire en privé), et de lui-même quand 
 est offert. Le message n'est servi qu'à son destinataire ; il n'est pas chiffré de
 bout en bout (comme les autres comptes officiels) et on ne peut pas y répondre.
 Visible à partir de la 1.1.3.
+
+## 31/12/2026
+
+- **Écrire sans attendre.** Un appareil sans groupe utilisable (réinstallation, état perdu) recommence le groupe (`reset` sur `chats/:id/commits`) au lieu d'attendre le prochain message du correspondant.
+- **Notifications écrites par le téléphone** (migration 0045) : nom, aperçu, répondre, marquer comme lu, appel en plein écran ; alertes de demande acceptée, réponse, mention et fin de Premium. Pas encore essayées sur un vrai téléphone.
+- **Copie sur le téléphone** : dossier Documents/GudVib créé par l'application.
+

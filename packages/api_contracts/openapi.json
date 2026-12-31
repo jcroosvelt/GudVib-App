@@ -901,6 +901,32 @@
         ]
       }
     },
+    "/v1/me/accepted": {
+      "get": {
+        "operationId": "PeopleController_accepted_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "profile"
+        ]
+      }
+    },
     "/v1/me/contacts/{username}": {
       "put": {
         "operationId": "PeopleController_addContact_v1",
@@ -5490,6 +5516,9 @@
           },
           "longitude": {
             "type": "number"
+          },
+          "stay": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5922,6 +5951,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "reset": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5965,6 +5997,12 @@
           "reactedTo": {
             "type": "string",
             "format": "uuid"
+          },
+          "mentions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "pinned": {
             "type": "boolean"
@@ -7040,6 +7078,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "rich": {
+            "type": "boolean"
           }
         },
         "required": [

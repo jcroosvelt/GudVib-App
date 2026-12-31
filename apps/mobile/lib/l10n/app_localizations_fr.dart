@@ -437,10 +437,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette personne n’a pas encore d’appareil prêt à recevoir des messages chiffrés.';
 
   @override
-  String get waitingToBeAdded =>
-      'Cet appareil n’est pas encore dans la conversation. Il y sera ajouté au prochain message de votre correspondant.';
-
-  @override
   String get messageNotSent => 'Message non envoyé. Réessayez.';
 
   @override
@@ -1558,7 +1554,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationsClosedHint =>
-      'Application fermée, le téléphone affiche seulement « Nouveau message » ou « Appel entrant », sans nom ni contenu (rien avec une icône discrète). Les sons choisis ici sont aussi ceux de ces notifications.';
+      'Application fermée, votre téléphone déchiffre lui-même le message et affiche le nom et l’aperçu, avec « Répondre » et « Marquer comme lu ». Un appel sonne en plein écran. Une discussion verrouillée reste muette sur son contenu.';
 
   @override
   String get notifyPreview => 'Aperçu du message';
@@ -1644,7 +1640,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get faqNotificationsA =>
-      'Application fermée, votre téléphone affiche « Nouveau message », « Appel entrant » ou « Un direct a commencé », si vous avez autorisé les notifications. Les canaux et les groupes publics ne préviennent pas encore. Les messages vous attendent 30 jours au plus.';
+      'Si vous avez autorisé les notifications, votre téléphone affiche le nom et l’aperçu même application fermée. Il déchiffre lui-même : ni le serveur ni Google ne voient le contenu. Réglez l’aperçu dans Notifications.';
 
   @override
   String get faqNewPhoneQ => 'Que se passe-t-il si je change de téléphone ?';

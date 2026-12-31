@@ -434,10 +434,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esta pessoa ainda não tem um dispositivo pronto para receber mensagens cifradas.';
 
   @override
-  String get waitingToBeAdded =>
-      'Este dispositivo ainda não está na conversa. Será adicionado com a próxima mensagem da outra pessoa.';
-
-  @override
   String get messageNotSent => 'Mensagem não enviada. Tente de novo.';
 
   @override
@@ -1554,7 +1550,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notificationsClosedHint =>
-      'Com a aplicação fechada, o telefone mostra apenas «Nova mensagem» ou «Chamada recebida», sem nome nem conteúdo (nada com um ícone discreto). Os sons escolhidos aqui são também os destas notificações.';
+      'Com a aplicação fechada, o seu telemóvel decifra a mensagem e mostra o nome e uma pré-visualização, com «Responder» e «Marcar como lida». Uma chamada toca em ecrã inteiro. Uma conversa bloqueada não revela nada.';
 
   @override
   String get notifyPreview => 'Prévia da mensagem';
@@ -1639,7 +1635,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get faqNotificationsA =>
-      'Com a aplicação fechada, o seu telefone mostra «Nova mensagem», «Chamada recebida» ou «Começou um direto», se autorizou as notificações. Os canais e os grupos públicos ainda não avisam. As mensagens esperam por si até 30 dias.';
+      'Se autorizou as notificações, o telemóvel mostra o nome e uma pré-visualização mesmo com a aplicação fechada. Decifra-as ele próprio: nem o servidor nem a Google veem o conteúdo. Ajuste a pré-visualização em Notificações.';
 
   @override
   String get faqNewPhoneQ => 'O que acontece se eu trocar de celular?';

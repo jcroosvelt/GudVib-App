@@ -44,10 +44,6 @@ enum ChatProblem {
   /// The other person has no device ready to receive encrypted messages.
   peerNotReady,
 
-  /// This device is not yet in the conversation: the other person adds it by
-  /// writing.
-  waitingToBeAdded,
-
   /// Taken out of the group, or gone from it.
   notAMember,
 }
@@ -126,6 +122,9 @@ class Messaging {
 
   /// Messages received and not yet acknowledged to their author.
   final _toAcknowledge = <String, List<String>>{};
+
+  /// Groups begun again by someone who may not know their name any more.
+  final _retell = <String, int>{};
   var _fetching = false;
   final _ringing = <IncomingCall>[];
 
@@ -1130,7 +1129,11 @@ class Messaging {
   });
 
   /// Makes the group hold exactly the devices of the chat; returns its epoch.
-  Future<int> _alignDevices(String chatId) async {
+  ///
+  /// A device without a usable group (newly installed, or its state lost) does
+  /// not wait for the others to write: it begins a new group and lets everyone
+  /// in, so that writing is always possible.
+  Future<int> _alignDevices(String chatId, {bool caughtUp = false}) async {
     await _finishCommit(chatId);
     final chat = await _get('chats/$chatId');
     final serverEpoch = chat['epoch']! as int;
@@ -1152,18 +1155,20 @@ class Messaging {
     away.remove(chatId);
 
     var group = await _members(chatId);
-    if (group != null && serverEpoch == 0) {
-      // Created here but never accepted: start again.
+    var restart = false;
+    if (serverEpoch > 0 && group?['epoch'] != serverEpoch) {
+      if (!caughtUp) {
+        // The way in, or the missing change, may be waiting to be fetched.
+        for (var i = 0; i < 20 && await _receive(); i++) {}
+        return _alignDevices(chatId, caughtUp: true);
+      }
+      restart = true;
+    }
+    if (group != null && (serverEpoch == 0 || restart)) {
       await mls.run({'op': 'forgetGroup', 'groupId': _group(chatId)});
       group = null;
     }
-    if (group == null) {
-      if (serverEpoch > 0) throw ChatFailure(ChatProblem.waitingToBeAdded);
-      group = await mls.run({'op': 'createGroup', 'groupId': _group(chatId)});
-    } else if (group['epoch'] != serverEpoch) {
-      // A change is still on its way.
-      throw AuthFailure(AuthFailureReason.server, 409);
-    }
+    group ??= await mls.run({'op': 'createGroup', 'groupId': _group(chatId)});
 
     final members = {
       for (final member in group['members']! as List)
@@ -1206,6 +1211,7 @@ class Messaging {
       });
       joined = await _publish(chatId, {
         'epoch': joined,
+        if (restart && !anyone) 'reset': true,
         'commit': change['commit'],
         'welcome': change['welcome'],
         'welcomeDeviceIds': [
@@ -1215,7 +1221,10 @@ class Messaging {
       anyone = true;
     }
     if (!anyone) {
-      if (epoch == 0) throw ChatFailure(ChatProblem.peerNotReady);
+      if (epoch == 0 || restart) {
+        await mls.run({'op': 'forgetGroup', 'groupId': _group(chatId)});
+        throw ChatFailure(ChatProblem.peerNotReady);
+      }
       return epoch;
     }
     // The newcomers cannot read what was sent before: tell them the name.
@@ -1301,6 +1310,22 @@ class Messaging {
       done.add(envelope['id']! as String);
     }
     await _post('me/envelopes/ack', {'ids': done});
+    final retell = {..._retell};
+    _retell.clear();
+    for (final MapEntry(key: chatId, value: epoch) in retell.entries) {
+      final chat = chats[chatId];
+      if (chat == null) continue;
+      try {
+        await _transmit(
+          chatId,
+          epoch,
+          newId(),
+          _groupInfo(chat.name, chat.nameAt, chat.photo, chat.description),
+        );
+      } on AuthFailure {
+        // The group moved on meanwhile: whoever adds next says the name.
+      }
+    }
     final received = {..._toAcknowledge};
     _toAcknowledge.clear();
     for (final entry in received.entries) {
@@ -1321,7 +1346,8 @@ class Messaging {
   ) async {
     final chat = await _get('chats/$chatId');
     final conversation = _conversation(chats, chat);
-    if (await _members(chatId) != null) {
+    final replaced = await _members(chatId) != null;
+    if (replaced) {
       await mls.run({'op': 'forgetGroup', 'groupId': _group(chatId)});
     }
     final joined = await mls.run({'op': 'join', 'welcome': welcome});
@@ -1338,6 +1364,11 @@ class Messaging {
     });
     if (joined['groupId'] != _group(chatId) || strangers) {
       await mls.run({'op': 'forgetGroup', 'groupId': joined['groupId']});
+    } else if (replaced &&
+        conversation.isGroup &&
+        conversation.name.isNotEmpty &&
+        conversation.mayEdit(_userId)) {
+      _retell[chatId] = joined['epoch']! as int;
     }
   }
 

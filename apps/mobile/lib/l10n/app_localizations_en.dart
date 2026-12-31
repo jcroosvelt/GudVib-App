@@ -432,10 +432,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This person has no device ready for encrypted messages yet.';
 
   @override
-  String get waitingToBeAdded =>
-      'This device is not in the conversation yet. The other person’s next message will add it.';
-
-  @override
   String get messageNotSent => 'Message not sent. Try again.';
 
   @override
@@ -1545,7 +1541,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsClosedHint =>
-      'When the app is closed, the phone only shows “New message” or “Incoming call”, with no name or content (nothing with a discreet icon). The sounds chosen here are also those of these notifications.';
+      'With the app closed, your phone decrypts the message itself and shows the name and a preview, with “Reply” and “Mark as read”. A call rings full screen. A locked chat gives nothing away.';
 
   @override
   String get notifyPreview => 'Message preview';
@@ -1631,7 +1627,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqNotificationsA =>
-      'When the app is closed, your phone shows “New message”, “Incoming call” or “A live has started”, if you allowed notifications. Channels and public groups do not notify yet. Messages wait for you for up to 30 days.';
+      'If you allowed notifications, your phone shows the name and a preview even with the app closed. It decrypts them itself: neither the server nor Google sees the content. Set previews in Notifications.';
 
   @override
   String get faqNewPhoneQ => 'What happens if I change phones?';

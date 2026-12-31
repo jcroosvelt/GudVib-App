@@ -231,7 +231,9 @@ class FakeRelay {
         case 'commits':
           final epoch = _epochs[chat] ?? 0;
           if (body['epoch'] != epoch) return http.Response('{}', 409);
-          _epochs[chat] = epoch + 1;
+          final reset = body['reset'] == true;
+          final next = reset ? 1 : epoch + 1;
+          _epochs[chat] = next;
           final welcomed = (body['welcomeDeviceIds'] as List? ?? const [])
               .toSet();
           for (final d in _of(chat)) {
@@ -244,7 +246,7 @@ class FakeRelay {
               body[welcome ? 'welcome' : 'commit']! as String,
             );
           }
-          return ok({'epoch': epoch + 1});
+          return ok({'epoch': next});
         default:
           if (body['epoch'] != (_epochs[chat] ?? 0)) {
             return http.Response('{}', 409);
