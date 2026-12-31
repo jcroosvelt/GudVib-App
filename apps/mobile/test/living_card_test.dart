@@ -1,5 +1,6 @@
 // Polls and task lists: between two devices, the server reading nothing.
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/core/crypto/crypto_engine.dart';
@@ -9,6 +10,7 @@ import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
 import 'package:gudvib/features/chats/data/capsule.dart';
 import 'package:gudvib/features/chats/data/living_card.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
+import 'package:gudvib/features/media/data/media_models.dart';
 import 'package:gudvib/features/chats/presentation/living_card_view.dart';
 import 'package:gudvib/features/keys/device_keys.dart';
 import 'package:gudvib/l10n/app_localizations.dart';
@@ -184,6 +186,31 @@ void main() {
       await ben.openCapsule(chat, got.first.id);
       got = (await ben.conversations()).single.messages;
       expect(got.first.capsule!.text, 'joyeux anniversaire');
+    });
+
+    test('keeps a photo until the date', () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final chat = await ann.open('ben');
+      final photo = Uint8List.fromList(List.generate(2000, (i) => i % 256));
+      await ann.sendCapsule(
+        chat,
+        DateTime.now().add(const Duration(days: 1)),
+        draft: MediaDraft(
+          bytes: photo,
+          mime: 'image/jpeg',
+          width: 10,
+          height: 10,
+        ),
+      );
+      await ben.sync();
+      var got = (await ben.conversations()).single.messages.single;
+      expect(got.media, isNull);
+      relay.due = true;
+      await ben.openCapsule(chat, got.id);
+      got = (await ben.conversations()).single.messages.single;
+      expect(await ben.mediaBytes(got.media!), photo);
     });
   });
 
