@@ -14,6 +14,8 @@ import { ChannelsController } from './modules/channels/channels.controller.js';
 import { ChannelsService } from './modules/channels/channels.service.js';
 import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
+import { CapsulesController } from './modules/capsules/capsules.controller.js';
+import { CapsulesService } from './modules/capsules/capsules.service.js';
 import { CallsController } from './modules/calls/calls.controller.js';
 import { CallsService } from './modules/calls/calls.service.js';
 import { LivesController } from './modules/lives/lives.controller.js';
@@ -67,11 +69,10 @@ import { AdminGuard, AdminService } from './modules/admin/admin.guard.js';
 import { AdminToolsService } from './modules/admin/admin.service.js';
 import {
   AdminReleasesController,
-  ReleaseRobotController,
+  DownloadController,
   ReleasesController,
 } from './modules/releases/releases.controller.js';
 import { ReleasesService } from './modules/releases/releases.service.js';
-import { GitHubReleases, RELEASE_SOURCE } from './modules/releases/release-source.js';
 
 @Module({
   imports: [ConfigModule, DatabaseModule],
@@ -92,6 +93,7 @@ import { GitHubReleases, RELEASE_SOURCE } from './modules/releases/release-sourc
     ChannelsController,
     InvitationsController,
     MeetingsController,
+    CapsulesController,
     CallsController,
     LivesController,
     MediaContentController,
@@ -102,7 +104,7 @@ import { GitHubReleases, RELEASE_SOURCE } from './modules/releases/release-sourc
     AnnouncementsController,
     AdminController,
     ReleasesController,
-    ReleaseRobotController,
+    DownloadController,
     AdminReleasesController,
   ],
   providers: [
@@ -110,7 +112,6 @@ import { GitHubReleases, RELEASE_SOURCE } from './modules/releases/release-sourc
     AdminGuard,
     AdminToolsService,
     ReleasesService,
-    { provide: RELEASE_SOURCE, useFactory: () => new GitHubReleases() },
     AccountDataService,
     {
       provide: PUSH_GATEWAY,
@@ -161,6 +162,7 @@ import { GitHubReleases, RELEASE_SOURCE } from './modules/releases/release-sourc
     ChannelsService,
     { provide: MEDIA_ROOMS, inject: [ENV], useFactory: liveKitRooms },
     MeetingsService,
+    CapsulesService,
     CallsService,
     LivesService,
     { provide: PAYMENT_GATEWAY, inject: [ENV], useFactory: paymentGateway },

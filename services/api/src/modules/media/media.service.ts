@@ -166,6 +166,8 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
     const { rows } = await this.pool.query<{ byte_size: string }>(
       `SELECT u.byte_size FROM attachment_uploads u
         WHERE u.id = $1 AND u.status = 'completed' AND u.expires_at > now()
+          AND NOT EXISTS (
+                SELECT 1 FROM message_capsules t WHERE t.media_id = u.id AND t.unlock_at > now())
           AND (u.user_id = $2 OR EXISTS (
                 SELECT 1 FROM message_attachments a
                   JOIN chat_members m ON m.chat_id = a.chat_id AND m.left_at IS NULL

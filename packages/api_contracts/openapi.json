@@ -3198,6 +3198,112 @@
         ]
       }
     },
+    "/v1/chats/{id}/capsules": {
+      "post": {
+        "operationId": "CapsulesController_create_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCapsuleBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedCapsule"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "capsules"
+        ]
+      }
+    },
+    "/v1/capsules/{id}": {
+      "get": {
+        "operationId": "CapsulesController_read_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapsuleState"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "capsules"
+        ]
+      },
+      "delete": {
+        "operationId": "CapsulesController_cancel_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "capsules"
+        ]
+      }
+    },
     "/v1/calls": {
       "post": {
         "operationId": "CallsController_start_v1",
@@ -4638,53 +4744,11 @@
     },
     "/v1/app/release/download": {
       "get": {
-        "operationId": "ReleaseRobotController_download_v1",
+        "operationId": "DownloadController_download_v1",
         "parameters": [],
         "responses": {
           "302": {
             "description": ""
-          }
-        },
-        "tags": [
-          "releases"
-        ]
-      }
-    },
-    "/v1/app/release/waiting": {
-      "get": {
-        "operationId": "ReleaseRobotController_waiting_v1",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NextRelease"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "releases"
-        ]
-      }
-    },
-    "/v1/app/release/confirm": {
-      "post": {
-        "operationId": "ReleaseRobotController_confirm_v1",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Confirmation"
-                }
-              }
-            }
           }
         },
         "tags": [
@@ -6913,6 +6977,26 @@
         "type": "object",
         "properties": {}
       },
+      "NewCapsuleBody": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreatedCapsule": {
+        "type": "object",
+        "properties": {}
+      },
+      "CapsuleState": {
+        "type": "object",
+        "properties": {
+          "sealed": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "sealed"
+        ]
+      },
       "StartCallBody": {
         "type": "object",
         "properties": {}
@@ -7970,61 +8054,6 @@
         },
         "required": [
           "release"
-        ]
-      },
-      "WaitingRelease": {
-        "type": "object",
-        "properties": {
-          "tag": {
-            "type": "string"
-          },
-          "version": {
-            "type": "string"
-          },
-          "size": {
-            "type": "number"
-          },
-          "sha256": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "tag",
-          "version",
-          "size",
-          "sha256",
-          "url"
-        ]
-      },
-      "NextRelease": {
-        "type": "object",
-        "properties": {
-          "release": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/WaitingRelease"
-              }
-            ]
-          }
-        },
-        "required": [
-          "release"
-        ]
-      },
-      "Confirmation": {
-        "type": "object",
-        "properties": {
-          "done": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "done"
         ]
       },
       "AdminRelease": {

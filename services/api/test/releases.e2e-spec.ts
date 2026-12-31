@@ -10,7 +10,6 @@ import pg from 'pg';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
-import { RELEASE_SOURCE, type ReleaseFile } from '../src/modules/releases/release-source.js';
 import { configureApp } from '../src/setup.js';
 
 const CLIENT_ID = 'test-client.apps.googleusercontent.com';
@@ -21,7 +20,6 @@ describe('Updates of the application (real PostgreSQL)', () => {
   let privateKey: CryptoKey;
   const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
   const subjects: string[] = [];
-  let files: ReleaseFile[] = [];
   let directory: string;
   const http = () => request(app.getHttpServer());
 
@@ -71,8 +69,6 @@ describe('Updates of the application (real PostgreSQL)', () => {
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(GOOGLE_VERIFIER)
       .useValue(new GoogleVerifier([CLIENT_ID], jwks))
-      .overrideProvider(RELEASE_SOURCE)
-      .useValue({ files: () => Promise.resolve(files) })
       .compile();
     app = module.createNestApplication<NestExpressApplication>({ bodyParser: false });
     configureApp(app);
@@ -116,55 +112,28 @@ describe('Updates of the application (real PostgreSQL)', () => {
           release: { build: number; url: string; postId: string } | null;
         }
       ).release;
-    const waiting = async () =>
-      (
-        (await http().get('/v1/app/release/waiting').expect(200)).body as {
-          release: { tag: string; url: string; sha256: string } | null;
-        }
-      ).release;
-    const confirm = async () =>
-      ((await http().post('/v1/app/release/confirm').expect(200)).body as { done: boolean }).done;
-
     await http().get('/v1/app/release').expect(401);
     await reader.get('/v1/admin/releases').expect(404);
     await reader.post('/v1/admin/releases').send(version(5)).expect(404);
-    expect(await waiting()).toBeNull();
 
     const { body } = await boss.post('/v1/admin/releases').send(version(5)).expect(200);
     const { id, uploadUrl } = body as { id: string; uploadUrl: string };
-    // Nothing waits before the file is there.
+    // Nothing is offered before the file is there.
     await boss.post(`/v1/admin/releases/${id}/submit`).expect(400);
-    expect(await waiting()).toBeNull();
+    // Another file than the one announced is refused.
+    await http().put(`/v1/${uploadUrl}`).send(randomBytes(file.length)).expect(200);
+    await boss.post(`/v1/admin/releases/${id}/submit`).expect(400);
+    expect(await latest()).toBeNull();
     await http().put(`/v1/${uploadUrl}`).send(file).expect(200);
     await reader.post(`/v1/admin/releases/${id}/submit`).expect(404);
     await boss.post(`/v1/admin/releases/${id}/submit`).expect(204);
 
-    // The robot fetches the file, with no account.
-    const next = (await waiting())!;
-    expect(next).toMatchObject({ tag: 'v1.1.5-5', sha256 });
-    const got = await http().get(`/v1/${next.url}`).buffer(true).expect(200);
-    expect(Buffer.from(got.body as Buffer).equals(file)).toBe(true);
-    // Nothing is announced until the repository holds that very file.
-    expect(await confirm()).toBe(false);
-    const published = {
-      name: 'GudVib-1.1.5-5.apk',
-      size: file.length,
-      digest: `sha256:${sha256}`,
-      url: 'https://example.test/GudVib.apk',
-    };
-    files = [{ ...published, digest: `sha256:${'0'.repeat(64)}` }];
-    expect(await confirm()).toBe(false);
-    expect(await latest()).toBeNull();
-    files = [published];
-    expect(await confirm()).toBe(true);
-    expect(await confirm()).toBe(true);
-
     const offered = (await latest())!;
-    expect(offered).toMatchObject({ build: 5, url: published.url });
-    // The website's button follows it, with no account.
+    expect(offered).toMatchObject({ build: 5, url: 'https://gudvib-app.vercel.app/telecharger' });
+    // The website's link gives that very file, with no account.
     const followed = await http().get('/v1/app/release/download').expect(302);
-    expect(followed.headers.location).toBe(published.url);
-    expect(await waiting()).toBeNull();
+    const got = await http().get(followed.headers.location!).buffer(true).expect(200);
+    expect(Buffer.from(got.body as Buffer).equals(file)).toBe(true);
     // Everyone finds the team's message that carries it, once.
     const channels = (await reader.get('/v1/channels').expect(200)).body as {
       channels: { id: string; official: string | null }[];
@@ -190,8 +159,8 @@ describe('Updates of the application (real PostgreSQL)', () => {
     expect(list.items[0]).toMatchObject({ id, status: 'published' });
     await boss.delete(`/v1/admin/releases/${id}`).expect(204);
     expect(await latest()).toBeNull();
-    // With none online, the button still gives a file.
+    // With none online, the link still gives the website's copy.
     const first = await http().get('/v1/app/release/download').expect(302);
-    expect(first.headers.location).toContain('/apk/beta/GudVib.apk');
+    expect(first.headers.location).toBe('https://gudvib-app.vercel.app/GudVib.apk');
   });
 });

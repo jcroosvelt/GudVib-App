@@ -55,25 +55,6 @@ export class LatestRelease {
   @ApiProperty({ type: Release, nullable: true }) release: Release | null;
 }
 
-/** What the repository's robot has to publish. */
-export class WaitingRelease {
-  @ApiProperty() tag: string;
-  @ApiProperty() version: string;
-  @ApiProperty() size: number;
-  @ApiProperty() sha256: string;
-  /** Where to fetch the file, for a few minutes. */
-  @ApiProperty() url: string;
-}
-
-export class NextRelease {
-  @ApiProperty({ type: WaitingRelease, nullable: true }) release: WaitingRelease | null;
-}
-
-export class Confirmation {
-  /** Whether nothing is left waiting. */
-  @ApiProperty() done: boolean;
-}
-
 export class AdminRelease {
   @ApiProperty() id: string;
   @ApiProperty() version: string;

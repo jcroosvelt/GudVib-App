@@ -16,45 +16,21 @@ import { Throttle } from '../../common/rate-limit.js';
 import { AdminGuard } from '../admin/admin.guard.js';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
-import {
-  AdminReleaseList,
-  Confirmation,
-  LatestRelease,
-  NextRelease,
-  ReleaseBody,
-  ReleaseUpload,
-} from './dto.js';
+import { AdminReleaseList, LatestRelease, ReleaseBody, ReleaseUpload } from './dto.js';
 import { ReleasesService } from './releases.service.js';
 
-/** Before any version is announced: the file kept in the repository. */
-const FIRST_DOWNLOAD = 'https://github.com/jcroosvelt/GudVib-App/raw/main/apk/beta/GudVib.apk';
-
-/** What the repository's robot and the website ask, with no account. */
+/** What the website's download link asks, with no account. */
 @ApiTags('releases')
 @Throttle({ default: { limit: 30, ttl: 60_000 } })
 @Controller('app/release')
-export class ReleaseRobotController {
+export class DownloadController {
   constructor(@Inject(ReleasesService) private readonly releases: ReleasesService) {}
 
-  /** The button of the website: always the last version put online. */
+  /** Always the last version put online. */
   @Get('download')
   @Redirect()
   async download(): Promise<{ url: string; statusCode: number }> {
-    const latest = await this.releases.latest();
-    return { url: latest?.url ?? FIRST_DOWNLOAD, statusCode: 302 };
-  }
-
-  @Get('waiting')
-  @ApiOkResponse({ type: NextRelease })
-  async waiting(): Promise<NextRelease> {
-    return { release: await this.releases.next() };
-  }
-
-  @Post('confirm')
-  @HttpCode(200)
-  @ApiOkResponse({ type: Confirmation })
-  async confirm(): Promise<Confirmation> {
-    return { done: await this.releases.confirm() };
+    return { url: await this.releases.file(), statusCode: 302 };
   }
 }
 

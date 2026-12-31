@@ -1,14 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "ignoreCommand": "P=$VERCEL_GIT_PREVIOUS_SHA; [ -n \"$P\" ] && [ \"$P\" != \"$VERCEL_GIT_COMMIT_SHA\" ] && git diff --quiet $P HEAD -- :/site :/vercel.json && exit 0; exit 1",
+  "ignoreCommand": "P=$VERCEL_GIT_PREVIOUS_SHA; [ -n \"$P\" ] && [ \"$P\" != \"$VERCEL_GIT_COMMIT_SHA\" ] && git diff --quiet $P HEAD -- :/site :/vercel.json :/apk && exit 0; exit 1",
   "git": {
     "deploymentEnabled": {
       "claude/sweet-cori-nrtrmo": false
     }
   },
   "installCommand": "true",
-  "buildCommand": "S=site; [ -d $S ] || S=../../$S; rm -rf public; cp -r $S public",
+  "buildCommand": "S=site; [ -d $S ] || S=../../$S; rm -rf public; cp -r $S public; A=apk/beta/GudVib.apk; [ -f $A ] || A=../../$A; cp $A public/GudVib.apk",
   "outputDirectory": "public",
   "headers": [
     {
@@ -35,6 +35,26 @@
           "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
         }
       ]
+    },
+    {
+      "source": "/GudVib.apk",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.android.package-archive"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"GudVib.apk\""
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/telecharger",
+      "destination": "https://gud-vib-app.vercel.app/v1/app/release/download",
+      "permanent": false
     }
   ]
 }

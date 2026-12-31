@@ -1,7 +1,9 @@
-// The application's own updates. The administrator sends the file, the
-// repository's robot publishes it, then the team announces it. Android accepts
-// it on a phone only if it is signed with the same key as the application there.
+// The application's own updates. The administrator sends the file, it is
+// checked, kept in the file store and announced by the team. The download link
+// is the website's own. Android accepts an update only if it is signed with the
+// same key as the application on the phone.
 
+import { createHash } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -14,38 +16,31 @@ import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { ChannelsService } from '../channels/channels.service.js';
 import { MEDIA_STORE, type MediaStore } from '../media/media-store.js';
-import type { AdminRelease, Release, ReleaseBody, ReleaseUpload, WaitingRelease } from './dto.js';
-import { RELEASE_SOURCE, type ReleaseSource } from './release-source.js';
+import type { AdminRelease, Release, ReleaseBody, ReleaseUpload } from './dto.js';
 
-interface Waiting {
-  id: string;
-  version: string;
-  build: number;
-  size: number;
-  sha256: string;
-  notes: string;
-  key: string;
-  author: string;
-}
+const SITE = 'https://gudvib-app.vercel.app';
 
-const tagOf = (release: { version: string; build: number }) =>
-  `v${release.version}-${release.build}`;
+/** The one address of the application, on the website. */
+export const DOWNLOAD_LINK = `${SITE}/telecharger`;
+
+/** The copy the website keeps of the version put in its own files. */
+export const SITE_COPY = `${SITE}/GudVib.apk`;
 
 @Injectable()
 export class ReleasesService {
   constructor(
     @Inject(PG_POOL) private readonly pool: pg.Pool,
     @Inject(MEDIA_STORE) private readonly store: MediaStore | null,
-    @Inject(RELEASE_SOURCE) private readonly source: ReleaseSource,
     @Inject(ChannelsService) private readonly channels: ChannelsService,
   ) {}
 
   async latest(): Promise<Release | null> {
     const { rows } = await this.pool.query<Release>(
       `SELECT version, build, byte_size::int AS size, sha256, notes,
-              post_id AS "postId", url
+              post_id AS "postId", $1::text AS url
          FROM app_releases WHERE status = 'published'
         ORDER BY build DESC LIMIT 1`,
+      [DOWNLOAD_LINK],
     );
     return rows[0] ?? null;
   }
@@ -83,77 +78,78 @@ export class ReleasesService {
     return { id, uploadUrl: await store.uploadUrl(key, body.size) };
   }
 
-  /** The file has arrived: it now waits for the robot. */
+  /** Where the website's link leads: the file of the last version. */
+  async file(): Promise<string> {
+    const { rows } = await this.pool.query<{
+      url: string | null;
+      key: string;
+      version: string;
+      build: number;
+    }>(
+      `SELECT url, object_key AS key, version, build FROM app_releases
+        WHERE status = 'published' ORDER BY build DESC LIMIT 1`,
+    );
+    const last = rows[0];
+    // A version from before the file store kept them: the website has its copy.
+    if (!last || last.url !== DOWNLOAD_LINK || !this.store) return SITE_COPY;
+    const link = await this.store.downloadUrl(last.key, `GudVib-${last.version}-${last.build}.apk`);
+    // The local store of development answers with a path of the API.
+    return link.startsWith('https:') ? link : `/v1/${link}`;
+  }
+
+  /** The file has arrived: checked, then offered and announced to everyone. */
   async submit(adminId: string, id: string): Promise<void> {
     const store = this.files();
-    const { rows } = await this.pool.query<{ size: number; key: string }>(
-      `SELECT byte_size::int AS size, object_key AS key
+    const { rows } = await this.pool.query<{
+      version: string;
+      size: number;
+      sha256: string;
+      notes: string;
+      key: string;
+    }>(
+      `SELECT version, byte_size::int AS size, sha256, notes, object_key AS key
          FROM app_releases WHERE id = $1 AND status = 'uploading'`,
       [id],
     );
-    if (!rows[0]) throw new NotFoundException();
-    if ((await store.size(rows[0].key)) !== rows[0].size) {
+    const sent = rows[0];
+    if (!sent) throw new NotFoundException();
+    if ((await store.size(sent.key)) !== sent.size) {
       throw new BadRequestException('file_missing');
     }
-    await this.pool.query(`UPDATE app_releases SET status = 'waiting' WHERE id = $1`, [id]);
-    await this.log(adminId, 'release.publish', id);
-  }
-
-  /** For the robot: the file to publish, if any. Public, as the file will be. */
-  async next(): Promise<WaitingRelease | null> {
-    const waiting = await this.waiting();
-    if (!waiting || !this.store) return null;
-    return {
-      tag: tagOf(waiting),
-      version: waiting.version,
-      size: waiting.size,
-      sha256: waiting.sha256,
-      url: await this.store.downloadUrl(waiting.key),
-    };
-  }
-
-  /**
-   * Announces the waiting version, once the repository holds exactly that file.
-   * Anyone may ask: nothing but what GitHub shows makes it happen.
-   */
-  async confirm(): Promise<boolean> {
-    const waiting = await this.waiting();
-    if (!waiting) return true;
-    const file = await this.published(waiting);
-    if (!file) return false;
+    const bytes = await store.get(sent.key);
+    if (!bytes || createHash('sha256').update(bytes).digest('hex') !== sent.sha256) {
+      throw new BadRequestException('file_damaged');
+    }
     // Taken first: asked twice at once, it is announced once.
     const { rowCount } = await this.pool.query(
       `UPDATE app_releases SET status = 'published', url = $2
-        WHERE id = $1 AND status = 'waiting'`,
-      [waiting.id, file],
+        WHERE id = $1 AND status = 'uploading'`,
+      [id, DOWNLOAD_LINK],
     );
-    if (!rowCount) return true;
+    if (!rowCount) return;
     const { rows: team } = await this.pool.query<{ id: string }>(
       `SELECT id FROM channels WHERE official = 'team'`,
     );
     try {
-      const post = await this.channels.publish(waiting.author, team[0]!.id, {
-        text: [`GudVib ${waiting.version} est disponible.`, waiting.notes].join('\n\n').trim(),
+      const post = await this.channels.publish(adminId, team[0]!.id, {
+        text: [`GudVib ${sent.version} est disponible.`, sent.notes].join('\n\n').trim(),
       });
-      await this.pool.query('UPDATE app_releases SET post_id = $2 WHERE id = $1', [
-        waiting.id,
-        post.id,
-      ]);
+      await this.pool.query('UPDATE app_releases SET post_id = $2 WHERE id = $1', [id, post.id]);
     } catch (error) {
-      await this.pool.query(`UPDATE app_releases SET status = 'waiting' WHERE id = $1`, [
-        waiting.id,
-      ]);
+      await this.pool.query(`UPDATE app_releases SET status = 'uploading' WHERE id = $1`, [id]);
       throw error;
     }
-    await this.pool.query(
-      `UPDATE app_releases SET status = 'replaced' WHERE status = 'published' AND id <> $1`,
-      [waiting.id],
+    // Only the last version's file is kept.
+    const { rows: old } = await this.pool.query<{ key: string }>(
+      `UPDATE app_releases SET status = 'replaced' WHERE status = 'published' AND id <> $1
+        RETURNING object_key AS key`,
+      [id],
     );
-    await this.store?.remove(waiting.key);
-    return true;
+    for (const { key } of old) await store.remove(key);
+    await this.log(adminId, 'release.publish', id);
   }
 
-  /** Cancels a waiting version, or stops offering a published one. */
+  /** Stops offering a version. */
   async withdraw(adminId: string, id: string): Promise<void> {
     const { rows } = await this.pool.query<{ post: string | null; key: string }>(
       `UPDATE app_releases SET status = 'withdrawn'
@@ -167,30 +163,6 @@ export class ReleasesService {
     }
     await this.store?.remove(rows[0].key);
     await this.log(adminId, 'release.withdraw', id);
-  }
-
-  private async waiting(): Promise<Waiting | null> {
-    const { rows } = await this.pool.query<Waiting>(
-      `SELECT id, version, build, byte_size::int AS size, sha256, notes,
-              object_key AS key, created_by AS author
-         FROM app_releases WHERE status = 'waiting' AND created_by IS NOT NULL
-        ORDER BY build DESC LIMIT 1`,
-    );
-    return rows[0] ?? null;
-  }
-
-  /** The address of the file in the repository, if it is the one sent. */
-  private async published(waiting: Waiting): Promise<string | null> {
-    try {
-      const files = await this.source.files(tagOf(waiting));
-      return (
-        files.find(
-          (file) => file.size === waiting.size && file.digest === `sha256:${waiting.sha256}`,
-        )?.url ?? null
-      );
-    } catch {
-      throw new ServiceUnavailableException({ reason: 'releases_unreachable' });
-    }
   }
 
   private files(): MediaStore {

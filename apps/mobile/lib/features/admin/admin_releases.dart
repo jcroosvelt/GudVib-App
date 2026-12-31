@@ -1,6 +1,6 @@
 // A new version of the application, in one button: the file is chosen on the
-// phone and sent; the repository's robot publishes it on GitHub, then the team
-// announces it with the button that installs it.
+// phone and sent; the server checks it, then the team announces it with the
+// button that installs it.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cryptography/cryptography.dart';
@@ -31,7 +31,7 @@ class AdminReleasesScreen extends StatelessWidget {
 List<Widget> _page(BuildContext context, WidgetRef ref, Json data) => [
   const _Publish(),
   for (final release in itemsOf(data))
-    if (release['status'] == 'published' || release['status'] == 'waiting')
+    if (release['status'] == 'published')
       Padding(
         padding: const EdgeInsets.only(top: 16),
         child: Panel(
@@ -39,7 +39,7 @@ List<Widget> _page(BuildContext context, WidgetRef ref, Json data) => [
             title: Text('GudVib ${release['version']}'),
             subtitle: Text(
               '${((release['size'] as num? ?? 0) / (1024 * 1024)).ceil()} Mo'
-              ' · ${release['status'] == 'waiting' ? 'en attente du robot GitHub' : day(context, release['at'])}',
+              ' · ${day(context, release['at'])}',
             ),
             trailing: IconButton(
               tooltip: 'Retirer',
@@ -141,8 +141,7 @@ class _PublishState extends ConsumerState<_Publish> {
     _notes.clear();
     if (mounted) setState(() => _file = null);
     ref.invalidate(adminPageProvider);
-    return 'Fichier reçu. Le robot GitHub le publie, puis tout le monde sera '
-        'prévenu.';
+    return 'Version publiée. Tout le monde est prévenu.';
   }
 
   Future<void> _publish(ApkFile file) async {

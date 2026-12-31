@@ -36,6 +36,10 @@ export class PurgeService implements OnApplicationBootstrap, OnModuleDestroy {
     const { rows } = await this.pool.query<{ deleted: string }>(
       'SELECT gudvib_purge_expired() AS deleted',
     );
+    // A capsule opened long ago has been kept by the devices that wanted it.
+    await this.pool.query(
+      `DELETE FROM message_capsules WHERE unlock_at < now() - interval '90 days'`,
+    );
     return Number(rows[0]?.deleted ?? 0);
   }
 }

@@ -27,7 +27,7 @@ describe('Database schema', () => {
       FROM information_schema.columns
       WHERE table_schema = 'public' AND table_name <> 'pgmigrations'
       GROUP BY table_name`);
-    expect(rows).toHaveLength(73);
+    expect(rows).toHaveLength(74);
     expect(rows.filter((row) => !row.ok)).toEqual([]);
   });
 

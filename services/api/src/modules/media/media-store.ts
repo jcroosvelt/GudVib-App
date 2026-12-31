@@ -18,7 +18,8 @@ const LINK_SECONDS = 600;
  */
 export interface MediaStore {
   uploadUrl(key: string, size: number): Promise<string>;
-  downloadUrl(key: string): Promise<string>;
+  /** With [filename], the file is saved under that name. */
+  downloadUrl(key: string, filename?: string): Promise<string>;
   /** Size of the stored file, null when there is none. */
   size(key: string): Promise<number | null>;
   remove(key: string): Promise<void>;
@@ -43,8 +44,14 @@ export class R2Store implements MediaStore {
     this.base = `https://${account}.r2.cloudflarestorage.com/${bucket}`;
   }
 
-  private async sign(method: string, key: string, headers?: Record<string, string>) {
+  private async sign(
+    method: string,
+    key: string,
+    headers?: Record<string, string>,
+    query?: Record<string, string>,
+  ) {
     const url = new URL(`${this.base}/${key}`);
+    for (const [name, value] of Object.entries(query ?? {})) url.searchParams.set(name, value);
     url.searchParams.set('X-Amz-Expires', String(LINK_SECONDS));
     const signed = await this.client.sign(new Request(url, { method, headers }), {
       // The announced size is part of the signature: no larger file gets in.
@@ -85,8 +92,18 @@ export class R2Store implements MediaStore {
     return this.sign('PUT', key, { 'content-length': String(size) });
   }
 
-  downloadUrl(key: string): Promise<string> {
-    return this.sign('GET', key);
+  downloadUrl(key: string, filename?: string): Promise<string> {
+    return this.sign(
+      'GET',
+      key,
+      undefined,
+      filename
+        ? {
+            'response-content-disposition': `attachment; filename="${filename}"`,
+            'response-content-type': 'application/vnd.android.package-archive',
+          }
+        : undefined,
+    );
   }
 
   async size(key: string): Promise<number | null> {
