@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -290,7 +292,8 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   }
 }
 
-/// Puts [LockScreen] over the app, and locks it when it goes to the background.
+/// Puts [LockScreen] over the app, and locks it once it has been away long
+/// enough.
 class LockGate extends ConsumerStatefulWidget {
   const LockGate({super.key, required this.child});
 
@@ -307,7 +310,8 @@ class _LockGateState extends ConsumerState<LockGate> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onPause: () => ref.read(lockProvider.notifier).lock(),
+      onPause: () => unawaited(ref.read(lockProvider.notifier).leave()),
+      onShow: () => unawaited(ref.read(lockProvider.notifier).comeBack()),
     );
   }
 

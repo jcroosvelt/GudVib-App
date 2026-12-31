@@ -62,11 +62,21 @@ class _UpdateButtonState extends ConsumerState<UpdateButton> {
 
   @override
   Widget build(BuildContext context) {
-    final release = ref.watch(availableUpdateProvider).value;
-    if (release == null || release.postId != widget.postId) {
+    final release = ref.watch(latestReleaseProvider).value;
+    final installed = ref.watch(installedBuildProvider).value ?? 0;
+    if (release == null || release.postId != widget.postId || installed <= 0) {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);
+    if (release.build <= installed) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          l10n.updateCurrent,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      );
+    }
     final step = _step;
     return Padding(
       padding: const EdgeInsets.only(top: 8),

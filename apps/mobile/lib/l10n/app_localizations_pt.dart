@@ -3470,4 +3470,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aboutSite => 'Site do GudVib';
+
+  @override
+  String get lockAfter => 'Pedir o código';
+
+  @override
+  String get lockAtOnce => 'Imediatamente';
+
+  @override
+  String lockMinutes(int count) {
+    return 'Depois de $count min';
+  }
+
+  @override
+  String get lockOneHour => 'Depois de 1 hora';
+
+  @override
+  String get updateCurrent => 'Já tem esta versão.';
 }

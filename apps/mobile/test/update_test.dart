@@ -126,7 +126,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          availableUpdateProvider.overrideWith((ref) async => release),
+          latestReleaseProvider.overrideWith((ref) async => release),
+          installedBuildProvider.overrideWith((ref) async => 5),
           updateInstallerProvider.overrideWithValue(installer),
         ],
         child: const MaterialApp(
@@ -150,6 +151,35 @@ void main() {
     await tester.pump();
     expect(installer.installed, ['https://github.com/x.apk']);
     expect(find.text('Installation…'), findsOneWidget);
+  });
+
+  testWidgets('a phone already up to date is told so', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          latestReleaseProvider.overrideWith(
+            (ref) async => const AppRelease(
+              version: '1.1.2',
+              build: 6,
+              size: 4,
+              sha256: 'ab',
+              url: 'https://github.com/x.apk',
+              postId: 'p1',
+            ),
+          ),
+          installedBuildProvider.overrideWith((ref) async => 6),
+        ],
+        child: const MaterialApp(
+          locale: Locale('fr'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(body: UpdateButton('p1')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Vous avez déjà cette version.'), findsOneWidget);
+    expect(find.textContaining('Mettre à jour'), findsNothing);
   });
 
   test('a release is used only when it can be checked', () {

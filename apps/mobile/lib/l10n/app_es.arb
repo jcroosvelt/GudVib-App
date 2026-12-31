@@ -1072,5 +1072,17 @@
   "aboutPrivacyText": "Los chats, los grupos privados, las llamadas y los directos están cifrados de extremo a extremo: GudVib no puede leerlos. Los grupos públicos, los canales y las cuentas oficiales no lo están. Ningún sistema es inviolable, y quien recibe un mensaje puede copiarlo.\n\nSin publicidad dirigida ni rastreadores publicitarios. Puedes bloquear la aplicación o un chat con un PIN o tu huella.",
   "aboutPremiumText": "GudVib es gratis. Premium añade: directos, insignia de verificación, vídeos de hasta 250 MB, estados de hasta 7 días, más estilos, difusión sin límite y más de 20 canales y grupos.",
   "aboutHelp": "Para una pregunta, un problema o una idea, escríbenos desde «Ayuda y soporte», donde está también la política de privacidad.",
-  "aboutSite": "Sitio de GudVib"
+  "aboutSite": "Sitio de GudVib",
+  "lockAfter": "Pedir el código",
+  "lockAtOnce": "Enseguida",
+  "lockMinutes": "Después de {count} min",
+  "lockOneHour": "Después de 1 hora",
+  "updateCurrent": "Ya tiene esta versión.",
+  "@lockMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

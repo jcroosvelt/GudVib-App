@@ -1184,5 +1184,17 @@
   "aboutPrivacyText": "Chats, private groups, calls and lives are end-to-end encrypted: GudVib cannot read them. Public groups, channels and official accounts are not. No system is unbreakable, and whoever receives a message can copy it.\n\nNo targeted advertising and no ad trackers. You can lock the app or a chat with a PIN or your fingerprint.",
   "aboutPremiumText": "GudVib is free. Premium adds: lives, a verification badge, videos up to 250 MB, statuses up to 7 days, more styles, unlimited broadcast and more than 20 channels and groups.",
   "aboutHelp": "For a question, a problem or an idea, write to us from “Help & Support”, where the privacy policy is too.",
-  "aboutSite": "GudVib website"
+  "aboutSite": "GudVib website",
+  "lockAfter": "Ask for the code",
+  "lockAtOnce": "At once",
+  "lockMinutes": "After {count} min",
+  "lockOneHour": "After 1 hour",
+  "updateCurrent": "You already have this version.",
+  "@lockMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

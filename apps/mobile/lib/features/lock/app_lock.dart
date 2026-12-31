@@ -18,6 +18,18 @@ const _pauses = [
 ];
 const pinLength = 4;
 
+/// Minutes away before the code is asked again; 0 is as soon as one leaves.
+const lockDelays = [0, 1, 5, 15, 60];
+const _defaultDelay = 1;
+
+/// Whether what was left at [left] is still within its [minutes]. A clock put
+/// back asks for the code.
+bool _within(DateTime? left, int minutes) {
+  if (left == null) return false;
+  final away = DateTime.now().difference(left);
+  return !away.isNegative && away < Duration(minutes: minutes);
+}
+
 final lockStoreProvider = Provider<SessionStore>(
   (ref) => const SecureSessionStore(),
 );
@@ -27,7 +39,11 @@ class LockState {
     this.hasPin = false,
     this.locked = false,
     this.biometric = false,
+    this.delay = _defaultDelay,
   });
+
+  /// One of [lockDelays].
+  final int delay;
 
   /// Fingerprint or face opens as well as the code.
   final bool biometric;
@@ -66,12 +82,63 @@ class LockController extends Notifier<LockState> {
   Future<void> _restore() async {
     final saved = await _read();
     if (saved != null && ref.mounted) {
+      final delay = saved['delay'] as int? ?? _defaultDelay;
+      final left = DateTime.tryParse('${saved['left']}');
+      // The phone may close the app while it is away: the delay still holds.
+      final open = _within(left, delay);
+      if (open) _left = left;
       state = LockState(
         hasPin: true,
-        locked: true,
+        locked: !open,
         biometric: saved['biometric'] == true,
+        delay: delay,
       );
     }
+  }
+
+  /// When the app was last left open, while it may still come back unasked.
+  DateTime? _left;
+
+  /// The app goes to the background.
+  Future<void> leave() async {
+    if (!state.hasPin || state.locked) return;
+    if (state.delay == 0) return lock();
+    // Kept from the first time it was left, until it is seen again.
+    _left ??= DateTime.now();
+    await _remember(_left);
+  }
+
+  /// The app is seen again.
+  Future<void> comeBack() async {
+    final left = _left;
+    if (left == null) return;
+    _left = null;
+    if (!_within(left, state.delay)) lock();
+    await _remember(null);
+  }
+
+  Future<void> _remember(DateTime? left) async {
+    final saved = await _read();
+    if (saved == null) return;
+    await _store.write(
+      _key,
+      jsonEncode({
+        ...saved..remove('left'),
+        if (left != null) 'left': left.toIso8601String(),
+      }),
+    );
+  }
+
+  Future<void> setDelay(int minutes) async {
+    final saved = await _read();
+    if (saved == null) return;
+    await _store.write(_key, jsonEncode({...saved, 'delay': minutes}));
+    state = LockState(
+      hasPin: true,
+      locked: state.locked,
+      biometric: state.biometric,
+      delay: minutes,
+    );
   }
 
   static Future<String> _hash(String pin, List<int> salt) async {
@@ -94,16 +161,22 @@ class LockController extends Notifier<LockState> {
         'salt': base64.encode(salt),
         'hash': await _hash(pin, salt),
         'biometric': biometric,
+        'delay': state.delay,
       }),
     );
-    state = LockState(hasPin: true, biometric: biometric);
+    state = LockState(hasPin: true, biometric: biometric, delay: state.delay);
   }
 
   Future<void> setBiometric(bool on) async {
     final saved = await _read();
     if (saved == null) return;
     await _store.write(_key, jsonEncode({...saved, 'biometric': on}));
-    state = LockState(hasPin: true, locked: state.locked, biometric: on);
+    state = LockState(
+      hasPin: true,
+      locked: state.locked,
+      biometric: on,
+      delay: state.delay,
+    );
   }
 
   /// Wrong tries in a row impose a pause, kept across restarts.
@@ -123,6 +196,7 @@ class LockController extends Notifier<LockState> {
         'salt': saved['salt'],
         'hash': saved['hash'],
         'biometric': saved['biometric'],
+        'delay': ?saved['delay'],
         'failures': pause ? 0 : failures,
         'pauses': pause ? pauses + 1 : pauses,
         if (pause)
@@ -158,15 +232,25 @@ class LockController extends Notifier<LockState> {
     return phone.confirmOwner(reason);
   }
 
-  void _open() => state = LockState(hasPin: true, biometric: state.biometric);
+  void _open() => state = LockState(
+    hasPin: true,
+    biometric: state.biometric,
+    delay: state.delay,
+  );
 
   void lock() {
     if (state.hasPin) {
-      state = LockState(hasPin: true, locked: true, biometric: state.biometric);
+      state = LockState(
+        hasPin: true,
+        locked: true,
+        biometric: state.biometric,
+        delay: state.delay,
+      );
     }
   }
 
   Future<void> remove() async {
+    _left = null;
     await _store.delete(_key);
     state = const LockState();
   }

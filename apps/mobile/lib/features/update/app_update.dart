@@ -58,8 +58,8 @@ final installedBuildProvider = FutureProvider<int>(
       int.tryParse((await PackageInfo.fromPlatform()).buildNumber) ?? 0,
 );
 
-/// The version on offer, only when it is newer than this one.
-final availableUpdateProvider = FutureProvider.autoDispose<AppRelease?>((
+/// The last version the team announced, newer than this one or not.
+final latestReleaseProvider = FutureProvider.autoDispose<AppRelease?>((
   ref,
 ) async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
@@ -68,10 +68,7 @@ final availableUpdateProvider = FutureProvider.autoDispose<AppRelease?>((
   final body = await session.authorised(
     (token) => session.client.getJson('app/release', token: token),
   );
-  final release = AppRelease.fromJson(body['release']);
-  if (release == null) return null;
-  final installed = await ref.watch(installedBuildProvider.future);
-  return installed > 0 && release.build > installed ? release : null;
+  return AppRelease.fromJson(body['release']);
 }, retry: (_, _) => null);
 
 final updateInstallerProvider = Provider<UpdateInstaller>(

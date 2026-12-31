@@ -6326,6 +6326,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Site de GudVib'**
   String get aboutSite;
+
+  /// No description provided for @lockAfter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander le code'**
+  String get lockAfter;
+
+  /// No description provided for @lockAtOnce.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aussitôt'**
+  String get lockAtOnce;
+
+  /// No description provided for @lockMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après {count} min'**
+  String lockMinutes(int count);
+
+  /// No description provided for @lockOneHour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après 1 heure'**
+  String get lockOneHour;
+
+  /// No description provided for @updateCurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà cette version.'**
+  String get updateCurrent;
 }
 
 class _AppLocalizationsDelegate

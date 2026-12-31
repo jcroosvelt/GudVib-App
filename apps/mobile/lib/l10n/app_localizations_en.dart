@@ -3454,4 +3454,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutSite => 'GudVib website';
+
+  @override
+  String get lockAfter => 'Ask for the code';
+
+  @override
+  String get lockAtOnce => 'At once';
+
+  @override
+  String lockMinutes(int count) {
+    return 'After $count min';
+  }
+
+  @override
+  String get lockOneHour => 'After 1 hour';
+
+  @override
+  String get updateCurrent => 'You already have this version.';
 }

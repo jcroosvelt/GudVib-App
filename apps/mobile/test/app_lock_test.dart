@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/features/lock/app_lock.dart';
@@ -171,5 +173,60 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(phone.asked, 1);
+  });
+
+  test('the code comes back only after the chosen time away', () async {
+    final store = MemoryStore();
+    ProviderContainer phone() {
+      final container = ProviderContainer(
+        overrides: [
+          lockStoreProvider.overrideWithValue(store),
+          biometricsProvider.overrideWithValue(finger),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(lockProvider, (_, _) {});
+      return container;
+    }
+
+    Future<bool> startsLocked() async {
+      final app = phone();
+      await app.read(lockProvider.notifier).restored;
+      return app.read(lockProvider).locked;
+    }
+
+    Future<void> awayFor(Duration time) async {
+      final saved = jsonDecode((await store.read('gudvib.lock'))!) as Map;
+      saved['left'] = DateTime.now().subtract(time).toIso8601String();
+      await store.write('gudvib.lock', jsonEncode(saved));
+    }
+
+    final app = phone();
+    final lock = app.read(lockProvider.notifier);
+    await lock.restored;
+    await lock.setPin('2468');
+    // A minute by default: stepping out to pick a photo asks nothing.
+    await lock.leave();
+    await lock.comeBack();
+    expect(app.read(lockProvider).locked, isFalse);
+    // The phone closed the app meanwhile: the delay still holds.
+    await lock.leave();
+    expect(await startsLocked(), isFalse);
+    await awayFor(const Duration(minutes: 2));
+    expect(await startsLocked(), isTrue);
+
+    await lock.setDelay(15);
+    await awayFor(const Duration(minutes: 2));
+    expect(await startsLocked(), isFalse);
+    // A wrong try keeps the chosen delay.
+    await lock.check('0000');
+    final again = phone();
+    await again.read(lockProvider.notifier).restored;
+    expect(again.read(lockProvider).delay, 15);
+
+    await lock.setDelay(0);
+    await lock.leave();
+    expect(app.read(lockProvider).locked, isTrue);
+    expect(await startsLocked(), isTrue);
   });
 }

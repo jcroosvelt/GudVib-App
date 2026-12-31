@@ -1,5 +1,7 @@
 // The lines written directly in French belong to features that are not
 // connected yet: they only show in the demo.
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -317,6 +319,7 @@ Future<void> manageLock(BuildContext context, WidgetRef ref) async {
               if (context.mounted) Navigator.pop(context);
             },
           ),
+        ListTile(title: Text(l10n.lockAfter), trailing: _LockDelay()),
         ListTile(
           title: Text(l10n.changePin),
           onTap: () => Navigator.pop(context, true),
@@ -332,6 +335,33 @@ Future<void> manageLock(BuildContext context, WidgetRef ref) async {
   change
       ? await choosePin(context, ref)
       : await ref.read(lockProvider.notifier).remove();
+}
+
+/// How long one may be away before the code is asked again.
+class _LockDelay extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return DropdownButton<int>(
+      value: ref.watch(lockProvider).delay,
+      onChanged: (minutes) {
+        if (minutes != null) {
+          unawaited(ref.read(lockProvider.notifier).setDelay(minutes));
+        }
+      },
+      items: [
+        for (final minutes in lockDelays)
+          DropdownMenuItem(
+            value: minutes,
+            child: Text(switch (minutes) {
+              0 => l10n.lockAtOnce,
+              60 => l10n.lockOneHour,
+              _ => l10n.lockMinutes(minutes),
+            }),
+          ),
+      ],
+    );
+  }
 }
 
 class ParentalSection extends StatelessWidget {
