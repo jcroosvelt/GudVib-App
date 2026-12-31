@@ -221,7 +221,6 @@ class _DataScreenState extends ConsumerState<DataScreen> {
         ),
         SettingsCard(
           title: l10n.autoDownloadTitle,
-          note: l10n.autoDownloadHint,
           children: [
             _rule(
               l10n.onMobile,

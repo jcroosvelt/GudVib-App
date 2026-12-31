@@ -1194,7 +1194,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get removeMediaHint =>
-      'Os favoritos ficam. Um arquivo removido geralmente não pode ser baixado de novo: o servidor o apaga 2 dias depois de baixado.';
+      'Os favoritos ficam. Um ficheiro eliminado em geral já não pode ser descarregado de novo.';
 
   @override
   String get incomingAudio => 'Chamada de voz a receber…';
@@ -2862,10 +2862,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoDownloadReset => 'Repor as definições';
-
-  @override
-  String get autoDownloadHint =>
-      'O que não é transferido obtém-se com um toque. Um ficheiro fica no servidor 10 dias no máximo, 2 dias depois de transferido (45 nos canais e grupos públicos).';
 
   @override
   String get rulePhotos => 'Fotos';

@@ -1199,7 +1199,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get removeMediaHint =>
-      'Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé : le serveur l’efface 2 jours après son téléchargement.';
+      'Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé.';
 
   @override
   String get incomingAudio => 'Appel vocal entrant…';
@@ -2873,10 +2873,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get autoDownloadReset => 'Rétablir les réglages d’origine';
-
-  @override
-  String get autoDownloadHint =>
-      'Ce qui n’est pas téléchargé se récupère d’un toucher. Un fichier reste sur le serveur 10 jours au plus, 2 jours après son téléchargement (45 jours dans les canaux et les groupes publics), puis il n’est plus disponible.';
 
   @override
   String get rulePhotos => 'Photos';

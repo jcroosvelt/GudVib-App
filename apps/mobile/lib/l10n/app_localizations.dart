@@ -2262,7 +2262,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeMediaHint.
   ///
   /// In fr, this message translates to:
-  /// **'Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé : le serveur l’efface 2 jours après son téléchargement.'**
+  /// **'Les favoris restent. Un fichier supprimé ne peut en général plus être retéléchargé.'**
   String get removeMediaHint;
 
   /// No description provided for @incomingAudio.
@@ -5234,12 +5234,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rétablir les réglages d’origine'**
   String get autoDownloadReset;
-
-  /// No description provided for @autoDownloadHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ce qui n’est pas téléchargé se récupère d’un toucher. Un fichier reste sur le serveur 10 jours au plus, 2 jours après son téléchargement (45 jours dans les canaux et les groupes publics), puis il n’est plus disponible.'**
-  String get autoDownloadHint;
 
   /// No description provided for @rulePhotos.
   ///

@@ -1186,7 +1186,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeMediaHint =>
-      'Favourites stay. A removed file usually cannot be downloaded again: the server erases it 2 days after it is downloaded.';
+      'Favourites stay. A deleted file usually cannot be downloaded again.';
 
   @override
   String get incomingAudio => 'Incoming voice call…';
@@ -2851,10 +2851,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoDownloadReset => 'Restore the original settings';
-
-  @override
-  String get autoDownloadHint =>
-      'What is not downloaded is fetched with a touch. A file stays on the server 10 days at most, 2 days after it is downloaded (45 in channels and public groups), then it is gone.';
 
   @override
   String get rulePhotos => 'Photos';

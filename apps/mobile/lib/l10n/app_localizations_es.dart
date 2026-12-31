@@ -1200,7 +1200,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get removeMediaHint =>
-      'Los favoritos se quedan. Un archivo eliminado normalmente no puede volver a descargarse: el servidor lo borra 2 días después de descargarse.';
+      'Los favoritos se quedan. Un archivo eliminado normalmente no puede volver a descargarse.';
 
   @override
   String get incomingAudio => 'Llamada de voz entrante…';
@@ -2864,10 +2864,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get autoDownloadReset => 'Restablecer los ajustes';
-
-  @override
-  String get autoDownloadHint =>
-      'Lo que no se descarga se obtiene con un toque. Un archivo queda en el servidor 10 días como máximo, 2 días después de descargarse (45 en canales y grupos públicos).';
 
   @override
   String get rulePhotos => 'Fotos';
