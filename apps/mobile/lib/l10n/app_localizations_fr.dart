@@ -3926,4 +3926,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get attachment => 'Pièce jointe';
+
+  @override
+  String get capsuleTomorrow => 'Demain';
+
+  @override
+  String get capsuleInWeek => 'Dans 1 semaine';
+
+  @override
+  String get capsuleInMonth => 'Dans 1 mois';
+
+  @override
+  String get capsuleInYear => 'Dans 1 an';
 }

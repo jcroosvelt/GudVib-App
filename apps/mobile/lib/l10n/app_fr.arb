@@ -1746,5 +1746,9 @@
     }
   },
   "scheduleNotSent": "Non envoyé",
-  "attachment": "Pièce jointe"
+  "attachment": "Pièce jointe",
+  "capsuleTomorrow": "Demain",
+  "capsuleInWeek": "Dans 1 semaine",
+  "capsuleInMonth": "Dans 1 mois",
+  "capsuleInYear": "Dans 1 an"
 }

@@ -3908,4 +3908,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get attachment => 'Anexo';
+
+  @override
+  String get capsuleTomorrow => 'Amanhã';
+
+  @override
+  String get capsuleInWeek => 'Em 1 semana';
+
+  @override
+  String get capsuleInMonth => 'Em 1 mês';
+
+  @override
+  String get capsuleInYear => 'Em 1 ano';
 }

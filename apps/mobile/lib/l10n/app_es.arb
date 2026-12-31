@@ -1351,5 +1351,9 @@
   "scheduledFor": "Programado para {when}",
   "scheduledCount": "{count, plural, =0{Nada programado} =1{1 envío programado} other{{count} envíos programados}}",
   "scheduleNotSent": "No enviado",
-  "attachment": "Archivo adjunto"
+  "attachment": "Archivo adjunto",
+  "capsuleTomorrow": "Mañana",
+  "capsuleInWeek": "En 1 semana",
+  "capsuleInMonth": "En 1 mes",
+  "capsuleInYear": "En 1 año"
 }

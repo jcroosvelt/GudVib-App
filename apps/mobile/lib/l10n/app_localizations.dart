@@ -7076,6 +7076,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pièce jointe'**
   String get attachment;
+
+  /// No description provided for @capsuleTomorrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demain'**
+  String get capsuleTomorrow;
+
+  /// No description provided for @capsuleInWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans 1 semaine'**
+  String get capsuleInWeek;
+
+  /// No description provided for @capsuleInMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans 1 mois'**
+  String get capsuleInMonth;
+
+  /// No description provided for @capsuleInYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans 1 an'**
+  String get capsuleInYear;
 }
 
 class _AppLocalizationsDelegate

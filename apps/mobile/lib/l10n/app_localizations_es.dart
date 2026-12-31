@@ -3905,4 +3905,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get attachment => 'Archivo adjunto';
+
+  @override
+  String get capsuleTomorrow => 'Mañana';
+
+  @override
+  String get capsuleInWeek => 'En 1 semana';
+
+  @override
+  String get capsuleInMonth => 'En 1 mes';
+
+  @override
+  String get capsuleInYear => 'En 1 año';
 }
