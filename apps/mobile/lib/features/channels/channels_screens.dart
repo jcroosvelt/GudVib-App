@@ -677,7 +677,22 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
   }
 
   Future<void> _attach() async {
-    final picked = await composeMedia(context);
+    // One publication after the other, each at the hour chosen for the lot.
+    final at = _at;
+    var queue = Future<void>.value();
+    final picked = await composeMedia(
+      context,
+      onEach: (media) => queue = queue.then((_) async {
+        if (!mounted) return;
+        _at = at;
+        final caption = media.caption.isNotEmpty
+            ? media.caption
+            : _text.text.trim();
+        if (await _publishFile(media.draft, caption) && media.caption.isEmpty) {
+          _text.clear();
+        }
+      }),
+    );
     if (picked == null || !mounted) return;
     final caption = picked.caption.isNotEmpty
         ? picked.caption

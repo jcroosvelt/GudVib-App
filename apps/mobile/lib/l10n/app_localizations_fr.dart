@@ -1296,6 +1296,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get meetingMode => 'Mode réunion';
 
   @override
+  String get gallerySeveral => 'Choisir plusieurs';
+
+  @override
   String get gallery => 'Galerie';
 
   @override

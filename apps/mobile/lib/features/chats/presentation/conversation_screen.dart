@@ -258,6 +258,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   }
 
   Future<void> _attach() async {
+    // Taken now: several keep leaving even if this conversation is closed.
+    final chats = ref.read(chatsProvider.notifier);
+    final words = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final chatId = widget.chatId;
+    var queue = Future<void>.value();
     final picked = await composeMedia(
       context,
       chatId: widget.chatId,
@@ -265,6 +271,22 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       onPosition: ref.read(devicePeopleProvider) == null
           ? null
           : _sharePosition,
+      onEach: (media) {
+        final answering = _replyTo;
+        if (answering != null && mounted) setState(() => _replyTo = null);
+        queue = queue.then(
+          (_) => _attempt(
+            () => chats.sendMedia(
+              chatId,
+              media.draft,
+              caption: media.caption,
+              replyTo: answering,
+            ),
+            words,
+            messenger,
+          ),
+        );
+      },
     );
     await _sendPicked(picked);
   }
@@ -322,10 +344,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   }
 
   /// Whether it left; if not, says why.
-  Future<bool> _attempt(Future<void> Function() send) async {
-    if (!mounted) return false;
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+  Future<bool> _attempt(
+    Future<void> Function() send, [
+    AppLocalizations? words,
+    ScaffoldMessengerState? through,
+  ]) async {
+    if (words == null && !mounted) return false;
+    final l10n = words ?? AppLocalizations.of(context);
+    final messenger = through ?? ScaffoldMessenger.of(context);
     void explain(String message) =>
         messenger.showSnackBar(SnackBar(content: Text(message)));
     try {

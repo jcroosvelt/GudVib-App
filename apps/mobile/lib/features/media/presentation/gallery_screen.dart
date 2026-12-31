@@ -5,11 +5,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/gallery.dart';
 
-/// Pops the chosen [GalleryItem].
+/// As many as one sending may hold.
+const maxPicked = 30;
+
+/// Null until several are being chosen.
+typedef _Picked = ValueNotifier<List<GalleryItem>?>;
+
+/// Pops the chosen [GalleryItem], or a list of them when [multiple] allows
+/// several and several were asked for.
 class GalleryScreen extends StatefulWidget {
-  const GalleryScreen(this.source, {super.key, this.photosOnly = false});
+  const GalleryScreen(
+    this.source, {
+    super.key,
+    this.photosOnly = false,
+    this.multiple = false,
+  });
 
   final GallerySource source;
+
+  /// A long press, or the button on top, then chooses several.
+  final bool multiple;
 
   /// For a profile photo or a wallpaper, where a video cannot go.
   final bool photosOnly;
@@ -20,6 +35,13 @@ class GalleryScreen extends StatefulWidget {
 
 class _GalleryScreenState extends State<GalleryScreen> {
   bool? _allowed;
+  final _Picked _picked = ValueNotifier(null);
+
+  @override
+  void dispose() {
+    _picked.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -46,6 +68,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.gallery),
+          actions: [if (widget.multiple && allowed) _SeveralButton(_picked)],
           bottom: allowed
               ? TabBar(
                   tabs: [
@@ -55,6 +78,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 )
               : null,
         ),
+        bottomNavigationBar: widget.multiple ? _PickedBar(_picked) : null,
         body: switch (_allowed) {
           null => const Center(child: CircularProgressIndicator()),
           false => _Message(
@@ -66,14 +90,67 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ),
           true => TabBarView(
             children: [
-              _Grid(widget.source, photosOnly: widget.photosOnly),
-              _Albums(widget.source, photosOnly: widget.photosOnly),
+              _Grid(
+                widget.source,
+                photosOnly: widget.photosOnly,
+                picked: widget.multiple ? _picked : null,
+              ),
+              _Albums(
+                widget.source,
+                photosOnly: widget.photosOnly,
+                picked: widget.multiple ? _picked : null,
+              ),
             ],
           ),
         },
       ),
     );
   }
+}
+
+class _SeveralButton extends StatelessWidget {
+  const _SeveralButton(this.picked);
+
+  final _Picked picked;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: picked,
+    builder: (context, chosen, _) => IconButton(
+      tooltip: AppLocalizations.of(context).gallerySeveral,
+      isSelected: chosen != null,
+      icon: const Icon(Icons.library_add_check_outlined),
+      selectedIcon: const Icon(Icons.library_add_check),
+      onPressed: () => picked.value = chosen == null ? const [] : null,
+    ),
+  );
+}
+
+/// Sends what has been chosen; absent until something is.
+class _PickedBar extends StatelessWidget {
+  const _PickedBar(this.picked);
+
+  final _Picked picked;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: picked,
+    builder: (context, chosen, _) => chosen == null || chosen.isEmpty
+        ? const SizedBox.shrink()
+        : SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: FilledButton.icon(
+                icon: const Icon(Icons.send),
+                label: Text(
+                  '${AppLocalizations.of(context).send} (${chosen.length})',
+                ),
+                onPressed: () =>
+                    Navigator.pop<Object>(context, List.of(chosen)),
+              ),
+            ),
+          ),
+  );
 }
 
 class _Message extends StatelessWidget {
@@ -100,7 +177,9 @@ class _Message extends StatelessWidget {
 
 /// The pictures of the phone, or of one album, loaded while scrolling.
 class _Grid extends StatefulWidget {
-  const _Grid(this.source, {required this.photosOnly, this.album});
+  const _Grid(this.source, {required this.photosOnly, this.album, this.picked});
+
+  final _Picked? picked;
 
   final GallerySource source;
   final bool photosOnly;
@@ -171,14 +250,16 @@ class _GridState extends State<_Grid> with AutomaticKeepAliveClientMixin {
         crossAxisSpacing: 3,
       ),
       itemCount: _items.length,
-      itemBuilder: (context, index) => _Tile(_items[index]),
+      itemBuilder: (context, index) => _Tile(_items[index], widget.picked),
     );
   }
 }
 
 /// The folders of the phone, by their newest picture.
 class _Albums extends StatefulWidget {
-  const _Albums(this.source, {required this.photosOnly});
+  const _Albums(this.source, {required this.photosOnly, this.picked});
+
+  final _Picked? picked;
 
   final GallerySource source;
   final bool photosOnly;
@@ -198,13 +279,17 @@ class _AlbumsState extends State<_Albums> with AutomaticKeepAliveClientMixin {
   Future<void> _open(GalleryAlbum album) async {
     final navigator = Navigator.of(context);
     final item = await navigator.push(
-      MaterialPageRoute<GalleryItem>(
+      MaterialPageRoute<Object>(
         builder: (_) => Scaffold(
           appBar: AppBar(title: Text(album.name)),
+          bottomNavigationBar: widget.picked == null
+              ? null
+              : _PickedBar(widget.picked!),
           body: _Grid(
             widget.source,
             photosOnly: widget.photosOnly,
             album: album.id,
+            picked: widget.picked,
           ),
         ),
       ),
@@ -304,23 +389,79 @@ class _ThumbnailState extends State<_Thumbnail> {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile(this.item);
+  const _Tile(this.item, this.picked);
 
   final GalleryItem item;
+  final _Picked? picked;
+
+  /// Chosen or not any more; no more than [maxPicked].
+  void _toggle() {
+    final chosen = picked!.value ?? const [];
+    final without = [
+      for (final other in chosen)
+        if (other.id != item.id) other,
+    ];
+    if (without.length < chosen.length) {
+      picked!.value = without;
+    } else if (chosen.length < maxPicked) {
+      picked!.value = [...chosen, item];
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => picked == null
+      ? _tile(context, null)
+      : ValueListenableBuilder(
+          valueListenable: picked!,
+          builder: (context, chosen, _) => _tile(context, chosen),
+        );
+
+  Widget _tile(BuildContext context, List<GalleryItem>? chosen) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final seconds = item.seconds;
+    // Its place in the order of sending, from 1; 0 when not chosen.
+    final place =
+        (chosen?.indexWhere((other) => other.id == item.id) ?? -1) + 1;
     return Semantics(
       button: true,
+      selected: place > 0,
       label: seconds == null ? l10n.mediaPhoto : l10n.mediaVideo,
       child: InkWell(
-        onTap: () => Navigator.pop(context, item),
+        onTap: () =>
+            chosen == null ? Navigator.pop<Object>(context, item) : _toggle(),
+        onLongPress: picked == null ? null : _toggle,
         child: Stack(
           fit: StackFit.expand,
           children: [
             _Thumbnail(item),
+            if (place > 0)
+              ColoredBox(color: scheme.primary.withValues(alpha: 0.3)),
+            if (chosen != null)
+              Positioned(
+                right: 6,
+                top: 6,
+                child: Container(
+                  width: 24,
+                  height: 24,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: place > 0 ? scheme.primary : Colors.black38,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  child: place == 0
+                      ? null
+                      : Text(
+                          '$place',
+                          style: TextStyle(
+                            color: scheme.onPrimary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                ),
+              ),
             if (seconds != null)
               Positioned(
                 left: 6,
@@ -336,6 +477,93 @@ class _Tile extends StatelessWidget {
                   ),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What is about to leave together, with one caption for the lot. Pops the
+/// caption, or nothing when given up.
+class SeveralPreview extends StatefulWidget {
+  const SeveralPreview(this.items, {super.key});
+
+  final List<GalleryItem> items;
+
+  @override
+  State<SeveralPreview> createState() => _SeveralPreviewState();
+}
+
+class _SeveralPreviewState extends State<SeveralPreview> {
+  final _caption = TextEditingController();
+
+  @override
+  void dispose() {
+    _caption.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text('${l10n.gallery} (${widget.items.length})')),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.all(3),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 180,
+                  mainAxisSpacing: 3,
+                  crossAxisSpacing: 3,
+                ),
+                itemCount: widget.items.length,
+                itemBuilder: (context, index) => Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _Thumbnail(widget.items[index]),
+                    if (widget.items[index].seconds != null)
+                      const Center(
+                        child: Icon(
+                          Icons.play_circle_fill,
+                          color: Colors.white,
+                          size: 36,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _caption,
+                      textCapitalization: TextCapitalization.sentences,
+                      minLines: 1,
+                      maxLines: 3,
+                      maxLength: 1000,
+                      decoration: InputDecoration(
+                        hintText: l10n.addCaption,
+                        counterText: '',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    tooltip: l10n.send,
+                    icon: const Icon(Icons.send),
+                    onPressed: () =>
+                        Navigator.pop(context, _caption.text.trim()),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

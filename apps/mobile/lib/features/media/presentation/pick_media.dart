@@ -32,11 +32,15 @@ const _cameraSide = 4096.0;
 
 /// The menu, the gallery or the camera of the system, then the preview. Null
 /// when given up or refused; the reason is then said.
+///
+/// With [onEach] the gallery lets several be chosen: each one is handed to it
+/// as soon as it is ready, in the order chosen, and null is returned.
 Future<ComposedMedia?> composeMedia(
   BuildContext context, {
   bool status = false,
   String? chatId,
   VoidCallback? onPosition,
+  void Function(ComposedMedia)? onEach,
 }) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -157,10 +161,18 @@ Future<ComposedMedia?> composeMedia(
     var video = source == _Source.video || source == _Source.camcorder;
     XFile? file;
     if (source == _Source.gallery) {
-      final item = await navigator.push(
-        MaterialPageRoute<GalleryItem>(builder: (_) => GalleryScreen(gallery!)),
+      final chosen = await navigator.push(
+        MaterialPageRoute<Object>(
+          builder: (_) => GalleryScreen(gallery!, multiple: onEach != null),
+        ),
       );
-      if (item == null) return null;
+      if (chosen == null) return null;
+      var several = chosen is List<GalleryItem> ? chosen : null;
+      if (several != null && several.length > 1) {
+        await _composeSeveral(navigator, messenger, l10n, several, onEach!);
+        return null;
+      }
+      final item = several?.single ?? chosen as GalleryItem;
       video = item.seconds != null;
       file = await item.file();
     } else {
@@ -221,6 +233,48 @@ Future<ComposedMedia?> composeMedia(
   );
 }
 
+/// One caption for the lot, then each one made ready and handed over in turn:
+/// never all of them in memory at once.
+Future<void> _composeSeveral(
+  NavigatorState navigator,
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n,
+  List<GalleryItem> items,
+  void Function(ComposedMedia) onEach,
+) async {
+  final caption = await navigator.push(
+    MaterialPageRoute<String>(builder: (_) => SeveralPreview(items)),
+  );
+  if (caption == null) return;
+  var failed = 0;
+  var first = true;
+  for (final (index, item) in items.indexed) {
+    if (!navigator.mounted) return;
+    try {
+      final file = await item.file();
+      if (file == null) {
+        failed++;
+        continue;
+      }
+      final draft = await _prepare(
+        navigator,
+        l10n,
+        file,
+        video: item.seconds != null,
+        step: ' ${index + 1}/${items.length}',
+      );
+      onEach((draft: draft, caption: first ? caption : '', download: false));
+      first = false;
+    } catch (_) {
+      // Too large, unreadable: the others still leave.
+      failed++;
+    }
+  }
+  if (failed > 0) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.shareSomeFailed)));
+  }
+}
+
 /// What was taken just before Android closed the application, if anything.
 Future<ComposedMedia?> recoverCapture(BuildContext context) async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
@@ -251,9 +305,10 @@ Future<MediaDraft> _prepare(
   AppLocalizations l10n,
   XFile file, {
   required bool video,
+  String step = '',
 }) => _whilePreparing(
   navigator,
-  video ? l10n.preparingVideo : l10n.preparingPhoto,
+  '${video ? l10n.preparingVideo : l10n.preparingPhoto}$step',
   (progress) =>
       video ? prepareVideo(file, onProgress: progress) : preparePhoto(file),
 );

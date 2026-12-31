@@ -1291,6 +1291,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get meetingMode => 'Modo reunião';
 
   @override
+  String get gallerySeveral => 'Escolher vários';
+
+  @override
   String get gallery => 'Galeria';
 
   @override

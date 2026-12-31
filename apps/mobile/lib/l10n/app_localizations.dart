@@ -2445,6 +2445,12 @@ abstract class AppLocalizations {
   /// **'Mode réunion'**
   String get meetingMode;
 
+  /// No description provided for @gallerySeveral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir plusieurs'**
+  String get gallerySeveral;
+
   /// No description provided for @gallery.
   ///
   /// In fr, this message translates to:

@@ -13,6 +13,9 @@ class _Item implements GalleryItem {
   final String name;
 
   @override
+  String get id => name;
+
+  @override
   int? get seconds => null;
 
   @override
@@ -81,5 +84,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(chosen, same(source.camera));
     expect(find.text('ouvrir'), findsOneWidget);
+  });
+
+  testWidgets('several pictures are chosen and sent together', (tester) async {
+    Object? chosen;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => chosen = await Navigator.push(
+              context,
+              MaterialPageRoute<Object>(
+                builder: (_) => GalleryScreen(_Source(), multiple: true),
+              ),
+            ),
+            child: const Text('ouvrir'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('ouvrir'));
+    await tester.pumpAndSettle();
+    // A long press starts the choice; it goes on in an album.
+    await tester.longPress(find.bySemanticsLabel('Photo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Envoyer (1)'), findsOneWidget);
+    await tester.tap(find.text('Albums'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Camera'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Photo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Envoyer (2)'));
+    await tester.pumpAndSettle();
+    expect(
+      [for (final item in chosen! as List<GalleryItem>) item.id],
+      ['autre', 'camera'],
+    );
   });
 }

@@ -8,6 +8,9 @@ import 'package:photo_manager/photo_manager.dart';
 
 /// One photo or video of the phone.
 abstract class GalleryItem {
+  /// The same picture met in two lists has the same one.
+  String get id;
+
   /// Set for videos only.
   int? get seconds;
 
@@ -60,6 +63,9 @@ class _Asset implements GalleryItem {
   _Asset(this._asset);
 
   final AssetEntity _asset;
+
+  @override
+  String get id => _asset.id;
 
   @override
   int? get seconds => _asset.type == AssetType.video ? _asset.duration : null;

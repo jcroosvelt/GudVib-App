@@ -1281,6 +1281,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get meetingMode => 'Meeting mode';
 
   @override
+  String get gallerySeveral => 'Choose several';
+
+  @override
   String get gallery => 'Gallery';
 
   @override
