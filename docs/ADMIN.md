@@ -38,7 +38,7 @@ publie le message de l'Équipe GudVib avec le bouton « Mettre à jour ». C'est
 immédiat.
 
 Le lien de téléchargement est celui du site :
-`https://gudvib-app.vercel.app/telecharger`. Tant qu'aucune version n'a été
+`https://gudvib-app.vercel.app/GudVib.apk`. Tant qu'aucune version n'a été
 envoyée de cette façon, il donne la copie `apk/beta/GudVib.apk` servie par le site.
 
 Sur les téléphones, Android demande une seule fois d'autoriser GudVib à installer ;

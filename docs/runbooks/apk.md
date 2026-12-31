@@ -26,7 +26,7 @@ Les APK ajoutés à Git restent dans son historique (quelques dizaines de Mo cha
 pousser que les versions à signer.
 
 ## Version bêta à télécharger
-Lien fixe : https://gudvib-app.vercel.app/telecharger
+Lien fixe : https://gudvib-app.vercel.app/GudVib.apk
 
 Chaque nouvelle version **remplace** le fichier `apk/beta/GudVib.apk`, au même lien.
 Avant de compiler, augmenter le numéro après `+` dans `apps/mobile/pubspec.yaml`, et

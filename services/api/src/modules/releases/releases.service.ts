@@ -21,10 +21,10 @@ import type { AdminRelease, Release, ReleaseBody, ReleaseUpload } from './dto.js
 const SITE = 'https://gudvib-app.vercel.app';
 
 /** The one address of the application, on the website. */
-export const DOWNLOAD_LINK = `${SITE}/telecharger`;
+export const DOWNLOAD_LINK = `${SITE}/GudVib.apk`;
 
 /** The copy the website keeps of the version put in its own files. */
-export const SITE_COPY = `${SITE}/GudVib.apk`;
+export const SITE_COPY = `${SITE}/apk/GudVib.apk`;
 
 @Injectable()
 export class ReleasesService {

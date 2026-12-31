@@ -129,7 +129,7 @@ describe('Updates of the application (real PostgreSQL)', () => {
     await boss.post(`/v1/admin/releases/${id}/submit`).expect(204);
 
     const offered = (await latest())!;
-    expect(offered).toMatchObject({ build: 5, url: 'https://gudvib-app.vercel.app/telecharger' });
+    expect(offered).toMatchObject({ build: 5, url: 'https://gudvib-app.vercel.app/GudVib.apk' });
     // The website's link gives that very file, with no account.
     const followed = await http().get('/v1/app/release/download').expect(302);
     const got = await http().get(followed.headers.location!).buffer(true).expect(200);
@@ -161,6 +161,6 @@ describe('Updates of the application (real PostgreSQL)', () => {
     expect(await latest()).toBeNull();
     // With none online, the link still gives the website's copy.
     const first = await http().get('/v1/app/release/download').expect(302);
-    expect(first.headers.location).toBe('https://gudvib-app.vercel.app/GudVib.apk');
+    expect(first.headers.location).toBe('https://gudvib-app.vercel.app/apk/GudVib.apk');
   });
 });

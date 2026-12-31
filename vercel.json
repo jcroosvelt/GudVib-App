@@ -8,7 +8,7 @@
     }
   },
   "installCommand": "true",
-  "buildCommand": "S=site; [ -d $S ] || S=../../$S; rm -rf public; cp -r $S public; A=apk/beta/GudVib.apk; [ -f $A ] || A=../../$A; cp $A public/GudVib.apk; mkdir -p public/apk; cp $A public/apk/GudVib.apk",
+  "buildCommand": "S=site; [ -d $S ] || S=../../$S; rm -rf public; cp -r $S public; A=apk/beta/GudVib.apk; [ -f $A ] || A=../../$A; mkdir -p public/apk; cp $A public/apk/GudVib.apk",
   "outputDirectory": "public",
   "headers": [
     {
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "source": "/(.*)GudVib.apk",
+      "source": "/apk/GudVib.apk",
       "headers": [
         {
           "key": "Content-Type",
@@ -52,8 +52,13 @@
   ],
   "redirects": [
     {
-      "source": "/telecharger",
+      "source": "/GudVib.apk",
       "destination": "https://gud-vib-app.vercel.app/v1/app/release/download",
+      "permanent": false
+    },
+    {
+      "source": "/telecharger",
+      "destination": "/GudVib.apk",
       "permanent": false
     }
   ]
