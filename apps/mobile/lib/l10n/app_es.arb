@@ -507,7 +507,7 @@
   "newMessageAlert": "Mensaje nuevo",
   "openAction": "Ver",
   "personalInfo": "Mi información",
-  "personalInfoPrivate": "Toque el ojo para mostrar un dato en su perfil: sus conexiones aceptadas lo verán. El nombre y el apellido también sirven para encontrarle en la búsqueda.",
+  "personalInfoPrivate": "Tus contactos aceptados ven estos datos en tu perfil. Toca el ojo para ocultar uno. El nombre y el apellido también sirven para que te encuentren en la búsqueda.",
   "firstName": "Nombre",
   "lastName": "Apellido",
   "city": "Ciudad",

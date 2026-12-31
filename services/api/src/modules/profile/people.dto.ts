@@ -73,7 +73,7 @@ export class UpdateDetailsBody {
   @IsIn([...SITUATIONS, ''])
   situation?: string;
 
-  /** Those the accepted connections see. Kept as they are when left out. */
+  /** Those the accepted connections see: all, unless hidden. Kept when left out. */
   @ApiPropertyOptional({ enum: SHOWABLE, isArray: true })
   @IsOptional()
   @IsArray()
