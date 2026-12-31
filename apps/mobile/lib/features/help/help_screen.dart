@@ -147,6 +147,7 @@ class _SupportFormState extends ConsumerState<SupportForm> {
               ),
               const SizedBox(height: Spacing.m),
               TextField(
+                textCapitalization: TextCapitalization.sentences,
                 controller: _message,
                 maxLength: 2000,
                 minLines: 5,

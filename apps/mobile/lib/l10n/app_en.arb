@@ -908,7 +908,6 @@
   "lastSeenYesterday": "Last seen yesterday at {time}",
   "lastSeenOn": "Last seen {date}",
   "presenceHint": "“Contacts” means your connections. If you hide it from everyone, you no longer see other people’s.",
-  "offlineBanner": "Waiting for network. Your messages will be sent when it returns.",
   "waitingNetwork": "Waiting for network…",
   "searchContactsSection": "My contacts",
   "searchMyChannelsSection": "My channels",

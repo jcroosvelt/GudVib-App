@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gudvib/features/account/account_repository.dart';
 import 'package:gudvib/features/auth/data/session_store.dart';
 import 'package:gudvib/features/chats/data/chat_models.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
@@ -115,4 +118,19 @@ void main() {
     expect(await takeNotices(store), hasLength(2));
     expect(await takeNotices(store), isEmpty);
   });
+
+  test(
+    'the face goes with the name, never for a locked conversation',
+    () async {
+      final account = _Faces();
+      expect(await noticePhoto(account, chat()), [1, 2, 3]);
+      expect(await noticePhoto(account, chat()..locked = true), isNull);
+    },
+  );
+}
+
+class _Faces extends Fake implements AccountRepository {
+  @override
+  Future<Uint8List?> avatar(String username) async =>
+      Uint8List.fromList([1, 2, 3]);
 }

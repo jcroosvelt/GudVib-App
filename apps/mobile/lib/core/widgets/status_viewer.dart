@@ -760,6 +760,7 @@ class _StatusViewerState extends State<_StatusViewer>
                   Spacing.s,
                 ),
                 child: TextField(
+                  textCapitalization: TextCapitalization.sentences,
                   controller: _reply,
                   focusNode: _typing,
                   textInputAction: TextInputAction.send,

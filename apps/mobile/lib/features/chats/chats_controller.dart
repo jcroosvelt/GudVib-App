@@ -81,6 +81,7 @@ class ChatsState {
 
 class ChatsController extends Notifier<ChatsState> {
   Timer? _timer;
+  Timer? _again;
   Future<bool>? _refreshing;
 
   /// False while the keys of this device still have to reach the server.
@@ -112,6 +113,7 @@ class ChatsController extends Notifier<ChatsState> {
   void _stop() {
     deliverFromApp = null;
     _timer?.cancel();
+    _again?.cancel();
     for (final timer in _typing.values) {
       timer.cancel();
     }
@@ -342,14 +344,20 @@ class ChatsController extends Notifier<ChatsState> {
     final messaging = state.messaging;
     if (messaging == null) return false;
     AuthFailureReason? failure;
-    try {
-      await messaging.sync();
-      await messaging.flush();
-    } on AuthFailure catch (error) {
-      failure = error.reason;
-    } on Exception {
-      failure = AuthFailureReason.server;
+    // What waits to leave is tried even when receiving failed: on a weak
+    // network one may work and not the other.
+    for (final step in [messaging.sync, messaging.flush]) {
+      try {
+        await step();
+      } on AuthFailure catch (error) {
+        failure ??= error.reason;
+      } on Exception {
+        failure ??= AuthFailureReason.server;
+      }
     }
+    // Looked for again soon, even while a request for news is still open.
+    _again?.cancel();
+    if (failure != null && ref.mounted) _again = Timer(_retry, refresh);
     final back = failure == null && state.failure != null;
     await _reload(failure);
     if (back) ref.invalidate(avatarProvider);

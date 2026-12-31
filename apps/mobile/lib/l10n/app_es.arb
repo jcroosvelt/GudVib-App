@@ -803,7 +803,6 @@
   "lastSeenYesterday": "Visto ayer a las {time}",
   "lastSeenOn": "Visto el {date}",
   "presenceHint": "“Contactos” son sus conexiones. Si la oculta a todos, dejará de ver la de los demás.",
-  "offlineBanner": "Esperando la red. Sus mensajes saldrán cuando vuelva.",
   "waitingNetwork": "Esperando la red…",
   "searchContactsSection": "Mis contactos",
   "searchMyChannelsSection": "Mis canales",

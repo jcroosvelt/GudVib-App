@@ -136,6 +136,8 @@ class _ChatScreenState extends State<ChatScreen> {
                             ),
                             Expanded(
                               child: TextField(
+                                textCapitalization:
+                                    TextCapitalization.sentences,
                                 controller: _input,
                                 textInputAction: TextInputAction.send,
                                 onSubmitted: (_) => _send(),

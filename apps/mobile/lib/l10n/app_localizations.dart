@@ -4749,12 +4749,6 @@ abstract class AppLocalizations {
   /// **'« Contacts » désigne vos connexions. Si vous la masquez à tous, vous ne verrez plus celle des autres.'**
   String get presenceHint;
 
-  /// No description provided for @offlineBanner.
-  ///
-  /// In fr, this message translates to:
-  /// **'En attente du réseau. Vos messages partiront dès son retour.'**
-  String get offlineBanner;
-
   /// No description provided for @waitingNetwork.
   ///
   /// In fr, this message translates to:

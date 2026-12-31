@@ -192,6 +192,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
           Padding(
             padding: const EdgeInsets.all(Spacing.m),
             child: TextField(
+              textCapitalization: TextCapitalization.sentences,
               controller: _text,
               maxLength: 4000,
               minLines: 1,

@@ -244,6 +244,7 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, Spacing.s, 12, 0),
               child: TextField(
+                textCapitalization: TextCapitalization.sentences,
                 controller: _input,
                 maxLength: 200,
                 minLines: 1,

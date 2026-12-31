@@ -26,7 +26,9 @@ class ApiClient {
   ApiClient(
     this._http,
     this.baseUrl, {
-    this.timeout = const Duration(seconds: 10),
+    // A weak mobile network takes a long while: giving up too soon would
+    // call it no network at all.
+    this.timeout = const Duration(seconds: 30),
   });
 
   final http.Client _http;
@@ -153,21 +155,35 @@ class ApiClient {
   }) async {
     final limit = timeout ?? this.timeout;
     final prefix = baseUrl.path.replaceFirst(RegExp(r'/$'), '');
-    final request = http.Request(
-      method,
-      baseUrl.replace(path: '$prefix/v1/$path', queryParameters: query),
+    final url = baseUrl.replace(
+      path: '$prefix/v1/$path',
+      queryParameters: query,
     );
-    request.headers['accept'] = 'application/json';
-    if (token != null) request.headers['authorization'] = 'Bearer $token';
-    if (body != null) {
-      request.headers['content-type'] = 'application/json';
-      request.body = jsonEncode(body);
+    http.Request request() {
+      final request = http.Request(method, url);
+      request.headers['accept'] = 'application/json';
+      if (token != null) request.headers['authorization'] = 'Bearer $token';
+      if (body != null) {
+        request.headers['content-type'] = 'application/json';
+        request.body = jsonEncode(body);
+      }
+      return request;
     }
-    final http.Response response;
+
+    Future<http.Response> ask() async =>
+        http.Response.fromStream(await _http.send(request()).timeout(limit))
+            .timeout(limit);
+
+    http.Response response;
     try {
-      response = await http.Response.fromStream(
-        await _http.send(request).timeout(limit),
-      ).timeout(limit);
+      try {
+        response = await ask();
+      } on http.ClientException {
+        // A mobile network often drops a connection that was kept open:
+        // reading is asked a second time, on a new one.
+        if (method != 'GET') rethrow;
+        response = await ask();
+      }
     } on TimeoutException {
       throw ApiUnreachable();
     } on http.ClientException {

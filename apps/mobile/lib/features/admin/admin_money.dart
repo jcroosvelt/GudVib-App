@@ -289,6 +289,7 @@ Future<void> _newGift(BuildContext context, WidgetRef ref) async {
     _field(months, 'Mois offerts'),
     _field(uses, 'Nombre de personnes'),
     TextField(
+      textCapitalization: TextCapitalization.sentences,
       controller: note,
       maxLength: 80,
       decoration: const InputDecoration(labelText: 'Pour quoi (facultatif)'),

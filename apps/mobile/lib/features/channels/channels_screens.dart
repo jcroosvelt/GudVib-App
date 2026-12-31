@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../notifications/data/phone_notices.dart';
 import '../../core/network/connection.dart';
 
 import 'package:flutter/services.dart';
@@ -270,6 +271,7 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
               ),
             ),
           TextField(
+            textCapitalization: TextCapitalization.sentences,
             controller: _name,
             maxLength: 60,
             decoration: InputDecoration(
@@ -277,6 +279,7 @@ class _NewChannelState extends ConsumerState<NewChannelScreen> {
             ),
           ),
           TextField(
+            textCapitalization: TextCapitalization.sentences,
             controller: _about,
             maxLength: 500,
             maxLines: 3,
@@ -479,6 +482,9 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(
+      clearNotices(widget.id, ['channel', 'official', 'reply', 'chat']),
+    );
     _load();
     // A group is a conversation: what others write appears by itself.
     _fresh = Timer.periodic(const Duration(seconds: 5), (_) => _refresh());
@@ -766,7 +772,12 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
       final field = TextEditingController(text: text);
       final l10n = AppLocalizations.of(context);
       return AlertDialog(
-        content: TextField(controller: field, maxLines: 6, maxLength: 4000),
+        content: TextField(
+          textCapitalization: TextCapitalization.sentences,
+          controller: field,
+          maxLines: 6,
+          maxLength: 4000,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, field.text.trim()),
@@ -1135,6 +1146,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                           children: [
                             Expanded(
                               child: TextField(
+                                textCapitalization:
+                                    TextCapitalization.sentences,
                                 controller: _text,
                                 minLines: 1,
                                 maxLines: 5,
@@ -1909,6 +1922,7 @@ class _CommentsState extends ConsumerState<CommentsScreen> {
                       children: [
                         Expanded(
                           child: TextField(
+                            textCapitalization: TextCapitalization.sentences,
                             controller: _text,
                             maxLength: 1000,
                             minLines: 1,

@@ -77,6 +77,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           children: [
             TextFormField(
               controller: _name,
+              textCapitalization: TextCapitalization.words,
               maxLength: 50,
               decoration: InputDecoration(
                 labelText: l10n.displayNameLabel,
@@ -105,6 +106,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ),
             const SizedBox(height: Spacing.s),
             TextFormField(
+              textCapitalization: TextCapitalization.sentences,
               controller: _bio,
               maxLength: 160,
               maxLines: 3,

@@ -1100,7 +1100,6 @@
       }
     }
   },
-  "offlineBanner": "En attente du réseau. Vos messages partiront dès son retour.",
   "waitingNetwork": "En attente du réseau…",
   "searchContactsSection": "Mes contacts",
   "searchMyChannelsSection": "Mes canaux",

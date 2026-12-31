@@ -49,6 +49,7 @@ Future<void> reportPerson(
               ),
             ),
             TextField(
+              textCapitalization: TextCapitalization.sentences,
               inputFormatters: [LengthLimitingTextInputFormatter(1000)],
               maxLines: 3,
               onChanged: (value) => details = value,

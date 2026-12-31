@@ -1,6 +1,7 @@
 // Turns what a push announced into words a person can read, once the phone has
 // received and deciphered what it was about; and does what was asked from a
 // notification (answer, mark as read, refuse a call).
+import 'dart:typed_data';
 import 'dart:ui';
 
 import '../account/account_repository.dart';
@@ -134,6 +135,23 @@ String _about(String kind, String chat) => switch (kind) {
 
 const _ofChannels = {'official', 'channel', 'reply', 'mention'};
 
+/// Whose notification it is, at a glance. A locked conversation shows
+/// nothing, and a picture that does not come in time is done without.
+Future<Uint8List?> noticePhoto(
+  AccountRepository? account,
+  Conversation chat,
+) async {
+  if (chat.locked) return null;
+  if (chat.isGroup) return chat.photoBytes;
+  try {
+    return await account
+        ?.avatar(chat.username)
+        .timeout(const Duration(seconds: 8));
+  } on Exception {
+    return null;
+  }
+}
+
 /// Null when [data] is not about this account.
 Future<(Notice?,)?> _compose(
   NoticeAccount on,
@@ -144,7 +162,11 @@ Future<(Notice?,)?> _compose(
   final kind = data['kind'] as String? ?? '';
   final about = data['chat'] as String? ?? '';
   final chat = chats.where((c) => c.id == about).firstOrNull;
-  if (chat != null) return (chatNotice(chat, data, prefs, on.slot),);
+  if (chat != null) {
+    final notice = chatNotice(chat, data, prefs, on.slot);
+    if (notice == null) return (null,);
+    return (notice.withPhoto(await noticePhoto(on.account, chat)),);
+  }
 
   final plain = plainNotice(data, slot: on.slot);
   Notice named(String title, String body) => Notice(

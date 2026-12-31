@@ -605,6 +605,7 @@ class _PreviewState extends State<_Preview> {
                   children: [
                     Expanded(
                       child: TextField(
+                        textCapitalization: TextCapitalization.sentences,
                         controller: _caption,
                         maxLength: 200,
                         minLines: 1,

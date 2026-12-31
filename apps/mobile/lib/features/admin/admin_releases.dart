@@ -197,6 +197,7 @@ class _PublishState extends ConsumerState<_Publish> {
         const SizedBox(height: 14),
         _label('Nouveautés (facultatif)'),
         TextField(
+          textCapitalization: TextCapitalization.sentences,
           controller: _notes,
           enabled: !busy,
           maxLength: 500,

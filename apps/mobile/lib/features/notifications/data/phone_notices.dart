@@ -22,6 +22,7 @@ class Notice {
     this.channel = 'messages',
     this.buttons = NoticeButtons.none,
     this.count,
+    this.photo,
   });
 
   final int id;
@@ -33,6 +34,20 @@ class Notice {
   final String channel;
   final NoticeButtons buttons;
   final int? count;
+
+  /// The face, or the picture of the group, shown beside the name.
+  final Uint8List? photo;
+
+  Notice withPhoto(Uint8List? photo) => Notice(
+    id: id,
+    title: title,
+    body: body,
+    target: target,
+    channel: channel,
+    buttons: buttons,
+    count: count,
+    photo: photo,
+  );
 }
 
 const actionReply = 'reply';
@@ -77,6 +92,18 @@ final phoneNotices = FlutterLocalNotificationsPlugin();
 const noticeSettings = InitializationSettings(
   android: AndroidInitializationSettings('ic_notification'),
 );
+
+/// Takes away what warned of what is now on screen. A notification leaves
+/// only when swiped away, touched, or its subject opened.
+Future<void> clearNotices(String about, List<String> kinds) async {
+  for (final kind in kinds) {
+    try {
+      await phoneNotices.cancel(id: noticeId('$kind:$about'));
+    } catch (_) {
+      // Where the phone writes no notification, there is none to take away.
+    }
+  }
+}
 
 /// Rings until the notification goes (Android's FLAG_INSISTENT).
 const _insistent = 4;
@@ -129,6 +156,9 @@ Future<void> showNotice(
         styleInformation: BigTextStyleInformation(notice.body),
         actions: actions,
         number: notice.count,
+        largeIcon: notice.photo == null
+            ? null
+            : ByteArrayAndroidBitmap(notice.photo!),
         category: call
             ? AndroidNotificationCategory.call
             : AndroidNotificationCategory.message,

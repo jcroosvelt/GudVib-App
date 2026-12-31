@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
 import 'package:material_ui/material_ui.dart';
 
+import '../../notifications/data/phone_notices.dart';
 import '../../../core/network/connection.dart';
 import '../data/room_options.dart';
 import '../../../l10n/app_localizations.dart';
@@ -141,6 +142,8 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
       });
     }
     _busy = true;
+    // On screen now: the notification must stop ringing.
+    unawaited(clearNotices(widget.call.chatId, ['call']));
     final prefs = ref.read(preferencesProvider);
     if (prefs.vibrateCalls) HapticFeedback.vibrate();
     _tone.play(Tone.incoming, ringtone: prefs.ringtone);

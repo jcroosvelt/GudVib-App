@@ -108,6 +108,7 @@ class _NewBroadcastState extends ConsumerState<_NewBroadcast> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Spacing.m),
             child: TextField(
+              textCapitalization: TextCapitalization.sentences,
               controller: _title,
               maxLength: 40,
               decoration: InputDecoration(
@@ -289,6 +290,7 @@ class _BroadcastChatState extends ConsumerState<_BroadcastChat> {
                 children: [
                   Expanded(
                     child: TextField(
+                      textCapitalization: TextCapitalization.sentences,
                       controller: _text,
                       minLines: 1,
                       maxLines: 5,

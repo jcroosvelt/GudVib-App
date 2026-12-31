@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../notifications/data/phone_notices.dart';
 import '../../../app/router.dart';
+import '../../../core/widgets/offline_banner.dart';
 import '../../../core/widgets/moving_text.dart';
 import '../../../core/widgets/secure_screen.dart';
 import '../../../core/widgets/swipe_to_reply.dart';
@@ -54,6 +56,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(clearNotices(widget.chatId, ['chat', 'reaction', 'pin', 'call']));
     WidgetsBinding.instance.addPostFrameCallback((_) => _recover());
     // A group may have changed since this device last looked.
     Future.microtask(() async {
@@ -676,9 +679,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final presence = group ? null : ref.watch(presenceProvider)[chat.username];
     final offline =
         ref.watch(chatsProvider).failure == AuthFailureReason.offline;
-    final handle = offline
-        ? l10n.waitingNetwork
-        : group
+    final handle = group
         ? chat.members.values.map((m) => m.displayName).join(', ')
         : presenceText(context, presence, DateTime.now()) ??
               '@${chat.username}';
@@ -743,18 +744,27 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          MovingText(
-                            writing
-                                ? l10n.typingNow
-                                : chat.timer > 0
-                                ? '$handle · ⏱ ${timerLabel(l10n, chat.timer)}'
-                                : handle,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: writing
-                                  ? scheme.primary
-                                  : scheme.onSurfaceVariant,
-                            ),
+                          Row(
+                            spacing: 6,
+                            children: [
+                              if (offline) const NetworkSpinner(size: 10),
+                              Flexible(
+                                child: MovingText(
+                                  writing
+                                      ? l10n.typingNow
+                                      : chat.timer > 0
+                                      ? '$handle · ⏱ '
+                                            '${timerLabel(l10n, chat.timer)}'
+                                      : handle,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: writing
+                                        ? scheme.primary
+                                        : scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -1038,6 +1048,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                       ),
                                       Expanded(
                                         child: TextField(
+                                          textCapitalization:
+                                              TextCapitalization.sentences,
                                           controller: _input,
                                           focusNode: _writing,
                                           // The keyboard takes the place of

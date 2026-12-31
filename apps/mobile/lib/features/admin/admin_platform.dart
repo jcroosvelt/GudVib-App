@@ -86,11 +86,13 @@ Future<void> _publish(BuildContext context, WidgetRef ref) async {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
+              textCapitalization: TextCapitalization.sentences,
               controller: title,
               maxLength: 80,
               decoration: const InputDecoration(labelText: 'Titre'),
             ),
             TextField(
+              textCapitalization: TextCapitalization.sentences,
               controller: body,
               maxLength: 500,
               minLines: 3,

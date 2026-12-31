@@ -319,6 +319,7 @@ class _MeetingRoomState extends State<MeetingRoom> {
         Padding(
           padding: const EdgeInsets.all(Spacing.m),
           child: TextField(
+            textCapitalization: TextCapitalization.sentences,
             inputFormatters: [LengthLimitingTextInputFormatter(1000)],
             textInputAction: TextInputAction.send,
             onSubmitted: (text) {

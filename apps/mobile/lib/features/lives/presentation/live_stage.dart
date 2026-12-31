@@ -584,6 +584,7 @@ class _LiveStageState extends State<LiveStage> {
                     children: [
                       Expanded(
                         child: TextField(
+                          textCapitalization: TextCapitalization.sentences,
                           controller: _input,
                           enabled: widget.onComment != null,
                           maxLength: LiveComment.maxLength,
