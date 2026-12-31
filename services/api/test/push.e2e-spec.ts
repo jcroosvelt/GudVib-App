@@ -11,6 +11,7 @@ import { MEDIA_ROOMS } from '../src/modules/meetings/media-rooms.js';
 import { GOOGLE_VERIFIER, GoogleVerifier } from '../src/modules/auth/google-verifier.js';
 import { configureApp } from '../src/setup.js';
 import { PUSH_GATEWAY, type PushMessage } from '../src/modules/push/push-gateway.js';
+import { PushService } from '../src/modules/push/push.service.js';
 import { MaintenanceService } from '../src/modules/maintenance/maintenance.service.js';
 import { befriend } from './support/befriend.js';
 
@@ -194,6 +195,29 @@ describe('Notifications (real PostgreSQL)', () => {
     await call(rui.accessToken).put(`/v1/me/contacts/${pia.username}`).expect(204);
     await settle();
     expect(sent).toEqual([]);
+  });
+
+  it('tells every phone of a new version, the publisher included', async () => {
+    const boss = await account('pub');
+    await register(boss, `${run}-pub`).expect(204);
+    const { rows } = await db.query<{ id: string; user: string }>(
+      `SELECT c.id, i.user_id AS user FROM channels c, auth_identities i
+        WHERE c.official = 'team' AND i.provider_subject = $1`,
+      [subjects.at(-1)],
+    );
+    sent.length = 0;
+    app.get(PushService).announce(rows[0]!.id, rows[0]!.user, true);
+    const [message] = await received(`${run}-pub`);
+    expect(message).toMatchObject({
+      body: 'Nouvelle version de GudVib disponible',
+      data: { kind: 'official', chat: rows[0]!.id },
+    });
+
+    // Any other word of the team does not ring its own author.
+    sent.length = 0;
+    app.get(PushService).announce(rows[0]!.id, rows[0]!.user);
+    await settle();
+    expect(sent.some((m) => m.token === `${run}-pub`)).toBe(false);
   });
 
   it('rings with the sounds the phone chose', async () => {
