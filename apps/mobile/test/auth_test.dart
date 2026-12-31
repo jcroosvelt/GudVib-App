@@ -220,7 +220,7 @@ void main() {
   testWidgets('a build without configuration says so', (tester) async {
     await pumpApp(tester, signedIn: false);
     expect(
-      find.text('La connexion n’est pas encore configurée dans cette version.'),
+      find.text('La connexion n’est pas disponible pour le moment.'),
       findsOneWidget,
     );
     final button = tester.widget<ButtonStyleButton>(

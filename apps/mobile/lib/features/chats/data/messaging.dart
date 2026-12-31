@@ -107,6 +107,9 @@ class Messaging {
   /// True once the sending of what waits must stop: someone else takes over.
   bool Function()? mustStop;
 
+  /// The statuses being sent right now.
+  final _leaving = <String>{};
+
   /// Called as soon as a message is kept here before being sent.
   void Function()? onHeld;
 

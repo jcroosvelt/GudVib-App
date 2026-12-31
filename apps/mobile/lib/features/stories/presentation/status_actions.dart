@@ -170,6 +170,7 @@ class _Actions extends ReelActions {
     );
     await _chats.tellShared(post);
     // Nothing to announce when there was nobody to send it to.
+    if (reached < 0) return l10n.statusWaits;
     return reached == 0 ? null : l10n.statusSent(reached);
   });
 
@@ -406,11 +407,15 @@ Future<void> addStatus(
   Future<bool> publish(Future<int> Function() send) async {
     try {
       final reached = await send();
-      if (group != null || reached > 0) {
+      if (group != null || reached != 0) {
         messenger.showSnackBar(
           SnackBar(
             content: Text(
-              group == null ? l10n.statusSent(reached) : l10n.statusInGroup,
+              reached < 0
+                  ? l10n.statusWaits
+                  : group == null
+                  ? l10n.statusSent(reached)
+                  : l10n.statusInGroup,
             ),
           ),
         );

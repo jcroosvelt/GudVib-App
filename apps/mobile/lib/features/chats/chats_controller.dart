@@ -17,6 +17,7 @@ import '../account/avatars.dart';
 import '../auth/auth_controller.dart';
 import '../browser/link_preview.dart';
 import '../people/data/device_people.dart';
+import '../premium/premium.dart';
 import '../keys/device_keys.dart';
 import '../auth/data/auth_repository.dart';
 import '../settings/preferences.dart';
@@ -361,7 +362,10 @@ class ChatsController extends Notifier<ChatsState> {
     if (failure != null && ref.mounted) _again = Timer(_retry, refresh);
     final back = failure == null && state.failure != null;
     await _reload(failure);
-    if (back) ref.invalidate(avatarProvider);
+    if (back) {
+      ref.invalidate(avatarProvider);
+      ref.invalidate(premiumProvider);
+    }
     if (failure == null && !_published) unawaited(_publishLater());
     // Files come in behind: nothing waits for them.
     unawaited(
@@ -661,7 +665,8 @@ class ChatsController extends Notifier<ChatsState> {
     ];
   }
 
-  /// Returns how many conversations it reached.
+  /// Returns how many conversations it reached, or -1 while it waits for the
+  /// network.
   Future<int> publishStatus({
     String text = '',
     int background = 0,
@@ -689,6 +694,10 @@ class ChatsController extends Notifier<ChatsState> {
         group: group,
         chatIds: group == null ? statusTargets() : const [],
       );
+      if (result.post.waiting) {
+        unawaited(refresh());
+        return -1;
+      }
       return result.reached;
     } finally {
       await _reload(state.failure);

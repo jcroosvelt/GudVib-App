@@ -210,20 +210,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(statusColors, hasLength(15));
-    // Five free fonts and ten Premium ones; five free movements and ten
+    expect(statusGradients, hasLength(26));
+    // Five free fonts and ten Premium ones; ten free movements and thirty
     // Premium ones, besides none.
     expect(statusFonts, hasLength(15));
     expect(freeFonts, 5);
-    expect(TextMotion.values.where((m) => m.premium), hasLength(10));
-    expect(TextMotion.values.where((m) => !m.premium), hasLength(6));
+    expect(TextMotion.values.where((m) => m.premium), hasLength(30));
+    expect(TextMotion.values.where((m) => !m.premium), hasLength(11));
     expect(TextEffect.values, hasLength(11));
     expect(inkOn([const Color(0xFFFFFFFF)]), Colors.black);
 
     await tester.enterText(find.byType(TextField).last, 'Bonne journée');
-    await tester.tap(find.text('Police'));
+    await tester.tap(find.byTooltip('Police'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lobster'));
-    await tester.tap(find.text('Effet'));
+    await tester.tap(find.byTooltip('Effet'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Néon'));
     await tester.pumpAndSettle();
@@ -243,10 +244,13 @@ void main() {
     }
 
     // A free status publishes; a Premium movement is refused.
-    await tester.tap(find.text('Publier'));
+    await tester.tap(find.byTooltip('Publier'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Statut publié'), findsOneWidget);
-    await tester.tap(find.text('Animé'));
+    // The notice lies over the tools until it leaves.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Animé'));
     await tester.pumpAndSettle();
     for (final motion in TextMotion.values) {
       await tester.ensureVisible(find.text(motion.label));
@@ -257,7 +261,7 @@ void main() {
         expect(tester.takeException(), isNull, reason: motion.name);
       }
     }
-    await tester.tap(find.text('Publier'));
+    await tester.tap(find.byTooltip('Publier'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('Réservé au Premium'), findsOneWidget);
   });

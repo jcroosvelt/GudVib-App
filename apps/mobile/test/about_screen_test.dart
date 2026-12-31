@@ -46,17 +46,17 @@ void main() {
     (
       'server error',
       http.Response('{}', 500),
-      'Le serveur a renvoyé une erreur.',
+      'Une erreur est survenue. Réessayez.',
     ),
     (
       'unreadable answer',
       http.Response('<html>', 200),
-      'Le serveur a renvoyé une erreur.',
+      'Une erreur est survenue. Réessayez.',
     ),
     (
       'unexpected answer',
       http.Response('{}', 200),
-      'Le serveur a renvoyé une erreur.',
+      'Une erreur est survenue. Réessayez.',
     ),
   ]) {
     testWidgets('shows the $name state', (tester) async {
@@ -82,7 +82,9 @@ void main() {
     );
     await openAbout(tester);
     expect(
-      find.text('Serveur injoignable. Vérifiez votre connexion.'),
+      find.text(
+        'Impossible de se connecter. Vérifiez votre connexion Internet.',
+      ),
       findsOneWidget,
     );
 
@@ -97,7 +99,7 @@ void main() {
     await pumpApp(tester);
     await openAbout(tester);
     expect(
-      find.text("Aucun serveur n'est configuré pour cette version."),
+      find.text('Cette version de GudVib ne peut pas se connecter.'),
       findsOneWidget,
     );
   });

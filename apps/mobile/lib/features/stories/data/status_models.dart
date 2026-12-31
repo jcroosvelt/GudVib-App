@@ -23,10 +23,14 @@ class StatusPost {
     this.mine = false,
     this.seen = false,
     this.liked = false,
+    this.waiting = false,
+    this.toUpload = false,
+    List<String>? pending,
     List<String>? targets,
     Map<String, bool>? viewers,
     Set<String>? sharedBy,
-  }) : targets = targets ?? [],
+  }) : pending = pending ?? [],
+       targets = targets ?? [],
        viewers = viewers ?? {},
        sharedBy = sharedBy ?? {};
 
@@ -34,7 +38,16 @@ class StatusPost {
 
   /// Account that published it, as the encryption says.
   final String author;
-  final DateTime at;
+  DateTime at;
+
+  /// Of mine: written here and not yet gone to everyone.
+  bool waiting;
+
+  /// Of mine: its file is still to be sent to the server.
+  bool toUpload;
+
+  /// Of mine: the conversations it has still to go to.
+  final List<String> pending;
 
   /// The group it was published in; null for a status to contacts.
   final String? group;
@@ -54,7 +67,7 @@ class StatusPost {
   final LinkPreview? preview;
 
   /// Photo or video; [text] is then its caption.
-  final MediaRef? media;
+  MediaRef? media;
 
   /// The author asks that it not be captured on screen.
   final bool noCapture;
@@ -78,7 +91,9 @@ class StatusPost {
   /// Of mine: who shared it again.
   final Set<String> sharedBy;
 
-  bool get expired => DateTime.now().difference(at) >= statusLife * days;
+  /// Its time starts when it leaves: one that waits does not run out.
+  bool get expired =>
+      !waiting && DateTime.now().difference(at) >= statusLife * days;
 
   /// What quotes and lists show.
   String get excerpt {
@@ -116,6 +131,9 @@ class StatusPost {
     'seen': seen,
     'liked': liked,
     'targets': targets,
+    if (waiting) 'waiting': true,
+    if (toUpload) 'toUpload': true,
+    if (pending.isNotEmpty) 'pending': pending,
     'viewers': viewers,
     'sharedBy': sharedBy.toList(),
   };
@@ -140,6 +158,9 @@ class StatusPost {
     seen: json['seen'] == true,
     liked: json['liked'] == true,
     targets: (json['targets'] as List?)?.cast<String>().toList(),
+    waiting: json['waiting'] == true,
+    toUpload: json['toUpload'] == true,
+    pending: (json['pending'] as List?)?.cast<String>().toList(),
     viewers: (json['viewers'] as Map?)?.cast<String, bool>(),
     sharedBy: (json['sharedBy'] as List?)?.cast<String>().toSet(),
   );

@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../settings/preferences.dart';
 import 'app_lock.dart';
+import 'biometrics.dart';
 
 /// Four digits, typed hidden. The fourth one submits.
 class PinField extends StatelessWidget {
@@ -247,7 +249,18 @@ class _LockScreenState extends ConsumerState<LockScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.lock, size: 56),
+                // The mark of GudVib, unless the icon passes for another app.
+                if (disguisedIcon(
+                  ref.watch(preferencesProvider.select((p) => p.appIcon)),
+                ))
+                  const Icon(Icons.lock, size: 56)
+                else ...[
+                  Image.asset('assets/brand/mark.png', width: 112, height: 112),
+                  const Text(
+                    'GudVib',
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                  ),
+                ],
                 const SizedBox(height: Spacing.m),
                 if (_renewing) ...[
                   Text(l10n.choosePin, textAlign: TextAlign.center),

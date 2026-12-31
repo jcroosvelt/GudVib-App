@@ -95,7 +95,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutVersion => 'Version de l\'application';
 
   @override
-  String get aboutServer => 'Serveur';
+  String get aboutServer => 'État du service';
 
   @override
   String get serverChecking => 'Vérification en cours…';
@@ -113,13 +113,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverNotConfigured =>
-      'Aucun serveur n\'est configuré pour cette version.';
+      'Cette version de GudVib ne peut pas se connecter.';
 
   @override
-  String get serverOffline => 'Serveur injoignable. Vérifiez votre connexion.';
+  String get serverOffline =>
+      'Impossible de se connecter. Vérifiez votre connexion Internet.';
 
   @override
-  String get serverError => 'Le serveur a renvoyé une erreur.';
+  String get serverError => 'Une erreur est survenue. Réessayez.';
 
   @override
   String get retry => 'Réessayer';
@@ -228,7 +229,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get signInNotConfigured =>
-      'La connexion n’est pas encore configurée dans cette version.';
+      'La connexion n’est pas disponible pour le moment.';
 
   @override
   String get signInFailed => 'La connexion a échoué. Réessayez.';
@@ -413,7 +414,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventSignedIn => 'Connexion au compte';
 
   @override
-  String get eventReused => 'Session fermée : jeton réutilisé';
+  String get eventReused => 'Session fermée par sécurité';
 
   @override
   String get eventDeviceAdded => 'Nouvel appareil ajouté';
@@ -434,7 +435,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get peerNotReady =>
-      'Cette personne n’a pas encore d’appareil prêt à recevoir des messages chiffrés.';
+      'Cette personne ne peut pas encore recevoir de messages.';
 
   @override
   String get messageNotSent => 'Message non envoyé. Réessayez.';
@@ -452,7 +453,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get encryptionUnavailable =>
-      'Le chiffrement n’est pas disponible sur cet appareil : l’envoi de messages est désactivé.';
+      'L’envoi de messages n’est pas disponible sur cet appareil.';
 
   @override
   String encryptionNotice(String name) {
@@ -470,7 +471,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String encryptionWhat(String name) {
-    return 'Chaque message est verrouillé sur votre appareil avant de partir. Seul l’appareil de $name peut le déverrouiller, comme une lettre dans un coffre dont vous seuls avez la clé.';
+    return 'Seuls vous et $name pouvez lire vos messages.';
   }
 
   @override
@@ -478,7 +479,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get encryptionServer =>
-      'Nos serveurs transportent le message sans pouvoir le lire, puis l’effacent une fois reçu. Ils savent toutefois qui écrit à qui, et quand.';
+      'GudVib ne peut pas les lire, mais sait qui écrit à qui, et quand.';
 
   @override
   String get encryptionCheckTitle => 'Vérifier';
@@ -1188,7 +1189,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mediaGone => 'Ce fichier n’est plus disponible.';
 
   @override
-  String get mediaOff => 'Les photos et vidéos ne sont pas encore activées.';
+  String get mediaOff =>
+      'Les photos et vidéos ne sont pas disponibles pour le moment.';
 
   @override
   String get mediaSaved => 'Enregistré';
@@ -1261,10 +1263,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get callFailed => 'L’appel n’a pas pu démarrer';
 
   @override
-  String get callsOff => 'Les appels ne sont pas encore activés sur le serveur';
+  String get callsOff => 'Les appels ne sont pas disponibles pour le moment';
 
   @override
-  String get callNotEncryptable => 'Cet appareil ne sait pas chiffrer un appel';
+  String get callNotEncryptable =>
+      'Les appels ne sont pas disponibles sur cet appareil';
 
   @override
   String get callNoMedia => 'Micro ou caméra non autorisé';
@@ -1370,7 +1373,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get backupExplain =>
-      'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé sur le serveur GudVib, qui ne peut pas le lire. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.';
+      'Gardez une copie protégée du texte de vos discussions : vous seul pouvez l’ouvrir. Les photos, vidéos, vocaux et messages éphémères ne sont pas inclus. Une fois activée, la sauvegarde se fait chaque jour.';
 
   @override
   String get backupEnable => 'Activer la sauvegarde chiffrée';
@@ -1455,23 +1458,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get myDataSubtitle => 'Les télécharger ou supprimer mon compte';
 
   @override
-  String get myDataKept => 'Ce que le serveur conserve';
+  String get myDataKept => 'Ce que GudVib conserve';
 
   @override
   String get myDataAccount =>
       'Votre pseudo, votre nom, vos réglages et les groupes dont vous êtes membre.';
 
   @override
-  String get myDataDevices =>
-      'Vos appareils connectés et leurs clés publiques.';
+  String get myDataDevices => 'Vos appareils connectés.';
 
   @override
   String get myDataDurations =>
       'Messages non remis : 30 jours au plus. Fichiers et vocaux d’une discussion : effacés 2 jours après leur téléchargement, 10 jours au plus. Fichiers d’un canal ou d’un groupe public : 45 jours. Appels : 30 jours. Activité de sécurité : 90 jours.';
 
   @override
-  String get myDataSealed =>
-      'Le contenu de vos messages est chiffré : le serveur ne peut pas le lire.';
+  String get myDataSealed => 'GudVib ne peut pas lire vos messages.';
 
   @override
   String get myDataDownload => 'Télécharger mes données';
@@ -1484,7 +1485,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'La suppression est immédiate et définitive : profil, appareils, fichiers envoyés et discussions à deux sont effacés du serveur, et cet appareil est vidé. Ce que vos contacts ont déjà reçu reste sur leurs appareils.';
+      'La suppression est immédiate et définitive : profil, fichiers envoyés et discussions à deux sont effacés, et cet appareil est vidé. Ce que vos contacts ont déjà reçu reste chez eux.';
 
   @override
   String deleteAccountType(String name) {
@@ -1562,7 +1563,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationsClosedHint =>
-      'Application fermée, votre téléphone déchiffre lui-même le message et affiche le nom et l’aperçu, avec « Répondre » et « Marquer comme lu ». Un appel sonne en plein écran. Une discussion verrouillée reste muette sur son contenu.';
+      'Application fermée, la notification affiche le nom et l’aperçu, avec « Répondre » et « Marquer comme lu ». Un appel sonne en plein écran. Une discussion verrouillée ne montre pas son contenu.';
 
   @override
   String get notifyPreview => 'Aperçu du message';
@@ -1590,7 +1591,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get personalInfoPrivate =>
-      'Visibles par vous seul. Le prénom et le nom servent aussi à vous trouver par la recherche.';
+      'Touchez l’œil pour afficher une information sur votre profil : vos connexions acceptées la voient alors. Le prénom et le nom servent aussi à vous trouver par la recherche.';
 
   @override
   String get firstName => 'Prénom';
@@ -1640,7 +1641,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get faqEncryptionA =>
-      'Les messages, vocaux, fichiers et statuts sont chiffrés sur votre appareil : le serveur ne peut pas les lire. La photo de profil et le pseudo ne le sont pas. Aucun système n’est inviolable.';
+      'Vos messages, vocaux, fichiers et statuts sont protégés : GudVib ne peut pas les lire. La photo de profil et le pseudo, eux, sont visibles. Aucun système n’est inviolable.';
 
   @override
   String get faqNotificationsQ =>
@@ -1648,7 +1649,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get faqNotificationsA =>
-      'Si vous avez autorisé les notifications, votre téléphone affiche le nom et l’aperçu même application fermée. Il déchiffre lui-même : ni le serveur ni Google ne voient le contenu. Réglez l’aperçu dans Notifications.';
+      'Si vous avez autorisé les notifications, votre téléphone affiche le nom et l’aperçu même quand l’application est fermée. Réglez l’aperçu dans Notifications.';
 
   @override
   String get faqNewPhoneQ => 'Que se passe-t-il si je change de téléphone ?';
@@ -1722,14 +1723,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get encryptionNoEngine =>
-      'Le module de chiffrement n’a pas pu se charger sur cet appareil.';
+      'GudVib n’a pas pu démarrer correctement. Fermez l’application puis rouvrez-la.';
 
   @override
   String get encryptionKeysLost =>
-      'Les clés de chiffrement de ce téléphone sont introuvables. Touchez « Réparer », puis reconnectez-vous.';
+      'Ce téléphone doit être reconnecté. Touchez « Réparer », puis reconnectez-vous.';
 
   @override
-  String get encryptionFailed => 'Le chiffrement n’a pas pu démarrer.';
+  String get encryptionFailed => 'La messagerie n’a pas pu démarrer.';
 
   @override
   String get repair => 'Réparer';
@@ -2433,7 +2434,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get liveConnecting => 'Connexion…';
 
   @override
-  String get liveOff => 'Les directs ne sont pas encore activés sur le serveur';
+  String get liveOff => 'Les directs ne sont pas disponibles pour le moment';
 
   @override
   String get liveFailed => 'Impossible d’ouvrir le direct.';
@@ -2443,7 +2444,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get liveUnreadable =>
-      'Le son et l’image ne peuvent pas être déchiffrés sur cet appareil.';
+      'Le son et l’image ne peuvent pas être lus sur cet appareil.';
 
   @override
   String liveStarted(String name) {
@@ -3799,7 +3800,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get walletReceiptHint =>
-      'Il est envoyé chiffré dans la discussion du groupe.';
+      'Les membres le voient dans la discussion du groupe.';
 
   @override
   String walletReceiptCaption(String label) {
@@ -3864,4 +3865,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get walletDidClose => 'a clos le portefeuille';
+
+  @override
+  String get statusWaits => 'Votre statut partira dès que le réseau reviendra.';
+
+  @override
+  String get unlockTitle => 'Déverrouiller GudVib';
+
+  @override
+  String get unlockHint => 'Confirmez votre identité';
+
+  @override
+  String get shownOnProfile => 'Visible sur mon profil';
+
+  @override
+  String get hiddenFromProfile => 'Masqué sur mon profil';
 }

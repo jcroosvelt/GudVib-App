@@ -3,7 +3,7 @@ import type pg from 'pg';
 import { PG_POOL } from '../../database/pg-pool.token.js';
 import { normalizeUsername } from '../auth/username.js';
 import { TokenService } from '../auth/token.service.js';
-import type { PublicProfile } from './dto.js';
+import type { PublicProfile, ShownDetails } from './dto.js';
 import { normalizePhone } from './phone.js';
 
 const MAX_RESULTS = 20;
@@ -118,7 +118,25 @@ export class DirectoryService {
     );
     // Hidden, blocked and unknown accounts are indistinguishable.
     if (!rows[0]) throw new NotFoundException();
-    return rows[0];
+    if (rows[0].link !== 'accepted') return rows[0];
+    return { ...rows[0], details: await this.shownDetails(rows[0].username) };
+  }
+
+  /** Each detail leaves only if its owner chose to show it. */
+  private async shownDetails(username: string): Promise<ShownDetails> {
+    const show = (column: string, field: string): string =>
+      `CASE WHEN '${field}' = ANY(d.shown_fields) THEN ${column} END AS "${field}"`;
+    const { rows } = await this.pool.query<Record<string, string | null>>(
+      `SELECT ${show('d.first_name', 'firstName')}, ${show('d.last_name', 'lastName')},
+              ${show('d.birth_date::text', 'birthDate')},
+              ${show('d.contact_email', 'contactEmail')},
+              ${show('d.city', 'city')}, ${show('d.situation', 'situation')}
+         FROM user_details d
+         JOIN user_profiles p ON p.user_id = d.user_id
+        WHERE p.username_normalized = $1`,
+      [username],
+    );
+    return Object.fromEntries(Object.entries(rows[0] ?? {}).filter(([, value]) => value !== null));
   }
 
   async block(userId: string, username: string): Promise<void> {

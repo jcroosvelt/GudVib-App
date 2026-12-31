@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/status_animation.dart';
 import '../../../core/widgets/status_style.dart';
 import '../../../l10n/app_localizations.dart';
@@ -35,6 +34,7 @@ class TextStatusEditor extends StatefulWidget {
 
 class _TextStatusEditorState extends State<TextStatusEditor> {
   final _input = TextEditingController();
+  late final _focus = FocusNode()..addListener(() => setState(() {}));
   var _background = [statusColors.first];
   String? _font;
   var _effect = TextEffect.none;
@@ -111,34 +111,42 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
   @override
   void dispose() {
     _input.dispose();
+    _focus.dispose();
     super.dispose();
+  }
+
+  /// A choice made is shown at once on the card: the keyboard goes away.
+  void _choose(VoidCallback change) {
+    _focus.unfocus();
+    setState(change);
   }
 
   Widget _swatch(List<Color> colors, String label, {bool premium = false}) {
     final chosen = _background.join() == colors.join();
     return IconButton(
       tooltip: label,
-      onPressed: () => setState(() => _background = colors),
+      padding: const EdgeInsets.all(4),
+      onPressed: () => _choose(() => _background = colors),
       icon: Container(
-        width: 34,
-        height: 34,
-        decoration: statusBackground(colors).copyWith(
+        width: chosen ? 40 : 32,
+        height: chosen ? 40 : 32,
+        foregroundDecoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(
-            color: chosen ? Theme.of(context).colorScheme.primary : Colors.grey,
-            width: chosen ? 3 : 1,
+          border: Border.all(color: Colors.white, width: chosen ? 3 : 1.5),
+        ),
+        child: ClipOval(
+          child: StatusBackdrop(
+            colors,
+            child: premium && !premiumActive && !chosen
+                ? Icon(
+                    Icons.lock,
+                    size: 13,
+                    color: inkOn(colors),
+                    semanticLabel: 'Premium',
+                  )
+                : null,
           ),
         ),
-        child: chosen
-            ? Icon(Icons.check, size: 18, color: inkOn(colors))
-            : premium && !premiumActive
-            ? Icon(
-                Icons.lock,
-                size: 14,
-                color: inkOn(colors),
-                semanticLabel: 'Premium',
-              )
-            : null,
       ),
     );
   }
@@ -150,29 +158,51 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
     String? font,
     bool premium = false,
   }) => Padding(
-    padding: const EdgeInsets.only(right: Spacing.s),
-    child: ChoiceChip(
-      avatar: premium && !premiumActive && !chosen
-          ? const Icon(Icons.lock, size: 14, semanticLabel: 'Premium')
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: TextButton.icon(
+      onPressed: () => _choose(onTap),
+      style: TextButton.styleFrom(
+        backgroundColor: chosen ? Colors.white : Colors.white12,
+        foregroundColor: chosen ? Colors.black : Colors.white,
+        shape: const StadiumBorder(),
+      ),
+      icon: premium && !premiumActive && !chosen
+          ? const Icon(Icons.lock, size: 13, semanticLabel: 'Premium')
           : null,
-      label: Text(label, style: TextStyle(fontFamily: font)),
-      selected: chosen,
-      onSelected: (_) => setState(onTap),
+      label: Text(label, style: TextStyle(fontFamily: font, fontSize: 15)),
     ),
   );
 
-  /// Everything stays on screen: nothing hides beyond the edge.
-  Widget _grid(List<Widget> children) =>
-      Wrap(alignment: WrapAlignment.center, runSpacing: 4, children: children);
+  Widget _row(List<Widget> children) => SizedBox(
+    height: 54,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(children: children),
+    ),
+  );
 
-  Widget _choices(AppLocalizations l10n) => switch (_tab) {
-    0 => _grid([
-      for (final (i, color) in statusColors.indexed)
-        _swatch([color], l10n.colorNumber(i + 1)),
-      for (final (i, colors) in statusGradients.indexed)
-        _swatch(colors, l10n.gradientNumber(i + 1), premium: true),
-    ]),
-    1 => _grid([
+  /// The backgrounds on two lines, the Premium scenes first; the other
+  /// choices on one.
+  Widget _strip(AppLocalizations l10n) => Column(
+    key: ValueKey(_tab),
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: _tab == 0
+        ? [
+            _row([
+              for (final (i, colors) in statusGradients.indexed)
+                _swatch(colors, l10n.gradientNumber(i + 1), premium: true),
+            ]),
+            _row([
+              for (final (i, color) in statusColors.indexed)
+                _swatch([color], l10n.colorNumber(i + 1)),
+            ]),
+          ]
+        : [_row(_choices(l10n))],
+  );
+
+  List<Widget> _choices(AppLocalizations l10n) => switch (_tab) {
+    1 => [
       for (final (i, (label, font)) in statusFonts.indexed)
         _chip(
           label,
@@ -181,8 +211,8 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
           font: font,
           premium: i >= freeFonts,
         ),
-    ]),
-    3 => _grid([
+    ],
+    3 => [
       for (final motion in TextMotion.values)
         _chip(
           motion.label,
@@ -190,48 +220,79 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
           () => _motion = motion,
           premium: motion.premium,
         ),
-    ]),
-    _ => _grid([
+    ],
+    _ => [
       for (final effect in TextEffect.values)
         _chip(effect.label, _effect == effect, () => _effect = effect),
-    ]),
+    ],
   };
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  Widget _tool(int tab, IconData icon, String label) => IconButton(
+    tooltip: label,
+    isSelected: _tab == tab,
+    onPressed: () => setState(() => _tab = tab),
+    style: IconButton.styleFrom(
+      foregroundColor: _tab == tab ? Colors.black : Colors.white,
+      backgroundColor: _tab == tab ? Colors.white : Colors.transparent,
+    ),
+    icon: Icon(icon),
+  );
+
+  /// The words themselves: typed on the colour, then shown as they will be.
+  Widget _card(AppLocalizations l10n) {
     final ink = inkOn(_background);
     final text = _input.text;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.textStatus),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: Spacing.s),
-            child: FilledButton(
-              onPressed: text.trim().isEmpty || _publishing ? null : _publish,
-              child: Text(l10n.publish),
-            ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Container(
-                key: const ValueKey('preview'),
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: statusBackground(_background)
-                    .copyWith(borderRadius: BorderRadius.circular(24)),
-                clipBehavior: Clip.antiAlias,
-                alignment: Alignment.center,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(28),
+    final style = TextStyle(
+      color: ink,
+      fontSize: 32,
+      height: 1.3,
+      fontFamily: _font,
+      fontWeight: _font == null ? FontWeight.w800 : FontWeight.w400,
+    );
+    final writing = _focus.hasFocus || text.isEmpty;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _focus.requestFocus,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(28),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Kept in place while hidden, so a tap finds it again.
+              Opacity(
+                opacity: writing ? 1 : 0,
+                child: TextField(
+                  controller: _input,
+                  focusNode: _focus,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.sentences,
+                  textAlign: TextAlign.center,
+                  style: style,
+                  cursorColor: ink,
+                  maxLength: 200,
+                  minLines: 1,
+                  maxLines: null,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: l10n.writeStatus,
+                    hintStyle: style.copyWith(
+                      color: ink.withValues(alpha: 0.55),
+                      fontSize: 24,
+                    ),
+                    counterText: '',
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                  ),
+                ),
+              ),
+              if (!writing)
+                IgnorePointer(
                   child: AnimatedStatusText(
                     StyledStatusText(
-                      text.isEmpty ? l10n.yourText : text,
+                      text,
                       font: _font,
                       effect: _effect,
                       color: ink,
@@ -239,41 +300,66 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
                     motion: _motion,
                   ),
                 ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ready = _input.text.trim().isNotEmpty && !_publishing;
+    return Scaffold(
+      backgroundColor: const Color(0xFF0D0F14),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0D0F14),
+        foregroundColor: Colors.white,
+        title: Text(
+          l10n.textStatus,
+          style: const TextStyle(color: Colors.white),
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Padding(
+                key: const ValueKey('preview'),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: StatusBackdrop(
+                    _background,
+                    child: SizedBox.expand(child: _card(l10n)),
+                  ),
+                ),
               ),
             ),
+            SizedBox(height: 112, child: _strip(l10n)),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, Spacing.s, 12, 0),
-              child: TextField(
-                textCapitalization: TextCapitalization.sentences,
-                controller: _input,
-                maxLength: 200,
-                minLines: 1,
-                maxLines: 3,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: l10n.writeStatus,
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-            ),
-            SegmentedButton<int>(
-              segments: [
-                ButtonSegment(value: 0, label: Text(l10n.tabBackground)),
-                ButtonSegment(value: 1, label: Text(l10n.tabFont)),
-                ButtonSegment(value: 2, label: Text(l10n.tabEffect)),
-                ButtonSegment(value: 3, label: Text(l10n.tabMotion)),
-              ],
-              selected: {_tab},
-              showSelectedIcon: false,
-              onSelectionChanged: (tab) => setState(() => _tab = tab.first),
-            ),
-            SizedBox(
-              height: 210,
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: _choices(l10n),
-                ),
+              padding: const EdgeInsets.fromLTRB(8, 0, 12, 8),
+              child: Row(
+                children: [
+                  _tool(0, Icons.palette_outlined, l10n.tabBackground),
+                  _tool(1, Icons.text_fields, l10n.tabFont),
+                  _tool(2, Icons.auto_awesome_outlined, l10n.tabEffect),
+                  _tool(3, Icons.animation, l10n.tabMotion),
+                  const Spacer(),
+                  IconButton.filled(
+                    tooltip: l10n.publish,
+                    iconSize: 26,
+                    padding: const EdgeInsets.all(14),
+                    style: IconButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: Colors.white12,
+                      disabledForegroundColor: Colors.white38,
+                    ),
+                    onPressed: ready ? _publish : null,
+                    icon: const Icon(Icons.send),
+                  ),
+                ],
               ),
             ),
           ],

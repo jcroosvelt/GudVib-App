@@ -28,6 +28,7 @@ dependencies:
   intl: any # pinned by flutter_localizations
   livekit_client: ^2.16.0
   local_auth: ^3.0.4
+  local_auth_android: ^2.0.0
   material_ui: ^1.1.0
   package_info_plus: ^10.2.2
   path_provider: ^2.1.7

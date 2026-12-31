@@ -144,6 +144,8 @@ class RealStories extends ConsumerWidget {
                 subtitle: Text(
                   mine.isEmpty
                       ? l10n.statusLasts
+                      : mine.any((post) => post.waiting)
+                      ? l10n.tickWaiting
                       : '${l10n.statusCount(mine.length)} · '
                             '${l10n.seenBy(views)}',
                 ),

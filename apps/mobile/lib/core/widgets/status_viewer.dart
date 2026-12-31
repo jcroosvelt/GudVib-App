@@ -542,11 +542,7 @@ class _StatusViewerState extends State<_StatusViewer>
           else if (photo != null)
             Image.asset(photo, fit: BoxFit.cover, excludeFromSemantics: true)
           else
-            DecoratedBox(
-              decoration: statusBackground(
-                part.colors ?? statusGradients.first,
-              ),
-            ),
+            StatusBackdrop(part.colors ?? statusGradients.first),
           Align(
             alignment: photo != null || part.media != null
                 ? const Alignment(0, 0.62)

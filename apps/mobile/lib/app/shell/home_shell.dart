@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/contacts/requests.dart';
 import '../../features/chats/chats_controller.dart';
+import '../../features/premium/premium.dart';
 import '../../features/settings/preferences.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../core/widgets/coming_soon.dart';
@@ -26,6 +27,9 @@ class HomeShell extends ConsumerWidget {
     final demo = ref.watch(demoModeProvider);
     final prefs = ref.watch(preferencesProvider);
     final index = navigationShell.currentIndex;
+    // Asked for as soon as the application opens: every Premium limit and
+    // choice depends on it, not only the subscription screen.
+    ref.watch(premiumProvider.select((premium) => premium.value?.active));
 
     // Header buttons of features that do not exist yet: demo mode only.
     Widget button(IconData icon, String tooltip) => IconButton(

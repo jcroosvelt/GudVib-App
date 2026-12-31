@@ -264,7 +264,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutServer.
   ///
   /// In fr, this message translates to:
-  /// **'Serveur'**
+  /// **'État du service'**
   String get aboutServer;
 
   /// No description provided for @serverChecking.
@@ -294,19 +294,19 @@ abstract class AppLocalizations {
   /// No description provided for @serverNotConfigured.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun serveur n\'est configuré pour cette version.'**
+  /// **'Cette version de GudVib ne peut pas se connecter.'**
   String get serverNotConfigured;
 
   /// No description provided for @serverOffline.
   ///
   /// In fr, this message translates to:
-  /// **'Serveur injoignable. Vérifiez votre connexion.'**
+  /// **'Impossible de se connecter. Vérifiez votre connexion Internet.'**
   String get serverOffline;
 
   /// No description provided for @serverError.
   ///
   /// In fr, this message translates to:
-  /// **'Le serveur a renvoyé une erreur.'**
+  /// **'Une erreur est survenue. Réessayez.'**
   String get serverError;
 
   /// No description provided for @retry.
@@ -516,7 +516,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInNotConfigured.
   ///
   /// In fr, this message translates to:
-  /// **'La connexion n’est pas encore configurée dans cette version.'**
+  /// **'La connexion n’est pas disponible pour le moment.'**
   String get signInNotConfigured;
 
   /// No description provided for @signInFailed.
@@ -870,7 +870,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventReused.
   ///
   /// In fr, this message translates to:
-  /// **'Session fermée : jeton réutilisé'**
+  /// **'Session fermée par sécurité'**
   String get eventReused;
 
   /// No description provided for @eventDeviceAdded.
@@ -906,7 +906,7 @@ abstract class AppLocalizations {
   /// No description provided for @peerNotReady.
   ///
   /// In fr, this message translates to:
-  /// **'Cette personne n’a pas encore d’appareil prêt à recevoir des messages chiffrés.'**
+  /// **'Cette personne ne peut pas encore recevoir de messages.'**
   String get peerNotReady;
 
   /// No description provided for @messageNotSent.
@@ -936,7 +936,7 @@ abstract class AppLocalizations {
   /// No description provided for @encryptionUnavailable.
   ///
   /// In fr, this message translates to:
-  /// **'Le chiffrement n’est pas disponible sur cet appareil : l’envoi de messages est désactivé.'**
+  /// **'L’envoi de messages n’est pas disponible sur cet appareil.'**
   String get encryptionUnavailable;
 
   /// No description provided for @encryptionNotice.
@@ -966,7 +966,7 @@ abstract class AppLocalizations {
   /// No description provided for @encryptionWhat.
   ///
   /// In fr, this message translates to:
-  /// **'Chaque message est verrouillé sur votre appareil avant de partir. Seul l’appareil de {name} peut le déverrouiller, comme une lettre dans un coffre dont vous seuls avez la clé.'**
+  /// **'Seuls vous et {name} pouvez lire vos messages.'**
   String encryptionWhat(String name);
 
   /// No description provided for @encryptionServerTitle.
@@ -978,7 +978,7 @@ abstract class AppLocalizations {
   /// No description provided for @encryptionServer.
   ///
   /// In fr, this message translates to:
-  /// **'Nos serveurs transportent le message sans pouvoir le lire, puis l’effacent une fois reçu. Ils savent toutefois qui écrit à qui, et quand.'**
+  /// **'GudVib ne peut pas les lire, mais sait qui écrit à qui, et quand.'**
   String get encryptionServer;
 
   /// No description provided for @encryptionCheckTitle.
@@ -2238,7 +2238,7 @@ abstract class AppLocalizations {
   /// No description provided for @mediaOff.
   ///
   /// In fr, this message translates to:
-  /// **'Les photos et vidéos ne sont pas encore activées.'**
+  /// **'Les photos et vidéos ne sont pas disponibles pour le moment.'**
   String get mediaOff;
 
   /// No description provided for @mediaSaved.
@@ -2382,13 +2382,13 @@ abstract class AppLocalizations {
   /// No description provided for @callsOff.
   ///
   /// In fr, this message translates to:
-  /// **'Les appels ne sont pas encore activés sur le serveur'**
+  /// **'Les appels ne sont pas disponibles pour le moment'**
   String get callsOff;
 
   /// No description provided for @callNotEncryptable.
   ///
   /// In fr, this message translates to:
-  /// **'Cet appareil ne sait pas chiffrer un appel'**
+  /// **'Les appels ne sont pas disponibles sur cet appareil'**
   String get callNotEncryptable;
 
   /// No description provided for @callNoMedia.
@@ -2592,7 +2592,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupExplain.
   ///
   /// In fr, this message translates to:
-  /// **'Le texte de vos discussions est chiffré sur cet appareil avec une clé que vous seul détenez, puis gardé sur le serveur GudVib, qui ne peut pas le lire. Les photos, vidéos et vocaux ne sont pas inclus, ni les messages éphémères. Une fois activée, la copie se fait une fois par jour.'**
+  /// **'Gardez une copie protégée du texte de vos discussions : vous seul pouvez l’ouvrir. Les photos, vidéos, vocaux et messages éphémères ne sont pas inclus. Une fois activée, la sauvegarde se fait chaque jour.'**
   String get backupExplain;
 
   /// No description provided for @backupEnable.
@@ -2730,7 +2730,7 @@ abstract class AppLocalizations {
   /// No description provided for @myDataKept.
   ///
   /// In fr, this message translates to:
-  /// **'Ce que le serveur conserve'**
+  /// **'Ce que GudVib conserve'**
   String get myDataKept;
 
   /// No description provided for @myDataAccount.
@@ -2742,7 +2742,7 @@ abstract class AppLocalizations {
   /// No description provided for @myDataDevices.
   ///
   /// In fr, this message translates to:
-  /// **'Vos appareils connectés et leurs clés publiques.'**
+  /// **'Vos appareils connectés.'**
   String get myDataDevices;
 
   /// No description provided for @myDataDurations.
@@ -2754,7 +2754,7 @@ abstract class AppLocalizations {
   /// No description provided for @myDataSealed.
   ///
   /// In fr, this message translates to:
-  /// **'Le contenu de vos messages est chiffré : le serveur ne peut pas le lire.'**
+  /// **'GudVib ne peut pas lire vos messages.'**
   String get myDataSealed;
 
   /// No description provided for @myDataDownload.
@@ -2778,7 +2778,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountWarning.
   ///
   /// In fr, this message translates to:
-  /// **'La suppression est immédiate et définitive : profil, appareils, fichiers envoyés et discussions à deux sont effacés du serveur, et cet appareil est vidé. Ce que vos contacts ont déjà reçu reste sur leurs appareils.'**
+  /// **'La suppression est immédiate et définitive : profil, fichiers envoyés et discussions à deux sont effacés, et cet appareil est vidé. Ce que vos contacts ont déjà reçu reste chez eux.'**
   String get deleteAccountWarning;
 
   /// No description provided for @deleteAccountType.
@@ -2922,7 +2922,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsClosedHint.
   ///
   /// In fr, this message translates to:
-  /// **'Application fermée, votre téléphone déchiffre lui-même le message et affiche le nom et l’aperçu, avec « Répondre » et « Marquer comme lu ». Un appel sonne en plein écran. Une discussion verrouillée reste muette sur son contenu.'**
+  /// **'Application fermée, la notification affiche le nom et l’aperçu, avec « Répondre » et « Marquer comme lu ». Un appel sonne en plein écran. Une discussion verrouillée ne montre pas son contenu.'**
   String get notificationsClosedHint;
 
   /// No description provided for @notifyPreview.
@@ -2976,7 +2976,7 @@ abstract class AppLocalizations {
   /// No description provided for @personalInfoPrivate.
   ///
   /// In fr, this message translates to:
-  /// **'Visibles par vous seul. Le prénom et le nom servent aussi à vous trouver par la recherche.'**
+  /// **'Touchez l’œil pour afficher une information sur votre profil : vos connexions acceptées la voient alors. Le prénom et le nom servent aussi à vous trouver par la recherche.'**
   String get personalInfoPrivate;
 
   /// No description provided for @firstName.
@@ -3072,7 +3072,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqEncryptionA.
   ///
   /// In fr, this message translates to:
-  /// **'Les messages, vocaux, fichiers et statuts sont chiffrés sur votre appareil : le serveur ne peut pas les lire. La photo de profil et le pseudo ne le sont pas. Aucun système n’est inviolable.'**
+  /// **'Vos messages, vocaux, fichiers et statuts sont protégés : GudVib ne peut pas les lire. La photo de profil et le pseudo, eux, sont visibles. Aucun système n’est inviolable.'**
   String get faqEncryptionA;
 
   /// No description provided for @faqNotificationsQ.
@@ -3084,7 +3084,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqNotificationsA.
   ///
   /// In fr, this message translates to:
-  /// **'Si vous avez autorisé les notifications, votre téléphone affiche le nom et l’aperçu même application fermée. Il déchiffre lui-même : ni le serveur ni Google ne voient le contenu. Réglez l’aperçu dans Notifications.'**
+  /// **'Si vous avez autorisé les notifications, votre téléphone affiche le nom et l’aperçu même quand l’application est fermée. Réglez l’aperçu dans Notifications.'**
   String get faqNotificationsA;
 
   /// No description provided for @faqNewPhoneQ.
@@ -3222,19 +3222,19 @@ abstract class AppLocalizations {
   /// No description provided for @encryptionNoEngine.
   ///
   /// In fr, this message translates to:
-  /// **'Le module de chiffrement n’a pas pu se charger sur cet appareil.'**
+  /// **'GudVib n’a pas pu démarrer correctement. Fermez l’application puis rouvrez-la.'**
   String get encryptionNoEngine;
 
   /// No description provided for @encryptionKeysLost.
   ///
   /// In fr, this message translates to:
-  /// **'Les clés de chiffrement de ce téléphone sont introuvables. Touchez « Réparer », puis reconnectez-vous.'**
+  /// **'Ce téléphone doit être reconnecté. Touchez « Réparer », puis reconnectez-vous.'**
   String get encryptionKeysLost;
 
   /// No description provided for @encryptionFailed.
   ///
   /// In fr, this message translates to:
-  /// **'Le chiffrement n’a pas pu démarrer.'**
+  /// **'La messagerie n’a pas pu démarrer.'**
   String get encryptionFailed;
 
   /// No description provided for @repair.
@@ -4500,7 +4500,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveOff.
   ///
   /// In fr, this message translates to:
-  /// **'Les directs ne sont pas encore activés sur le serveur'**
+  /// **'Les directs ne sont pas disponibles pour le moment'**
   String get liveOff;
 
   /// No description provided for @liveFailed.
@@ -4518,7 +4518,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveUnreadable.
   ///
   /// In fr, this message translates to:
-  /// **'Le son et l’image ne peuvent pas être déchiffrés sur cet appareil.'**
+  /// **'Le son et l’image ne peuvent pas être lus sur cet appareil.'**
   String get liveUnreadable;
 
   /// No description provided for @liveStarted.
@@ -6858,7 +6858,7 @@ abstract class AppLocalizations {
   /// No description provided for @walletReceiptHint.
   ///
   /// In fr, this message translates to:
-  /// **'Il est envoyé chiffré dans la discussion du groupe.'**
+  /// **'Les membres le voient dans la discussion du groupe.'**
   String get walletReceiptHint;
 
   /// No description provided for @walletReceiptCaption.
@@ -6980,6 +6980,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'a clos le portefeuille'**
   String get walletDidClose;
+
+  /// No description provided for @statusWaits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre statut partira dès que le réseau reviendra.'**
+  String get statusWaits;
+
+  /// No description provided for @unlockTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déverrouiller GudVib'**
+  String get unlockTitle;
+
+  /// No description provided for @unlockHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmez votre identité'**
+  String get unlockHint;
+
+  /// No description provided for @shownOnProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible sur mon profil'**
+  String get shownOnProfile;
+
+  /// No description provided for @hiddenFromProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masqué sur mon profil'**
+  String get hiddenFromProfile;
 }
 
 class _AppLocalizationsDelegate

@@ -9,8 +9,12 @@ import '../account/avatars.dart';
 import '../chats/chats_controller.dart';
 import '../chats/data/chat_models.dart';
 import '../lock/app_lock.dart';
+import '../lock/biometrics.dart';
 import '../settings/preferences.dart';
 import 'share_screen.dart';
+
+/// The share entry that names nobody; the native side gives it the app icon.
+const appShareTarget = 'gudvib';
 
 /// Opens what another application shares, and keeps the recent conversations
 /// of the share menu.
@@ -83,6 +87,9 @@ class _ShareSyncState extends ConsumerState<ShareSync> {
     }
   }
 
+  /// Behind a disguised icon, the share menu says nothing of GudVib.
+  bool get _disguised => disguisedIcon(ref.read(preferencesProvider).appIcon);
+
   /// The four latest conversations; none behind a lock or a disguised icon.
   List<Conversation> _recent() {
     final prefs = ref.read(preferencesProvider);
@@ -91,7 +98,7 @@ class _ShareSyncState extends ConsumerState<ShareSync> {
     if (!prefs.directShare ||
         messaging == null ||
         ref.read(lockProvider).hasPin ||
-        const ['Notes', 'Calc', 'Weather'].contains(prefs.appIcon)) {
+        _disguised) {
       return const [];
     }
     DateTime last(Conversation c) =>
@@ -127,6 +134,13 @@ class _ShareSyncState extends ConsumerState<ShareSync> {
               : ref.read(avatarProvider(chat.username)).value,
         ),
     ];
+    // Without a name to show, GudVib itself still takes its place at the top
+    // of the share menu.
+    if (targets.isEmpty &&
+        !_disguised &&
+        ref.read(chatsProvider).messaging != null) {
+      targets.add((id: appShareTarget, name: 'GudVib', photo: null));
+    }
     final told = [
       for (final t in targets) '${t.id} ${t.name} ${t.photo?.length}',
     ].join('\n');

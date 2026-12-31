@@ -121,6 +121,27 @@ export class PrivacySettings {
   profileCapture: boolean;
 }
 
+/** What a person chose to show to their accepted connections. */
+export class ShownDetails {
+  @ApiPropertyOptional()
+  firstName?: string;
+
+  @ApiPropertyOptional()
+  lastName?: string;
+
+  @ApiPropertyOptional()
+  birthDate?: string;
+
+  @ApiPropertyOptional()
+  contactEmail?: string;
+
+  @ApiPropertyOptional()
+  city?: string;
+
+  @ApiPropertyOptional()
+  situation?: string;
+}
+
 /** What one account may see of another. */
 export class PublicProfile {
   @ApiProperty()
@@ -139,6 +160,10 @@ export class PublicProfile {
   /** Where the two accounts stand: only `accepted` can communicate. */
   @ApiProperty({ enum: ['none', 'sent', 'received', 'accepted'] })
   link: string;
+
+  /** Only on the profile of an accepted connection. */
+  @ApiPropertyOptional({ type: ShownDetails })
+  details?: ShownDetails;
 }
 
 export class PublicProfileList {

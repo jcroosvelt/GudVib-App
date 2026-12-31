@@ -107,6 +107,7 @@ describe('Photo, details, contacts and help (real PostgreSQL)', () => {
       city: 'Jacmel',
       situation: 'single',
       phoneEnd: null,
+      shown: [],
     });
     const other = await call(bob).get('/v1/me/details').expect(200);
     expect(other.body.city).toBeNull();
@@ -119,6 +120,37 @@ describe('Photo, details, contacts and help (real PostgreSQL)', () => {
     ]) {
       await call(alice).put('/v1/me/details').send(bad).expect(400);
     }
+  });
+
+  it('shows on a profile only what was chosen, to accepted connections', async () => {
+    const carl = await signUp('carl');
+    const see = async (token: string) =>
+      (await call(token).get(`/v1/users/${name('carl')}`).expect(200)).body as {
+        details?: Record<string, string>;
+      };
+    const typed = { firstName: 'Carl', city: 'Jacmel', contactEmail: 'carl@example.com' };
+    await call(carl).put('/v1/me/details').send(typed).expect(200);
+    await call(carl)
+      .put(`/v1/me/contacts/${name('bob')}`)
+      .expect(204);
+    await call(bob)
+      .put(`/v1/me/contacts/${name('carl')}`)
+      .expect(204);
+    // Nothing leaves before it is asked for.
+    expect((await see(bob)).details).toEqual({});
+    await call(carl)
+      .put('/v1/me/details')
+      .send({ ...typed, shown: ['firstName', 'city'] })
+      .expect(200);
+    expect((await see(bob)).details).toEqual({ firstName: 'Carl', city: 'Jacmel' });
+    // Left out, the choice stays; a stranger sees none of it.
+    await call(carl).put('/v1/me/details').send(typed).expect(200);
+    expect((await see(bob)).details).toEqual({ firstName: 'Carl', city: 'Jacmel' });
+    expect((await see(alice)).details).toBeUndefined();
+    await call(carl)
+      .put('/v1/me/details')
+      .send({ shown: ['phone'] })
+      .expect(400);
   });
 
   it('lists saved contacts, and forgets them when removed or blocked', async () => {

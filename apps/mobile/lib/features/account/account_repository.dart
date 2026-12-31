@@ -60,7 +60,11 @@ class Person {
     this.bio,
     this.captureAllowed = true,
     this.link = 'none',
+    this.details = const Details(),
   });
+
+  /// What they chose to show to their connections.
+  final Details details;
 
   final String username;
   final String displayName;
@@ -86,6 +90,9 @@ class Person {
             bio: bio is String ? bio : null,
             captureAllowed: json['captureAllowed'] != false,
             link: json['link'] as String? ?? 'none',
+            details: json['details'] is Map<String, Object?>
+                ? Details.fromJson(json['details']! as Map<String, Object?>)
+                : const Details(),
           )
         : null;
   }
@@ -148,6 +155,7 @@ class Details {
     this.situation = '',
     this.phone,
     this.phoneEnd = '',
+    this.shown = const {},
   });
 
   static const situations = ['single', 'relationship', 'married', 'other'];
@@ -162,6 +170,7 @@ class Details {
       city: read('city'),
       situation: read('situation'),
       phoneEnd: read('phoneEnd'),
+      shown: {...(json['shown'] as List? ?? const []).whereType<String>()},
     );
   }
 
@@ -173,6 +182,9 @@ class Details {
   final String contactEmail;
   final String city;
   final String situation;
+
+  /// The fields the accepted connections see on the profile.
+  final Set<String> shown;
 
   /// A new number to save, empty to remove it, null to leave it as it is.
   final String? phone;
@@ -189,6 +201,7 @@ class Details {
     String? city,
     String? situation,
     String? phone,
+    Set<String>? shown,
   }) => Details(
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
@@ -198,9 +211,10 @@ class Details {
     situation: situation ?? this.situation,
     phone: phone,
     phoneEnd: phoneEnd,
+    shown: shown ?? this.shown,
   );
 
-  Map<String, String> toJson() => {
+  Map<String, Object> toJson() => {
     'firstName': firstName,
     'lastName': lastName,
     'birthDate': birthDate,
@@ -208,6 +222,7 @@ class Details {
     'city': city,
     'situation': situation,
     'phone': ?phone,
+    'shown': shown.toList(),
   };
 }
 

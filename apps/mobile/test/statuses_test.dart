@@ -153,4 +153,27 @@ void main() {
       throwsA(anything),
     );
   });
+
+  test('written without network, a status leaves when it returns', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    relay.down.add('ann');
+    final result = await ann.publishStatus(
+      text: 'sans réseau',
+      chatIds: [chat],
+    );
+    expect(result.post.waiting, isTrue);
+    expect((await ann.statuses()).single.waiting, isTrue);
+    expect(await ann.hasWaiting(), isTrue);
+    await ann.flush();
+    expect((await ann.statuses()).single.waiting, isTrue);
+    relay.down.clear();
+    await ann.flush();
+    expect(await ann.hasWaiting(), isFalse);
+    await ann.flush();
+    await ben.sync();
+    expect((await ben.statuses()).single.text, 'sans réseau');
+  });
 }
