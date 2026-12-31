@@ -345,28 +345,33 @@ class _MediaViewerState extends State<MediaViewer> {
 
 /// A photo in a bubble. One that is not on this device yet is downloaded on
 /// sight only if the choices allow it on this network, otherwise on a touch.
-class _Photo extends StatefulWidget {
-  const _Photo(
+class _Picture extends StatefulWidget {
+  const _Picture(
     this.media,
     this.load,
     this.held, {
-    required this.waiting,
+    required this.preview,
     super.key,
   });
 
   final MediaRef media;
   final MediaLoader load;
 
-  /// Whether the file is on this device; null when it always loads.
+  /// Whether the file is on this device; null when it always is, or comes.
   final Future<bool> Function()? held;
-  final Widget waiting;
+  final Widget preview;
 
   @override
-  State<_Photo> createState() => _PhotoState();
+  State<_Picture> createState() => _PictureState();
 }
 
-class _PhotoState extends State<_Photo> {
-  bool? _wanted;
+/// A photo loads by itself unless the person chose otherwise; a video only when
+/// opened. What is not on this device has its size at the bottom right, touched
+/// to bring it in without opening it.
+class _PictureState extends State<_Picture> {
+  var _shown = false;
+  var _offered = false;
+  var _busy = false;
 
   @override
   void initState() {
@@ -375,78 +380,148 @@ class _PhotoState extends State<_Photo> {
   }
 
   Future<void> _decide() async {
-    var wanted = true;
+    var shown = true;
+    var offered = false;
     final held = widget.held;
     if (held != null) {
       final container = ProviderScope.containerOf(context, listen: false);
       try {
-        if (!await held()) {
+        if (await held()) {
+          // Nothing to bring in.
+        } else if (widget.media.video) {
+          offered = true;
+        } else {
           final network = await container.read(networkProvider)();
-          wanted =
+          shown =
               container
                   .read(preferencesProvider)
                   .downloadsOn(network)
                   ?.allows(widget.media) ??
               false;
+          offered = !shown;
         }
       } on Exception {
         // Loading says what is wrong.
       }
     }
-    if (mounted) setState(() => _wanted = wanted);
+    if (mounted) {
+      setState(() {
+        _shown = shown;
+        _offered = offered;
+      });
+    }
+  }
+
+  Future<void> _fetch() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    String? problem;
+    try {
+      if (await widget.load() == null) problem = l10n.mediaGone;
+    } on AuthFailure catch (error) {
+      problem = failureMessage(l10n, error.reason);
+    } on Exception {
+      problem = l10n.mediaGone;
+    }
+    if (problem != null) {
+      messenger.showSnackBar(SnackBar(content: Text(problem)));
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (problem == null) {
+        _offered = false;
+        _shown = true;
+      }
+    });
   }
 
   @override
-  Widget build(BuildContext context) => switch (_wanted) {
-    null => widget.waiting,
-    true => LoadedMedia(
-      load: widget.load,
-      waiting: widget.waiting,
-      builder: (bytes) => Image.memory(
-        bytes,
-        fit: BoxFit.cover,
-        gaplessPlayback: true,
-        cacheWidth: 690,
-      ),
-    ),
-    false => GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _wanted = true),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          widget.waiting,
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.black54,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  Icon(
-                    Icons.download,
-                    color: Colors.white,
-                    semanticLabel: AppLocalizations.of(context).download,
-                  ),
-                  Text(
-                    fileSize(widget.media.size),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
+  Widget build(BuildContext context) {
+    final media = widget.media;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (media.video) ...[
+          widget.preview,
+          const Icon(Icons.play_circle_fill, color: Colors.white, size: 56),
+          Positioned(
+            left: 8,
+            bottom: 6,
+            child: Text(
+              media.label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
-        ],
-      ),
-    ),
-  };
+        ] else if (_shown)
+          LoadedMedia(
+            load: widget.load,
+            waiting: widget.preview,
+            builder: (bytes) => Image.memory(
+              bytes,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              cacheWidth: 690,
+            ),
+          )
+        else
+          widget.preview,
+        if (_offered)
+          Positioned(
+            right: 6,
+            bottom: 6,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _fetch,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black54,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 6,
+                  children: [
+                    if (_busy)
+                      const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    else
+                      Icon(
+                        Icons.download,
+                        size: 18,
+                        color: Colors.white,
+                        semanticLabel: AppLocalizations.of(context).download,
+                      ),
+                    Text(
+                      fileSize(media.size),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// Inside a bubble. A photo loads when shown, a video when opened.
@@ -523,36 +598,13 @@ class MediaContent extends StatelessWidget {
                   width: 230,
                   child: AspectRatio(
                     aspectRatio: ratio.toDouble(),
-                    child: media.video
-                        ? Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              preview,
-                              const Icon(
-                                Icons.play_circle_fill,
-                                color: Colors.white,
-                                size: 56,
-                              ),
-                              Positioned(
-                                left: 8,
-                                bottom: 6,
-                                child: Text(
-                                  media.label,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
-                        : _Photo(
-                            key: ValueKey(media.id),
-                            media,
-                            load,
-                            held,
-                            waiting: preview,
-                          ),
+                    child: _Picture(
+                      key: ValueKey(media.id),
+                      media,
+                      load,
+                      held,
+                      preview: preview,
+                    ),
                   ),
                 ),
               ),
