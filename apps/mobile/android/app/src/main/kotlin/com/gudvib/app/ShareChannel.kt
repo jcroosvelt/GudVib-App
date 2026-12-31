@@ -50,7 +50,13 @@ class ShareChannel(private val context: Context) : MethodChannel.MethodCallHandl
                     .setShortLabel(name)
                     .setLongLived(true)
                     .setRank(rank)
-                    .setIcon(picture(name, chat["photo"] as? ByteArray))
+                    .setIcon(
+                        if (id == APP) {
+                            IconCompat.createWithResource(context, R.mipmap.ic_launcher)
+                        } else {
+                            picture(name, chat["photo"] as? ByteArray)
+                        },
+                    )
                     .setCategories(setOf(CATEGORY))
                     .setIntent(
                         Intent(context, ShareActivity::class.java)
@@ -60,7 +66,12 @@ class ShareChannel(private val context: Context) : MethodChannel.MethodCallHandl
                     .build()
             }
         }
-        ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
+        val done = ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
+        // Android ranks its share menu by what is used.
+        shortcuts.firstOrNull()?.let {
+            ShortcutManagerCompat.reportShortcutUsed(context, it.id)
+        }
+        done
     } catch (error: Exception) {
         // A maker's launcher may refuse: the share menu then has no chats.
         false
@@ -96,6 +107,7 @@ class ShareChannel(private val context: Context) : MethodChannel.MethodCallHandl
     }
 
     companion object {
+        private const val APP = "gudvib"
         private const val CATEGORY = "com.gudvib.app.SHARE_TARGET"
     }
 }

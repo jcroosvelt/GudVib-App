@@ -191,9 +191,42 @@ class PremiumController extends AsyncNotifier<PremiumState> {
   @override
   Future<PremiumState> build() async {
     final repository = ref.watch(premiumRepositoryProvider);
-    return _apply(
-      repository == null ? const PremiumState() : await repository.state(),
+    final account = ref.watch(
+      authProvider.select(
+        (auth) => auth is SignedIn ? auth.account.username : null,
+      ),
     );
+    _keptAs = null;
+    if (repository is DemoPremiumRepository) {
+      return _apply(await repository.state());
+    }
+    if (repository == null || account == null) {
+      return _apply(const PremiumState());
+    }
+    // What the server last said opens at once, network or not.
+    final store = ref.read(accountStoreProvider);
+    final key = _keptAs = 'gudvib.premium.$account';
+    final until = DateTime.tryParse(await store.read(key) ?? '');
+    if (until != null) _apply(PremiumState(until: until));
+    try {
+      final value = _apply(await repository.state());
+      await _keep(value);
+      return value;
+    } on AuthFailure {
+      if (until == null) rethrow;
+      return PremiumState(until: until);
+    }
+  }
+
+  /// Where this account's end date is noted on the device.
+  String? _keptAs;
+
+  Future<void> _keep(PremiumState value) async {
+    final key = _keptAs;
+    if (key == null) return;
+    await ref
+        .read(accountStoreProvider)
+        .write(key, value.until?.toUtc().toIso8601String() ?? '');
   }
 
   /// Opens the limits this account has. The server checks them again.
@@ -205,15 +238,18 @@ class PremiumController extends AsyncNotifier<PremiumState> {
   }
 
   Future<void> redeem(String code) async {
-    state = AsyncData(
-      _apply(await ref.read(premiumRepositoryProvider)!.redeem(code)),
+    final value = _apply(
+      await ref.read(premiumRepositoryProvider)!.redeem(code),
     );
+    await _keep(value);
+    state = AsyncData(value);
   }
 
   Future<PremiumState> check(String order) async {
     final value = _apply(
       await ref.read(premiumRepositoryProvider)!.check(order),
     );
+    await _keep(value);
     state = AsyncData(value);
     return value;
   }

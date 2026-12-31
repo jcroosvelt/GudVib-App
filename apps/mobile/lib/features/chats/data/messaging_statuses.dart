@@ -138,11 +138,24 @@ extension MessagingStatuses on Messaging {
       throw AuthFailure(AuthFailureReason.server, 413);
     }
     final recipients = group == null ? chatIds : [group];
-    final file = media == null
-        ? null
-        : recipients.isEmpty
-        ? await _keepLocally(media)
-        : await _upload(media, recipients, status: true);
+    if (group != null) {
+      final chat = (await _load())[group];
+      if (chat != null && !chat.maySend(_userId)) {
+        throw ChatFailure(ChatProblem.adminsOnly);
+      }
+    }
+    // Sealed and kept here first, as a message is: it waits for the network.
+    MediaRef? file;
+    if (media != null) {
+      if (recipients.isEmpty) {
+        file = await _keepLocally(media);
+      } else {
+        final (:sealed, :key) = await _seal(media);
+        final id = newId();
+        await blobs.put(_mediaKey(id), sealed);
+        file = _ref(id, key, media);
+      }
+    }
     final post = StatusPost(
       days: days,
       noCapture: allowsStatusCapture?.call() == false,
@@ -161,37 +174,133 @@ extension MessagingStatuses on Messaging {
       downloadable: file != null && downloadable,
       mine: true,
       seen: true,
+      waiting: recipients.isNotEmpty,
+      toUpload: file != null && recipients.isNotEmpty,
+      pending: [...recipients],
     );
-    final content = {
-      ...post.toContent(),
-      if (voice != null)
-        'voice': {
-          'seconds': voice.seconds,
-          'mime': voice.mime,
-          'data': base64.encode(voice.bytes),
-        },
-    };
-    if (group != null) {
-      await _deliver(group, content);
-      post.targets.add(group);
-    } else {
-      AuthFailure? failure;
-      for (final chatId in chatIds) {
+    if (voice != null) await _keepStatusVoice(post, voice.bytes, voice.mime);
+    await _locked(() async => _saveStatuses([...await _allStatuses(), post]));
+    onHeld?.call();
+    try {
+      await _sendStatus(post.id);
+    } on AuthFailure catch (error) {
+      if (!error.unreachable) {
+        await _dropStatus(post);
+        rethrow;
+      }
+    } catch (_) {
+      await _dropStatus(post);
+      rethrow;
+    }
+    final kept = await _status(post.id) ?? post;
+    return (post: kept, reached: kept.targets.length);
+  }
+
+  Future<StatusPost?> _status(String id) async =>
+      (await _allStatuses()).where((p) => p.mine && p.id == id).firstOrNull;
+
+  /// Changes the status of mine [id], if it is still there.
+  Future<void> _noteStatus(String id, void Function(StatusPost) change) =>
+      _locked(() async {
+        final posts = await _allStatuses();
+        for (final post in posts) {
+          if (post.mine && post.id == id) change(post);
+        }
+        await _saveStatuses(posts);
+      });
+
+  Future<void> _dropStatus(StatusPost post) async {
+    final kept = await _status(post.id) ?? post;
+    await _forgetStatusFiles(kept);
+    await _locked(
+      () async => _saveStatuses([
+        for (final p in await _allStatuses())
+          if (!(p.mine && p.id == post.id)) p,
+      ]),
+    );
+  }
+
+  /// Sends what a waiting status has still to send. Once at a time each.
+  Future<void> _sendStatus(String id) async {
+    if (!_leaving.add(id)) return;
+    try {
+      var post = await _status(id);
+      if (post == null || !post.waiting) return;
+      final local = post.media;
+      if (post.toUpload && local != null) {
+        final sealed = await blobs.get(_mediaKey(local.id));
+        if (sealed == null) return await _dropStatus(post);
+        final stored = await _store(sealed, post.pending, status: true);
+        await blobs.put(_mediaKey(stored), sealed);
+        await blobs.delete(_mediaKey(local.id));
+        // Noted at once, so that it is not uploaded twice.
+        await _noteStatus(id, (p) {
+          p
+            ..media = local.withId(stored)
+            ..toUpload = false;
+        });
+      }
+      // Its day starts now, the same for everyone it goes to.
+      await _noteStatus(id, (p) {
+        if (p.targets.isEmpty) p.at = DateTime.now();
+      });
+      post = await _status(id);
+      if (post == null) return;
+      final voice = post.voiceSeconds == null ? null : await statusVoice(post);
+      final content = {
+        ...post.toContent(),
+        if (voice != null)
+          'voice': {
+            'seconds': voice.seconds,
+            'mime': voice.mime,
+            'data': base64.encode(voice.bytes),
+          },
+      };
+      for (final chatId in [...post.pending]) {
+        // Taken back meanwhile, or someone else takes over.
+        if (await _status(id) == null || (mustStop?.call() ?? false)) return;
+        var sent = false;
         try {
           await _deliver(chatId, content);
-          post.targets.add(chatId);
+          sent = true;
         } on ChatFailure {
+          if (post.group != null) rethrow;
           // Not ready to receive: the others still get it.
         } on AuthFailure catch (error) {
           // Blocked or gone: not an error of this status.
-          if (error.status != 403 && error.status != 404) failure = error;
+          if (post.group != null ||
+              (error.status != 403 && error.status != 404)) {
+            rethrow;
+          }
         }
+        await _noteStatus(id, (p) {
+          p.pending.remove(chatId);
+          if (sent) p.targets.add(chatId);
+        });
       }
-      if (post.targets.isEmpty && failure != null) throw failure;
+      await _noteStatus(id, (p) => p.waiting = p.pending.isNotEmpty);
+    } finally {
+      _leaving.remove(id);
     }
-    if (voice != null) await _keepStatusVoice(post, voice.bytes, voice.mime);
-    await _locked(() async => _saveStatuses([...await _allStatuses(), post]));
-    return (post: post, reached: post.targets.length);
+  }
+
+  /// Sends the statuses that waited, oldest first.
+  Future<void> _flushStatuses() async {
+    for (final post in await _allStatuses()) {
+      if (!post.mine || !post.waiting) continue;
+      if (mustStop?.call() ?? false) return;
+      try {
+        await _sendStatus(post.id);
+      } on AuthFailure catch (error) {
+        if (error.unreachable || const [409, 429].contains(error.status)) {
+          return;
+        }
+        await _dropStatus(post);
+      } on ChatFailure {
+        // Its group no longer takes it.
+        await _dropStatus(post);
+      }
+    }
   }
 
   /// Takes back one of mine, here and on the devices that got it.
@@ -200,7 +309,8 @@ extension MessagingStatuses on Messaging {
         .where((p) => p.mine && p.id == id)
         .firstOrNull;
     if (post == null) return;
-    if (post.media != null) {
+    // A file that never left is only here.
+    if (post.media != null && !post.toUpload) {
       try {
         await session.authorised(
           (token) => session.client.deleteJson(

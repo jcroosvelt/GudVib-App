@@ -121,11 +121,19 @@ extension MessagingOutbox on Messaging {
 
   /// True while a message written here has not left.
   Future<bool> hasWaiting() async =>
-      (await _load()).values.any((chat) => chat.messages.any((m) => m.waiting));
+      (await _load()).values.any(
+        (chat) => chat.messages.any((m) => m.waiting),
+      ) ||
+      (await _allStatuses()).any((post) => post.mine && post.waiting);
 
   /// Sends what waited, oldest first. Stops as soon as the server is out of
   /// reach again.
-  Future<void> flush() => _locked(() async {
+  Future<void> flush() async {
+    await _flushMessages();
+    await _flushStatuses();
+  }
+
+  Future<void> _flushMessages() => _locked(() async {
     for (final chat in (await _load()).values) {
       for (final message in chat.messages.where((m) => m.waiting).toList()) {
         if (mustStop?.call() ?? false) return;

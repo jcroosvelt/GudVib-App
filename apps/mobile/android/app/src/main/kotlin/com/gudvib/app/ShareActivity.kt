@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import androidx.core.content.IntentCompat
+import androidx.core.content.pm.ShortcutManagerCompat
 import java.io.File
 import java.util.UUID
 import kotlin.concurrent.thread
@@ -19,6 +20,9 @@ class ShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val incoming = intent
+        incoming.getStringExtra(Intent.EXTRA_SHORTCUT_ID)?.let {
+            ShortcutManagerCompat.reportShortcutUsed(this, it)
+        }
         thread {
             val taken = read(incoming)
             runOnUiThread {

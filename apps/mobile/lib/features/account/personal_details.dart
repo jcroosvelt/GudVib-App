@@ -81,7 +81,23 @@ class PersonalDetailsRows extends ConsumerWidget {
 
     String shown(String value) => value.isEmpty ? l10n.notSpecified : value;
 
+    Widget eye(String field) {
+      final on = details.shown.contains(field);
+      return IconButton(
+        tooltip: on ? l10n.shownOnProfile : l10n.hiddenFromProfile,
+        isSelected: on,
+        icon: const Icon(Icons.visibility_off_outlined),
+        selectedIcon: Icon(Icons.visibility, color: scheme.primary),
+        onPressed: () => saveNow(
+          (d) => d.copyWith(
+            shown: {...d.shown.where((f) => f != field), if (!on) field},
+          ),
+        ),
+      );
+    }
+
     SettingsRow text(
+      String field,
       IconData icon,
       String label,
       String value, {
@@ -93,6 +109,7 @@ class PersonalDetailsRows extends ConsumerWidget {
       icon: icon,
       label: label,
       value: shown(value),
+      trailing: value.isEmpty ? null : eye(field),
       onTap: () => showDialog<void>(
         context: context,
         builder: (_) => _FieldDialog(
@@ -154,6 +171,7 @@ class PersonalDetailsRows extends ConsumerWidget {
           ),
         ),
         text(
+          'firstName',
           Icons.badge_outlined,
           l10n.firstName,
           details.firstName,
@@ -162,6 +180,7 @@ class PersonalDetailsRows extends ConsumerWidget {
           change: (d, v) => d.copyWith(firstName: v),
         ),
         text(
+          'lastName',
           Icons.badge_outlined,
           l10n.lastName,
           details.lastName,
@@ -178,13 +197,21 @@ class PersonalDetailsRows extends ConsumerWidget {
           onTap: pickBirthDate,
           trailing: birth == null
               ? null
-              : IconButton(
-                  tooltip: l10n.delete,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => saveNow((d) => d.copyWith(birthDate: '')),
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: l10n.delete,
+                      icon: const Icon(Icons.close),
+                      onPressed: () =>
+                          saveNow((d) => d.copyWith(birthDate: '')),
+                    ),
+                    eye('birthDate'),
+                  ],
                 ),
         ),
         text(
+          'contactEmail',
           Icons.mail_outline,
           l10n.email,
           details.contactEmail,
@@ -232,6 +259,7 @@ class PersonalDetailsRows extends ConsumerWidget {
           ),
         ),
         text(
+          'city',
           Icons.location_on_outlined,
           l10n.city,
           details.city,
@@ -244,6 +272,7 @@ class PersonalDetailsRows extends ConsumerWidget {
           label: l10n.situation,
           value: situationName(l10n, details.situation),
           onTap: pickSituation,
+          trailing: details.situation.isEmpty ? null : eye('situation'),
         ),
       ],
     );

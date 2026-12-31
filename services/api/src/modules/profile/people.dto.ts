@@ -1,7 +1,25 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 
 export const SITUATIONS = ['single', 'relationship', 'married', 'other'] as const;
+/** The details that may be shown on a profile. The number is never kept. */
+export const SHOWABLE = [
+  'firstName',
+  'lastName',
+  'birthDate',
+  'contactEmail',
+  'city',
+  'situation',
+] as const;
 export const SUPPORT_CATEGORIES = ['help', 'bug', 'idea', 'other'] as const;
 export const REPORT_REASONS = [
   'spam',
@@ -54,6 +72,14 @@ export class UpdateDetailsBody {
   @IsOptional()
   @IsIn([...SITUATIONS, ''])
   situation?: string;
+
+  /** Those the accepted connections see. Kept as they are when left out. */
+  @ApiPropertyOptional({ enum: SHOWABLE, isArray: true })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(SHOWABLE.length)
+  @IsIn(SHOWABLE, { each: true })
+  shown?: string[];
 }
 
 export class Details {
@@ -78,6 +104,9 @@ export class Details {
 
   @ApiProperty({ type: String, nullable: true, enum: SITUATIONS })
   situation: string | null;
+
+  @ApiProperty({ type: [String], enum: SHOWABLE })
+  shown: string[];
 }
 
 export class AvatarBody {

@@ -112,6 +112,10 @@ void main() {
     expect(find.widgetWithText(ListTile, 'Prénom'), findsOneWidget);
     expect(find.text('Alex'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
+    // Hidden until its eye is touched.
+    await tester.tap(find.byTooltip('Masqué sur mon profil').first);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Visible sur mon profil'), findsOneWidget);
   });
 
   testWidgets('finds someone by username and blocks them', (tester) async {

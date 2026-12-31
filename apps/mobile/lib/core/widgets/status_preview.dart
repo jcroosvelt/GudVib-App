@@ -43,8 +43,8 @@ class StatusPreview extends StatelessWidget {
           : post.media != null
           ? (video ? Icons.videocam : Icons.photo)
           : null;
-      content = DecoratedBox(
-        decoration: statusBackground(colors),
+      content = StatusBackdrop(
+        colors,
         child: Center(
           child: icon != null
               ? Icon(icon, color: ink, size: radius)

@@ -5701,6 +5701,29 @@
           }
         }
       },
+      "ShownDetails": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "birthDate": {
+            "type": "string"
+          },
+          "contactEmail": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "situation": {
+            "type": "string"
+          }
+        }
+      },
       "PublicProfile": {
         "type": "object",
         "properties": {
@@ -5725,6 +5748,9 @@
               "received",
               "accepted"
             ]
+          },
+          "details": {
+            "$ref": "#/components/schemas/ShownDetails"
           }
         },
         "required": [
@@ -5796,6 +5822,20 @@
               "married",
               "other"
             ]
+          },
+          "shown": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "firstName",
+                "lastName",
+                "birthDate",
+                "contactEmail",
+                "city",
+                "situation"
+              ]
+            }
           }
         },
         "required": [
@@ -5805,7 +5845,8 @@
           "contactEmail",
           "city",
           "phoneEnd",
-          "situation"
+          "situation",
+          "shown"
         ]
       },
       "UpdateDetailsBody": {
@@ -5838,6 +5879,20 @@
               "other",
               ""
             ]
+          },
+          "shown": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "firstName",
+                "lastName",
+                "birthDate",
+                "contactEmail",
+                "city",
+                "situation"
+              ]
+            }
           }
         }
       },
