@@ -161,6 +161,9 @@ describe('Updates of the application (real PostgreSQL)', () => {
 
     const offered = (await latest())!;
     expect(offered).toMatchObject({ build: 5, url: published.url });
+    // The website's button follows it, with no account.
+    const followed = await http().get('/v1/app/release/download').expect(302);
+    expect(followed.headers.location).toBe(published.url);
     expect(await waiting()).toBeNull();
     // Everyone finds the team's message that carries it, once.
     const channels = (await reader.get('/v1/channels').expect(200)).body as {
@@ -187,5 +190,8 @@ describe('Updates of the application (real PostgreSQL)', () => {
     expect(list.items[0]).toMatchObject({ id, status: 'published' });
     await boss.delete(`/v1/admin/releases/${id}`).expect(204);
     expect(await latest()).toBeNull();
+    // With none online, the button still gives a file.
+    const first = await http().get('/v1/app/release/download').expect(302);
+    expect(first.headers.location).toContain('/apk/beta/GudVib.apk');
   });
 });

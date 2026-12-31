@@ -624,6 +624,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       text: value.text.replaceRange(at.start, at.end, emoji),
       selection: TextSelection.collapsed(offset: at.start + emoji.length),
     );
+    // An emoji alone is writing too.
+    unawaited(ref.read(chatsProvider.notifier).writing(widget.chatId));
   }
 
   /// Takes away the character before the cursor, a whole emoji at once.
@@ -683,7 +685,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         ? chat.members.values.map((m) => m.displayName).join(', ')
         : presenceText(context, presence, DateTime.now()) ??
               '@${chat.username}';
-    String shownText(ChatMessage m) => m.deleted ? l10n.messageDeleted : m.text;
+    String shownText(ChatMessage m) =>
+        m.deleted ? l10n.messageDeleted : voiceLine(l10n, m) ?? m.text;
     final prefs = ref.watch(preferencesProvider);
     _watchEar(prefs.raiseToTalk);
     // A conversation's own theme wins over the general one.
@@ -955,38 +958,33 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 ),
               ),
               if (_editing != null)
-                ListTile(
-                  dense: true,
-                  leading: const Icon(Icons.edit_outlined),
-                  title: Text(l10n.editing),
-                  trailing: IconButton(
-                    tooltip: l10n.cancel,
-                    icon: const Icon(Icons.close, size: 18),
-                    onPressed: _stopEditing,
-                  ),
+                _Above(
+                  icon: Icons.edit_outlined,
+                  text: l10n.editing,
+                  onClose: _stopEditing,
                 ),
               if (answered != null)
-                ListTile(
-                  dense: true,
-                  leading: const Icon(Icons.reply),
-                  title: Text(
-                    shownText(answered),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: IconButton(
-                    tooltip: l10n.cancel,
-                    icon: const Icon(Icons.close, size: 18),
-                    onPressed: () => setState(() => _replyTo = null),
-                  ),
+                _Above(
+                  icon: Icons.reply,
+                  who: answered.mine
+                      ? null
+                      : group
+                      ? chat.members[answered.from]?.displayName
+                      : chat.displayName,
+                  text: shownText(answered),
+                  onClose: () => setState(() => _replyTo = null),
                 ),
               if (chat.left ||
                   !chat.maySend(ref.watch(chatsProvider).messaging?.userId))
                 Padding(
-                  padding: const EdgeInsets.all(Spacing.m),
-                  child: Text(
-                    chat.left ? l10n.notAMember : l10n.adminsOnly,
-                    textAlign: TextAlign.center,
+                  padding: const EdgeInsets.all(Spacing.s),
+                  child: _Recording(
+                    child: Center(
+                      child: Text(
+                        chat.left ? l10n.notAMember : l10n.adminsOnly,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   ),
                 )
               else
@@ -996,20 +994,31 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       ? Row(
                           children: [
                             IconButton(
+                              style: IconButton.styleFrom(
+                                backgroundColor: scheme.surfaceContainerLowest,
+                              ),
                               tooltip: l10n.cancel,
                               icon: const Icon(Icons.delete_outline),
                               onPressed: _cancelRecording,
                             ),
-                            Icon(
-                              Icons.fiber_manual_record,
-                              color: scheme.error,
-                            ),
-                            const SizedBox(width: Spacing.s),
                             Expanded(
-                              child: Text(
-                                '${l10n.recording} '
-                                '${_recording! ~/ 60}:'
-                                '${(_recording! % 60).toString().padLeft(2, '0')}',
+                              child: _Recording(
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.fiber_manual_record,
+                                      color: scheme.error,
+                                    ),
+                                    const SizedBox(width: Spacing.s),
+                                    Expanded(
+                                      child: Text(
+                                        '${l10n.recording} '
+                                        '${_recording! ~/ 60}:'
+                                        '${(_recording! % 60).toString().padLeft(2, '0')}',
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                             IconButton.filled(
@@ -1133,6 +1142,88 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   child: EmojiPanel(onPick: _insert, onBackspace: _backspace),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The ground of the recording line, to be read whatever the wallpaper.
+class _Recording extends StatelessWidget {
+  const _Recording({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: Spacing.s),
+    child: Material(
+      color: Theme.of(context).colorScheme.surfaceContainerLowest,
+      elevation: 1,
+      borderRadius: BorderRadius.circular(28),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.m),
+        child: SizedBox(height: 52, child: child),
+      ),
+    ),
+  );
+}
+
+/// What is being answered or corrected, just above the field: on a ground of
+/// its own, to be read whatever the wallpaper.
+class _Above extends StatelessWidget {
+  const _Above({
+    required this.icon,
+    required this.text,
+    required this.onClose,
+    this.who,
+  });
+
+  final IconData icon;
+  final String? who;
+  final String text;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      child: Material(
+        color: scheme.surfaceContainerLowest,
+        elevation: 1,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(16),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: scheme.primary, width: 4)),
+          ),
+          child: ListTile(
+            dense: true,
+            leading: Icon(icon, color: scheme.primary),
+            title: who == null
+                ? null
+                : Text(
+                    who!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+            subtitle: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: scheme.onSurface, fontSize: 14),
+            ),
+            trailing: IconButton(
+              tooltip: AppLocalizations.of(context).cancel,
+              icon: Icon(Icons.close, size: 20, color: scheme.onSurface),
+              onPressed: onClose,
+            ),
           ),
         ),
       ),

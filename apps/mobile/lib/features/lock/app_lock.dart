@@ -144,8 +144,18 @@ class LockController extends Notifier<LockState> {
   Future<bool> confirmBiometric(String reason) async =>
       state.biometric && await ref.read(biometricsProvider).confirm(reason);
 
-  Future<void> unlockWithBiometrics(String reason) async {
-    if (await confirmBiometric(reason)) _open();
+  Future<bool> unlockWithBiometrics(String reason) async {
+    final opened = await confirmBiometric(reason);
+    if (opened) _open();
+    return opened;
+  }
+
+  /// Code forgotten: the phone's own lock proves whose it is. Null when the
+  /// phone has none. A new code is then chosen; nothing is erased.
+  Future<bool?> proveOwner(String reason) async {
+    final phone = ref.read(biometricsProvider);
+    if (!await phone.hasScreenLock()) return null;
+    return phone.confirmOwner(reason);
   }
 
   void _open() => state = LockState(hasPin: true, biometric: state.biometric);

@@ -1,11 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
-import '../auth/auth_controller.dart';
 import 'app_lock.dart';
 
 /// Four digits, typed hidden. The fourth one submits.
@@ -150,17 +148,39 @@ class LockScreen extends ConsumerStatefulWidget {
 class _LockScreenState extends ConsumerState<LockScreen> {
   final _input = TextEditingController();
   String? _error;
-  var _forgot = false;
+
+  /// True once the owner has proved it: a new code is asked for.
+  var _renewing = false;
+  String? _help;
+  final _again = TextEditingController();
+  late final AppLifecycleListener _lifecycle;
+  var _asked = false;
 
   @override
   void initState() {
     super.initState();
-    // Offered at once when the phone has it.
+    // Offered at once when the phone has it, but only with the application in
+    // front: asked from behind, the phone never answers, and refuses every
+    // touch of the icon afterwards.
+    _lifecycle = AppLifecycleListener(onResume: _biometric);
     WidgetsBinding.instance.addPostFrameCallback((_) => _biometric());
   }
 
+  /// Touched by hand: a failure is said, never silent.
+  Future<void> _touched() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _help = null);
+    final opened = await ref
+        .read(lockProvider.notifier)
+        .unlockWithBiometrics(l10n.unlock);
+    if (!opened && mounted) setState(() => _help = l10n.biometricFailed);
+  }
+
   Future<void> _biometric() async {
-    if (!mounted) return;
+    final front = WidgetsBinding.instance.lifecycleState;
+    if (!mounted || _asked) return;
+    if (front != null && front != AppLifecycleState.resumed) return;
+    _asked = true;
     await ref
         .read(lockProvider.notifier)
         .unlockWithBiometrics(AppLocalizations.of(context).unlock);
@@ -168,7 +188,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _input.dispose();
+    _again.dispose();
     super.dispose();
   }
 
@@ -182,11 +204,33 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     );
   }
 
-  /// Without the PIN, the only way in erases what it protected.
-  Future<void> _erase() async {
-    await ref.read(authProvider.notifier).signOut();
-    await const FlutterSecureStorage().deleteAll();
-    await ref.read(lockProvider.notifier).remove();
+  Future<void> _forgotten() async {
+    final l10n = AppLocalizations.of(context);
+    final proved = await ref
+        .read(lockProvider.notifier)
+        .proveOwner(l10n.forgotPinProve);
+    if (!mounted) return;
+    setState(() {
+      _help = proved == null ? l10n.forgotPinNoScreenLock : null;
+      if (proved == true) {
+        _renewing = true;
+        _error = null;
+        _input.clear();
+      }
+    });
+  }
+
+  Future<void> _renew() async {
+    final l10n = AppLocalizations.of(context);
+    if (_input.text.length != pinLength) {
+      return setState(() => _error = l10n.pinTooShort);
+    }
+    if (_again.text.length < pinLength) return;
+    if (_input.text != _again.text) {
+      return setState(() => _error = l10n.pinDifferent);
+    }
+    // Saving the new code also opens the application.
+    await ref.read(lockProvider.notifier).setPin(_input.text);
   }
 
   @override
@@ -203,30 +247,40 @@ class _LockScreenState extends ConsumerState<LockScreen> {
               children: [
                 const Icon(Icons.lock, size: 56),
                 const SizedBox(height: Spacing.m),
-                PinField(
-                  controller: _input,
-                  label: l10n.pin,
-                  error: _error,
-                  onSubmitted: (_) => _submit(),
-                ),
-                const SizedBox(height: Spacing.m),
-                FilledButton(onPressed: _submit, child: Text(l10n.unlock)),
-                if (ref.watch(lockProvider).biometric)
-                  IconButton(
-                    iconSize: 56,
-                    tooltip: l10n.biometric,
-                    icon: const Icon(Icons.fingerprint),
-                    onPressed: _biometric,
+                if (_renewing) ...[
+                  Text(l10n.choosePin, textAlign: TextAlign.center),
+                  PinField(controller: _input, label: l10n.pin),
+                  PinField(
+                    controller: _again,
+                    label: l10n.pinAgain,
+                    error: _error,
+                    onSubmitted: (_) => _renew(),
                   ),
-                if (_forgot) ...[
                   const SizedBox(height: Spacing.m),
-                  Text(l10n.forgotPinWarning, textAlign: TextAlign.center),
-                  TextButton(onPressed: _erase, child: Text(l10n.eraseAll)),
-                ] else
+                  FilledButton(onPressed: _renew, child: Text(l10n.save)),
+                ] else ...[
+                  PinField(
+                    controller: _input,
+                    label: l10n.pin,
+                    error: _error,
+                    onSubmitted: (_) => _submit(),
+                  ),
+                  const SizedBox(height: Spacing.m),
+                  FilledButton(onPressed: _submit, child: Text(l10n.unlock)),
+                  if (ref.watch(lockProvider).biometric)
+                    IconButton(
+                      iconSize: 56,
+                      tooltip: l10n.biometric,
+                      icon: const Icon(Icons.fingerprint),
+                      onPressed: _touched,
+                    ),
                   TextButton(
-                    onPressed: () => setState(() => _forgot = true),
+                    onPressed: _forgotten,
                     child: Text(l10n.forgotPin),
                   ),
+                  if (_help case final help?)
+                    Text(help, textAlign: TextAlign.center),
+                ],
               ],
             ),
           ),

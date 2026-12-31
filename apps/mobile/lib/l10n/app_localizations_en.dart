@@ -629,11 +629,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotPin => 'Forgot PIN?';
 
   @override
-  String get forgotPinWarning =>
-      'Without the PIN, everything must be erased: this device’s messages and sign-in.';
+  String get biometricFailed =>
+      'The fingerprint did not open the app. Type the code, or tap “Forgot PIN?”.';
 
   @override
-  String get eraseAll => 'Erase everything';
+  String get forgotPinProve => 'Unlock your phone to choose a new code';
+
+  @override
+  String get forgotPinNoScreenLock =>
+      'To choose a new code without losing anything, first turn on your phone’s screen lock (code or pattern), then come back here.';
 
   @override
   String get lockChat => 'Lock chat';
@@ -1641,7 +1645,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqPinA =>
-      'Use “Forgot code” on the code screen. The reset takes some time, to protect your account.';
+      'On the app’s lock screen, tap “Forgot PIN?” and unlock your phone: you choose a new code without losing anything. For the account sign-in code, resetting takes a while, to protect your account.';
 
   @override
   String get faqDeleteQ => 'How do I delete my account?';

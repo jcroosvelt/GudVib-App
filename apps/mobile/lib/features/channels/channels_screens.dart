@@ -1077,17 +1077,26 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 children: [
                   if (_channel!.official == null)
                     FilterChip(
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerLowest,
                       label: Text(l10n.channelSign),
                       selected: _signed,
                       onSelected: (on) => setState(() => _signed = on),
                     ),
                   if (_channel!.commentsEnabled)
                     FilterChip(
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerLowest,
                       label: Text(l10n.channelAllowComments),
                       selected: _comments,
                       onSelected: (on) => setState(() => _comments = on),
                     ),
                   InputChip(
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerLowest,
                     avatar: const Icon(Icons.schedule, size: 16),
                     label: Text(
                       _at == null
@@ -1103,31 +1112,39 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 ],
               ),
             if (_recording case final seconds?)
-              Row(
-                spacing: Spacing.s,
-                children: [
-                  IconButton(
-                    tooltip: l10n.cancel,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => _stopRecording(send: false),
-                  ),
-                  Icon(
-                    Icons.fiber_manual_record,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                  Expanded(
-                    child: Text(
-                      '${l10n.recording} ${seconds ~/ 60}:'
-                      '${(seconds % 60).toString().padLeft(2, '0')}',
+              // On a ground of its own, to be read whatever the wallpaper.
+              Material(
+                color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                elevation: 1,
+                borderRadius: BorderRadius.circular(28),
+                child: Row(
+                  spacing: Spacing.s,
+                  children: [
+                    IconButton(
+                      tooltip: l10n.cancel,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => _stopRecording(send: false),
                     ),
-                  ),
-                  IconButton.filled(
-                    style: IconButton.styleFrom(fixedSize: const Size(52, 52)),
-                    tooltip: l10n.send,
-                    icon: const Icon(Icons.send),
-                    onPressed: () => _stopRecording(send: true),
-                  ),
-                ],
+                    Icon(
+                      Icons.fiber_manual_record,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    Expanded(
+                      child: Text(
+                        '${l10n.recording} ${seconds ~/ 60}:'
+                        '${(seconds % 60).toString().padLeft(2, '0')}',
+                      ),
+                    ),
+                    IconButton.filled(
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size(52, 52),
+                      ),
+                      tooltip: l10n.send,
+                      icon: const Icon(Icons.send),
+                      onPressed: () => _stopRecording(send: true),
+                    ),
+                  ],
+                ),
               )
             else
               Row(

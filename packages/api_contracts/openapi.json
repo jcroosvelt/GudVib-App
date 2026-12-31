@@ -4636,6 +4636,20 @@
         ]
       }
     },
+    "/v1/app/release/download": {
+      "get": {
+        "operationId": "ReleaseRobotController_download_v1",
+        "parameters": [],
+        "responses": {
+          "302": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "releases"
+        ]
+      }
+    },
     "/v1/app/release/waiting": {
       "get": {
         "operationId": "ReleaseRobotController_waiting_v1",

@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/theme/name_colors.dart';
 import '../../../demo/demo_data.dart';
+import '../data/chat_models.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../browser/link_card.dart';
 import '../../browser/link_preview.dart';
 import '../../browser/link_text.dart';
@@ -285,4 +287,14 @@ class Bubble extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A voice note in words, for a quote or a list. Its own text starts with an
+/// emoji, after which some phones draw the digits in the emoji font. Null for
+/// anything else.
+String? voiceLine(AppLocalizations l10n, ChatMessage message) {
+  final seconds = message.voiceSeconds;
+  if (seconds == null) return null;
+  return '${l10n.voiceMessage} · ${seconds ~/ 60}:'
+      '${(seconds % 60).toString().padLeft(2, '0')}';
 }

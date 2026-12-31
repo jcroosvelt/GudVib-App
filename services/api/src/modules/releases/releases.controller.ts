@@ -8,6 +8,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Redirect,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
@@ -25,12 +26,23 @@ import {
 } from './dto.js';
 import { ReleasesService } from './releases.service.js';
 
-/** What the repository's robot asks, with no account. */
+/** Before any version is announced: the file kept in the repository. */
+const FIRST_DOWNLOAD = 'https://github.com/jcroosvelt/GudVib-App/raw/main/apk/beta/GudVib.apk';
+
+/** What the repository's robot and the website ask, with no account. */
 @ApiTags('releases')
 @Throttle({ default: { limit: 30, ttl: 60_000 } })
 @Controller('app/release')
 export class ReleaseRobotController {
   constructor(@Inject(ReleasesService) private readonly releases: ReleasesService) {}
+
+  /** The button of the website: always the last version put online. */
+  @Get('download')
+  @Redirect()
+  async download(): Promise<{ url: string; statusCode: number }> {
+    const latest = await this.releases.latest();
+    return { url: latest?.url ?? FIRST_DOWNLOAD, statusCode: 302 };
+  }
 
   @Get('waiting')
   @ApiOkResponse({ type: NextRelease })

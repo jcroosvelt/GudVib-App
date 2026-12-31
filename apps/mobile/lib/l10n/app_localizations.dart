@@ -1275,17 +1275,23 @@ abstract class AppLocalizations {
   /// **'Code oublié ?'**
   String get forgotPin;
 
-  /// No description provided for @forgotPinWarning.
+  /// No description provided for @biometricFailed.
   ///
   /// In fr, this message translates to:
-  /// **'Sans le code, il faut tout effacer : messages de cet appareil et connexion.'**
-  String get forgotPinWarning;
+  /// **'L’empreinte n’a pas ouvert l’application. Entrez le code, ou touchez « Code oublié ? ».'**
+  String get biometricFailed;
 
-  /// No description provided for @eraseAll.
+  /// No description provided for @forgotPinProve.
   ///
   /// In fr, this message translates to:
-  /// **'Tout effacer'**
-  String get eraseAll;
+  /// **'Déverrouillez votre téléphone pour choisir un nouveau code'**
+  String get forgotPinProve;
+
+  /// No description provided for @forgotPinNoScreenLock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour choisir un nouveau code sans rien perdre, activez d’abord le verrouillage d’écran de votre téléphone (code ou schéma), puis revenez ici.'**
+  String get forgotPinNoScreenLock;
 
   /// No description provided for @lockChat.
   ///
@@ -3096,7 +3102,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqPinA.
   ///
   /// In fr, this message translates to:
-  /// **'Utilisez « Code oublié » sur l’écran du code. La réinitialisation prend un délai, pour protéger votre compte.'**
+  /// **'Sur l’écran de verrouillage de l’application, touchez « Code oublié ? » puis déverrouillez votre téléphone : vous choisissez un nouveau code sans rien perdre. Pour le code de connexion au compte, la réinitialisation prend un délai, pour protéger votre compte.'**
   String get faqPinA;
 
   /// No description provided for @faqDeleteQ.

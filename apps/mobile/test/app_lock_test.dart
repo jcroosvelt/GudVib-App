@@ -2,17 +2,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gudvib/features/lock/app_lock.dart';
 import 'package:gudvib/features/lock/biometrics.dart';
+import 'package:gudvib/features/lock/lock_screen.dart';
+import 'package:gudvib/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/fakes.dart';
 
 class _Finger implements Biometrics {
   var accepts = false;
+  var asked = 0;
 
   @override
   Future<bool> available() async => true;
 
   @override
-  Future<bool> confirm(String reason) async => accepts;
+  Future<bool> confirm(String reason) async {
+    asked++;
+    return accepts;
+  }
+
+  var screenLock = true;
+
+  @override
+  Future<bool> hasScreenLock() async => screenLock;
+
+  @override
+  Future<bool> confirmOwner(String reason) async => accepts;
 }
 
 void main() {
@@ -68,5 +83,93 @@ void main() {
     lock.lock();
     await lock.unlockWithBiometrics('');
     expect(app.read(lockProvider).locked, isTrue);
+  });
+
+  testWidgets('a forgotten code is renewed with the phone lock, nothing lost', (
+    tester,
+  ) async {
+    final phone = _Finger();
+    final kept = MemoryStore();
+    await kept.write('gudvib.messages', 'kept');
+    final container = ProviderContainer(
+      overrides: [
+        lockStoreProvider.overrideWithValue(kept),
+        biometricsProvider.overrideWithValue(phone),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.runAsync(
+      () => container.read(lockProvider.notifier).setPin('1111'),
+    );
+    container.read(lockProvider.notifier).lock();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          locale: Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: LockScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tout effacer'), findsNothing);
+
+    // Without a screen lock on the phone, it says what to do.
+    phone.screenLock = false;
+    await tester.tap(find.text('Code oublié ?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('activez d’abord'), findsOneWidget);
+
+    phone
+      ..screenLock = true
+      ..accepts = true;
+    await tester.tap(find.text('Code oublié ?'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), '2222');
+    await tester.enterText(find.byType(TextField).at(1), '2222');
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Enregistrer'));
+      await Future<void>.delayed(const Duration(seconds: 2));
+    });
+    await tester.pumpAndSettle();
+    expect(container.read(lockProvider).locked, isFalse);
+    final check = container.read(lockProvider.notifier).check;
+    expect(await tester.runAsync(() => check('2222')), PinResult.ok);
+    expect(await kept.read('gudvib.messages'), 'kept');
+  });
+
+  testWidgets('the fingerprint is only asked with the application in front', (
+    tester,
+  ) async {
+    final phone = _Finger();
+    final container = ProviderContainer(
+      overrides: [
+        lockStoreProvider.overrideWithValue(MemoryStore()),
+        biometricsProvider.overrideWithValue(phone),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.runAsync(
+      () => container.read(lockProvider.notifier).setPin('1111'),
+    );
+    container.read(lockProvider.notifier).lock();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: LockScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(phone.asked, 0);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(phone.asked, 1);
   });
 }

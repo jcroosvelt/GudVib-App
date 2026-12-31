@@ -637,11 +637,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forgotPin => 'Code oublié ?';
 
   @override
-  String get forgotPinWarning =>
-      'Sans le code, il faut tout effacer : messages de cet appareil et connexion.';
+  String get biometricFailed =>
+      'L’empreinte n’a pas ouvert l’application. Entrez le code, ou touchez « Code oublié ? ».';
 
   @override
-  String get eraseAll => 'Tout effacer';
+  String get forgotPinProve =>
+      'Déverrouillez votre téléphone pour choisir un nouveau code';
+
+  @override
+  String get forgotPinNoScreenLock =>
+      'Pour choisir un nouveau code sans rien perdre, activez d’abord le verrouillage d’écran de votre téléphone (code ou schéma), puis revenez ici.';
 
   @override
   String get lockChat => 'Verrouiller la discussion';
@@ -1654,7 +1659,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get faqPinA =>
-      'Utilisez « Code oublié » sur l’écran du code. La réinitialisation prend un délai, pour protéger votre compte.';
+      'Sur l’écran de verrouillage de l’application, touchez « Code oublié ? » puis déverrouillez votre téléphone : vous choisissez un nouveau code sans rien perdre. Pour le code de connexion au compte, la réinitialisation prend un délai, pour protéger votre compte.';
 
   @override
   String get faqDeleteQ => 'Comment supprimer mon compte ?';

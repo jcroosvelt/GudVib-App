@@ -634,11 +634,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get forgotPin => 'Esqueceu o PIN?';
 
   @override
-  String get forgotPinWarning =>
-      'Sem o PIN é preciso apagar tudo: as mensagens deste dispositivo e a sessão.';
+  String get biometricFailed =>
+      'A digital não abriu o aplicativo. Digite o código ou toque em “Esqueceu o PIN?”.';
 
   @override
-  String get eraseAll => 'Apagar tudo';
+  String get forgotPinProve =>
+      'Desbloqueie o telefone para escolher um novo código';
+
+  @override
+  String get forgotPinNoScreenLock =>
+      'Para escolher um novo código sem perder nada, ative primeiro o bloqueio de tela do telefone (código ou padrão) e volte aqui.';
 
   @override
   String get lockChat => 'Bloquear conversa';
@@ -1649,7 +1654,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get faqPinA =>
-      'Use “Esqueci o código” na tela do código. A redefinição leva um tempo, para proteger sua conta.';
+      'Na tela de bloqueio do aplicativo, toque em “Esqueceu o PIN?” e desbloqueie o telefone: você escolhe um novo código sem perder nada. Para o código de acesso à conta, a redefinição demora um pouco, para proteger sua conta.';
 
   @override
   String get faqDeleteQ => 'Como excluo minha conta?';

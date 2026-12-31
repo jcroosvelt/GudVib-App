@@ -26,6 +26,7 @@ import '../chats_controller.dart';
 import 'encryption_repair.dart';
 import '../data/chat_models.dart';
 import '../../stories/presentation/status_actions.dart';
+import 'conversation_parts.dart';
 import 'chat_options.dart';
 import '../../admin/announcement_banner.dart';
 import '../../channels/channels_repository.dart';
@@ -318,7 +319,9 @@ class ConversationList extends ConsumerWidget {
             ? l10n.memberCount(chat.members.length)
             : '@${chat.username}';
       }
-      final text = last.deleted ? l10n.messageDeleted : last.text;
+      final text = last.deleted
+          ? l10n.messageDeleted
+          : voiceLine(l10n, last) ?? last.text;
       return chat.isGroup && !last.mine
           ? '${chat.authorOf(last)} : $text'
           : text;
