@@ -3406,4 +3406,63 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get appLockHint => 'PIN y huella, para la aplicación y los chats';
+
+  @override
+  String get aboutIntro =>
+      'GudVib es una mensajería para escribir, llamar y compartir, sin número de teléfono: basta una cuenta de Google y un nombre de usuario.';
+
+  @override
+  String get aboutDoes => 'Lo que puedes hacer';
+
+  @override
+  String get aboutChats => 'Chats';
+
+  @override
+  String get aboutChatsText =>
+      'Mensajes, fotos, vídeos, archivos y notas de voz. Respuestas, reacciones, mensajes temporales y ubicación.';
+
+  @override
+  String get aboutGroups => 'Grupos y canales';
+
+  @override
+  String get aboutGroupsText =>
+      'Grupos privados o públicos, y canales para seguir.';
+
+  @override
+  String get aboutStatuses => 'Estados y directos';
+
+  @override
+  String get aboutStatusesText =>
+      'Estados que desaparecen, en texto, foto o vídeo, y directos.';
+
+  @override
+  String get aboutCalls => 'Llamadas y reuniones';
+
+  @override
+  String get aboutCallsText => 'De audio o vídeo, entre dos o en grupo.';
+
+  @override
+  String get aboutPeople => 'Encontrar a tu gente';
+
+  @override
+  String get aboutPeopleText =>
+      'Por nombre, usuario, correo o número, desde tu agenda o «Cerca».';
+
+  @override
+  String get aboutPrivacy => 'Tus mensajes';
+
+  @override
+  String get aboutPrivacyText =>
+      'Los chats, los grupos privados, las llamadas y los directos están cifrados de extremo a extremo: GudVib no puede leerlos. Los grupos públicos, los canales y las cuentas oficiales no lo están. Ningún sistema es inviolable, y quien recibe un mensaje puede copiarlo.\n\nSin publicidad dirigida ni rastreadores publicitarios. Puedes bloquear la aplicación o un chat con un PIN o tu huella.';
+
+  @override
+  String get aboutPremiumText =>
+      'GudVib es gratis. Premium añade: directos, insignia de verificación, vídeos de hasta 250 MB, estados de hasta 7 días, más estilos, difusión sin límite y más de 20 canales y grupos.';
+
+  @override
+  String get aboutHelp =>
+      'Para una pregunta, un problema o una idea, escríbenos desde «Ayuda y soporte», donde está también la política de privacidad.';
+
+  @override
+  String get aboutSite => 'Sitio de GudVib';
 }

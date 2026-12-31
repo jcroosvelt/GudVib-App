@@ -58,4 +58,8 @@ Future<void> openAbout(WidgetTester tester) async {
   );
   await tester.tap(find.text('À propos de GudVib'));
   await tester.pumpAndSettle();
+  // A long page: tall enough to build what is at its end.
+  tester.view.physicalSize = Size(tester.view.physicalSize.width, 9000);
+  addTearDown(tester.view.resetPhysicalSize);
+  await tester.pumpAndSettle();
 }

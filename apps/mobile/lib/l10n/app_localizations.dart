@@ -6218,6 +6218,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Code PIN et empreinte digitale, pour l’application et les discussions'**
   String get appLockHint;
+
+  /// No description provided for @aboutIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'GudVib est une messagerie pour écrire, appeler et partager, sans numéro de téléphone : un compte Google et un pseudo suffisent.'**
+  String get aboutIntro;
+
+  /// No description provided for @aboutDoes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que vous pouvez faire'**
+  String get aboutDoes;
+
+  /// No description provided for @aboutChats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussions'**
+  String get aboutChats;
+
+  /// No description provided for @aboutChatsText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages, photos, vidéos, fichiers et vocaux. Réponses, réactions, messages éphémères et position.'**
+  String get aboutChatsText;
+
+  /// No description provided for @aboutGroups.
+  ///
+  /// In fr, this message translates to:
+  /// **'Groupes et canaux'**
+  String get aboutGroups;
+
+  /// No description provided for @aboutGroupsText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des groupes privés ou publics, et des canaux auxquels s’abonner.'**
+  String get aboutGroupsText;
+
+  /// No description provided for @aboutStatuses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statuts et directs'**
+  String get aboutStatuses;
+
+  /// No description provided for @aboutStatusesText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des statuts qui disparaissent, en texte, photo ou vidéo, et des directs.'**
+  String get aboutStatusesText;
+
+  /// No description provided for @aboutCalls.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appels et réunions'**
+  String get aboutCalls;
+
+  /// No description provided for @aboutCallsText.
+  ///
+  /// In fr, this message translates to:
+  /// **'En audio ou en vidéo, à deux ou à plusieurs.'**
+  String get aboutCallsText;
+
+  /// No description provided for @aboutPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retrouver ses proches'**
+  String get aboutPeople;
+
+  /// No description provided for @aboutPeopleText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par le nom, le pseudo, l’adresse e-mail ou le numéro, par votre répertoire ou « À proximité ».'**
+  String get aboutPeopleText;
+
+  /// No description provided for @aboutPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos messages'**
+  String get aboutPrivacy;
+
+  /// No description provided for @aboutPrivacyText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les discussions, les groupes privés, les appels et les directs sont chiffrés de bout en bout : GudVib ne peut pas les lire. Les groupes publics, les canaux et les comptes officiels ne le sont pas. Aucun système n’est inviolable, et la personne qui reçoit un message peut le copier.\n\nPas de publicité ciblée ni de traceur publicitaire. Vous pouvez verrouiller l’application ou une discussion par un code ou votre empreinte.'**
+  String get aboutPrivacyText;
+
+  /// No description provided for @aboutPremiumText.
+  ///
+  /// In fr, this message translates to:
+  /// **'GudVib est gratuit. Premium ajoute : les directs, un badge de vérification, des vidéos jusqu’à 250 Mo, des statuts jusqu’à 7 jours, plus de styles, le broadcast sans limite et plus de 20 canaux et groupes.'**
+  String get aboutPremiumText;
+
+  /// No description provided for @aboutHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour une question, un problème ou une idée, écrivez-nous depuis « Aide & Support », où se trouve aussi la politique de confidentialité.'**
+  String get aboutHelp;
+
+  /// No description provided for @aboutSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Site de GudVib'**
+  String get aboutSite;
 }
 
 class _AppLocalizationsDelegate

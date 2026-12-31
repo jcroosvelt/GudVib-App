@@ -1428,5 +1428,22 @@
   "phoneCopyPick": "Vos messages et médias peuvent aussi être gardés, chiffrés, dans un dossier de votre téléphone, qui reste si vous désinstallez GudVib. Cette version d’Android vous demande de choisir ce dossier.",
   "nearbyFindMe": "Me trouver à proximité",
   "nearbyFindMeHint": "Actif dès que vous cherchez autour de vous : les personnes proches voient votre nom et une distance, jamais votre position exacte.",
-  "appLockHint": "Code PIN et empreinte digitale, pour l’application et les discussions"
+  "appLockHint": "Code PIN et empreinte digitale, pour l’application et les discussions",
+  "aboutIntro": "GudVib est une messagerie pour écrire, appeler et partager, sans numéro de téléphone : un compte Google et un pseudo suffisent.",
+  "aboutDoes": "Ce que vous pouvez faire",
+  "aboutChats": "Discussions",
+  "aboutChatsText": "Messages, photos, vidéos, fichiers et vocaux. Réponses, réactions, messages éphémères et position.",
+  "aboutGroups": "Groupes et canaux",
+  "aboutGroupsText": "Des groupes privés ou publics, et des canaux auxquels s’abonner.",
+  "aboutStatuses": "Statuts et directs",
+  "aboutStatusesText": "Des statuts qui disparaissent, en texte, photo ou vidéo, et des directs.",
+  "aboutCalls": "Appels et réunions",
+  "aboutCallsText": "En audio ou en vidéo, à deux ou à plusieurs.",
+  "aboutPeople": "Retrouver ses proches",
+  "aboutPeopleText": "Par le nom, le pseudo, l’adresse e-mail ou le numéro, par votre répertoire ou « À proximité ».",
+  "aboutPrivacy": "Vos messages",
+  "aboutPrivacyText": "Les discussions, les groupes privés, les appels et les directs sont chiffrés de bout en bout : GudVib ne peut pas les lire. Les groupes publics, les canaux et les comptes officiels ne le sont pas. Aucun système n’est inviolable, et la personne qui reçoit un message peut le copier.\n\nPas de publicité ciblée ni de traceur publicitaire. Vous pouvez verrouiller l’application ou une discussion par un code ou votre empreinte.",
+  "aboutPremiumText": "GudVib est gratuit. Premium ajoute : les directs, un badge de vérification, des vidéos jusqu’à 250 Mo, des statuts jusqu’à 7 jours, plus de styles, le broadcast sans limite et plus de 20 canaux et groupes.",
+  "aboutHelp": "Pour une question, un problème ou une idée, écrivez-nous depuis « Aide & Support », où se trouve aussi la politique de confidentialité.",
+  "aboutSite": "Site de GudVib"
 }

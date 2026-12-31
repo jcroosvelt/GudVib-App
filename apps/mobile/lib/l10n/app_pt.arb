@@ -1054,5 +1054,22 @@
   "phoneCopyPick": "As suas mensagens e ficheiros também podem ser guardados, cifrados, numa pasta do telemóvel que fica se desinstalar o GudVib. Esta versão do Android pede-lhe que escolha essa pasta.",
   "nearbyFindMe": "Permitir que me encontrem perto",
   "nearbyFindMeHint": "Ativo assim que procura à sua volta: quem está perto vê o seu nome e uma distância, nunca a sua posição exata.",
-  "appLockHint": "PIN e impressão digital, para a aplicação e as conversas"
+  "appLockHint": "PIN e impressão digital, para a aplicação e as conversas",
+  "aboutIntro": "O GudVib é um mensageiro para escrever, ligar e partilhar, sem número de telefone: basta uma conta Google e um nome de utilizador.",
+  "aboutDoes": "O que pode fazer",
+  "aboutChats": "Conversas",
+  "aboutChatsText": "Mensagens, fotos, vídeos, ficheiros e mensagens de voz. Respostas, reações, mensagens temporárias e localização.",
+  "aboutGroups": "Grupos e canais",
+  "aboutGroupsText": "Grupos privados ou públicos, e canais para seguir.",
+  "aboutStatuses": "Estados e diretos",
+  "aboutStatusesText": "Estados que desaparecem, em texto, foto ou vídeo, e diretos.",
+  "aboutCalls": "Chamadas e reuniões",
+  "aboutCallsText": "De áudio ou vídeo, a dois ou em grupo.",
+  "aboutPeople": "Encontrar pessoas",
+  "aboutPeopleText": "Por nome, utilizador, e-mail ou número, pela sua lista de contactos ou «Nas proximidades».",
+  "aboutPrivacy": "As suas mensagens",
+  "aboutPrivacyText": "As conversas, os grupos privados, as chamadas e os diretos são cifrados de ponta a ponta: o GudVib não os pode ler. Os grupos públicos, os canais e as contas oficiais não são. Nenhum sistema é inviolável, e quem recebe uma mensagem pode copiá-la.\n\nSem publicidade direcionada nem rastreadores publicitários. Pode bloquear a aplicação ou uma conversa com um PIN ou a impressão digital.",
+  "aboutPremiumText": "O GudVib é gratuito. O Premium acrescenta: diretos, selo de verificação, vídeos até 250 MB, estados até 7 dias, mais estilos, difusão sem limite e mais de 20 canais e grupos.",
+  "aboutHelp": "Para uma pergunta, um problema ou uma ideia, escreva-nos em «Ajuda e suporte», onde também está a política de privacidade.",
+  "aboutSite": "Site do GudVib"
 }

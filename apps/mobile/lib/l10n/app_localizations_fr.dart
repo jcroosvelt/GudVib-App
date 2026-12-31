@@ -3422,4 +3422,63 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appLockHint =>
       'Code PIN et empreinte digitale, pour l’application et les discussions';
+
+  @override
+  String get aboutIntro =>
+      'GudVib est une messagerie pour écrire, appeler et partager, sans numéro de téléphone : un compte Google et un pseudo suffisent.';
+
+  @override
+  String get aboutDoes => 'Ce que vous pouvez faire';
+
+  @override
+  String get aboutChats => 'Discussions';
+
+  @override
+  String get aboutChatsText =>
+      'Messages, photos, vidéos, fichiers et vocaux. Réponses, réactions, messages éphémères et position.';
+
+  @override
+  String get aboutGroups => 'Groupes et canaux';
+
+  @override
+  String get aboutGroupsText =>
+      'Des groupes privés ou publics, et des canaux auxquels s’abonner.';
+
+  @override
+  String get aboutStatuses => 'Statuts et directs';
+
+  @override
+  String get aboutStatusesText =>
+      'Des statuts qui disparaissent, en texte, photo ou vidéo, et des directs.';
+
+  @override
+  String get aboutCalls => 'Appels et réunions';
+
+  @override
+  String get aboutCallsText => 'En audio ou en vidéo, à deux ou à plusieurs.';
+
+  @override
+  String get aboutPeople => 'Retrouver ses proches';
+
+  @override
+  String get aboutPeopleText =>
+      'Par le nom, le pseudo, l’adresse e-mail ou le numéro, par votre répertoire ou « À proximité ».';
+
+  @override
+  String get aboutPrivacy => 'Vos messages';
+
+  @override
+  String get aboutPrivacyText =>
+      'Les discussions, les groupes privés, les appels et les directs sont chiffrés de bout en bout : GudVib ne peut pas les lire. Les groupes publics, les canaux et les comptes officiels ne le sont pas. Aucun système n’est inviolable, et la personne qui reçoit un message peut le copier.\n\nPas de publicité ciblée ni de traceur publicitaire. Vous pouvez verrouiller l’application ou une discussion par un code ou votre empreinte.';
+
+  @override
+  String get aboutPremiumText =>
+      'GudVib est gratuit. Premium ajoute : les directs, un badge de vérification, des vidéos jusqu’à 250 Mo, des statuts jusqu’à 7 jours, plus de styles, le broadcast sans limite et plus de 20 canaux et groupes.';
+
+  @override
+  String get aboutHelp =>
+      'Pour une question, un problème ou une idée, écrivez-nous depuis « Aide & Support », où se trouve aussi la politique de confidentialité.';
+
+  @override
+  String get aboutSite => 'Site de GudVib';
 }

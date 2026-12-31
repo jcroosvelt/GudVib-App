@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../core/network/api_client.dart';
@@ -8,6 +9,7 @@ import '../../../core/widgets/studio_credit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/server_status_repository.dart';
 import '../domain/server_status.dart';
+import 'settings_widgets.dart';
 
 class AboutScreen extends ConsumerWidget {
   const AboutScreen({super.key});
@@ -56,7 +58,39 @@ class AboutScreen extends ConsumerWidget {
           ),
           const SizedBox(height: Spacing.m),
           Center(child: Text(l10n.tagline)),
-          const SizedBox(height: Spacing.l),
+          _Words(l10n.aboutIntro),
+          SectionTitle(l10n.aboutDoes),
+          for (final (icon, title, text) in [
+            (Icons.chat_bubble_outline, l10n.aboutChats, l10n.aboutChatsText),
+            (Icons.groups_outlined, l10n.aboutGroups, l10n.aboutGroupsText),
+            (Icons.circle_outlined, l10n.aboutStatuses, l10n.aboutStatusesText),
+            (Icons.call_outlined, l10n.aboutCalls, l10n.aboutCallsText),
+            (
+              Icons.person_search_outlined,
+              l10n.aboutPeople,
+              l10n.aboutPeopleText,
+            ),
+          ])
+            ListTile(
+              leading: Icon(icon),
+              title: Text(title),
+              subtitle: Text(text),
+            ),
+          SectionTitle(l10n.aboutPrivacy),
+          _Words(l10n.aboutPrivacyText),
+          SectionTitle(l10n.premium),
+          _Words(l10n.aboutPremiumText),
+          _Words(l10n.aboutHelp),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.public),
+            title: Text(l10n.aboutSite),
+            subtitle: const Text('gudvib-app.vercel.app'),
+            onTap: () => launchUrl(
+              Uri.parse('https://gudvib-app.vercel.app'),
+              mode: LaunchMode.externalApplication,
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.tag),
             title: Text(l10n.aboutVersion),
@@ -87,4 +121,16 @@ class AboutScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _Words extends StatelessWidget {
+  const _Words(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(26, Spacing.s, 26, Spacing.s),
+    child: Text(text),
+  );
 }

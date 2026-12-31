@@ -1166,5 +1166,22 @@
   "phoneCopyPick": "Your messages and media can also be kept, encrypted, in a folder of your phone that stays if you uninstall GudVib. This version of Android asks you to choose that folder.",
   "nearbyFindMe": "Let people nearby find me",
   "nearbyFindMeHint": "Active once you look around you: people nearby see your name and a distance, never your exact position.",
-  "appLockHint": "PIN and fingerprint, for the app and chats"
+  "appLockHint": "PIN and fingerprint, for the app and chats",
+  "aboutIntro": "GudVib is a messenger to write, call and share, without a phone number: a Google account and a username are enough.",
+  "aboutDoes": "What you can do",
+  "aboutChats": "Chats",
+  "aboutChatsText": "Messages, photos, videos, files and voice notes. Replies, reactions, disappearing messages and location.",
+  "aboutGroups": "Groups and channels",
+  "aboutGroupsText": "Private or public groups, and channels to follow.",
+  "aboutStatuses": "Statuses and lives",
+  "aboutStatusesText": "Statuses that disappear, as text, photo or video, and live broadcasts.",
+  "aboutCalls": "Calls and meetings",
+  "aboutCallsText": "Audio or video, one to one or in a group.",
+  "aboutPeople": "Finding people",
+  "aboutPeopleText": "By name, username, e-mail address or number, from your contacts or “Nearby”.",
+  "aboutPrivacy": "Your messages",
+  "aboutPrivacyText": "Chats, private groups, calls and lives are end-to-end encrypted: GudVib cannot read them. Public groups, channels and official accounts are not. No system is unbreakable, and whoever receives a message can copy it.\n\nNo targeted advertising and no ad trackers. You can lock the app or a chat with a PIN or your fingerprint.",
+  "aboutPremiumText": "GudVib is free. Premium adds: lives, a verification badge, videos up to 250 MB, statuses up to 7 days, more styles, unlimited broadcast and more than 20 channels and groups.",
+  "aboutHelp": "For a question, a problem or an idea, write to us from “Help & Support”, where the privacy policy is too.",
+  "aboutSite": "GudVib website"
 }

@@ -3392,4 +3392,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appLockHint => 'PIN and fingerprint, for the app and chats';
+
+  @override
+  String get aboutIntro =>
+      'GudVib is a messenger to write, call and share, without a phone number: a Google account and a username are enough.';
+
+  @override
+  String get aboutDoes => 'What you can do';
+
+  @override
+  String get aboutChats => 'Chats';
+
+  @override
+  String get aboutChatsText =>
+      'Messages, photos, videos, files and voice notes. Replies, reactions, disappearing messages and location.';
+
+  @override
+  String get aboutGroups => 'Groups and channels';
+
+  @override
+  String get aboutGroupsText =>
+      'Private or public groups, and channels to follow.';
+
+  @override
+  String get aboutStatuses => 'Statuses and lives';
+
+  @override
+  String get aboutStatusesText =>
+      'Statuses that disappear, as text, photo or video, and live broadcasts.';
+
+  @override
+  String get aboutCalls => 'Calls and meetings';
+
+  @override
+  String get aboutCallsText => 'Audio or video, one to one or in a group.';
+
+  @override
+  String get aboutPeople => 'Finding people';
+
+  @override
+  String get aboutPeopleText =>
+      'By name, username, e-mail address or number, from your contacts or “Nearby”.';
+
+  @override
+  String get aboutPrivacy => 'Your messages';
+
+  @override
+  String get aboutPrivacyText =>
+      'Chats, private groups, calls and lives are end-to-end encrypted: GudVib cannot read them. Public groups, channels and official accounts are not. No system is unbreakable, and whoever receives a message can copy it.\n\nNo targeted advertising and no ad trackers. You can lock the app or a chat with a PIN or your fingerprint.';
+
+  @override
+  String get aboutPremiumText =>
+      'GudVib is free. Premium adds: lives, a verification badge, videos up to 250 MB, statuses up to 7 days, more styles, unlimited broadcast and more than 20 channels and groups.';
+
+  @override
+  String get aboutHelp =>
+      'For a question, a problem or an idea, write to us from “Help & Support”, where the privacy policy is too.';
+
+  @override
+  String get aboutSite => 'GudVib website';
 }

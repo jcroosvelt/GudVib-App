@@ -1054,5 +1054,22 @@
   "phoneCopyPick": "Tus mensajes y archivos también pueden guardarse, cifrados, en una carpeta del teléfono que permanece si desinstalas GudVib. Esta versión de Android te pide elegir esa carpeta.",
   "nearbyFindMe": "Que me encuentren cerca",
   "nearbyFindMeHint": "Activo en cuanto buscas a tu alrededor: quienes están cerca ven tu nombre y una distancia, nunca tu posición exacta.",
-  "appLockHint": "PIN y huella, para la aplicación y los chats"
+  "appLockHint": "PIN y huella, para la aplicación y los chats",
+  "aboutIntro": "GudVib es una mensajería para escribir, llamar y compartir, sin número de teléfono: basta una cuenta de Google y un nombre de usuario.",
+  "aboutDoes": "Lo que puedes hacer",
+  "aboutChats": "Chats",
+  "aboutChatsText": "Mensajes, fotos, vídeos, archivos y notas de voz. Respuestas, reacciones, mensajes temporales y ubicación.",
+  "aboutGroups": "Grupos y canales",
+  "aboutGroupsText": "Grupos privados o públicos, y canales para seguir.",
+  "aboutStatuses": "Estados y directos",
+  "aboutStatusesText": "Estados que desaparecen, en texto, foto o vídeo, y directos.",
+  "aboutCalls": "Llamadas y reuniones",
+  "aboutCallsText": "De audio o vídeo, entre dos o en grupo.",
+  "aboutPeople": "Encontrar a tu gente",
+  "aboutPeopleText": "Por nombre, usuario, correo o número, desde tu agenda o «Cerca».",
+  "aboutPrivacy": "Tus mensajes",
+  "aboutPrivacyText": "Los chats, los grupos privados, las llamadas y los directos están cifrados de extremo a extremo: GudVib no puede leerlos. Los grupos públicos, los canales y las cuentas oficiales no lo están. Ningún sistema es inviolable, y quien recibe un mensaje puede copiarlo.\n\nSin publicidad dirigida ni rastreadores publicitarios. Puedes bloquear la aplicación o un chat con un PIN o tu huella.",
+  "aboutPremiumText": "GudVib es gratis. Premium añade: directos, insignia de verificación, vídeos de hasta 250 MB, estados de hasta 7 días, más estilos, difusión sin límite y más de 20 canales y grupos.",
+  "aboutHelp": "Para una pregunta, un problema o una idea, escríbenos desde «Ayuda y soporte», donde está también la política de privacidad.",
+  "aboutSite": "Sitio de GudVib"
 }
