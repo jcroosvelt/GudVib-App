@@ -81,11 +81,23 @@ class _Tab extends CustomPainter {
         canvas.drawPath(front, fill);
         canvas.drawPath(_wave(const Offset(9.5, 13.8), 9), _line(2, cut: true));
       case TabGlyph.statuses:
-        final ring = Rect.fromCircle(center: const Offset(12, 12), radius: 10);
-        for (var i = 0; i < 3; i++) {
-          canvas.drawArc(ring, -1.35 + i * 2.0944, 1.62, false, _line(2.2));
-        }
-        canvas.drawPath(_wave(const Offset(12, 12), 10), _line(2.4));
+        // A media card: play, over the wave.
+        canvas.drawRRect(
+          RRect.fromLTRBR(2, 2.5, 22, 21.5, const Radius.circular(5.5)),
+          fill,
+        );
+        final play = Path()
+          ..moveTo(9.4, 5.6)
+          ..lineTo(15.4, 9.1)
+          ..lineTo(9.4, 12.6)
+          ..close();
+        canvas.drawPath(play, Paint()..blendMode = BlendMode.clear);
+        // The same outline, to round its corners.
+        canvas.drawPath(play, _line(1.2, cut: true));
+        canvas.drawPath(
+          _wave(const Offset(12, 16.8), 12),
+          _line(2.1, cut: true),
+        );
       case TabGlyph.calls:
         canvas.drawPath(
           Path()
