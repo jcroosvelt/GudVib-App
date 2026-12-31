@@ -2,8 +2,6 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:cryptography/cryptography.dart';
-
 import '../../../core/crypto/crypto_engine.dart';
 import '../../../core/crypto/mls_client.dart';
 import '../../../core/storage/blob_store.dart';
@@ -18,6 +16,7 @@ import '../../media/data/media_cipher.dart';
 import '../../media/data/media_models.dart';
 import '../../media/data/media_shelf.dart';
 import '../../media/data/media_source.dart';
+import '../../media/data/sealed_upload.dart';
 import '../../people/data/device_people.dart';
 import '../../stories/data/status_models.dart';
 import 'capsule.dart';

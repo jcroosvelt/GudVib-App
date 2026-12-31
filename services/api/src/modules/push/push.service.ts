@@ -379,9 +379,11 @@ export class PushService {
   announce(channelId: string, from: string, release = false): void {
     if (!this.gateway) return;
     waitUntil(
-      this.broadcast(channelId, release ? null : from, release ? 'release' : 'message').catch((error: unknown) => {
-        this.logger.warn(`Notification not sent: ${(error as Error).name}`);
-      }),
+      this.broadcast(channelId, release ? null : from, release ? 'release' : 'message').catch(
+        (error: unknown) => {
+          this.logger.warn(`Notification not sent: ${(error as Error).name}`);
+        },
+      ),
     );
   }
 

@@ -14,9 +14,16 @@ import {
 import type pg from 'pg';
 import { ENV, type Env } from '../../config/env.js';
 import { PG_POOL } from '../../database/pg-pool.token.js';
-import type { CompleteUploadBody, CreateUploadBody, Download, Upload } from './dto.js';
+import type {
+  CompleteUploadBody,
+  CreateUploadBody,
+  Download,
+  PartLink,
+  Parts,
+  Upload,
+} from './dto.js';
 import { RECEIVING_DEVICES } from '../chats/devices.sql.js';
-import { MEDIA_STORE, type MediaStore } from './media-store.js';
+import { MEDIA_STORE, PART_BYTES, type MediaStore } from './media-store.js';
 import { isPremium } from '../premium/premium.sql.js';
 
 /**
@@ -41,6 +48,10 @@ const NOBODY_WAITED_FOR = `NOT EXISTS (
 
 /** Encryption adds a tag of 16 bytes to each block of 1 MiB. */
 const sealedSize = (bytes: number) => bytes + Math.ceil(bytes / 1_048_576) * 16;
+
+/** The size of part [number] of a file of [size] bytes; none past the end. */
+const partSize = (size: number, number: number) =>
+  number < 1 ? 0 : Math.min(PART_BYTES, size - (number - 1) * PART_BYTES);
 
 /** Uploads one account may have in progress. */
 const MAX_PENDING = 20;
@@ -92,7 +103,70 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
        VALUES ($1, $2, $3, $4, $5)`,
       [id, userId, id, body.byteSize, keep],
     );
+    if (body.resumable && body.byteSize > PART_BYTES) {
+      try {
+        const upload = await storage.multipart.start(id);
+        // Time to come back after a long cut.
+        await this.pool.query(
+          `UPDATE attachment_uploads
+              SET multipart_id = $2, expires_at = now() + interval '1 day'
+            WHERE id = $1`,
+          [id, upload],
+        );
+        return { id, url: '', partSize: PART_BYTES };
+      } catch (error) {
+        // Sent in one piece, as before.
+        this.logger.warn(`Parts unavailable: ${(error as Error).name}`);
+      }
+    }
     return { id, url: await storage.uploadUrl(id, body.byteSize) };
+  }
+
+  private async resumable(userId: string, id: string) {
+    const { rows } = await this.pool.query<{ byte_size: string; multipart_id: string | null }>(
+      `SELECT byte_size, multipart_id FROM attachment_uploads
+        WHERE id = $1 AND user_id = $2 AND status <> 'aborted' AND expires_at > now()`,
+      [id, userId],
+    );
+    if (!rows[0]) throw new NotFoundException();
+    return { size: Number(rows[0].byte_size), upload: rows[0].multipart_id };
+  }
+
+  /** Where a large upload stands, to send only what is missing. */
+  async parts(userId: string, id: string): Promise<Parts> {
+    const storage = this.storage;
+    const { size, upload } = await this.resumable(userId, id);
+    if ((await storage.size(id)) === size) {
+      return { done: [], partSize: PART_BYTES, complete: true };
+    }
+    if (!upload) throw new NotFoundException();
+    const parts = await storage.multipart.parts(id, upload);
+    const done = parts.filter((p) => p.size === partSize(size, p.number)).map((p) => p.number);
+    return { done, partSize: PART_BYTES, complete: false };
+  }
+
+  async part(userId: string, id: string, number: number): Promise<PartLink> {
+    const storage = this.storage;
+    const { size, upload } = await this.resumable(userId, id);
+    const length = partSize(size, number);
+    if (!upload || length <= 0) throw new NotFoundException();
+    await this.pool.query(
+      `UPDATE attachment_uploads SET expires_at = now() + interval '1 day'
+        WHERE id = $1 AND status = 'pending'`,
+      [id],
+    );
+    return { url: await storage.multipart.partUrl(id, upload, number, length) };
+  }
+
+  /** Puts the parts together, once they are all in. */
+  private async assemble(id: string, size: number, upload: string): Promise<void> {
+    const parts = (await this.storage.multipart.parts(id, upload)).sort(
+      (a, b) => a.number - b.number,
+    );
+    const whole =
+      parts.length === Math.ceil(size / PART_BYTES) &&
+      parts.every((p, at) => p.number === at + 1 && p.size === partSize(size, p.number));
+    if (whole) await this.storage.multipart.finish(id, upload, parts);
   }
 
   /** The file is in: share it with the conversations that will carry its key. */
@@ -107,13 +181,17 @@ export class MediaService implements OnApplicationBootstrap, OnModuleDestroy {
       byte_size: string;
       keep_seconds: number;
       status: string;
+      multipart_id: string | null;
     }>(
-      `SELECT byte_size, keep_seconds, status FROM attachment_uploads
+      `SELECT byte_size, keep_seconds, status, multipart_id FROM attachment_uploads
         WHERE id = $1 AND user_id = $2 AND status <> 'aborted' AND expires_at > now()`,
       [id, userId],
     );
     const upload = rows[0];
     if (!upload) throw new NotFoundException();
+    if (upload.multipart_id && (await storage.size(id)) === null) {
+      await this.assemble(id, Number(upload.byte_size), upload.multipart_id);
+    }
     if ((await storage.size(id)) !== Number(upload.byte_size)) {
       throw new BadRequestException({ reason: 'incomplete' });
     }

@@ -3,8 +3,10 @@ import {
   ArrayMaxSize,
   IsArray,
   IsBase64,
+  IsBoolean,
   IsIn,
   IsInt,
+  IsOptional,
   IsString,
   IsUUID,
   Length,
@@ -20,6 +22,11 @@ export class CreateUploadBody {
   @ApiProperty({ enum: ['message', 'status', 'post'] })
   @IsIn(['message', 'status', 'post'])
   purpose: 'message' | 'status' | 'post';
+
+  @ApiProperty({ required: false, description: 'A large file is then sent in parts.' })
+  @IsOptional()
+  @IsBoolean()
+  resumable?: boolean;
 }
 
 export class CompleteUploadBody {
@@ -40,6 +47,25 @@ export class Upload {
   @ApiProperty()
   id: string;
 
+  @ApiProperty({ description: 'Empty when the file is sent in parts.' })
+  url: string;
+
+  @ApiProperty({ required: false })
+  partSize?: number;
+}
+
+export class Parts {
+  @ApiProperty({ type: [Number], description: 'Parts that arrived.' })
+  done: number[];
+
+  @ApiProperty()
+  partSize: number;
+
+  @ApiProperty({ description: 'The whole file is already there.' })
+  complete: boolean;
+}
+
+export class PartLink {
   @ApiProperty()
   url: string;
 }

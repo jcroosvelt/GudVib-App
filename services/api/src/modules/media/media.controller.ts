@@ -8,6 +8,7 @@ import {
   Inject,
   NotFoundException,
   Param,
+  ParseIntPipe,
   ParseUUIDPipe,
   Post,
   Put,
@@ -28,7 +29,7 @@ import { Throttle } from '../../common/rate-limit.js';
 import type { Request, Response } from 'express';
 import { Auth, AuthGuard } from '../auth/auth.guard.js';
 import type { AccessClaims } from '../auth/token.service.js';
-import { CompleteUploadBody, CreateUploadBody, Download, Upload } from './dto.js';
+import { CompleteUploadBody, CreateUploadBody, Download, PartLink, Parts, Upload } from './dto.js';
 import { LocalStore, MEDIA_STORE, type MediaStore } from './media-store.js';
 import { MediaService } from './media.service.js';
 
@@ -44,6 +45,25 @@ export class MediaController {
   @ApiCreatedResponse({ type: Upload })
   create(@Auth() auth: AccessClaims, @Body() body: CreateUploadBody): Promise<Upload> {
     return this.media.create(auth.userId, body);
+  }
+
+  @Get(':id/parts')
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  @ApiOkResponse({ type: Parts })
+  parts(@Auth() auth: AccessClaims, @Param('id', ParseUUIDPipe) id: string): Promise<Parts> {
+    return this.media.parts(auth.userId, id);
+  }
+
+  @Post(':id/parts/:number')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 600, ttl: 60_000 } })
+  @ApiOkResponse({ type: PartLink })
+  part(
+    @Auth() auth: AccessClaims,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('number', ParseIntPipe) number: number,
+  ): Promise<PartLink> {
+    return this.media.part(auth.userId, id, number);
   }
 
   @Post(':id/complete')
@@ -91,8 +111,9 @@ export class MediaContentController {
 
   private local(method: string, key: string, query: Record<string, string>): LocalStore {
     if (!(this.store instanceof LocalStore)) throw new NotFoundException();
-    const { size, until, sig } = query;
-    if (!this.store.allows(method, key, Number(size), Number(until), String(sig))) {
+    const { size, until, sig, part } = query;
+    const signed = part ? `${key}.${part}` : key;
+    if (!this.store.allows(method, signed, Number(size), Number(until), String(sig))) {
       throw new ForbiddenException();
     }
     return this.store;
@@ -106,7 +127,8 @@ export class MediaContentController {
     @Req() request: Request,
   ): Promise<void> {
     const store = this.local('PUT', key, query);
-    if (!(await store.write(key, request, Number(query.size)))) throw new ForbiddenException();
+    const target = query.part ? `${key}.${query.part}` : key;
+    if (!(await store.write(target, request, Number(query.size)))) throw new ForbiddenException();
   }
 
   @Get(':key')
