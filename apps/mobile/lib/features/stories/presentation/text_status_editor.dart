@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/status_animation.dart';
 import '../../../core/widgets/status_style.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../scheduled/schedule_ui.dart';
+import '../../scheduled/scheduled.dart';
 import '../../premium/premium.dart';
 
 /// What the editor hands over to be published.
@@ -18,6 +20,7 @@ class TextStatusEditor extends StatefulWidget {
   const TextStatusEditor({
     super.key,
     this.onPublish,
+    this.onSchedule,
     this.unrestricted = false,
   });
 
@@ -27,6 +30,9 @@ class TextStatusEditor extends StatefulWidget {
   /// True once published, which closes the editor. Null in the demo, where
   /// nothing is sent.
   final Future<bool> Function(StatusDraft draft)? onPublish;
+
+  /// After a long press on publish. Null where nothing can be kept for later.
+  final Future<bool> Function(StatusDraft draft, Schedule schedule)? onSchedule;
 
   @override
   State<TextStatusEditor> createState() => _TextStatusEditorState();
@@ -62,6 +68,23 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
         : statusColors.indexOf(_background.first);
   }
 
+  StatusDraft get _draft => (
+    text: _input.text.trim(),
+    background: _backgroundIndex,
+    font: _fontIndex < 0 ? 0 : _fontIndex,
+    effect: _effect,
+    motion: _motion,
+  );
+
+  Future<void> _publishLater() async {
+    // What may not be published now may not be kept for later either.
+    if (_premium(AppLocalizations.of(context)).isNotEmpty) return _publish();
+    final navigator = Navigator.of(context);
+    final schedule = await pickSchedule(context);
+    if (schedule == null || !mounted) return;
+    if (await widget.onSchedule!(_draft, schedule) && mounted) navigator.pop();
+  }
+
   Future<void> _publish() async {
     final l10n = AppLocalizations.of(context);
     final premium = _premium(l10n);
@@ -77,13 +100,7 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
       }
       final navigator = Navigator.of(context);
       setState(() => _publishing = true);
-      final done = await publish((
-        text: _input.text.trim(),
-        background: _backgroundIndex,
-        font: _fontIndex < 0 ? 0 : _fontIndex,
-        effect: _effect,
-        motion: _motion,
-      ));
+      final done = await publish(_draft);
       if (!mounted) return;
       if (done) {
         navigator.pop();
@@ -357,6 +374,9 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
                       disabledForegroundColor: Colors.white38,
                     ),
                     onPressed: ready ? _publish : null,
+                    onLongPress: widget.onSchedule == null
+                        ? null
+                        : _publishLater,
                     icon: const Icon(Icons.send),
                   ),
                 ],

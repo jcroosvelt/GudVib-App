@@ -6,6 +6,8 @@ import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/status_preview.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../scheduled/schedule_ui.dart';
+import '../../scheduled/scheduled.dart';
 import '../../account/avatars.dart';
 import '../../auth/auth_controller.dart';
 import '../../chats/chats_controller.dart';
@@ -131,6 +133,10 @@ class RealStories extends ConsumerWidget {
         ListView(
           padding: const EdgeInsets.only(top: Spacing.m, bottom: 88),
           children: [
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: Spacing.m),
+              child: ScheduledBar(ScheduledKind.status, null),
+            ),
             card(
               ListTile(
                 contentPadding: const EdgeInsets.fromLTRB(14, 6, 6, 6),

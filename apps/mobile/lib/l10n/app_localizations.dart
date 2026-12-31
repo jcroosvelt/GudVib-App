@@ -7010,6 +7010,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Masqué sur mon profil'**
   String get hiddenFromProfile;
+
+  /// No description provided for @scheduleSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programmer l’envoi'**
+  String get scheduleSend;
+
+  /// No description provided for @scheduleOnce.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une seule fois'**
+  String get scheduleOnce;
+
+  /// No description provided for @scheduleDaily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque jour'**
+  String get scheduleDaily;
+
+  /// No description provided for @scheduleEvery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les {days} jours'**
+  String scheduleEvery(int days);
+
+  /// No description provided for @scheduleRepeating.
+  ///
+  /// In fr, this message translates to:
+  /// **'l’envoi répété'**
+  String get scheduleRepeating;
+
+  /// No description provided for @scheduleInPast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une heure à venir.'**
+  String get scheduleInPast;
+
+  /// No description provided for @scheduleFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La programmation a échoué. Réessayez.'**
+  String get scheduleFailed;
+
+  /// No description provided for @scheduledFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programmé pour {when}'**
+  String scheduledFor(String when);
+
+  /// No description provided for @scheduledCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun envoi programmé} =1{1 envoi programmé} other{{count} envois programmés}}'**
+  String scheduledCount(int count);
+
+  /// No description provided for @scheduleNotSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non envoyé'**
+  String get scheduleNotSent;
+
+  /// No description provided for @attachment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce jointe'**
+  String get attachment;
 }
 
 class _AppLocalizationsDelegate

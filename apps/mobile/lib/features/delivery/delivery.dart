@@ -17,6 +17,9 @@ import '../channels/channels_repository.dart';
 import '../notifications/data/notice_queue.dart';
 import '../notifications/data/phone_notices.dart';
 import '../notifications/notices.dart';
+import '../premium/premium.dart';
+import '../scheduled/scheduled.dart';
+import '../scheduled/scheduled_files.dart';
 import '../chats/data/messaging.dart';
 import '../auth/auth_controller.dart';
 import '../auth/data/account_slots.dart';
@@ -55,6 +58,29 @@ Future<void> scheduleDelivery() async {
     // Without it the messages leave the next time the application is opened.
   }
 }
+
+/// Asks the system to wake the application when something written in advance
+/// is to leave. It waits for a network if there is none.
+Future<void> wakeAt(DateTime at, String id) async {
+  if (!_onPhone) return;
+  final wait = at.difference(DateTime.now());
+  try {
+    final name = 'gudvib.send.$id.${at.millisecondsSinceEpoch}';
+    await Workmanager().registerOneOffTask(
+      name,
+      _work,
+      initialDelay: wait.isNegative ? Duration.zero : wait,
+      constraints: Constraints(networkType: NetworkType.connected),
+      existingWorkPolicy: ExistingWorkPolicy.keep,
+    );
+  } catch (_) {
+    // It then leaves the next time the application is opened.
+  }
+}
+
+final wakeProvider = Provider<Future<void> Function(DateTime, String)>(
+  (ref) => wakeAt,
+);
 
 final deliveryProvider = Provider<Future<void> Function()>(
   (ref) => scheduleDelivery,
@@ -213,8 +239,39 @@ Future<bool> _deliver(
     preferences,
     await _language(store),
   );
+  final sent =
+      await ScheduledStore(
+        container.read(accountStoreProvider),
+        container.read(scheduledFilesProvider),
+        messaging.userId,
+      ).run(
+        DateTime.now(),
+        premium: await _premium(container),
+        send: (item, bytes) => sendScheduled(
+          item,
+          bytes,
+          messaging: messaging,
+          channels: container.read(channelsRepositoryProvider),
+          preferences: preferences,
+        ),
+      );
+  for (final item in sent.waiting) {
+    if (!item.failed && item.at.isAfter(DateTime.now())) {
+      await wakeAt(item.at, item.id);
+    }
+  }
   await messaging.flush();
-  return !await messaging.hasWaiting();
+  return sent.done && !await messaging.hasWaiting();
+}
+
+/// Unknown counts as yes: a repeating send is not stopped by a bad network.
+Future<bool> _premium(ProviderContainer container) async {
+  try {
+    final state = await container.read(premiumRepositoryProvider)?.state();
+    return state?.active ?? true;
+  } on Exception {
+    return true;
+  }
 }
 
 String _ringingKey(String identity) => 'gudvib.ringing.$identity';
