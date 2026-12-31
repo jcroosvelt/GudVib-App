@@ -12,7 +12,7 @@ class StudioCredit extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextButton(
     onPressed: () => launchUrl(
-      Uri.parse('https://jcmultimedia.online'),
+      Uri.parse('https://www.jcmultimedia.online'),
       mode: LaunchMode.externalApplication,
     ),
     child: Text(AppLocalizations.of(context).developedBy, style: style),
