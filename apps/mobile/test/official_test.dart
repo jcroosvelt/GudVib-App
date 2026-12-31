@@ -39,4 +39,18 @@ void main() {
     expect(find.byIcon(Icons.info_outline), findsNothing);
     expect(find.byIcon(Icons.notifications_none), findsOneWidget);
   });
+
+  testWidgets('an official account reads with the latest at the bottom', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(const ChannelScreen('official-team')));
+    await tester.pumpAndSettle();
+    final welcome = find.textContaining('Bienvenue sur GudVib');
+    final posts = find.byType(ListView);
+    expect(tester.widget<ListView>(posts).reverse, isTrue);
+    expect(
+      tester.getTopLeft(welcome).dy,
+      lessThan(tester.getBottomLeft(posts).dy - 100),
+    );
+  });
 }
