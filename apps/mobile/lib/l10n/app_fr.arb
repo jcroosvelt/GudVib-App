@@ -1559,5 +1559,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "cardChoices": "Choix",
+  "cardTasksHead": "Tâches",
+  "cardAskHint": "Posez votre question",
+  "cardListHint": "Par exemple : À apporter"
 }

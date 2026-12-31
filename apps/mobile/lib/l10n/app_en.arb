@@ -1297,5 +1297,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "cardChoices": "Choices",
+  "cardTasksHead": "Tasks",
+  "cardAskHint": "Ask your question",
+  "cardListHint": "For example: What to bring"
 }

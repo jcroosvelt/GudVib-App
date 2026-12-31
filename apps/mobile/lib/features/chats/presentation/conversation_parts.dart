@@ -36,7 +36,11 @@ class Bubble extends StatelessWidget {
     this.reactions = '',
     this.author,
     this.authorColor = 0,
+    this.plain = false,
   });
+
+  /// A light bubble whoever wrote it: for a card, read like a page.
+  final bool plain;
 
   /// One of [bubbleStyles].
   final int style;
@@ -113,7 +117,7 @@ class Bubble extends StatelessWidget {
     final voice = message.kind == MessageKind.voice;
     // A chosen colour is dark: it only applies to light received bubbles.
     final light = scheme.brightness == Brightness.light;
-    final foreground = mine && text
+    final foreground = mine && text && !plain
         ? scheme.onPrimary
         : (!mine && light ? textColor : null) ?? scheme.onSurface;
 
@@ -233,7 +237,7 @@ class Bubble extends StatelessWidget {
           corners: corners,
           mine: mine,
           edge: scheme.outline,
-          fill: voice
+          fill: voice || plain
               ? scheme.surfaceContainerLowest
               : mine
               ? (text ? color ?? scheme.primary : null)

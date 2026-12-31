@@ -1185,5 +1185,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "cardChoices": "Opções",
+  "cardTasksHead": "Tarefas",
+  "cardAskHint": "Faça sua pergunta",
+  "cardListHint": "Por exemplo: O que levar"
 }

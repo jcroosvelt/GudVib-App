@@ -3590,4 +3590,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String cardShut(String who) {
     return '$who: lo cerró';
   }
+
+  @override
+  String get cardChoices => 'Opciones';
+
+  @override
+  String get cardTasksHead => 'Tareas';
+
+  @override
+  String get cardAskHint => 'Haga su pregunta';
+
+  @override
+  String get cardListHint => 'Por ejemplo: Qué llevar';
 }

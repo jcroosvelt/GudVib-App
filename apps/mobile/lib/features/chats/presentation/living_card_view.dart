@@ -3,15 +3,16 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/brand_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/admin_widgets.dart' show Panel;
 import '../data/living_card.dart';
 
-/// Inside a bubble, written in [color].
+/// Inside a light bubble.
 class LivingCardView extends StatelessWidget {
   const LivingCardView(
     this.card, {
     super.key,
-    required this.color,
     required this.nameOf,
     required this.onVote,
     required this.onTick,
@@ -21,7 +22,6 @@ class LivingCardView extends StatelessWidget {
   });
 
   final LivingCard card;
-  final Color color;
   final bool enabled;
   final bool canClose;
   final String Function(String id) nameOf;
@@ -79,13 +79,43 @@ class LivingCardView extends StatelessWidget {
     );
   }
 
+  /// Round, filled once chosen; square when several answers may be.
+  Widget _mark(ColorScheme scheme, bool chosen) {
+    final square = card.multiple;
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        color: chosen ? scheme.primary : null,
+        shape: square ? BoxShape.rectangle : BoxShape.circle,
+        borderRadius: square ? BorderRadius.circular(6) : null,
+        border: chosen
+            ? null
+            : Border.all(color: scheme.onSurfaceVariant, width: 1.6),
+      ),
+      child: chosen
+          ? Icon(Icons.check, size: 15, color: scheme.onPrimary)
+          : null,
+    );
+  }
+
+  Widget _bar(ColorScheme scheme, double value) => LinearProgressIndicator(
+    value: value,
+    minHeight: 5,
+    color: scheme.primary,
+    backgroundColor: scheme.surfaceContainerHigh,
+    borderRadius: BorderRadius.circular(3),
+  );
+
   Widget _row(BuildContext context, AppLocalizations l10n, int i) {
-    final faint = color.withValues(alpha: 0.75);
+    final scheme = Theme.of(context).colorScheme;
     final chosen = card.tasks
         ? card.done.containsKey(i)
         : card.votes[myself]?.contains(i) ?? false;
     final open = enabled && !card.closed;
-    final count = card.tasks ? 0 : card.countOf(i);
+    final share = card.tasks || card.votes.isEmpty
+        ? 0.0
+        : card.countOf(i) / card.votes.length;
     return Semantics(
       checked: chosen,
       child: InkWell(
@@ -95,61 +125,61 @@ class LivingCardView extends StatelessWidget {
             ? () => onTick(i, !chosen)
             : () => _choose(i),
         borderRadius: BorderRadius.circular(10),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
-            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
             children: [
-              Icon(
-                card.tasks || card.multiple
-                    ? (chosen ? Icons.check_box : Icons.check_box_outline_blank)
-                    : (chosen
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_unchecked),
-                size: 22,
-                color: color,
-              ),
+              _mark(scheme, chosen),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 3,
-                    children: [
-                      Text(
-                        card.items[i],
-                        style: TextStyle(
-                          color: color,
-                          decoration: card.tasks && chosen
-                              ? TextDecoration.lineThrough
-                              : null,
-                          decorationColor: color,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 6,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            card.items[i],
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              height: 1.45,
+                              fontWeight: FontWeight.w500,
+                              color: card.tasks && chosen
+                                  ? scheme.onSurfaceVariant
+                                  : scheme.onSurface,
+                              decoration: card.tasks && chosen
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              decorationColor: scheme.onSurfaceVariant,
+                            ),
+                          ),
                         ),
-                      ),
-                      if (card.done[i] case final by?)
-                        Text(
-                          _who(l10n, by),
-                          style: TextStyle(color: faint, fontSize: 11),
-                        ),
-                      if (!card.tasks)
-                        LinearProgressIndicator(
-                          value: card.votes.isEmpty
-                              ? 0
-                              : count / card.votes.length,
-                          minHeight: 4,
-                          color: color,
-                          backgroundColor: color.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                    ],
-                  ),
+                        if (!card.tasks && card.votes.isNotEmpty)
+                          Text(
+                            '${card.countOf(i)}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        if (card.done[i] case final by?)
+                          Text(
+                            _who(l10n, by),
+                            style: TextStyle(
+                              color: scheme.onSurfaceVariant,
+                              fontSize: 12,
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (!card.tasks) _bar(scheme, share),
+                  ],
                 ),
               ),
-              if (!card.tasks)
-                Text(
-                  '$count',
-                  style: TextStyle(color: color, fontWeight: FontWeight.w800),
-                ),
             ],
           ),
         ),
@@ -160,53 +190,64 @@ class LivingCardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final faint = color.withValues(alpha: 0.75);
-    final kind = card.tasks
-        ? l10n.cardDone(card.done.length, card.items.length)
-        : card.multiple
-        ? l10n.cardSeveral
-        : l10n.cardOneAnswer;
+    final scheme = Theme.of(context).colorScheme;
+    final grey = TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5);
     final button = TextButton.styleFrom(
-      foregroundColor: color,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
     );
+    const strong = TextStyle(fontWeight: FontWeight.w700);
+    final kind = card.tasks ? l10n.cardTasks : l10n.cardPoll;
     return SizedBox(
-      width: 250,
+      width: 260,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
+            card.closed ? '$kind · ${l10n.cardClosed}' : kind,
+            style: TextStyle(
+              color: scheme.primary,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
             card.title,
             style: TextStyle(
-              color: color,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
+              color: scheme.onSurface,
+              fontSize: 16.5,
+              fontWeight: FontWeight.w700,
             ),
           ),
           Text(
-            card.closed ? '$kind · ${l10n.cardClosed}' : kind,
-            style: TextStyle(color: faint, fontSize: 12),
+            card.tasks
+                ? l10n.cardDone(card.done.length, card.items.length)
+                : '${card.multiple ? l10n.cardSeveral : l10n.cardOneAnswer}'
+                      ' · ${l10n.cardVoters(card.votes.length)}',
+            style: grey,
           ),
-          const SizedBox(height: 4),
-          for (var i = 0; i < card.items.length; i++) _row(context, l10n, i),
-          if (!card.tasks)
-            Text(
-              l10n.cardVoters(card.votes.length),
-              style: TextStyle(color: faint, fontSize: 12),
+          if (card.tasks)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: _bar(scheme, card.done.length / card.items.length),
             ),
-          Wrap(
+          const SizedBox(height: 6),
+          for (var i = 0; i < card.items.length; i++) _row(context, l10n, i),
+          const Divider(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               TextButton(
                 style: button,
                 onPressed: () => _history(context),
-                child: Text(l10n.cardHistory),
+                child: Text(l10n.cardHistory, style: strong),
               ),
               if (canClose && enabled && !card.closed)
                 TextButton(
                   style: button,
                   onPressed: onClose,
-                  child: Text(l10n.cardClose),
+                  child: Text(l10n.cardClose, style: strong),
                 ),
             ],
           ),
@@ -234,6 +275,7 @@ class _CardEditorState extends State<CardEditor> {
   final _items = [TextEditingController(), TextEditingController()];
   var _tasks = false;
   var _multiple = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -253,77 +295,191 @@ class _CardEditorState extends State<CardEditor> {
       multiple: _multiple,
     );
     if (card == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_tasks ? l10n.cardNeedsTask : l10n.cardNeeds)),
-      );
+      // Said above the button, which stays free.
+      setState(() => _error = _tasks ? l10n.cardNeedsTask : l10n.cardNeeds);
       return;
     }
     Navigator.pop(context, card);
   }
 
+  Widget _heading(String text) => Padding(
+    padding: const EdgeInsets.fromLTRB(6, 14, 6, 8),
+    child: Text(
+      text,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.primary,
+        fontWeight: FontWeight.w700,
+        fontSize: 14,
+      ),
+    ),
+  );
+
+  /// One half of the choice between a poll and a list.
+  Widget _kind(bool tasks, IconData icon, String label) {
+    final scheme = Theme.of(context).colorScheme;
+    final chosen = _tasks == tasks;
+    final ink = chosen ? scheme.onPrimary : scheme.onSurfaceVariant;
+    return Expanded(
+      child: Semantics(
+        selected: chosen,
+        button: true,
+        child: Material(
+          color: chosen ? scheme.primary : Colors.transparent,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () => setState(() => _tasks = tasks),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 8,
+                children: [
+                  Icon(icon, size: 18, color: ink),
+                  Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: ink,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _field(
+    TextEditingController controller,
+    String hint,
+    int most, {
+    Widget? icon,
+  }) => TextField(
+    controller: controller,
+    textCapitalization: TextCapitalization.sentences,
+    textInputAction: TextInputAction.next,
+    inputFormatters: [LengthLimitingTextInputFormatter(most)],
+    decoration: InputDecoration(
+      hintText: hint,
+      prefixIcon: icon,
+      border: InputBorder.none,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final most = _tasks ? maxCardTasks : maxCardItems;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.cardNew)),
+    return BrandScaffold(
+      title: Text(l10n.cardNew),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
+        child: Column(
           children: [
-            SegmentedButton<bool>(
-              segments: [
-                ButtonSegment(value: false, label: Text(l10n.cardPoll)),
-                ButtonSegment(value: true, label: Text(l10n.cardTasks)),
-              ],
-              selected: {_tasks},
-              onSelectionChanged: (s) => setState(() => _tasks = s.first),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _title,
-              textCapitalization: TextCapitalization.sentences,
-              inputFormatters: [LengthLimitingTextInputFormatter(maxCardTitle)],
-              decoration: InputDecoration(
-                labelText: _tasks ? l10n.cardListTitle : l10n.cardQuestion,
-              ),
-            ),
-            for (final (i, item) in _items.indexed)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: TextField(
-                  controller: item,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [
-                    LengthLimitingTextInputFormatter(maxCardItem),
-                  ],
-                  decoration: InputDecoration(
-                    labelText: _tasks
-                        ? l10n.cardTask(i + 1)
-                        : l10n.cardChoice(i + 1),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: ShapeDecoration(
+                      color: scheme.surfaceContainer,
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Row(
+                      children: [
+                        _kind(false, Icons.poll_outlined, l10n.cardPoll),
+                        _kind(true, Icons.checklist, l10n.cardTasks),
+                      ],
+                    ),
                   ),
+                  _heading(_tasks ? l10n.cardListTitle : l10n.cardQuestion),
+                  Panel(
+                    child: _field(
+                      _title,
+                      _tasks ? l10n.cardListHint : l10n.cardAskHint,
+                      maxCardTitle,
+                    ),
+                  ),
+                  _heading(_tasks ? l10n.cardTasksHead : l10n.cardChoices),
+                  Panel(
+                    child: Column(
+                      children: [
+                        for (final (i, item) in _items.indexed) ...[
+                          _field(
+                            item,
+                            _tasks
+                                ? l10n.cardTask(i + 1)
+                                : l10n.cardChoice(i + 1),
+                            maxCardItem,
+                            icon: Icon(
+                              _tasks || _multiple
+                                  ? Icons.check_box_outline_blank
+                                  : Icons.radio_button_unchecked,
+                              size: 20,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          Divider(height: 1, color: scheme.outlineVariant),
+                        ],
+                        if (_items.length < most)
+                          ListTile(
+                            leading: Icon(Icons.add, color: scheme.primary),
+                            title: Text(
+                              _tasks ? l10n.cardAddTask : l10n.cardAddChoice,
+                              style: TextStyle(
+                                color: scheme.primary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14.5,
+                              ),
+                            ),
+                            onTap: () => setState(
+                              () => _items.add(TextEditingController()),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (!_tasks)
+                    Panel(
+                      child: SwitchListTile(
+                        title: Text(
+                          l10n.cardSeveral,
+                          style: const TextStyle(fontSize: 14.5),
+                        ),
+                        value: _multiple,
+                        onChanged: (on) => setState(() => _multiple = on),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (_error case final error?)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                child: Text(
+                  error,
+                  style: TextStyle(color: scheme.error, fontSize: 13),
                 ),
               ),
-            if (_items.length < most)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () =>
-                      setState(() => _items.add(TextEditingController())),
-                  icon: const Icon(Icons.add),
-                  label: Text(_tasks ? l10n.cardAddTask : l10n.cardAddChoice),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
                 ),
+                onPressed: _send,
+                child: Text(l10n.send),
               ),
-            if (!_tasks)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.cardSeveral),
-                value: _multiple,
-                onChanged: (on) => setState(() => _multiple = on),
-              ),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: _send, child: Text(l10n.send)),
+            ),
           ],
         ),
       ),

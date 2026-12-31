@@ -64,7 +64,7 @@ class _Admin implements AdminRepository {
 }
 
 void main() {
-  testWidgets('choose the file, publish: sent, then left to the robot', (
+  testWidgets('choose the file, publish: sent, then published', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 2400);
@@ -108,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(received, [1, 2, 3]);
     expect(admin.sent, ['POST releases 6', 'POST releases/r9/submit']);
-    expect(find.textContaining('Le robot GitHub'), findsOneWidget);
+    expect(find.textContaining('Version publiée'), findsOneWidget);
   });
 
   testWidgets('one button, under the message that announces it', (

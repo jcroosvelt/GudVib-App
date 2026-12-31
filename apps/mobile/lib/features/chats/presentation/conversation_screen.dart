@@ -911,6 +911,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         onLongPress: () => _messageActions(message),
                         onSecondaryTap: () => _messageActions(message),
                         child: Bubble(
+                          plain: message.card != null,
                           DemoMessage(
                             shownText(message),
                             dates.formatTimeOfDay(
@@ -995,9 +996,6 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                               : message.card != null
                               ? LivingCardView(
                                   message.card!,
-                                  color: message.mine
-                                      ? scheme.onPrimary
-                                      : scheme.onSurface,
                                   // Nobody else has it before it has left.
                                   enabled: !message.waiting && !message.failed,
                                   canClose:

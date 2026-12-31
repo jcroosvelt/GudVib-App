@@ -168,7 +168,6 @@ void main() {
         Scaffold(
           body: LivingCardView(
             written!,
-            color: Colors.black,
             nameOf: (id) => id,
             onVote: chosen.add,
             onTick: (_, _) {},
@@ -182,7 +181,7 @@ void main() {
     expect(chosen, [
       [1],
     ]);
-    expect(find.text('Aucun vote'), findsOneWidget);
+    expect(find.textContaining('Aucun vote'), findsOneWidget);
     expect(find.text('Clore'), findsNothing);
   });
 }

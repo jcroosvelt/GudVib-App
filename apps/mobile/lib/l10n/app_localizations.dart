@@ -6512,6 +6512,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{who} : a clos'**
   String cardShut(String who);
+
+  /// No description provided for @cardChoices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choix'**
+  String get cardChoices;
+
+  /// No description provided for @cardTasksHead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tâches'**
+  String get cardTasksHead;
+
+  /// No description provided for @cardAskHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Posez votre question'**
+  String get cardAskHint;
+
+  /// No description provided for @cardListHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par exemple : À apporter'**
+  String get cardListHint;
 }
 
 class _AppLocalizationsDelegate
