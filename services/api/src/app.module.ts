@@ -14,6 +14,8 @@ import { ChannelsController } from './modules/channels/channels.controller.js';
 import { ChannelsService } from './modules/channels/channels.service.js';
 import { ConfigModule } from './config/config.module.js';
 import { ENV, type Env } from './config/env.js';
+import { ScheduledController } from './modules/scheduled/scheduled.controller.js';
+import { ScheduledService } from './modules/scheduled/scheduled.service.js';
 import { WalletsController } from './modules/wallets/wallets.controller.js';
 import { WalletsService } from './modules/wallets/wallets.service.js';
 import { CapsulesController } from './modules/capsules/capsules.controller.js';
@@ -96,6 +98,7 @@ import { ReleasesService } from './modules/releases/releases.service.js';
     InvitationsController,
     MeetingsController,
     CapsulesController,
+    ScheduledController,
     WalletsController,
     CallsController,
     LivesController,
@@ -166,6 +169,7 @@ import { ReleasesService } from './modules/releases/releases.service.js';
     { provide: MEDIA_ROOMS, inject: [ENV], useFactory: liveKitRooms },
     MeetingsService,
     CapsulesService,
+    ScheduledService,
     WalletsService,
     CallsService,
     LivesService,

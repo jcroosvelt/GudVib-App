@@ -119,6 +119,8 @@ describe('Every route against strangers and junk (real PostgreSQL)', () => {
     'post /v1/auth/google',
     'post /v1/auth/refresh',
     'post /v1/auth/logout',
+    // Does, once, what its hour asks, whoever calls: the clock holds no secret.
+    'post /v1/scheduled/release',
   ];
 
   const fill = (path: string, value: string) => path.replace(/\{[^}]+\}/g, value);
