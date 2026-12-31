@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../core/widgets/card_art.dart';
 import '../../l10n/app_localizations.dart';
 import '../chats/data/chat_models.dart';
 import '../delivery/delivery.dart';
@@ -55,18 +56,83 @@ Future<Schedule?> pickSchedule(
   if (!repeats) return (at: at, everyDays: 0);
   final every = await showDialog<int>(
     context: context,
-    builder: (dialog) => SimpleDialog(
-      title: Text(scheduleWhen(dialog, at)),
-      children: [
-        for (final value in scheduleRepeats)
-          ListTile(
-            title: Text(scheduleRepeatName(l10n, value)),
-            trailing: value > 0
-                ? const Icon(Icons.workspace_premium, color: Color(0xFFF5B301))
-                : null,
-            onTap: () => Navigator.pop(dialog, value),
+    builder: (dialog) => Dialog(
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        width: 320,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CardArt(
+                CardScene.capsule,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 60, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        l10n.scheduleSend,
+                        style: const TextStyle(
+                          color: Color(0xD9FFFFFF),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        scheduleWhen(dialog, at),
+                        style: const TextStyle(
+                          color: Color(0xFFFFD98A),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              for (final (i, value) in scheduleRepeats.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Material(
+                    color: choiceColors[i].withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(14),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        radius: 18,
+                        backgroundColor: choiceColors[i],
+                        foregroundColor: Colors.white,
+                        child: value == 0
+                            ? const Icon(Icons.send, size: 18)
+                            : Text(
+                                '$value',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                      ),
+                      title: Text(
+                        scheduleRepeatName(l10n, value),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      trailing: value > 0
+                          ? const Icon(
+                              Icons.workspace_premium,
+                              color: Color(0xFFF5B301),
+                            )
+                          : null,
+                      onTap: () => Navigator.pop(dialog, value),
+                    ),
+                  ),
+                ),
+            ],
           ),
-      ],
+        ),
+      ),
     ),
   );
   if (every == null) return null;
