@@ -6,6 +6,7 @@ import { PUSH_GATEWAY, type PushGateway, type PushMessage } from './push-gateway
 import type { PushBody, PushSoundsBody } from './dto.js';
 
 export type PushKind =
+  | 'release'
   | 'message'
   | 'call'
   | 'missed'
@@ -23,6 +24,7 @@ export type PushKind =
 
 const TEXT: Record<string, Record<PushKind, string>> = {
   fr: {
+    release: 'Nouvelle version de GudVib disponible',
     message: 'Nouveau message',
     call: 'Appel entrant',
     missed: 'Appel manqué',
@@ -39,6 +41,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     mention: 'Vous avez été mentionné',
   },
   en: {
+    release: 'A new version of GudVib is available',
     message: 'New message',
     call: 'Incoming call',
     missed: 'Missed call',
@@ -55,6 +58,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     mention: 'You were mentioned',
   },
   es: {
+    release: 'Hay una nueva versión de GudVib',
     message: 'Mensaje nuevo',
     call: 'Llamada entrante',
     missed: 'Llamada perdida',
@@ -71,6 +75,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     mention: 'Te han mencionado',
   },
   pt: {
+    release: 'Há uma nova versão do GudVib',
     message: 'Nova mensagem',
     call: 'Chamada recebida',
     missed: 'Chamada perdida',
@@ -90,6 +95,7 @@ const TEXT: Record<string, Record<PushKind, string>> = {
 
 /** As long as a message waits on the server; a call, as long as it rings. */
 const SECONDS: Record<PushKind, number> = {
+  release: 1_209_600,
   message: 1_209_600,
   call: 60,
   missed: 86_400,
@@ -366,22 +372,25 @@ export class PushService {
     );
   }
 
-  /** Tells every phone that the team wrote, behind the answer. */
-  announce(channelId: string, from: string): void {
+  /**
+   * Tells every phone that the team wrote, behind the answer. A new version of
+   * the application is told to the phone that published it too.
+   */
+  announce(channelId: string, from: string, release = false): void {
     if (!this.gateway) return;
     waitUntil(
-      this.broadcast(channelId, from).catch((error: unknown) => {
+      this.broadcast(channelId, release ? null : from, release ? 'release' : 'message').catch((error: unknown) => {
         this.logger.warn(`Notification not sent: ${(error as Error).name}`);
       }),
     );
   }
 
-  private async broadcast(channelId: string, from: string) {
+  private async broadcast(channelId: string, from: string | null, kind: PushKind) {
     const { rows } = await this.pool.query<Target>(
       `SELECT t.id, t.token, t.rich, t.language, $1::uuid AS chat, t.tone_direct AS tone
          FROM push_tokens t
          JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
-        WHERE d.user_id <> $2
+        WHERE d.user_id IS DISTINCT FROM $2::uuid
           AND t.revoked_at IS NULL AND t.expires_at > now()
           AND NOT EXISTS (SELECT 1 FROM channel_members m
                            WHERE m.channel_id = $1 AND m.user_id = d.user_id AND m.muted)
@@ -389,17 +398,17 @@ export class PushService {
                        WHERE s.device_id = d.id AND s.revoked_at IS NULL AND s.expires_at > now())`,
       [channelId, from],
     );
-    await this.official(rows);
+    await this.official(rows, kind);
   }
 
-  private async official(rows: Target[]) {
+  private async official(rows: Target[], kind: PushKind = 'message') {
     await this.deliver(rows, (target) => ({
       token: target.token,
-      body: (TEXT[target.language] ?? TEXT.fr!).message,
+      body: (TEXT[target.language] ?? TEXT.fr!)[kind],
       channel: channelOf('messages', target.tone),
       tag: target.chat,
       data: { kind: 'official', chat: target.chat },
-      seconds: SECONDS.message,
+      seconds: SECONDS[kind],
     }));
   }
 
@@ -472,6 +481,8 @@ export class PushService {
         rows.slice(i, i + AT_ONCE).map(async (target) => {
           const sent = await this.gateway!.send({ ...message(target), silent: target.rich });
           if (sent === 'gone') gone.push(target.id);
+          // The status only: neither the phone nor what was said.
+          if (sent === 'failed') this.logger.warn('Notification refused by the service');
         }),
       );
     }

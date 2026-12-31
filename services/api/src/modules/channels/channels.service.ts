@@ -456,7 +456,7 @@ export class ChannelsService {
     userId: string,
     channelId: string,
     body: PostBody,
-    { again = false } = {},
+    { again = false, release = false } = {},
   ): Promise<ChannelPost> {
     const channel = await this.content(userId, channelId);
     const group = channel.kind === 'group';
@@ -499,7 +499,7 @@ export class ChannelsService {
       await this.journal(userId, 'official.publish', channelId);
       // Advertising never rings a phone.
       if (channel.official === 'team' && !days && !publishAt) {
-        this.push.announce(channelId, userId);
+        this.push.announce(channelId, userId, release);
       }
     } else if (!publishAt) {
       // A scheduled publication rings no phone: nothing runs at that time.

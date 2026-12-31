@@ -131,9 +131,12 @@ export class ReleasesService {
       `SELECT id FROM channels WHERE official = 'team'`,
     );
     try {
-      const post = await this.channels.publish(adminId, team[0]!.id, {
-        text: [`GudVib ${sent.version} est disponible.`, sent.notes].join('\n\n').trim(),
-      });
+      const post = await this.channels.publish(
+        adminId,
+        team[0]!.id,
+        { text: [`GudVib ${sent.version} est disponible.`, sent.notes].join('\n\n').trim() },
+        { release: true },
+      );
       await this.pool.query('UPDATE app_releases SET post_id = $2 WHERE id = $1', [id, post.id]);
     } catch (error) {
       await this.pool.query(`UPDATE app_releases SET status = 'uploading' WHERE id = $1`, [id]);
