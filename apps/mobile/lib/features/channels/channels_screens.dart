@@ -22,6 +22,8 @@ import '../../core/widgets/info_parts.dart';
 import '../../core/widgets/wallpaper.dart';
 import '../../core/widgets/menu_item.dart';
 import '../../l10n/app_localizations.dart';
+import '../scheduled/schedule_ui.dart';
+import '../scheduled/scheduled.dart';
 import '../account/failure_message.dart';
 import '../auth/data/auth_repository.dart';
 import '../browser/link_card.dart';
@@ -458,7 +460,6 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
 
   /// Followers comment only where those who run the channel allow it.
   var _comments = false;
-  DateTime? _at;
   String? _failed;
 
   /// Whether the warning of an adult place was passed.
@@ -611,7 +612,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     }
   }
 
-  Future<void> _publish() async {
+  Future<void> _publish({DateTime? at}) async {
     final text = _text.text.trim();
     if (text.isEmpty || _busy) return;
     setState(() => _busy = true);
@@ -626,21 +627,27 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         text,
         signed: _signed,
         comments: _comments,
-        at: _at,
+        at: at,
         preview: preview,
       ),
     );
     if (!mounted) return;
     if (done) {
       _text.clear();
-      _at = null;
     }
     setState(() => _busy = false);
   }
 
   /// Uploads the file, then publishes it with what is written as its caption.
-  Future<bool> _publishFile(MediaDraft draft, String caption) async {
+  Future<bool> _publishFile(
+    MediaDraft draft,
+    String caption, [
+    Schedule? schedule,
+  ]) async {
     if (_busy) return false;
+    if (schedule != null && !_serverHolds(schedule)) {
+      return _keep(schedule, text: caption, media: draft);
+    }
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
@@ -652,7 +659,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         caption,
         signed: _signed,
         comments: _comments,
-        at: _at,
+        at: schedule?.at,
         media: media,
       );
       done = true;
@@ -669,7 +676,6 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     }
     if (!mounted) return done;
     if (done) {
-      _at = null;
       await _load();
     }
     if (mounted) setState(() => _busy = false);
@@ -677,14 +683,13 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
   }
 
   Future<void> _attach() async {
-    // One publication after the other, each at the hour chosen for the lot.
-    final at = _at;
+    // One publication after the other.
     var queue = Future<void>.value();
     final picked = await composeMedia(
       context,
+      schedulable: true,
       onEach: (media) => queue = queue.then((_) async {
         if (!mounted) return;
-        _at = at;
         final caption = media.caption.isNotEmpty
             ? media.caption
             : _text.text.trim();
@@ -697,7 +702,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final caption = picked.caption.isNotEmpty
         ? picked.caption
         : _text.text.trim();
-    if (await _publishFile(picked.draft, caption) && picked.caption.isEmpty) {
+    if (await _publishFile(picked.draft, caption, picked.schedule) &&
+        picked.caption.isEmpty) {
       _text.clear();
     }
   }
@@ -727,7 +733,13 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     });
   }
 
-  Future<void> _stopRecording({required bool send}) async {
+  Future<void> _recordingLater() async {
+    final schedule = await pickSchedule(context);
+    if (schedule == null || !mounted) return;
+    await _stopRecording(send: true, schedule: schedule);
+  }
+
+  Future<void> _stopRecording({required bool send, Schedule? schedule}) async {
     _tick?.cancel();
     setState(() => _recording = null);
     if (!send) return _recorder?.cancel();
@@ -744,27 +756,36 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         name: 'vocal-${voice.seconds}.$end',
       ),
       '',
+      schedule,
     );
   }
 
-  Future<void> _schedule() async {
-    final now = DateTime.now();
-    final day = await showDatePicker(
-      context: context,
-      initialDate: now,
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 365)),
-    );
-    if (day == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(now),
-    );
-    if (time == null || !mounted) return;
-    setState(
-      () =>
-          _at = DateTime(day.year, day.month, day.day, time.hour, time.minute),
-    );
+  /// Whether the server can hold it: a single publication in a channel.
+  /// Otherwise this phone keeps it and publishes it at its hour.
+  bool _serverHolds(Schedule schedule) =>
+      !_channel!.group && schedule.everyDays == 0;
+
+  Future<bool> _keep(
+    Schedule schedule, {
+    String text = '',
+    MediaDraft? media,
+  }) => keepForLater(
+    context,
+    ScheduledKind.channel,
+    widget.id,
+    schedule,
+    text: text,
+    media: media,
+    options: {'signed': _signed, 'comments': _comments},
+  );
+
+  Future<void> _publishLater() async {
+    final text = _text.text.trim();
+    if (text.isEmpty || _busy) return;
+    final schedule = await pickSchedule(context);
+    if (schedule == null || !mounted) return;
+    if (_serverHolds(schedule)) return _publish(at: schedule.at);
+    if (await _keep(schedule, text: text) && mounted) _text.clear();
   }
 
   Future<void> _react(ChannelPost post, String emoji) =>
@@ -1086,6 +1107,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            ScheduledBar(ScheduledKind.channel, widget.id),
             if (!_channel!.group)
               Wrap(
                 spacing: 6,
@@ -1108,22 +1130,6 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                       selected: _comments,
                       onSelected: (on) => setState(() => _comments = on),
                     ),
-                  InputChip(
-                    backgroundColor: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerLowest,
-                    avatar: const Icon(Icons.schedule, size: 16),
-                    label: Text(
-                      _at == null
-                          ? l10n.channelSchedule
-                          : '${MaterialLocalizations.of(context).formatShortDate(_at!)} '
-                                '${TimeOfDay.fromDateTime(_at!).format(context)}',
-                    ),
-                    onPressed: _schedule,
-                    onDeleted: _at == null
-                        ? null
-                        : () => setState(() => _at = null),
-                  ),
                 ],
               ),
             if (_recording case final seconds?)
@@ -1157,6 +1163,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                       tooltip: l10n.send,
                       icon: const Icon(Icons.send),
                       onPressed: () => _stopRecording(send: true),
+                      onLongPress: _recordingLater,
                     ),
                   ],
                 ),
@@ -1230,7 +1237,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                             ? null
                             : empty
                             ? _record
-                            : _publish,
+                            : () => _publish(),
+                        onLongPress: empty ? null : _publishLater,
                       );
                     },
                   ),

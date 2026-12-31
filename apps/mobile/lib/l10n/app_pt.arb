@@ -1340,5 +1340,16 @@
   "unlockTitle": "Desbloquear o GudVib",
   "unlockHint": "Confirme sua identidade",
   "shownOnProfile": "Visível no meu perfil",
-  "hiddenFromProfile": "Oculto no meu perfil"
+  "hiddenFromProfile": "Oculto no meu perfil",
+  "scheduleSend": "Programar o envio",
+  "scheduleOnce": "Uma única vez",
+  "scheduleDaily": "Todos os dias",
+  "scheduleEvery": "A cada {days} dias",
+  "scheduleRepeating": "o envio repetido",
+  "scheduleInPast": "Escolha um horário futuro.",
+  "scheduleFailed": "Não foi possível programar. Tente novamente.",
+  "scheduledFor": "Programado para {when}",
+  "scheduledCount": "{count, plural, =0{Nada programado} =1{1 envio programado} other{{count} envios programados}}",
+  "scheduleNotSent": "Não enviado",
+  "attachment": "Anexo"
 }

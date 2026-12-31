@@ -3845,4 +3845,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hiddenFromProfile => 'Hidden from my profile';
+
+  @override
+  String get scheduleSend => 'Schedule sending';
+
+  @override
+  String get scheduleOnce => 'Once';
+
+  @override
+  String get scheduleDaily => 'Every day';
+
+  @override
+  String scheduleEvery(int days) {
+    return 'Every $days days';
+  }
+
+  @override
+  String get scheduleRepeating => 'repeated sending';
+
+  @override
+  String get scheduleInPast => 'Choose a time in the future.';
+
+  @override
+  String get scheduleFailed => 'Scheduling failed. Try again.';
+
+  @override
+  String scheduledFor(String when) {
+    return 'Scheduled for $when';
+  }
+
+  @override
+  String scheduledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count scheduled',
+      one: '1 scheduled',
+      zero: 'Nothing scheduled',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scheduleNotSent => 'Not sent';
+
+  @override
+  String get attachment => 'Attachment';
 }

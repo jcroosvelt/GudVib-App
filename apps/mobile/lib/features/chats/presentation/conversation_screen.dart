@@ -24,6 +24,8 @@ import '../../auth/auth_controller.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../settings/preferences.dart';
 import '../../presence/presence.dart';
+import '../../scheduled/schedule_ui.dart';
+import '../../scheduled/scheduled.dart';
 import '../chats_controller.dart';
 import '../data/chat_models.dart';
 import '../data/messaging.dart';
@@ -181,6 +183,47 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     }
   }
 
+  /// A long press on send: what is written leaves at the chosen hour.
+  Future<void> _sendLater() async {
+    final text = _input.text.trim();
+    if (text.isEmpty || _editing != null) return;
+    final schedule = await pickSchedule(context);
+    if (schedule == null || !mounted) return;
+    if (await keepForLater(
+          context,
+          ScheduledKind.chat,
+          widget.chatId,
+          schedule,
+          text: text,
+        ) &&
+        mounted) {
+      _input.clear();
+      setState(() => _replyTo = null);
+    }
+  }
+
+  Future<void> _sendRecordingLater() async {
+    final schedule = await pickSchedule(context);
+    if (schedule == null || !mounted) return;
+    _tick?.cancel();
+    final voice = _ready ?? await _recorder?.stop();
+    if (!mounted || voice == null) return;
+    _ready = voice;
+    if (await keepForLater(
+          context,
+          ScheduledKind.chat,
+          widget.chatId,
+          schedule,
+          voice: voice,
+        ) &&
+        mounted) {
+      setState(() {
+        _recording = null;
+        _ready = null;
+      });
+    }
+  }
+
   void _stopEditing() {
     _input.clear();
     setState(() => _editing = null);
@@ -269,6 +312,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final picked = await composeMedia(
       context,
       chatId: widget.chatId,
+      schedulable: true,
       // Only a phone knows where it is.
       onPosition: ref.read(devicePeopleProvider) == null
           ? null
@@ -348,6 +392,17 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
 
   Future<void> _sendPicked(ComposedMedia? picked) async {
     if (picked == null || !mounted) return;
+    if (picked.schedule case final schedule?) {
+      await keepForLater(
+        context,
+        ScheduledKind.chat,
+        widget.chatId,
+        schedule,
+        text: picked.caption,
+        media: picked.draft,
+      );
+      return;
+    }
     await _deliver(
       () => ref
           .read(chatsProvider.notifier)
@@ -1136,6 +1191,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   },
                 ),
               ),
+              ScheduledBar(ScheduledKind.chat, widget.chatId),
               if (_editing != null)
                 _Above(
                   icon: Icons.edit_outlined,
@@ -1207,6 +1263,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                               tooltip: l10n.send,
                               icon: const Icon(Icons.send),
                               onPressed: _sending ? null : _sendRecording,
+                              onLongPress: _sendRecordingLater,
                             ),
                           ],
                         )
@@ -1306,6 +1363,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                       : _sending
                                       ? null
                                       : _record,
+                                  onLongPress: empty ? null : _sendLater,
                                 );
                               },
                             ),

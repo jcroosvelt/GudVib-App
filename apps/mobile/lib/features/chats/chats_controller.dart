@@ -18,6 +18,8 @@ import '../auth/auth_controller.dart';
 import '../browser/link_preview.dart';
 import '../people/data/device_people.dart';
 import '../premium/premium.dart';
+import '../scheduled/scheduled.dart';
+import '../scheduled/scheduled_files.dart';
 import '../keys/device_keys.dart';
 import '../auth/data/auth_repository.dart';
 import '../settings/preferences.dart';
@@ -79,6 +81,28 @@ class ChatsState {
 
   Conversation? byId(String id) =>
       conversations.where((c) => c.id == id).firstOrNull;
+}
+
+/// Who receives a status, among the direct conversations.
+List<String> statusTargetsOf(
+  List<Conversation> conversations,
+  Preferences prefs,
+) {
+  final chosen = prefs.statusPeople.toSet();
+  // Someone chosen before the first message is kept by pseudo.
+  bool picked(Conversation chat) =>
+      chosen.contains(chat.id) || chosen.contains(chat.username);
+  return [
+    for (final chat in conversations)
+      if (!chat.isGroup &&
+          switch (prefs.statusAudience) {
+            StatusAudience.contacts => chat.isContact,
+            StatusAudience.except => chat.isContact && !picked(chat),
+            StatusAudience.only => picked(chat),
+            StatusAudience.nobody => false,
+          })
+        chat.id,
+  ];
 }
 
 class ChatsController extends Notifier<ChatsState> {
@@ -342,6 +366,31 @@ class ChatsController extends Notifier<ChatsState> {
   Future<bool> refresh() =>
       _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
+  /// What was written in advance and whose hour has come.
+  Future<void> _sendDue(Messaging messaging) async {
+    try {
+      final result =
+          await ScheduledStore(
+            ref.read(accountStoreProvider),
+            ref.read(scheduledFilesProvider),
+            messaging.userId,
+          ).run(
+            DateTime.now(),
+            premium: ref.read(premiumProvider).value?.active ?? true,
+            send: (item, bytes) => sendScheduled(
+              item,
+              bytes,
+              messaging: messaging,
+              channels: ref.read(channelsRepositoryProvider),
+              preferences: ref.read(preferencesProvider),
+            ),
+          );
+      if (result.sent > 0 && ref.mounted) ref.invalidate(scheduledProvider);
+    } on Exception {
+      // The next round tries again.
+    }
+  }
+
   Future<bool> _refresh() async {
     final messaging = state.messaging;
     if (messaging == null) return false;
@@ -357,6 +406,7 @@ class ChatsController extends Notifier<ChatsState> {
         failure ??= AuthFailureReason.server;
       }
     }
+    if (ref.mounted) await _sendDue(messaging);
     // Looked for again soon, even while a request for news is still open.
     _again?.cancel();
     if (failure != null && ref.mounted) _again = Timer(_retry, refresh);
@@ -646,24 +696,8 @@ class ChatsController extends Notifier<ChatsState> {
       _then(() => state.messaging!.setRole(chatId, username, role));
 
   /// My contacts who get my statuses, as their conversations.
-  List<String> statusTargets() {
-    final prefs = ref.read(preferencesProvider);
-    final chosen = prefs.statusPeople.toSet();
-    // Someone chosen before the first message is kept by pseudo.
-    bool picked(Conversation chat) =>
-        chosen.contains(chat.id) || chosen.contains(chat.username);
-    return [
-      for (final chat in state.conversations)
-        if (!chat.isGroup &&
-            switch (prefs.statusAudience) {
-              StatusAudience.contacts => chat.isContact,
-              StatusAudience.except => chat.isContact && !picked(chat),
-              StatusAudience.only => picked(chat),
-              StatusAudience.nobody => false,
-            })
-          chat.id,
-    ];
-  }
+  List<String> statusTargets() =>
+      statusTargetsOf(state.conversations, ref.read(preferencesProvider));
 
   /// Returns how many conversations it reached, or -1 while it waits for the
   /// network.

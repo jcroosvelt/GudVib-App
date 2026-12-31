@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../scheduled/schedule_ui.dart';
+import '../../scheduled/scheduled.dart';
 import '../../auth/auth_controller.dart';
 import '../../chats/data/messaging.dart' show newId;
 import '../data/crop.dart';
@@ -31,7 +33,13 @@ enum _Source {
   capsule,
 }
 
-typedef ComposedMedia = ({MediaDraft draft, String caption, bool download});
+/// [schedule] is set by a long press on send: it leaves at that hour.
+typedef ComposedMedia = ({
+  MediaDraft draft,
+  String caption,
+  bool download,
+  Schedule? schedule,
+});
 
 /// Where the photo being taken is meant to go: Android may close the
 /// application while the camera is open.
@@ -54,6 +62,7 @@ Future<ComposedMedia?> composeMedia(
   VoidCallback? onCard,
   VoidCallback? onCapsule,
   void Function(ComposedMedia)? onEach,
+  bool schedulable = false,
 }) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -192,7 +201,9 @@ Future<ComposedMedia?> composeMedia(
     onCard!();
     return null;
   }
-  if (source == _Source.file) return _composeFile(navigator, messenger, l10n);
+  if (source == _Source.file) {
+    return _composeFile(navigator, messenger, l10n, schedulable);
+  }
   final picker = ImagePicker();
   final MediaDraft draft;
   try {
@@ -266,7 +277,7 @@ Future<ComposedMedia?> composeMedia(
   }
   return navigator.push(
     MaterialPageRoute<ComposedMedia>(
-      builder: (_) => _Preview(draft, status: status),
+      builder: (_) => _Preview(draft, status: status, schedulable: schedulable),
     ),
   );
 }
@@ -307,6 +318,7 @@ Future<void> _composeSeveral(
         draft: draft.inAlbum(album),
         caption: first ? caption : '',
         download: false,
+        schedule: null,
       ));
       first = false;
     } catch (_) {
@@ -395,6 +407,7 @@ Future<ComposedMedia?> _composeFile(
   NavigatorState navigator,
   ScaffoldMessengerState messenger,
   AppLocalizations l10n,
+  bool schedulable,
 ) async {
   final MediaDraft draft;
   try {
@@ -411,7 +424,8 @@ Future<ComposedMedia?> _composeFile(
     return null;
   }
   if (!navigator.mounted) return null;
-  final send = await showDialog<bool>(
+  // 1 to send now, 2 to choose the hour.
+  final send = await showDialog<int>(
     context: navigator.context,
     builder: (context) => AlertDialog(
       title: Text(l10n.sendFile),
@@ -432,21 +446,31 @@ Future<ComposedMedia?> _composeFile(
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context, false),
+          onPressed: () => Navigator.pop(context),
           child: Text(l10n.close),
         ),
         FilledButton(
-          onPressed: () => Navigator.pop(context, true),
+          onPressed: () => Navigator.pop(context, 1),
+          onLongPress: schedulable ? () => Navigator.pop(context, 2) : null,
           child: Text(l10n.send),
         ),
       ],
     ),
   );
-  return send == true ? (draft: draft, caption: '', download: false) : null;
+  if (send == null) return null;
+  Schedule? schedule;
+  if (send == 2) {
+    if (!navigator.mounted) return null;
+    schedule = await pickSchedule(navigator.context);
+    if (schedule == null) return null;
+  }
+  return (draft: draft, caption: '', download: false, schedule: schedule);
 }
 
 class _Preview extends StatefulWidget {
-  const _Preview(this.draft, {required this.status});
+  const _Preview(this.draft, {required this.status, this.schedulable = false});
+
+  final bool schedulable;
 
   final MediaDraft draft;
   final bool status;
@@ -470,7 +494,13 @@ class _PreviewState extends State<_Preview> {
     super.dispose();
   }
 
-  Future<void> _send() async {
+  Future<void> _sendLater() async {
+    if (_sending) return;
+    final schedule = await pickSchedule(context);
+    if (schedule != null && mounted) await _send(schedule);
+  }
+
+  Future<void> _send([Schedule? schedule]) async {
     if (_sending) return;
     var draft = widget.draft;
     final source = draft.source;
@@ -506,6 +536,7 @@ class _PreviewState extends State<_Preview> {
       draft: draft,
       caption: _caption.text.trim(),
       download: _download,
+      schedule: schedule,
     ));
   }
 
@@ -738,6 +769,7 @@ class _PreviewState extends State<_Preview> {
                             )
                           : const Icon(Icons.send),
                       onPressed: _send,
+                      onLongPress: widget.schedulable ? _sendLater : null,
                     ),
                   ],
                 ),

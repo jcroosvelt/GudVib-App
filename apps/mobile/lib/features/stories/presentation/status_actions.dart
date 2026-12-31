@@ -10,6 +10,8 @@ import '../../../core/widgets/status_preview.dart';
 import '../../../core/widgets/status_style.dart';
 import '../../../core/widgets/status_viewer.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../scheduled/schedule_ui.dart';
+import '../../scheduled/scheduled.dart';
 import '../../premium/premium.dart';
 import '../../account/failure_message.dart';
 import '../../auth/auth_controller.dart';
@@ -439,9 +441,37 @@ Future<void> addStatus(
     return false;
   }
 
+  Future<bool> later(
+    Schedule schedule, {
+    String text = '',
+    Map<String, Object?> options = const {},
+    MediaDraft? media,
+    Voice? voice,
+  }) async =>
+      context.mounted &&
+      await keepForLater(
+        context,
+        ScheduledKind.status,
+        group?.id ?? '',
+        schedule,
+        text: text,
+        options: {'days': days, ...options},
+        media: media,
+        voice: voice,
+      );
+
   if (kind == 'media') {
-    final picked = await composeMedia(context, status: true);
+    final picked = await composeMedia(context, status: true, schedulable: true);
     if (picked == null) return;
+    if (picked.schedule case final schedule?) {
+      await later(
+        schedule,
+        text: picked.caption,
+        options: {'downloadable': picked.download},
+        media: picked.draft,
+      );
+      return;
+    }
     await publish(
       () => chats.publishStatus(
         days: days,
@@ -452,7 +482,7 @@ Future<void> addStatus(
       ),
     );
   } else if (kind == 'voice') {
-    final recorded = await showModalBottomSheet<(Voice, int)>(
+    final recorded = await showModalBottomSheet<(Voice, int, Schedule?)>(
       context: context,
       useRootNavigator: true,
       isDismissible: false,
@@ -460,6 +490,14 @@ Future<void> addStatus(
       builder: (_) => const VoiceStatusSheet(),
     );
     if (recorded == null) return;
+    if (recorded.$3 case final schedule?) {
+      await later(
+        schedule,
+        options: {'background': recorded.$2},
+        voice: recorded.$1,
+      );
+      return;
+    }
     await publish(
       () => chats.publishStatus(
         days: days,
@@ -472,6 +510,16 @@ Future<void> addStatus(
     await navigator.push(
       MaterialPageRoute<void>(
         builder: (_) => TextStatusEditor(
+          onSchedule: (draft, schedule) => later(
+            schedule,
+            text: draft.text,
+            options: {
+              'background': draft.background,
+              'font': draft.font,
+              'effect': draft.effect.name,
+              'motion': draft.motion.name,
+            },
+          ),
           onPublish: (draft) => publish(
             () => chats.publishStatus(
               days: days,

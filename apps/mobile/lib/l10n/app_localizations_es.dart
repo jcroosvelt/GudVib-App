@@ -3859,4 +3859,50 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hiddenFromProfile => 'Oculto en mi perfil';
+
+  @override
+  String get scheduleSend => 'Programar el envío';
+
+  @override
+  String get scheduleOnce => 'Una sola vez';
+
+  @override
+  String get scheduleDaily => 'Cada día';
+
+  @override
+  String scheduleEvery(int days) {
+    return 'Cada $days días';
+  }
+
+  @override
+  String get scheduleRepeating => 'el envío repetido';
+
+  @override
+  String get scheduleInPast => 'Elija una hora futura.';
+
+  @override
+  String get scheduleFailed => 'No se pudo programar. Inténtelo de nuevo.';
+
+  @override
+  String scheduledFor(String when) {
+    return 'Programado para $when';
+  }
+
+  @override
+  String scheduledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count envíos programados',
+      one: '1 envío programado',
+      zero: 'Nada programado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scheduleNotSent => 'No enviado';
+
+  @override
+  String get attachment => 'Archivo adjunto';
 }

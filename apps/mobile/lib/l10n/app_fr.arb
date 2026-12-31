@@ -1714,5 +1714,37 @@
   "unlockTitle": "Déverrouiller GudVib",
   "unlockHint": "Confirmez votre identité",
   "shownOnProfile": "Visible sur mon profil",
-  "hiddenFromProfile": "Masqué sur mon profil"
+  "hiddenFromProfile": "Masqué sur mon profil",
+  "scheduleSend": "Programmer l’envoi",
+  "scheduleOnce": "Une seule fois",
+  "scheduleDaily": "Chaque jour",
+  "scheduleEvery": "Tous les {days} jours",
+  "@scheduleEvery": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleRepeating": "l’envoi répété",
+  "scheduleInPast": "Choisissez une heure à venir.",
+  "scheduleFailed": "La programmation a échoué. Réessayez.",
+  "scheduledFor": "Programmé pour {when}",
+  "@scheduledFor": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledCount": "{count, plural, =0{Aucun envoi programmé} =1{1 envoi programmé} other{{count} envois programmés}}",
+  "@scheduledCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleNotSent": "Non envoyé",
+  "attachment": "Pièce jointe"
 }

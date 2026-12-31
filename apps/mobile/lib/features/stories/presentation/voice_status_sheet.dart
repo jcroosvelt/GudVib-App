@@ -10,10 +10,12 @@ import '../../../l10n/app_localizations.dart';
 import '../../settings/preferences.dart';
 import '../../chats/data/chat_models.dart';
 import '../../chats/data/voice_recorder.dart';
+import '../../scheduled/schedule_ui.dart';
+import '../../scheduled/scheduled.dart';
 import '../data/status_models.dart';
 
-/// Records a status of one minute at most. Pops with the sound and the index
-/// of the background chosen.
+/// Records a status of one minute at most. Pops with the sound, the index of
+/// the background chosen and, after a long press on publish, its hour.
 class VoiceStatusSheet extends StatefulWidget {
   const VoiceStatusSheet({super.key});
 
@@ -139,7 +141,22 @@ class _VoiceStatusSheetState extends State<VoiceStatusSheet> {
                 FilledButton(
                   onPressed: voice == null
                       ? null
-                      : () => Navigator.pop(context, (voice, _background)),
+                      : () => Navigator.pop(context, (
+                          voice,
+                          _background,
+                          null as Schedule?,
+                        )),
+                  onLongPress: voice == null
+                      ? null
+                      : () async {
+                          final schedule = await pickSchedule(context);
+                          if (schedule == null || !context.mounted) return;
+                          Navigator.pop(context, (
+                            voice,
+                            _background,
+                            schedule as Schedule?,
+                          ));
+                        },
                   child: Text(l10n.publish),
                 ),
               ],
