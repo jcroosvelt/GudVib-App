@@ -612,7 +612,7 @@
   "newMessageAlert": "New message",
   "openAction": "View",
   "personalInfo": "My information",
-  "personalInfoPrivate": "Tap the eye to show a detail on your profile: your accepted connections then see it. Your first and last name also help people find you in search.",
+  "personalInfoPrivate": "Your accepted connections see these details on your profile. Tap the eye to hide one. Your first and last name also help people find you by search.",
   "firstName": "First name",
   "lastName": "Last name",
   "city": "City",

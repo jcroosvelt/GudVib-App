@@ -122,10 +122,10 @@ export class DirectoryService {
     return { ...rows[0], details: await this.shownDetails(rows[0].username) };
   }
 
-  /** Each detail leaves only if its owner chose to show it. */
+  /** Each detail leaves unless its owner hid it. */
   private async shownDetails(username: string): Promise<ShownDetails> {
     const show = (column: string, field: string): string =>
-      `CASE WHEN '${field}' = ANY(d.shown_fields) THEN ${column} END AS "${field}"`;
+      `CASE WHEN '${field}' <> ALL(d.hidden_fields) THEN ${column} END AS "${field}"`;
     const { rows } = await this.pool.query<Record<string, string | null>>(
       `SELECT ${show('d.first_name', 'firstName')}, ${show('d.last_name', 'lastName')},
               ${show('d.birth_date::text', 'birthDate')},

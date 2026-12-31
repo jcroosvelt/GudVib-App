@@ -107,7 +107,7 @@ describe('Photo, details, contacts and help (real PostgreSQL)', () => {
       city: 'Jacmel',
       situation: 'single',
       phoneEnd: null,
-      shown: [],
+      shown: ['firstName', 'lastName', 'birthDate', 'contactEmail', 'city', 'situation'],
     });
     const other = await call(bob).get('/v1/me/details').expect(200);
     expect(other.body.city).toBeNull();
@@ -122,7 +122,7 @@ describe('Photo, details, contacts and help (real PostgreSQL)', () => {
     }
   });
 
-  it('shows on a profile only what was chosen, to accepted connections', async () => {
+  it('shows on a profile all but what was hidden, to accepted connections', async () => {
     const carl = await signUp('carl');
     const see = async (token: string) =>
       (await call(token).get(`/v1/users/${name('carl')}`).expect(200)).body as {
@@ -136,8 +136,8 @@ describe('Photo, details, contacts and help (real PostgreSQL)', () => {
     await call(bob)
       .put(`/v1/me/contacts/${name('carl')}`)
       .expect(204);
-    // Nothing leaves before it is asked for.
-    expect((await see(bob)).details).toEqual({});
+    // Everything filled in shows until it is hidden.
+    expect((await see(bob)).details).toEqual(typed);
     await call(carl)
       .put('/v1/me/details')
       .send({ ...typed, shown: ['firstName', 'city'] })

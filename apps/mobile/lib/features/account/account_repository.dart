@@ -155,10 +155,20 @@ class Details {
     this.situation = '',
     this.phone,
     this.phoneEnd = '',
-    this.shown = const {},
+    this.shown = allDetails,
   });
 
   static const situations = ['single', 'relationship', 'married', 'other'];
+
+  /// Those a profile may show; all of them, unless hidden.
+  static const allDetails = {
+    'firstName',
+    'lastName',
+    'birthDate',
+    'contactEmail',
+    'city',
+    'situation',
+  };
 
   factory Details.fromJson(Map<String, Object?> json) {
     String read(String key) => json[key] is String ? json[key]! as String : '';

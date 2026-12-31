@@ -7,7 +7,14 @@ import { PushService } from '../push/push.service.js';
 import { TokenService } from '../auth/token.service.js';
 import { CONNECTED } from './connections.js';
 import { normalizePhone } from './phone.js';
-import type { Contact, Details, ReportBody, SupportBody, UpdateDetailsBody } from './people.dto.js';
+import {
+  SHOWABLE,
+  type Contact,
+  type Details,
+  type ReportBody,
+  type SupportBody,
+  type UpdateDetailsBody,
+} from './people.dto.js';
 
 /** The longest photo accepted, once decoded. */
 export const AVATAR_BYTES = 100 * 1024;
@@ -19,7 +26,9 @@ const BLOCKED = (a: string, b: string): string => `EXISTS (
 
 const DETAILS = `first_name AS "firstName", last_name AS "lastName",
   birth_date::text AS "birthDate", contact_email AS "contactEmail", city, situation,
-  phone_end AS "phoneEnd", shown_fields AS "shown"`;
+  phone_end AS "phoneEnd",
+  ARRAY(SELECT f FROM unnest('{${SHOWABLE.join(',')}}'::text[]) f
+         WHERE f <> ALL(hidden_fields)) AS "shown"`;
 
 const NO_DETAILS: Details = {
   firstName: null,
@@ -29,7 +38,7 @@ const NO_DETAILS: Details = {
   city: null,
   situation: null,
   phoneEnd: null,
-  shown: [],
+  shown: [...SHOWABLE],
 };
 
 /** Photo, private details, contacts, help requests and reports. */
@@ -75,12 +84,12 @@ export class PeopleService {
     await this.pool.query(
       `INSERT INTO user_details
          (user_id, first_name, last_name, birth_date, contact_email, city, situation,
-          phone_hash, phone_end, shown_fields)
+          phone_hash, phone_end, hidden_fields)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, coalesce($11::text[], '{}'))
        ON CONFLICT (user_id) DO UPDATE SET
          first_name = $2, last_name = $3, birth_date = $4, contact_email = $5,
          city = $6, situation = $7,
-         shown_fields = coalesce($11::text[], user_details.shown_fields),
+         hidden_fields = coalesce($11::text[], user_details.hidden_fields),
          phone_hash = CASE WHEN $10 THEN user_details.phone_hash ELSE $8 END,
          phone_end = CASE WHEN $10 THEN user_details.phone_end ELSE $9 END`,
       [
@@ -94,7 +103,7 @@ export class PeopleService {
         phone && this.tokens.fingerprint('phone', phone),
         phone && phone.slice(-2),
         keepPhone,
-        body.shown ? [...new Set(body.shown)] : null,
+        body.shown ? SHOWABLE.filter((field) => !body.shown!.includes(field)) : null,
       ],
     );
     if (first) this.push.joined(userId);

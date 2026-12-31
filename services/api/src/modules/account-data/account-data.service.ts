@@ -22,7 +22,7 @@ const EXPORT: Record<string, string> = {
   profile: `SELECT username_normalized AS username, display_name, bio, created_at
               FROM user_profiles WHERE user_id = $1`,
   details: `SELECT first_name, last_name, birth_date::text, contact_email, city, situation, phone_end,
-                   shown_fields
+                   hidden_fields
               FROM user_details WHERE user_id = $1`,
   photo: `SELECT encode(image, 'base64') AS jpeg_base64, created_at
             FROM user_avatars WHERE user_id = $1`,

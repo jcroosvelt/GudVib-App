@@ -668,7 +668,7 @@
   "newMessageAlert": "Nouveau message",
   "openAction": "Voir",
   "personalInfo": "Mes informations",
-  "personalInfoPrivate": "Touchez l’œil pour afficher une information sur votre profil : vos connexions acceptées la voient alors. Le prénom et le nom servent aussi à vous trouver par la recherche.",
+  "personalInfoPrivate": "Vos connexions acceptées voient ces informations sur votre profil. Touchez l’œil pour en masquer une. Le prénom et le nom servent aussi à vous trouver par la recherche.",
   "firstName": "Prénom",
   "lastName": "Nom",
   "city": "Ville",
