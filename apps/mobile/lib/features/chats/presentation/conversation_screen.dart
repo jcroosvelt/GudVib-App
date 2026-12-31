@@ -563,8 +563,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     await _react(message, emoji);
   }
 
-  AppBar _selectionBar(Conversation chat, List<ChatMessage> chosen) {
+  AppBar _selectionBar(List<ChatMessage> chosen) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final one = chosen.length == 1 ? chosen.single : null;
     final alive = chosen.every((m) => !m.deleted);
     final starred = chosen.every((m) => m.starred);
@@ -572,6 +573,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         alive && chosen.every((m) => m.call == null && m.capsule == null);
     return AppBar(
       toolbarHeight: 66,
+      backgroundColor: scheme.secondaryContainer,
+      foregroundColor: scheme.onSecondaryContainer,
+      surfaceTintColor: Colors.transparent,
+      iconTheme: IconThemeData(color: scheme.onSecondaryContainer),
+      actionsIconTheme: IconThemeData(color: scheme.onSecondaryContainer),
+      titleTextStyle: Theme.of(context).textTheme.titleLarge
+          ?.copyWith(color: scheme.onSecondaryContainer),
       leading: IconButton(
         tooltip: l10n.close,
         icon: const Icon(Icons.arrow_back),
@@ -610,11 +618,17 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         if (forwardable)
           IconButton(
             tooltip: l10n.forward,
-            icon: const Icon(Icons.forward),
+            // The double arrow, pointing on.
+            icon: Transform.flip(
+              flipX: true,
+              child: const Icon(Icons.reply_all),
+            ),
             onPressed: () => _forward(chosen),
           ),
         if (alive)
           PopupMenuButton<String>(
+            constraints: menuWidth,
+            position: PopupMenuPosition.under,
             onSelected: (action) async {
               final messenger = ScaffoldMessenger.of(context);
               _unselect();
@@ -931,7 +945,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final held = chosen.length == 1 && !chosen.single.deleted ? _heldAt : null;
     final page = Scaffold(
       appBar: selecting
-          ? _selectionBar(chat, chosen)
+          ? _selectionBar(chosen)
           : search != null
           ? AppBar(
               leading: IconButton(

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 
 const quickReactions = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -24,17 +23,17 @@ class ReactionBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return TweenAnimationBuilder(
-      tween: Tween(begin: 0.6, end: 1.0),
-      duration: const Duration(milliseconds: 220),
+      tween: Tween(begin: 0.7, end: 1.0),
+      duration: const Duration(milliseconds: 160),
       curve: Curves.easeOutBack,
       builder: (context, scale, child) =>
           Transform.scale(scale: scale, child: child),
       child: Material(
         color: scheme.surfaceContainerLowest,
-        elevation: 6,
-        borderRadius: BorderRadius.circular(32),
+        elevation: 4,
+        borderRadius: BorderRadius.circular(40),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.s),
+          padding: const EdgeInsets.all(6),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
@@ -44,10 +43,16 @@ class ReactionBar extends StatelessWidget {
                   IconButton(
                     isSelected: mine == emoji,
                     onPressed: () => onReact(emoji),
-                    icon: Text(emoji, style: const TextStyle(fontSize: 26)),
+                    icon: Text(
+                      emoji,
+                      style: const TextStyle(
+                        fontSize: 30,
+                        fontFamilyFallback: ['NotoColorEmoji'],
+                      ),
+                    ),
                     style: IconButton.styleFrom(
                       backgroundColor: mine == emoji
-                          ? scheme.primaryContainer
+                          ? scheme.surfaceContainerHighest
                           : null,
                     ),
                   ),
