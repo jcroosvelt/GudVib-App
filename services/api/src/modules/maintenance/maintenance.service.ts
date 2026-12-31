@@ -1,3 +1,4 @@
+import { ScheduledService } from '../scheduled/scheduled.service.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PurgeService } from '../../database/purge.service.js';
 import { MediaService } from '../media/media.service.js';
@@ -21,6 +22,7 @@ export class MaintenanceService {
     @Inject(MediaService) private readonly media: MediaService,
     @Inject(PG_POOL) private readonly pool: pg.Pool,
     @Inject(PushService) private readonly push: PushService,
+    @Inject(ScheduledService) private readonly scheduled: ScheduledService,
   ) {}
 
   async run(): Promise<void> {
@@ -29,6 +31,9 @@ export class MaintenanceService {
     await this.media.sweep();
     await this.purge.purge();
     await this.premiumEnding();
+    // What the clock would have missed.
+    await this.scheduled.release();
+    await this.scheduled.tidy();
   }
 
   /** "@admin" says, three days ahead and once, that Premium is about to end. */

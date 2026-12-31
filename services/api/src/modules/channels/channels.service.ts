@@ -443,7 +443,21 @@ export class ChannelsService {
     return { posts: await this.list(userId, ids, channel), more: rows.length > PAGE };
   }
 
-  async publish(userId: string, channelId: string, body: PostBody): Promise<ChannelPost> {
+  /** Whether this account writes there; refuses otherwise. */
+  async mayPublish(userId: string, channelId: string): Promise<void> {
+    const channel = await this.content(userId, channelId);
+    if (!(channel.kind === 'group' ? channel.role : staff(channel))) {
+      throw new ForbiddenException();
+    }
+  }
+
+  /** [again]: a repeated publication, whose file was already published. */
+  async publish(
+    userId: string,
+    channelId: string,
+    body: PostBody,
+    { again = false } = {},
+  ): Promise<ChannelPost> {
     const channel = await this.content(userId, channelId);
     const group = channel.kind === 'group';
     // In a group every member writes, under their own name and at once.
@@ -459,7 +473,7 @@ export class ChannelsService {
     const days = channel.official ? (body.statusDays ?? null) : null;
     if (body.statusDays && !days) throw new BadRequestException();
     const publishAt = group && !staff(channel) ? null : (body.publishAt ?? null);
-    if (body.media) await this.keep(userId, body.media.id, publishAt);
+    if (body.media && !again) await this.keep(userId, body.media.id, publishAt);
     const { rows } = await this.pool.query<{ id: string }>(
       `INSERT INTO channel_posts
          (channel_id, author_id, public_text, signed, comments_enabled, publish_at, link_preview,

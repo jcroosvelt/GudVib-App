@@ -3304,6 +3304,141 @@
         ]
       }
     },
+    "/v1/scheduled": {
+      "post": {
+        "operationId": "ScheduledController_add_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewScheduledBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "scheduled"
+        ]
+      },
+      "get": {
+        "operationId": "ScheduledController_list_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduledList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "scheduled"
+        ]
+      }
+    },
+    "/v1/scheduled/release": {
+      "post": {
+        "operationId": "ScheduledController_release_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseResult"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "scheduled"
+        ]
+      }
+    },
+    "/v1/scheduled/{id}": {
+      "get": {
+        "operationId": "ScheduledController_read_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduledContent"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "scheduled"
+        ]
+      },
+      "delete": {
+        "operationId": "ScheduledController_cancel_v1",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "scheduled"
+        ]
+      }
+    },
     "/v1/chats/{id}/wallets": {
       "get": {
         "operationId": "WalletsController_list_v1",
@@ -7423,6 +7558,123 @@
           "sealed": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "required": [
+          "sealed"
+        ]
+      },
+      "NewScheduledBody": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "status",
+              "post"
+            ]
+          },
+          "at": {
+            "type": "string"
+          },
+          "everyDays": {
+            "type": "number",
+            "enum": [
+              0,
+              1,
+              3,
+              7
+            ]
+          },
+          "zone": {
+            "type": "string"
+          },
+          "sealed": {
+            "type": "string"
+          },
+          "chatIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mediaIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "posts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostBody"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "at",
+          "everyDays"
+        ]
+      },
+      "ScheduledItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "everyDays": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "everyDays"
+        ]
+      },
+      "ScheduledList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ReleaseResult": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "next"
+        ]
+      },
+      "ScheduledContent": {
+        "type": "object",
+        "properties": {
+          "sealed": {
+            "type": "string"
           }
         },
         "required": [
