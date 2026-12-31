@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/brand_scaffold.dart';
+import '../../../core/widgets/card_art.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../admin/admin_widgets.dart' show Panel;
 import '../../media/data/media_models.dart';
@@ -18,6 +19,16 @@ String _date(BuildContext context, DateTime at) =>
 String _time(BuildContext context, DateTime at) =>
     MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(at));
+
+String _until(AppLocalizations l10n, Duration left) {
+  // The minute under way counts: never "0 min" before it opens.
+  final minutes = (left.inSeconds / 60).ceil();
+  if (minutes >= 1440) {
+    return l10n.capsuleDays(minutes ~/ 1440, minutes % 1440 ~/ 60);
+  }
+  if (minutes >= 60) return l10n.capsuleHours(minutes ~/ 60, minutes % 60);
+  return l10n.capsuleMinutes(minutes);
+}
 
 /// Inside a light bubble.
 class CapsuleView extends StatefulWidget {
@@ -61,107 +72,161 @@ class _CapsuleViewState extends State<CapsuleView> {
     super.dispose();
   }
 
-  String _left(AppLocalizations l10n, Duration left) {
-    // The minute under way counts: never "0 min" before it opens.
-    final minutes = (left.inSeconds / 60).ceil();
-    if (minutes >= 1440) {
-      return l10n.capsuleDays(minutes ~/ 1440, minutes % 1440 ~/ 60);
-    }
-    if (minutes >= 60) return l10n.capsuleHours(minutes ~/ 60, minutes % 60);
-    return l10n.capsuleMinutes(minutes);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final capsule = widget.capsule;
-    final grey = TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5);
-    const strong = TextStyle(fontWeight: FontWeight.w700);
+    const soft = TextStyle(color: Color(0xD9FFFFFF), fontSize: 12.5);
+    final waiting = !capsule.gone && !capsule.opened;
     return SizedBox(
-      width: 260,
+      width: 268,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.capsuleTitle,
-            style: TextStyle(
-              color: scheme.primary,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          if (capsule.gone)
-            Text(l10n.capsuleGone, style: grey)
-          else if (capsule.opened) ...[
-            if (capsule.text.isNotEmpty)
-              SelectableText(
-                capsule.text,
-                style: TextStyle(color: scheme.onSurface, fontSize: 15),
-              ),
-            const SizedBox(height: 4),
-            Text(l10n.capsuleOpened, style: grey),
-          ] else ...[
-            Row(
-              spacing: 12,
-              children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: scheme.secondaryContainer,
-                  foregroundColor: scheme.primary,
-                  child: Icon(
-                    capsule.due ? Icons.lock_open : Icons.lock_outline,
+          CardArt(
+            CardScene.capsule,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Text(
+                    l10n.capsuleTitle,
+                    style: soft.copyWith(fontWeight: FontWeight.w700),
                   ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
+                  if (capsule.gone)
+                    Text(l10n.capsuleGone, style: soft)
+                  else if (capsule.opened)
+                    const Icon(
+                      Icons.auto_awesome,
+                      color: Color(0xFFFFD98A),
+                      size: 30,
+                    )
+                  else ...[
+                    Padding(
+                      padding: const EdgeInsets.only(right: 46),
+                      child: Text(
                         capsule.due
                             ? l10n.capsuleReady
                             : l10n.capsuleLocked(
                                 _date(context, capsule.at),
                                 _time(context, capsule.at),
                               ),
-                        style: TextStyle(
-                          color: scheme.onSurface,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          height: 1.3,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      if (!capsule.due)
-                        Text(
-                          l10n.capsuleLeft(
-                            _left(l10n, capsule.at.difference(DateTime.now())),
+                    ),
+                    Row(
+                      spacing: 10,
+                      children: [
+                        _Seal(open: capsule.due),
+                        if (!capsule.due)
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0x26FFFFFF),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                l10n.capsuleLeft(
+                                  _until(
+                                    l10n,
+                                    capsule.at.difference(DateTime.now()),
+                                  ),
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFFFFD98A),
+                                ),
+                              ),
+                            ),
                           ),
-                          style: grey,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (widget.enabled && capsule.due)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: FilledButton(
-                  onPressed: widget.onOpen,
-                  child: Text(l10n.capsuleOpen),
-                ),
-              )
-            else if (widget.enabled && widget.mine)
-              TextButton(
-                onPressed: widget.onCancel,
-                child: Text(l10n.capsuleCancel, style: strong),
+                      ],
+                    ),
+                  ],
+                ],
               ),
+            ),
+          ),
+          if (capsule.opened && !capsule.gone) ...[
+            const SizedBox(height: 10),
+            if (capsule.text.isNotEmpty)
+              SelectableText(
+                capsule.text,
+                style: TextStyle(
+                  color: scheme.onSurface,
+                  fontSize: 16,
+                  height: 1.45,
+                ),
+              ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.capsuleOpened,
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
+            ),
           ],
+          if (waiting && widget.enabled && capsule.due)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFFFC76B),
+                  foregroundColor: const Color(0xFF2A1A00),
+                ),
+                onPressed: widget.onOpen,
+                icon: const Icon(Icons.lock_open),
+                label: Text(l10n.capsuleOpen),
+              ),
+            )
+          else if (waiting && widget.enabled && widget.mine)
+            TextButton(
+              onPressed: widget.onCancel,
+              child: Text(
+                l10n.capsuleCancel,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+/// The wax seal that keeps it shut.
+class _Seal extends StatelessWidget {
+  const _Seal({required this.open});
+
+  final bool open;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 46,
+    height: 46,
+    decoration: const BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: RadialGradient(
+        center: Alignment(-0.3, -0.4),
+        colors: [Color(0xFFFF8A6B), Color(0xFFC0263B), Color(0xFF7A0F25)],
+      ),
+      boxShadow: [BoxShadow(color: Color(0x80000000), blurRadius: 8)],
+    ),
+    child: Icon(
+      open ? Icons.lock_open : Icons.lock_outline,
+      color: const Color(0xFFFFE9D6),
+      size: 22,
+    ),
+  );
 }
 
 typedef NewCapsule = ({DateTime at, String text, MediaDraft? draft});
@@ -276,6 +341,36 @@ class _CapsuleEditorState extends State<CapsuleEditor> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 children: [
+                  const SizedBox(height: 12),
+                  CardArt(
+                    CardScene.capsule,
+                    radius: 22,
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Row(
+                        spacing: 14,
+                        children: [
+                          const _Seal(open: false),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 40),
+                              child: Text(
+                                l10n.capsuleLeft(
+                                  _until(l10n, _at.difference(DateTime.now())),
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  height: 1.3,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFFFFD98A),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   _heading(l10n.capsuleMessage),
                   Panel(
                     child: TextField(
@@ -317,6 +412,32 @@ class _CapsuleEditorState extends State<CapsuleEditor> {
                     ),
                   ),
                   _heading(l10n.capsuleWhen),
+                  // The usual leaps, one touch each.
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (days, label) in [
+                        (1, l10n.capsuleTomorrow),
+                        (7, l10n.capsuleInWeek),
+                        (30, l10n.capsuleInMonth),
+                        (365, l10n.capsuleInYear),
+                      ])
+                        ActionChip(
+                          label: Text(label),
+                          onPressed: () => setState(() {
+                            final now = DateTime.now();
+                            _at = DateTime(
+                              now.year,
+                              now.month,
+                              now.day + days,
+                              _at.hour,
+                              _at.minute,
+                            );
+                          }),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
                   Panel(
                     child: Column(
                       children: [

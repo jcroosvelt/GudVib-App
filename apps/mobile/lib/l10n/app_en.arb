@@ -1463,5 +1463,9 @@
   "scheduledFor": "Scheduled for {when}",
   "scheduledCount": "{count, plural, =0{Nothing scheduled} =1{1 scheduled} other{{count} scheduled}}",
   "scheduleNotSent": "Not sent",
-  "attachment": "Attachment"
+  "attachment": "Attachment",
+  "capsuleTomorrow": "Tomorrow",
+  "capsuleInWeek": "In 1 week",
+  "capsuleInMonth": "In 1 month",
+  "capsuleInYear": "In 1 year"
 }

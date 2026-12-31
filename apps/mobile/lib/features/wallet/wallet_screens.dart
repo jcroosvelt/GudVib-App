@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../core/widgets/brand_scaffold.dart';
+import '../../core/widgets/card_art.dart';
 import '../../l10n/app_localizations.dart';
 import '../account/failure_message.dart';
 import '../admin/admin_widgets.dart' show Panel;
@@ -289,76 +290,149 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     );
   }
 
-  Widget _figure(String label, String value, {bool faint = false}) {
-    final scheme = Theme.of(context).colorScheme;
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
+  Widget _figure(IconData icon, Color color, String label, String value) =>
+      Expanded(
+        child: Container(
+          padding: const EdgeInsets.all(9),
+          decoration: BoxDecoration(
+            color: const Color(0x1FFFFFFF),
+            borderRadius: BorderRadius.circular(14),
           ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
-                color: faint ? scheme.onSurfaceVariant : scheme.onSurface,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 3,
+            children: [
+              Icon(icon, size: 18, color: color),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14.5,
+                  ),
+                ),
               ),
-            ),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 11),
+              ),
+            ],
           ),
-        ],
+        ),
+      );
+
+  Widget _head(Wallet wallet, String Function(int) sum) {
+    final l10n = AppLocalizations.of(context);
+    const soft = TextStyle(color: Color(0xD9FFFFFF), fontSize: 12.5);
+    final goal = wallet.goal;
+    final deadline = wallet.deadline;
+    final reached = goal == null
+        ? 0.0
+        : (wallet.confirmed / goal).clamp(0, 1).toDouble();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: CardArt(
+        CardScene.wallet,
+        radius: 24,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          wallet.closed
+                              ? l10n.walletClosed
+                              : l10n.walletBalance,
+                          style: soft,
+                        ),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            sum(wallet.balance),
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        if (wallet.description.isNotEmpty)
+                          Text(wallet.description),
+                      ],
+                    ),
+                  ),
+                  if (goal != null)
+                    ProgressRing(
+                      reached,
+                      size: 72,
+                      color: const Color(0xFFFFCB45),
+                      child: Text(
+                        '${(reached * 100).floor()} %',
+                        textScaler: TextScaler.noScaling,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  _figure(
+                    Icons.south_west,
+                    const Color(0xFF7CF0BD),
+                    l10n.walletConfirmed,
+                    sum(wallet.confirmed),
+                  ),
+                  _figure(
+                    Icons.north_east,
+                    const Color(0xFFFF9A7A),
+                    l10n.walletSpent,
+                    sum(wallet.spent),
+                  ),
+                  _figure(
+                    Icons.hourglass_top,
+                    const Color(0xFFFFCB45),
+                    l10n.walletPending,
+                    sum(wallet.pending),
+                  ),
+                ],
+              ),
+              if (goal != null || deadline != null) const SizedBox(height: 10),
+              if (goal != null) Text(l10n.walletGoalOf(sum(goal)), style: soft),
+              if (deadline != null)
+                Text(l10n.walletUntil(_day(context, deadline)), style: soft),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _head(Wallet wallet, String Function(int) sum) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final grey = TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5);
-    final goal = wallet.goal;
-    final deadline = wallet.deadline;
-    return Panel(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            wallet.closed ? l10n.walletClosed : l10n.walletBalance,
-            style: grey,
-          ),
-          Text(
-            sum(wallet.balance),
-            style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
-          ),
-          if (wallet.description.isNotEmpty) Text(wallet.description),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              _figure(l10n.walletConfirmed, sum(wallet.confirmed)),
-              _figure(l10n.walletSpent, sum(wallet.spent)),
-              _figure(l10n.walletPending, sum(wallet.pending), faint: true),
-            ],
-          ),
-          if (goal != null) ...[
-            const SizedBox(height: 14),
-            LinearProgressIndicator(
-              value: (wallet.confirmed / goal).clamp(0, 1),
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            const SizedBox(height: 4),
-            Text(l10n.walletGoalOf(sum(goal)), style: grey),
-          ],
-          if (deadline != null)
-            Text(l10n.walletUntil(_day(context, deadline)), style: grey),
-        ],
+  /// The first letter of a name, on a colour that stays theirs.
+  Widget _disc(String name) {
+    final color = choiceColors[name.hashCode.abs() % choiceColors.length];
+    return ExcludeSemantics(
+      child: CircleAvatar(
+        backgroundColor: color.withValues(alpha: 0.16),
+        foregroundColor: color,
+        child: Text(
+          name.characters.take(1).toString().toUpperCase(),
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
       ),
     );
   }
@@ -369,6 +443,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     final waits = line.status == 'pending';
     final out = line.status == 'rejected' || line.status == 'withdrawn';
     return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      horizontalTitleGap: 10,
+      leading: _disc(line.name),
       title: Text(line.name),
       subtitle: Text(
         [
@@ -387,7 +464,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 14,
-              color: waits || out ? scheme.onSurfaceVariant : scheme.onSurface,
+              color: waits || out
+                  ? scheme.onSurfaceVariant
+                  : const Color(0xFF0A8A63),
               decoration: out ? TextDecoration.lineThrough : null,
             ),
           ),
@@ -430,6 +509,16 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     final scheme = Theme.of(context).colorScheme;
     final receipt = line.receipt;
     return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      horizontalTitleGap: 10,
+      leading: CircleAvatar(
+        backgroundColor: const Color(0x1FE85D33),
+        foregroundColor: const Color(0xFFD1481F),
+        child: Icon(
+          receipt == null ? Icons.shopping_bag_outlined : Icons.receipt_long,
+          size: 20,
+        ),
+      ),
       title: Text(line.text),
       subtitle: Text(
         [
@@ -448,7 +537,9 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 14,
-              color: line.voided ? scheme.onSurfaceVariant : scheme.onSurface,
+              color: line.voided
+                  ? scheme.onSurfaceVariant
+                  : const Color(0xFFD1481F),
               decoration: line.voided ? TextDecoration.lineThrough : null,
             ),
           ),
