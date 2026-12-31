@@ -9,6 +9,7 @@ import '../../app/theme/app_theme.dart';
 import '../../core/device/share_bridge.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../l10n/app_localizations.dart';
+import '../chats/data/messaging.dart' show newId;
 import '../chats/chats_controller.dart';
 import '../chats/data/chat_models.dart';
 import '../chats/presentation/chat_avatar.dart';
@@ -94,6 +95,13 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
         failed++;
       } else {
         drafts.add(draft);
+      }
+    }
+    // Pictures shared together stay together.
+    if (drafts.length > 1) {
+      final album = newId();
+      for (final (index, draft) in drafts.indexed) {
+        if (draft.name == null) drafts[index] = draft.inAlbum(album);
       }
     }
     var sent = false;

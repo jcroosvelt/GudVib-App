@@ -380,58 +380,23 @@ class _PictureState extends State<_Picture> {
   }
 
   Future<void> _decide() async {
-    var shown = true;
-    var offered = false;
-    final held = widget.held;
-    if (held != null) {
-      final container = ProviderScope.containerOf(context, listen: false);
-      try {
-        if (await held()) {
-          // Nothing to bring in.
-        } else if (widget.media.video) {
-          offered = true;
-        } else {
-          final network = await container.read(networkProvider)();
-          shown =
-              container
-                  .read(preferencesProvider)
-                  .downloadsOn(network)
-                  ?.allows(widget.media) ??
-              false;
-          offered = !shown;
-        }
-      } on Exception {
-        // Loading says what is wrong.
-      }
-    }
+    final held = await _holding(context, widget.media, widget.held);
     if (mounted) {
       setState(() {
-        _shown = shown;
-        _offered = offered;
+        _shown = held.shown;
+        _offered = held.offered;
       });
     }
   }
 
   Future<void> _fetch() async {
     if (_busy) return;
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
-    String? problem;
-    try {
-      if (await widget.load() == null) problem = l10n.mediaGone;
-    } on AuthFailure catch (error) {
-      problem = failureMessage(l10n, error.reason);
-    } on Exception {
-      problem = l10n.mediaGone;
-    }
-    if (problem != null) {
-      messenger.showSnackBar(SnackBar(content: Text(problem)));
-    }
+    final brought = await _bring(context, widget.load);
     if (!mounted) return;
     setState(() {
       _busy = false;
-      if (problem == null) {
+      if (brought) {
         _offered = false;
         _shown = true;
       }
@@ -439,87 +404,320 @@ class _PictureState extends State<_Picture> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final media = widget.media;
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      _face(widget.media, widget.load, widget.preview, shown: _shown),
+      if (_offered)
+        Positioned(
+          right: 6,
+          bottom: 6,
+          child: _SizeButton(widget.media.size, busy: _busy, onTap: _fetch),
+        ),
+    ],
+  );
+}
+
+/// What to show of a file that may not be on this device: the photo itself, if
+/// it is there or downloads by itself, and whether to offer to bring it in.
+Future<({bool shown, bool offered})> _holding(
+  BuildContext context,
+  MediaRef media,
+  Future<bool> Function()? held,
+) async {
+  if (held == null) return (shown: true, offered: false);
+  final container = ProviderScope.containerOf(context, listen: false);
+  try {
+    if (await held()) return (shown: true, offered: false);
+    if (media.video) return (shown: false, offered: true);
+    final network = await container.read(networkProvider)();
+    final allowed =
+        container
+            .read(preferencesProvider)
+            .downloadsOn(network)
+            ?.allows(media) ??
+        false;
+    return (shown: allowed, offered: !allowed);
+  } on Exception {
+    // Loading says what is wrong.
+    return (shown: true, offered: false);
+  }
+}
+
+/// Downloads a file; says why when it cannot.
+Future<bool> _bring(BuildContext context, MediaLoader load) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  String problem;
+  try {
+    if (await load() != null) return true;
+    problem = l10n.mediaGone;
+  } on AuthFailure catch (error) {
+    problem = failureMessage(l10n, error.reason);
+  } on Exception {
+    problem = l10n.mediaGone;
+  }
+  messenger.showSnackBar(SnackBar(content: Text(problem)));
+  return false;
+}
+
+/// A video waits under its sign; a photo is drawn once [shown].
+Widget _face(
+  MediaRef media,
+  MediaLoader load,
+  Widget preview, {
+  required bool shown,
+}) {
+  if (media.video) {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (media.video) ...[
-          widget.preview,
-          const Icon(Icons.play_circle_fill, color: Colors.white, size: 56),
-          Positioned(
-            left: 8,
-            bottom: 6,
-            child: Text(
-              media.label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
+        preview,
+        const Icon(Icons.play_circle_fill, color: Colors.white, size: 40),
+        Positioned(
+          left: 8,
+          bottom: 6,
+          child: Text(
+            media.label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              shadows: [Shadow(blurRadius: 4)],
             ),
           ),
-        ] else if (_shown)
-          LoadedMedia(
-            load: widget.load,
-            waiting: widget.preview,
-            builder: (bytes) => Image.memory(
-              bytes,
-              fit: BoxFit.cover,
-              gaplessPlayback: true,
-              cacheWidth: 690,
-            ),
-          )
-        else
-          widget.preview,
-        if (_offered)
-          Positioned(
-            right: 6,
-            bottom: 6,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _fetch,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 6,
-                  children: [
-                    if (_busy)
-                      const SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    else
-                      Icon(
-                        Icons.download,
-                        size: 18,
-                        color: Colors.white,
-                        semanticLabel: AppLocalizations.of(context).download,
-                      ),
-                    Text(
-                      fileSize(media.size),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        ),
       ],
+    );
+  }
+  if (!shown) return preview;
+  return LoadedMedia(
+    load: load,
+    waiting: preview,
+    builder: (bytes) => Image.memory(
+      bytes,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      cacheWidth: 690,
+    ),
+  );
+}
+
+Widget _thumbOf(MediaRef media) {
+  final thumb = media.thumbBytes;
+  return thumb == null
+      ? const ColoredBox(color: Color(0xFF1B2340))
+      : Image.memory(thumb, fit: BoxFit.cover, gaplessPlayback: true);
+}
+
+/// The size of what is not here yet; touched, it comes without being opened.
+class _SizeButton extends StatelessWidget {
+  const _SizeButton(this.size, {required this.busy, required this.onTap});
+
+  final int size;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          if (busy)
+            const SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+          else
+            Icon(
+              Icons.download,
+              size: 18,
+              color: Colors.white,
+              semanticLabel: AppLocalizations.of(context).download,
+            ),
+          Text(
+            fileSize(size),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// One photo or video of an album.
+typedef AlbumItem = ({
+  MediaRef media,
+  MediaLoader load,
+  Future<bool> Function()? held,
+  Future<MediaSource?> Function()? source,
+  VoidCallback onLongPress,
+});
+
+/// Photos and videos sent together: one mosaic, and one button for all that is
+/// not on this device yet.
+class AlbumContent extends StatefulWidget {
+  const AlbumContent(
+    this.items, {
+    super.key,
+    this.caption = '',
+    this.captionColor,
+    this.around,
+  });
+
+  final List<AlbumItem> items;
+  final String caption;
+  final Color? captionColor;
+  final List<ViewerItem> Function()? around;
+
+  @override
+  State<AlbumContent> createState() => _AlbumContentState();
+}
+
+class _AlbumContentState extends State<AlbumContent> {
+  /// By file: whether its photo is drawn, and whether it is still to bring in.
+  final _held = <String, ({bool shown, bool offered})>{};
+  var _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _decide();
+  }
+
+  @override
+  void didUpdateWidget(AlbumContent old) {
+    super.didUpdateWidget(old);
+    _decide();
+  }
+
+  Future<void> _decide() async {
+    for (final item in widget.items) {
+      if (_held.containsKey(item.media.id)) continue;
+      final held = await _holding(context, item.media, item.held);
+      if (!mounted) return;
+      setState(() => _held[item.media.id] = held);
+    }
+  }
+
+  List<AlbumItem> get _missing => [
+    for (final item in widget.items)
+      if (_held[item.media.id]?.offered ?? false) item,
+  ];
+
+  Future<void> _fetchAll() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    for (final item in _missing) {
+      if (!await _bring(context, item.load) || !mounted) break;
+      setState(() => _held[item.media.id] = (shown: true, offered: false));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  void _open(AlbumItem item) {
+    final streams =
+        item.held == null ||
+        ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(preferencesProvider).streamVideos;
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MediaViewer(
+          item.media,
+          item.load,
+          source: streams ? item.source : null,
+          around: widget.around?.call() ?? const [],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final columns = widget.items.length <= 4 ? 2 : 3;
+    final side = (230 - (columns - 1) * 3) / columns;
+    final missing = _missing;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: SizedBox(
+        width: 230,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Wrap(
+                    spacing: 3,
+                    runSpacing: 3,
+                    children: [
+                      for (final item in widget.items)
+                        Semantics(
+                          key: ValueKey(item.media.id),
+                          button: true,
+                          label: item.media.video
+                              ? l10n.mediaVideo
+                              : l10n.mediaPhoto,
+                          child: GestureDetector(
+                            onTap: () => _open(item),
+                            onLongPress: item.onLongPress,
+                            child: SizedBox.square(
+                              dimension: side,
+                              child: _face(
+                                item.media,
+                                item.load,
+                                _thumbOf(item.media),
+                                shown: _held[item.media.id]?.shown ?? false,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (missing.isNotEmpty)
+                  Positioned(
+                    right: 6,
+                    bottom: 6,
+                    child: _SizeButton(
+                      missing.fold(0, (sum, item) => sum + item.media.size),
+                      busy: _busy,
+                      onTap: _fetchAll,
+                    ),
+                  ),
+              ],
+            ),
+            if (widget.caption.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  widget.caption,
+                  style: TextStyle(color: widget.captionColor),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

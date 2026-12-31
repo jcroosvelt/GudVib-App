@@ -713,6 +713,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               '@${chat.username}';
     String shownText(ChatMessage m) =>
         m.deleted ? l10n.messageDeleted : voiceLine(l10n, m) ?? m.text;
+    final rows = albums(shown);
     final prefs = ref.watch(preferencesProvider);
     _watchEar(prefs.raiseToTalk);
     // A conversation's own theme wins over the general one.
@@ -879,12 +880,16 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   reverse: true,
                   padding: const EdgeInsets.all(14),
                   // The notice sits above the oldest message.
-                  itemCount: shown.length + 1,
+                  itemCount: rows.length + 1,
                   itemBuilder: (context, index) {
-                    if (index == shown.length) {
+                    if (index == rows.length) {
                       return EncryptionNotice(chat.displayName, group: group);
                     }
-                    final message = shown[shown.length - 1 - index];
+                    // One message, or those sent together as one.
+                    final row = rows[rows.length - 1 - index];
+                    final message = row.first;
+                    final last = row.last;
+                    final together = row.length > 1;
                     return SwipeToReply(
                       key: ValueKey(message.id),
                       onReply: message.deleted
@@ -897,7 +902,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                           DemoMessage(
                             shownText(message),
                             dates.formatTimeOfDay(
-                              TimeOfDay.fromDateTime(message.sentAt),
+                              TimeOfDay.fromDateTime(last.sentAt),
                             ),
                             mine: message.mine,
                           ),
@@ -905,10 +910,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                               ? chat.authorOf(message)
                               : null,
                           authorColor: chat.colourOf(message),
-                          waiting: message.waiting,
-                          failed: message.failed,
-                          received: message.status >= ChatMessage.delivered,
-                          seen: message.status >= ChatMessage.read,
+                          // Ticks say what is true of every one of them.
+                          waiting: row.any((m) => m.waiting),
+                          failed: row.any((m) => m.failed),
+                          received: row.every(
+                            (m) => m.status >= ChatMessage.delivered,
+                          ),
+                          seen: row.every((m) => m.status >= ChatMessage.read),
                           edited: message.edited && !message.deleted
                               ? l10n.edited
                               : null,
@@ -916,7 +924,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                           preview: message.preview,
                           style: prefs.bubbleStyle,
                           corners: prefs.bubbleCorners.toDouble(),
-                          reactions: message.reactions,
+                          reactions: row
+                              .map((m) => m.reactions)
+                              .firstWhere(
+                                (r) => r.isNotEmpty,
+                                orElse: () => message.reactions,
+                              ),
                           starred: message.starred,
                           color: bubbleColor,
                           textScale: prefs.messageScale,
@@ -931,7 +944,41 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                   final quoted? => shownText(quoted),
                                   null => l10n.messageUnavailable,
                                 },
-                          child: message.call != null
+                          child: together
+                              ? AlbumContent(
+                                  [
+                                    for (final one in row)
+                                      (
+                                        media: one.media!,
+                                        load: () => ref
+                                            .read(chatsProvider)
+                                            .messaging!
+                                            .mediaBytes(one.media!),
+                                        held: one.mine
+                                            ? null
+                                            : () => ref
+                                                  .read(chatsProvider)
+                                                  .messaging!
+                                                  .hasFile(one.media!),
+                                        source: one.media!.video
+                                            ? () => ref
+                                                  .read(chatsProvider)
+                                                  .messaging!
+                                                  .mediaSource(one.media!)
+                                            : null,
+                                        onLongPress: () => _messageActions(one),
+                                      ),
+                                  ],
+                                  caption: row
+                                      .where((m) => m.text != m.media!.label)
+                                      .map((m) => m.text)
+                                      .join('\n'),
+                                  captionColor: message.mine
+                                      ? scheme.onPrimary
+                                      : scheme.onSurface,
+                                  around: () => _gallery(chat, prefs),
+                                )
+                              : message.call != null
                               ? _CallTrace(message)
                               : message.place != null
                               ? PlaceCard(message.place!, mine: message.mine)
@@ -1194,6 +1241,29 @@ class _Recording extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The messages, those sent together gathered: photos and videos of one album
+/// that follow each other, from one person. A file, or a deleted one, stands
+/// alone.
+List<List<ChatMessage>> albums(List<ChatMessage> messages) {
+  String? of(ChatMessage m) =>
+      m.deleted || m.media == null || m.media!.file ? null : m.media!.album;
+  final rows = <List<ChatMessage>>[];
+  for (final message in messages) {
+    final album = of(message);
+    final before = rows.lastOrNull?.last;
+    if (album != null &&
+        before != null &&
+        of(before) == album &&
+        before.from == message.from &&
+        before.mine == message.mine) {
+      rows.last.add(message);
+    } else {
+      rows.add([message]);
+    }
+  }
+  return rows;
 }
 
 /// What is being answered or corrected, just above the field: on a ground of

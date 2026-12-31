@@ -74,7 +74,23 @@ class MediaDraft {
     this.thumb,
     this.name,
     this.source,
+    this.album,
   });
+
+  /// Shared by the photos and videos sent together.
+  final String? album;
+
+  MediaDraft inAlbum(String id) => MediaDraft(
+    bytes: bytes,
+    mime: mime,
+    width: width,
+    height: height,
+    seconds: seconds,
+    thumb: thumb,
+    name: name,
+    source: source,
+    album: id,
+  );
 
   /// The photo as it was picked, to apply effects or send it in HD. It never
   /// leaves the device.
@@ -119,7 +135,11 @@ class MediaRef {
     this.seconds,
     this.thumb,
     this.name,
+    this.album,
   });
+
+  /// Shared by the photos and videos sent together, shown as one.
+  final String? album;
 
   final String? name;
   bool get file => name != null;
@@ -146,6 +166,7 @@ class MediaRef {
     seconds: seconds,
     thumb: thumb,
     name: name,
+    album: album,
   );
 
   /// What lists, quotes and exports show.
@@ -169,6 +190,7 @@ class MediaRef {
     'seconds': ?seconds,
     'thumb': ?thumb,
     'name': ?name,
+    'album': ?album,
   };
 
   /// Null for anything that does not hold together: it came from someone else.
@@ -183,6 +205,7 @@ class MediaRef {
     final seconds = json['seconds'];
     var thumb = json['thumb'];
     final name = json['name'];
+    final album = json['album'];
     if (id is! String ||
         !RegExp(r'^[0-9a-f-]{36}$').hasMatch(id) ||
         key is! String ||
@@ -221,6 +244,7 @@ class MediaRef {
       seconds: seconds as int?,
       thumb: thumb as String?,
       name: name == null ? null : safeFileName(name as String),
+      album: album is String && album.length <= 40 ? album : null,
     );
   }
 }

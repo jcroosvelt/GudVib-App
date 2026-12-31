@@ -84,6 +84,7 @@ extension MessagingMedia on Messaging {
       seconds: draft.seconds,
       thumb: draft.thumb == null ? null : base64.encode(draft.thumb!),
       name: draft.name,
+      album: draft.album,
     );
   }
 

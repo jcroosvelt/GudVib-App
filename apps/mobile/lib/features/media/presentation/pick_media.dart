@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/auth_controller.dart';
+import '../../chats/data/messaging.dart' show newId;
 import '../data/crop.dart';
 import '../data/gallery.dart';
 import '../data/media_models.dart';
@@ -248,6 +249,8 @@ Future<void> _composeSeveral(
   if (caption == null) return;
   var failed = 0;
   var first = true;
+  // What tells the receiver to show them as one.
+  final album = newId();
   for (final (index, item) in items.indexed) {
     if (!navigator.mounted) return;
     try {
@@ -263,7 +266,11 @@ Future<void> _composeSeveral(
         video: item.seconds != null,
         step: ' ${index + 1}/${items.length}',
       );
-      onEach((draft: draft, caption: first ? caption : '', download: false));
+      onEach((
+        draft: draft.inAlbum(album),
+        caption: first ? caption : '',
+        download: false,
+      ));
       first = false;
     } catch (_) {
       // Too large, unreadable: the others still leave.
