@@ -7,6 +7,8 @@ import type { PushBody, PushSoundsBody } from './dto.js';
 
 export type PushKind =
   | 'release'
+  | 'updateWaiting'
+  | 'unreadOfficial'
   | 'message'
   | 'call'
   | 'missed'
@@ -24,6 +26,8 @@ export type PushKind =
 
 const TEXT: Record<string, Record<PushKind, string>> = {
   fr: {
+    updateWaiting: 'Rappel : une nouvelle version de GudVib vous attend',
+    unreadOfficial: 'Rappel : un message officiel non lu vous attend',
     release: 'Nouvelle version de GudVib disponible',
     message: 'Nouveau message',
     call: 'Appel entrant',
@@ -41,6 +45,8 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     mention: 'Vous avez été mentionné',
   },
   en: {
+    updateWaiting: 'Reminder: a new version of GudVib is waiting',
+    unreadOfficial: 'Reminder: you have an unread official message',
     release: 'A new version of GudVib is available',
     message: 'New message',
     call: 'Incoming call',
@@ -58,6 +64,8 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     mention: 'You were mentioned',
   },
   es: {
+    updateWaiting: 'Recordatorio: una nueva versión de GudVib le espera',
+    unreadOfficial: 'Recordatorio: tiene un mensaje oficial sin leer',
     release: 'Hay una nueva versión de GudVib',
     message: 'Mensaje nuevo',
     call: 'Llamada entrante',
@@ -75,6 +83,8 @@ const TEXT: Record<string, Record<PushKind, string>> = {
     mention: 'Te han mencionado',
   },
   pt: {
+    updateWaiting: 'Lembrete: há uma nova versão do GudVib à sua espera',
+    unreadOfficial: 'Lembrete: tem uma mensagem oficial por ler',
     release: 'Há uma nova versão do GudVib',
     message: 'Nova mensagem',
     call: 'Chamada recebida',
@@ -96,6 +106,9 @@ const TEXT: Record<string, Record<PushKind, string>> = {
 /** As long as a message waits on the server; a call, as long as it rings. */
 const SECONDS: Record<PushKind, number> = {
   release: 1_209_600,
+  // The next day brings its own.
+  updateWaiting: 72_000,
+  unreadOfficial: 72_000,
   message: 1_209_600,
   call: 60,
   missed: 86_400,
@@ -158,13 +171,13 @@ export class PushService {
       `INSERT INTO push_tokens
          (device_id, provider, token, language, notify_direct, notify_groups, muted_chats,
           notify_channels, notify_statuses, notify_reactions, notify_joined, notify_requests,
-          notify_pinned, muted_statuses, rich)
-       VALUES ($1, 'fcm', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+          notify_pinned, muted_statuses, rich, app_build)
+       VALUES ($1, 'fcm', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
        ON CONFLICT (device_id) DO UPDATE
          SET token = $2, language = $3, notify_direct = $4, notify_groups = $5,
              muted_chats = $6, notify_channels = $7, notify_statuses = $8,
              notify_reactions = $9, notify_joined = $10, notify_requests = $11,
-             notify_pinned = $12, muted_statuses = $13, rich = $14,
+             notify_pinned = $12, muted_statuses = $13, rich = $14, app_build = $15,
              revoked_at = NULL, expires_at = now() + interval '90 days'`,
       [
         deviceId,
@@ -181,6 +194,7 @@ export class PushService {
         body.pinned ?? false,
         body.mutedStatuses ?? [],
         body.rich ?? false,
+        body.build ?? null,
       ],
     );
   }
@@ -385,6 +399,72 @@ export class PushService {
         },
       ),
     );
+  }
+
+  /**
+   * Once a day, in the daytime of Haiti: an update left aside, or else an
+   * official word left unread. One notification at most for each phone, however
+   * often this is asked.
+   */
+  async remind(now = new Date()): Promise<void> {
+    if (!this.gateway) return;
+    const { rows } = await this.pool.query<Target & { kind: 'updateWaiting' | 'unreadOfficial' }>(
+      `WITH clock AS (
+         SELECT ($1::timestamptz AT TIME ZONE 'America/Port-au-Prince') AS local),
+       latest AS (
+         SELECT build FROM app_releases
+          WHERE status = 'published' AND created_at <= $1::timestamptz - interval '12 hours'
+          ORDER BY build DESC LIMIT 1),
+       phones AS (
+         SELECT t.id, d.user_id, t.app_build
+           FROM push_tokens t
+           JOIN user_devices d ON d.id = t.device_id AND d.status <> 'revoked'
+          WHERE t.revoked_at IS NULL AND t.expires_at > now()
+            AND (t.reminded_on IS NULL OR t.reminded_on < (SELECT local::date FROM clock))
+            AND (SELECT extract(hour FROM local) BETWEEN 8 AND 20 FROM clock)
+            AND EXISTS (SELECT 1 FROM device_sessions s
+                         WHERE s.device_id = d.id AND s.revoked_at IS NULL
+                           AND s.expires_at > now())),
+       due AS (
+         -- A version from before phones said theirs is older than the one of
+         -- number 11, the first to say it.
+         SELECT p.id, 'updateWaiting' AS kind, c.id AS chat, 1 AS rank
+           FROM phones p
+           JOIN latest l ON l.build >= 11 AND coalesce(p.app_build, 0) < l.build
+           JOIN channels c ON c.official = 'team'
+          WHERE NOT EXISTS (SELECT 1 FROM channel_members m
+                             WHERE m.channel_id = c.id AND m.user_id = p.user_id AND m.muted)
+         UNION ALL
+         SELECT p.id, 'unreadOfficial', c.id, 2
+           FROM phones p
+           JOIN users u ON u.id = p.user_id
+           JOIN channels c ON c.official IS NOT NULL AND (c.official <> 'admin' OR NOT u.is_admin)
+           LEFT JOIN channel_members m ON m.channel_id = c.id AND m.user_id = u.id
+          WHERE NOT coalesce(m.muted, false)
+            AND EXISTS (
+                  SELECT 1 FROM channel_posts w
+                   WHERE w.channel_id = c.id AND w.status_until IS NULL
+                     AND (w.recipient_id IS NULL OR w.recipient_id = u.id)
+                     AND w.author_id IS DISTINCT FROM u.id
+                     AND w.publish_at > coalesce(m.read_at, u.created_at)
+                     AND w.publish_at <= $1::timestamptz - interval '12 hours')),
+       chosen AS (
+         SELECT DISTINCT ON (id) id, kind, chat FROM due ORDER BY id, rank),
+       claimed AS (
+         UPDATE push_tokens t SET reminded_on = (SELECT local::date FROM clock)
+           FROM chosen WHERE t.id = chosen.id
+            AND (t.reminded_on IS NULL OR t.reminded_on < (SELECT local::date FROM clock))
+         RETURNING t.id, t.token, t.language, t.tone_direct, chosen.kind, chosen.chat)
+       SELECT id, token, false AS rich, language, chat, tone_direct AS tone, kind FROM claimed`,
+      [now],
+    );
+    for (const kind of ['updateWaiting', 'unreadOfficial'] as const) {
+      // Shown by the phone's system itself, with these words.
+      await this.official(
+        rows.filter((row) => row.kind === kind),
+        kind,
+      );
+    }
   }
 
   private async broadcast(channelId: string, from: string | null, kind: PushKind) {

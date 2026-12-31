@@ -36,6 +36,10 @@ export class MaintenanceService {
     await this.scheduled.tidy();
   }
 
+  remind(now?: Date): Promise<void> {
+    return this.push.remind(now);
+  }
+
   /** "@admin" says, three days ahead and once, that Premium is about to end. */
   async premiumEnding(): Promise<void> {
     const { rows } = await this.pool.query<{ user: string; channel: string }>(

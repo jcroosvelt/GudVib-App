@@ -1361,5 +1361,6 @@
   "scheduleThreeAtMost": "Até 3 ficheiros num envio programado.",
   "forwardFrequent": "Contactos frequentes",
   "forwardRecent": "Conversas recentes",
-  "deleteSelected": "{count, plural, =1{Eliminar a mensagem?} other{Eliminar {count} mensagens?}}"
+  "deleteSelected": "{count, plural, =1{Eliminar a mensagem?} other{Eliminar {count} mensagens?}}",
+  "developedBy": "Desenvolvido por JC Multimedia Studio"
 }

@@ -20,6 +20,7 @@ import '../chats/chats_controller.dart';
 import '../contacts/requests.dart';
 import '../settings/preferences.dart';
 import '../../l10n/app_localizations.dart';
+import '../update/app_update.dart';
 import 'data/battery.dart';
 import 'data/push.dart';
 
@@ -237,6 +238,16 @@ class _PushSyncState extends ConsumerState<PushSync> {
     final wanted = address == null
         ? null
         : pushRegistration(ref.read(preferencesProvider), address, language);
+    // The server reminds a phone left on an older version.
+    if (wanted != null) {
+      try {
+        final build = await ref.read(installedBuildProvider.future);
+        if (build > 0) wanted['build'] = build;
+      } catch (_) {
+        // Not known here: nothing is said.
+      }
+      if (!mounted) return;
+    }
     final prefs = ref.read(preferencesProvider);
     final sounds = {
       'direct': prefs.toneChats,

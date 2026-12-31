@@ -13,6 +13,16 @@ export class MaintenanceController {
     @Inject(MaintenanceService) private readonly maintenance: MaintenanceService,
   ) {}
 
+  /**
+   * Asked by the daily clock of the host. Open to all: asked twice a day, it
+   * sends nothing the second time.
+   */
+  @Get('remind')
+  async remind() {
+    await this.maintenance.remind();
+    return { ok: true };
+  }
+
   @Get()
   async run(@Headers('authorization') authorization = '') {
     const expected = Buffer.from(`Bearer ${this.env.CRON_SECRET}`);
