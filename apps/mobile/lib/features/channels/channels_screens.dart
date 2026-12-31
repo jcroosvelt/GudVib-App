@@ -1373,9 +1373,9 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                     child: RefreshIndicator(
                       onRefresh: _load,
                       child: ListView(
-                        // A group reads as a discussion: the latest at the
-                        // bottom.
-                        reverse: channel.group,
+                        // A group and an official account read as a
+                        // discussion: the latest at the bottom.
+                        reverse: channel.group || channel.official != null,
                         children: [
                           if (_posts.isEmpty)
                             Padding(
