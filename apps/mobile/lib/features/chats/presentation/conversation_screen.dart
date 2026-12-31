@@ -69,6 +69,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
 
   final _input = TextEditingController();
   var _sending = false;
+
+  /// Done once the last written message has left or failed.
+  Future<void> _leaving = Future.value();
   var _emoji = false;
 
   /// Id of the message being answered.
@@ -151,13 +154,26 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         if (mounted) _stopEditing();
       });
     }
-    await _deliver(() async {
-      await ref
-          .read(chatsProvider.notifier)
-          .send(widget.chatId, text, replyTo: _replyTo);
-      // Kept in the field until it has left, so that nothing is lost.
-      if (mounted) _input.clear();
-    });
+    // The field is free at once: the next message can be written and sent
+    // while this one leaves, one after the other.
+    final chats = ref.read(chatsProvider.notifier);
+    final chatId = widget.chatId;
+    final replyTo = _replyTo;
+    _input.clear();
+    setState(() => _replyTo = null);
+    final before = _leaving;
+    final turn = Completer<void>();
+    _leaving = turn.future;
+    await before;
+    final left = await _attempt(
+      () => chats.send(chatId, text, replyTo: replyTo),
+    );
+    turn.complete();
+    // What did not leave comes back to the field, so that nothing is lost.
+    if (!left && mounted) {
+      _input.text = [text, if (_input.text.isNotEmpty) _input.text].join('\n');
+      setState(() => _replyTo ??= replyTo);
+    }
   }
 
   void _stopEditing() {
@@ -292,14 +308,26 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
 
   Future<void> _deliver(Future<void> Function() send) async {
     if (_sending) return;
+    setState(() => _sending = true);
+    final left = await _attempt(send);
+    if (mounted) {
+      setState(() {
+        _sending = false;
+        if (left) _replyTo = null;
+      });
+    }
+  }
+
+  /// Whether it left; if not, says why.
+  Future<bool> _attempt(Future<void> Function() send) async {
+    if (!mounted) return false;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     void explain(String message) =>
         messenger.showSnackBar(SnackBar(content: Text(message)));
-    setState(() => _sending = true);
     try {
       await send();
-      if (mounted) setState(() => _replyTo = null);
+      return true;
     } on ChatFailure catch (error) {
       explain(switch (error.problem) {
         ChatProblem.peerNotReady => l10n.peerNotReady,
@@ -310,9 +338,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       explain(mediaFailureMessage(l10n, error));
     } on Exception {
       explain(l10n.messageNotSent);
-    } finally {
-      if (mounted) setState(() => _sending = false);
     }
+    return false;
   }
 
   Future<void> _edit(void Function(Conversation chat) change) =>
@@ -1072,11 +1099,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                       ? l10n.voiceMessage
                                       : l10n.send,
                                   icon: Icon(empty ? Icons.mic : Icons.send),
-                                  onPressed: _sending
+                                  // Writing is never held up by what is
+                                  // still leaving.
+                                  onPressed: !empty
+                                      ? _send
+                                      : _sending
                                       ? null
-                                      : empty
-                                      ? _record
-                                      : _send,
+                                      : _record,
                                 );
                               },
                             ),
