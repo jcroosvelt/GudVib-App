@@ -3947,4 +3947,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scheduleThreeAtMost => 'Jusqu’à 3 médias pour un envoi programmé.';
+
+  @override
+  String get forwardFrequent => 'Contacts fréquents';
+
+  @override
+  String get forwardRecent => 'Discussions récentes';
+
+  @override
+  String deleteSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Supprimer $count messages ?',
+      one: 'Supprimer le message ?',
+    );
+    return '$_temp0';
+  }
 }

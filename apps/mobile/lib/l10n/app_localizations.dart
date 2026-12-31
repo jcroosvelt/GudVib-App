@@ -7118,6 +7118,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Jusqu’à 3 médias pour un envoi programmé.'**
   String get scheduleThreeAtMost;
+
+  /// No description provided for @forwardFrequent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacts fréquents'**
+  String get forwardFrequent;
+
+  /// No description provided for @forwardRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussions récentes'**
+  String get forwardRecent;
+
+  /// No description provided for @deleteSelected.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Supprimer le message ?} other{Supprimer {count} messages ?}}'**
+  String deleteSelected(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -3926,4 +3926,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get scheduleThreeAtMost => 'Hasta 3 archivos en un envío programado.';
+
+  @override
+  String get forwardFrequent => 'Contactos frecuentes';
+
+  @override
+  String get forwardRecent => 'Chats recientes';
+
+  @override
+  String deleteSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '¿Eliminar $count mensajes?',
+      one: '¿Eliminar el mensaje?',
+    );
+    return '$_temp0';
+  }
 }

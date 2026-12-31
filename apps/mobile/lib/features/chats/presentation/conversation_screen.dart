@@ -26,6 +26,7 @@ import '../../settings/preferences.dart';
 import '../../presence/presence.dart';
 import '../../scheduled/schedule_ui.dart';
 import '../../scheduled/scheduled.dart';
+import '../../stories/data/status_models.dart';
 import '../chats_controller.dart';
 import '../data/chat_models.dart';
 import '../data/messaging.dart';
@@ -34,12 +35,15 @@ import '../../../core/device/proximity.dart';
 import 'chat_options.dart';
 import 'chat_theme_sheet.dart';
 import 'living_card_view.dart';
+import 'message_selection.dart';
 import 'capsule_view.dart';
 import 'composer_bar.dart';
 import 'conversation_parts.dart';
 import 'encryption_notice.dart';
+import 'forward_screen.dart';
 import '../../calls/data/calls_repository.dart';
 import '../../calls/presentation/call_screen.dart';
+import '../../media/data/media_models.dart';
 import '../../media/presentation/media_views.dart';
 import '../../media/presentation/pick_media.dart';
 import 'emoji_panel.dart';
@@ -81,6 +85,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   /// Done once the last written message has left or failed.
   Future<void> _leaving = Future.value();
   var _emoji = false;
+
+  /// Ids of the messages selected, and where on the screen the first one was
+  /// held down, for the reactions.
+  final _selected = <String>{};
+  double? _heldAt;
 
   /// Id of the message being answered.
   String? _replyTo;
@@ -494,170 +503,264 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     _writing.requestFocus();
   }
 
-  Future<void> _messageActions(ChatMessage message) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    Widget item(IconData icon, String label, String value) => ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      onTap: () => Navigator.pop(context, value),
+  /// Holding a message down selects it: what can be done takes the place of
+  /// the title, and the reactions float over it.
+  void _select(List<ChatMessage> row, [double? at]) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _emoji = false;
+      _selected.addAll(row.map((m) => m.id));
+      _heldAt = at;
+    });
+  }
+
+  /// While selecting, a touch takes a message in or out.
+  void _toggle(List<ChatMessage> row) => setState(() {
+    final ids = row.map((m) => m.id);
+    if (ids.every(_selected.contains)) {
+      _selected.removeAll(ids);
+    } else {
+      _selected.addAll(ids);
+    }
+    _heldAt = null;
+  });
+
+  void _unselect() => setState(() {
+    _selected.clear();
+    _heldAt = null;
+  });
+
+  Future<void> _react(ChatMessage message, String emoji) {
+    _unselect();
+    // The same emoji again takes it back.
+    return _deliver(
+      () => ref
+          .read(chatsProvider.notifier)
+          .react(
+            widget.chatId,
+            message.id,
+            message.myReaction == emoji ? '' : emoji,
+          ),
     );
-    var action = await showModalBottomSheet<String>(
+  }
+
+  Future<void> _moreReactions(ChatMessage message) async {
+    final emoji = await showModalBottomSheet<String>(
       context: context,
-      showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!message.deleted) ...[
-              Padding(
-                padding: const EdgeInsets.only(bottom: Spacing.s),
-                child: Wrap(
-                  spacing: 4,
-                  children: [
-                    for (final emoji in const [
-                      '👍',
-                      '❤️',
-                      '😂',
-                      '😮',
-                      '😢',
-                      '🙏',
-                    ])
-                      IconButton(
-                        isSelected: message.myReaction == emoji,
-                        onPressed: () => Navigator.pop(context, 'react:$emoji'),
-                        icon: Text(emoji, style: const TextStyle(fontSize: 24)),
-                        style: IconButton.styleFrom(
-                          backgroundColor: message.myReaction == emoji
-                              ? Theme.of(context).colorScheme.primaryContainer
-                              : null,
-                        ),
-                      ),
-                    IconButton(
-                      tooltip: l10n.emojiMore,
-                      onPressed: () => Navigator.pop(context, 'more'),
-                      icon: const Icon(Icons.add),
-                    ),
-                  ],
-                ),
-              ),
-              item(Icons.reply, l10n.reply, 'reply'),
-              item(Icons.copy, l10n.copy, 'copy'),
-              if (message.call == null && message.capsule == null)
-                item(Icons.forward, l10n.forward, 'forward'),
-              if (message.canEdit)
-                item(Icons.edit_outlined, l10n.editMessage, 'edit'),
-              if (message.canDeleteForAll)
-                item(Icons.delete_forever, l10n.deleteForAll, 'deleteAll'),
-            ],
-            if (!message.deleted)
-              item(
-                message.starred ? Icons.star : Icons.star_outline,
-                message.starred ? l10n.removeFavorite : l10n.addFavorite,
-                'star',
-              ),
-            if (!message.deleted)
-              item(
-                Icons.push_pin_outlined,
-                message.pinned ? l10n.unpin : l10n.pinMessage,
-                'pin',
-              ),
-            item(Icons.delete_outline, l10n.deleteForMe, 'delete'),
-          ],
+      showDragHandle: true,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SizedBox(
+          height: 330,
+          child: EmojiPanel(onPick: (emoji) => Navigator.pop(context, emoji)),
         ),
       ),
     );
-    if (action == null || !mounted) return;
-    void onMessage(void Function(ChatMessage m) change) => _edit((chat) {
-      final found = chat.message(message.id);
-      if (found != null) change(found);
-    });
-    if (action == 'more') {
-      final emoji = await showModalBottomSheet<String>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (context) => Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.viewInsetsOf(context).bottom,
+    if (emoji == null || !mounted) return;
+    await _react(message, emoji);
+  }
+
+  AppBar _selectionBar(Conversation chat, List<ChatMessage> chosen) {
+    final l10n = AppLocalizations.of(context);
+    final one = chosen.length == 1 ? chosen.single : null;
+    final alive = chosen.every((m) => !m.deleted);
+    final starred = chosen.every((m) => m.starred);
+    final forwardable =
+        alive && chosen.every((m) => m.call == null && m.capsule == null);
+    return AppBar(
+      toolbarHeight: 66,
+      leading: IconButton(
+        tooltip: l10n.close,
+        icon: const Icon(Icons.arrow_back),
+        onPressed: _unselect,
+      ),
+      title: Text('${chosen.length}'),
+      actions: [
+        if (one != null && alive)
+          IconButton(
+            tooltip: l10n.reply,
+            icon: const Icon(Icons.reply),
+            onPressed: () {
+              _unselect();
+              _answer(one.id);
+            },
           ),
-          child: SizedBox(
-            height: 330,
-            child: EmojiPanel(onPick: (emoji) => Navigator.pop(context, emoji)),
+        if (alive)
+          IconButton(
+            tooltip: starred ? l10n.removeFavorite : l10n.addFavorite,
+            icon: Icon(starred ? Icons.star : Icons.star_outline),
+            onPressed: () async {
+              final ids = {for (final m in chosen) m.id};
+              _unselect();
+              await _edit((chat) {
+                for (final m in chat.messages) {
+                  if (ids.contains(m.id)) m.starred = !starred;
+                }
+              });
+            },
           ),
+        IconButton(
+          tooltip: l10n.deleteForMe,
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () => _delete(chosen),
         ),
+        if (forwardable)
+          IconButton(
+            tooltip: l10n.forward,
+            icon: const Icon(Icons.forward),
+            onPressed: () => _forward(chosen),
+          ),
+        if (alive)
+          PopupMenuButton<String>(
+            onSelected: (action) async {
+              final messenger = ScaffoldMessenger.of(context);
+              _unselect();
+              switch (action) {
+                case 'copy':
+                  await Clipboard.setData(
+                    ClipboardData(
+                      text: chosen
+                          .map((m) => m.place?.map.toString() ?? m.text)
+                          .join('\n'),
+                    ),
+                  );
+                  messenger.showSnackBar(SnackBar(content: Text(l10n.copied)));
+                case 'edit':
+                  _input.text = one!.text;
+                  setState(() {
+                    _editing = one.id;
+                    _replyTo = null;
+                  });
+                case 'pin':
+                  await _pin(one!.id, !one.pinned);
+              }
+            },
+            itemBuilder: (context) => [
+              menuItem('copy', l10n.copy),
+              if (one != null && one.canEdit)
+                menuItem('edit', l10n.editMessage),
+              if (one != null)
+                menuItem('pin', one.pinned ? l10n.unpin : l10n.pinMessage),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Future<void> _delete(List<ChatMessage> chosen) async {
+    final l10n = AppLocalizations.of(context);
+    final forAll = chosen.every((m) => !m.deleted && m.canDeleteForAll);
+    final choice = await _choose<String>(l10n.deleteSelected(chosen.length), [
+      ('me', l10n.deleteForMe, const Icon(Icons.delete_outline)),
+      if (forAll) ('all', l10n.deleteForAll, const Icon(Icons.delete_forever)),
+    ]);
+    if (choice == null || !mounted) return;
+    _unselect();
+    if (choice == 'all') {
+      final chats = ref.read(chatsProvider.notifier);
+      await _deliver(() async {
+        for (final message in chosen) {
+          await chats.deleteForAll(widget.chatId, message.id);
+        }
+      });
+    } else {
+      final ids = {for (final m in chosen) m.id};
+      await _edit(
+        (chat) => chat.messages.removeWhere((m) => ids.contains(m.id)),
       );
-      if (emoji == null || !mounted) return;
-      action = 'react:$emoji';
-    }
-    if (action.startsWith('react:')) {
-      // The same emoji again takes it back.
-      final emoji = action.substring(6);
-      return _deliver(
-        () => ref
-            .read(chatsProvider.notifier)
-            .react(
-              widget.chatId,
-              message.id,
-              message.myReaction == emoji ? '' : emoji,
-            ),
-      );
-    }
-    switch (action) {
-      case 'reply':
-        _answer(message.id);
-      case 'edit':
-        _input.text = message.text;
-        setState(() {
-          _editing = message.id;
-          _replyTo = null;
-        });
-      case 'deleteAll':
-        await _deliver(
-          () => ref
-              .read(chatsProvider.notifier)
-              .deleteForAll(widget.chatId, message.id),
-        );
-      case 'forward':
-        await _forward(message);
-      case 'copy':
-        await Clipboard.setData(
-          ClipboardData(text: message.place?.map.toString() ?? message.text),
-        );
-        messenger.showSnackBar(SnackBar(content: Text(l10n.copied)));
-      case 'star':
-        onMessage((m) => m.starred = !message.starred);
-      case 'pin':
-        await _pin(message.id, !message.pinned);
-      case 'delete':
-        await _edit(
-          (chat) => chat.messages.removeWhere((m) => m.id == message.id),
-        );
     }
   }
 
-  Future<void> _forward(ChatMessage message) async {
+  /// To several conversations at once, and to my status.
+  Future<void> _forward(List<ChatMessage> chosen) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final chats = ref.read(chatsProvider.notifier);
     final state = ref.read(chatsProvider);
-    final mine = state.messaging?.userId ?? '';
-    final to = await _choose<String>(l10n.forwardTo, [
-      for (final chat in state.conversations)
-        if (chat.id != widget.chatId && chat.maySend(mine))
-          (
-            chat.id,
-            chat.displayName,
-            Icon(chat.isGroup ? Icons.group_outlined : Icons.person_outline),
+    final messaging = state.messaging;
+    final mine = messaging?.userId ?? '';
+    final to = await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<ForwardTo>(
+        builder: (_) => ForwardScreen(
+          chats: [
+            for (final chat in state.conversations)
+              if (chat.id != widget.chatId && chat.maySend(mine)) chat,
+          ],
+          statusAllowed: chosen.every(
+            (m) =>
+                m.card == null && m.place == null && !(m.media?.file ?? false),
           ),
-    ]);
+          audience: switch (ref.read(preferencesProvider).statusAudience) {
+            StatusAudience.contacts => l10n.myContacts,
+            StatusAudience.except => l10n.contactsExcept,
+            StatusAudience.only => l10n.onlyThese,
+            StatusAudience.nobody => l10n.audienceNobody,
+          },
+        ),
+      ),
+    );
     if (to == null || !mounted) return;
+    _unselect();
     await _deliver(() async {
-      final sent = await ref
-          .read(chatsProvider.notifier)
-          .forward(widget.chatId, message, to);
+      var complete = true;
+      for (final id in to.chats) {
+        for (final message in chosen) {
+          complete =
+              await chats.forward(widget.chatId, message, id) && complete;
+        }
+      }
+      var waits = false;
+      if (to.status) {
+        for (final message in chosen) {
+          final int reached;
+          if (message.voiceSeconds != null) {
+            final voice = await messaging?.voice(message);
+            if (voice == null) {
+              complete = false;
+              continue;
+            }
+            reached = await chats.publishStatus(voice: voice);
+          } else if (message.media case final media?) {
+            final bytes = await messaging?.mediaBytes(media);
+            if (bytes == null) {
+              complete = false;
+              continue;
+            }
+            reached = await chats.publishStatus(
+              media: MediaDraft(
+                bytes: bytes,
+                mime: media.mime,
+                width: media.width,
+                height: media.height,
+                seconds: media.seconds,
+                thumb: media.thumbBytes,
+              ),
+              text: message.text == media.label ? '' : message.text,
+            );
+          } else {
+            final text = message.text.characters;
+            reached = await chats.publishStatus(
+              text: text.length > maxStatusText
+                  ? '${text.take(maxStatusText - 1)}…'
+                  : message.text,
+            );
+          }
+          waits = waits || reached < 0;
+        }
+      }
       messenger.showSnackBar(
-        SnackBar(content: Text(sent ? l10n.forwarded : l10n.mediaGone)),
+        SnackBar(
+          content: Text(
+            !complete
+                ? l10n.mediaGone
+                : waits
+                ? l10n.statusWaits
+                : l10n.forwarded,
+          ),
+        ),
       );
     });
   }
@@ -767,7 +870,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   @override
   Widget build(BuildContext context) => SecureScreen(
     block: ref.watch(chatsProvider).byId(widget.chatId)?.noCapture ?? false,
-    child: _page(context),
+    // Going back first leaves the selection.
+    child: PopScope(
+      canPop: _selected.isEmpty,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _unselect();
+      },
+      child: _page(context),
+    ),
   );
 
   Widget _page(BuildContext context) {
@@ -813,8 +923,16 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final bubbleColor = chatThemes.elementAtOrNull(
       chat.theme == 0 ? prefs.chatTheme : chat.theme,
     );
-    return Scaffold(
-      appBar: search != null
+    final chosen = [
+      for (final m in chat.messages)
+        if (_selected.contains(m.id)) m,
+    ];
+    final selecting = chosen.isNotEmpty;
+    final held = chosen.length == 1 && !chosen.single.deleted ? _heldAt : null;
+    final page = Scaffold(
+      appBar: selecting
+          ? _selectionBar(chat, chosen)
+          : search != null
           ? AppBar(
               leading: IconButton(
                 tooltip: l10n.close,
@@ -983,223 +1101,266 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                     final message = row.first;
                     final last = row.last;
                     final together = row.length > 1;
+                    final marked = row.any((m) => _selected.contains(m.id));
                     return SwipeToReply(
                       key: ValueKey(message.id),
-                      onReply: message.deleted
+                      onReply: message.deleted || selecting
                           ? null
                           : () => _answer(message.id),
                       child: GestureDetector(
-                        onLongPress: () => _messageActions(message),
-                        onSecondaryTap: () => _messageActions(message),
-                        child: Bubble(
-                          plain:
-                              message.card != null || message.capsule != null,
-                          DemoMessage(
-                            shownText(message),
-                            dates.formatTimeOfDay(
-                              TimeOfDay.fromDateTime(last.sentAt),
-                            ),
-                            mine: message.mine,
-                          ),
-                          author: group && !message.mine
-                              ? chat.authorOf(message)
-                              : null,
-                          authorColor: chat.colourOf(message),
-                          // Ticks say what is true of every one of them.
-                          waiting: row.any((m) => m.waiting),
-                          failed: row.any((m) => m.failed),
-                          received: row.every(
-                            (m) => m.status >= ChatMessage.delivered,
-                          ),
-                          // In a group, how many have read it.
-                          views: group && message.mine && !message.deleted
-                              ? row
-                                    .map((m) => m.readBy.length)
-                                    .reduce((a, b) => a < b ? a : b)
-                              : null,
-                          seen: row.every((m) => m.status >= ChatMessage.read),
-                          edited: message.edited && !message.deleted
-                              ? l10n.edited
-                              : null,
-                          faded: message.deleted,
-                          preview: message.preview,
-                          style: prefs.bubbleStyle,
-                          corners: prefs.bubbleCorners.toDouble(),
-                          reactions: row
-                              .map((m) => m.reactions)
-                              .firstWhere(
-                                (r) => r.isNotEmpty,
-                                orElse: () => message.reactions,
+                        behavior: selecting ? HitTestBehavior.opaque : null,
+                        onTap: selecting ? () => _toggle(row) : null,
+                        onLongPressStart: (press) => selecting
+                            ? _toggle(row)
+                            : _select(row, press.globalPosition.dy),
+                        onSecondaryTapUp: (press) => selecting
+                            ? _toggle(row)
+                            : _select(row, press.globalPosition.dy),
+                        child: ColoredBox(
+                          color: marked
+                              ? scheme.primary.withValues(alpha: 0.18)
+                              : Colors.transparent,
+                          child: AbsorbPointer(
+                            absorbing: selecting,
+                            child: Bubble(
+                              plain:
+                                  message.card != null ||
+                                  message.capsule != null,
+                              DemoMessage(
+                                shownText(message),
+                                dates.formatTimeOfDay(
+                                  TimeOfDay.fromDateTime(last.sentAt),
+                                ),
+                                mine: message.mine,
                               ),
-                          starred: message.starred,
-                          color: bubbleColor,
-                          textScale: prefs.messageScale,
-                          textColor: messageColors.elementAtOrNull(
-                            prefs.messageColor,
-                          ),
-                          quote: message.statusQuote != null
-                              ? '${l10n.statusReplyLabel} · ${message.statusQuote}'
-                              : message.replyTo == null
-                              ? null
-                              : switch (chat.message(message.replyTo)) {
-                                  final quoted? => shownText(quoted),
-                                  null => l10n.messageUnavailable,
-                                },
-                          child: together
-                              ? AlbumContent(
-                                  [
-                                    for (final one in row)
-                                      (
-                                        media: one.media!,
-                                        load: () => ref
-                                            .read(chatsProvider)
-                                            .messaging!
-                                            .mediaBytes(one.media!),
-                                        held: one.mine
-                                            ? null
-                                            : () => ref
-                                                  .read(chatsProvider)
-                                                  .messaging!
-                                                  .hasFile(one.media!),
-                                        source: one.media!.video
-                                            ? () => ref
-                                                  .read(chatsProvider)
-                                                  .messaging!
-                                                  .mediaSource(one.media!)
-                                            : null,
-                                        onLongPress: () => _messageActions(one),
-                                      ),
-                                  ],
-                                  caption: row
-                                      .where((m) => m.text != m.media!.label)
-                                      .map((m) => m.text)
-                                      .join('\n'),
-                                  captionColor: message.mine
-                                      ? scheme.onPrimary
-                                      : scheme.onSurface,
-                                  around: () => _gallery(chat, prefs),
-                                )
-                              : message.call != null
-                              ? _CallTrace(message)
-                              : message.capsule != null
-                              ? Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    CapsuleView(
-                                      message.capsule!,
-                                      mine: message.mine,
+                              author: group && !message.mine
+                                  ? chat.authorOf(message)
+                                  : null,
+                              authorColor: chat.colourOf(message),
+                              // Ticks say what is true of every one of them.
+                              waiting: row.any((m) => m.waiting),
+                              failed: row.any((m) => m.failed),
+                              received: row.every(
+                                (m) => m.status >= ChatMessage.delivered,
+                              ),
+                              // In a group, how many have read it.
+                              views: group && message.mine && !message.deleted
+                                  ? row
+                                        .map((m) => m.readBy.length)
+                                        .reduce((a, b) => a < b ? a : b)
+                                  : null,
+                              seen: row.every(
+                                (m) => m.status >= ChatMessage.read,
+                              ),
+                              edited: message.edited && !message.deleted
+                                  ? l10n.edited
+                                  : null,
+                              faded: message.deleted,
+                              preview: message.preview,
+                              style: prefs.bubbleStyle,
+                              corners: prefs.bubbleCorners.toDouble(),
+                              reactions: row
+                                  .map((m) => m.reactions)
+                                  .firstWhere(
+                                    (r) => r.isNotEmpty,
+                                    orElse: () => message.reactions,
+                                  ),
+                              starred: message.starred,
+                              color: bubbleColor,
+                              textScale: prefs.messageScale,
+                              textColor: messageColors.elementAtOrNull(
+                                prefs.messageColor,
+                              ),
+                              quote: message.statusQuote != null
+                                  ? '${l10n.statusReplyLabel} · ${message.statusQuote}'
+                                  : message.replyTo == null
+                                  ? null
+                                  : switch (chat.message(message.replyTo)) {
+                                      final quoted? => shownText(quoted),
+                                      null => l10n.messageUnavailable,
+                                    },
+                              child: together
+                                  ? AlbumContent(
+                                      [
+                                        for (final one in row)
+                                          (
+                                            media: one.media!,
+                                            load: () => ref
+                                                .read(chatsProvider)
+                                                .messaging!
+                                                .mediaBytes(one.media!),
+                                            held: one.mine
+                                                ? null
+                                                : () => ref
+                                                      .read(chatsProvider)
+                                                      .messaging!
+                                                      .hasFile(one.media!),
+                                            source: one.media!.video
+                                                ? () => ref
+                                                      .read(chatsProvider)
+                                                      .messaging!
+                                                      .mediaSource(one.media!)
+                                                : null,
+                                            onLongPress: () => _select(row),
+                                          ),
+                                      ],
+                                      caption: row
+                                          .where(
+                                            (m) => m.text != m.media!.label,
+                                          )
+                                          .map((m) => m.text)
+                                          .join('\n'),
+                                      captionColor: message.mine
+                                          ? scheme.onPrimary
+                                          : scheme.onSurface,
+                                      around: () => _gallery(chat, prefs),
+                                    )
+                                  : message.call != null
+                                  ? _CallTrace(message)
+                                  : message.capsule != null
+                                  ? Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        CapsuleView(
+                                          message.capsule!,
+                                          mine: message.mine,
+                                          enabled:
+                                              !message.waiting &&
+                                              !message.failed,
+                                          onOpen: () => _deliver(
+                                            () => ref
+                                                .read(chatsProvider.notifier)
+                                                .openCapsule(
+                                                  chat.id,
+                                                  message.id,
+                                                ),
+                                          ),
+                                          onCancel: () => _deliver(
+                                            () => ref
+                                                .read(chatsProvider.notifier)
+                                                .cancelCapsule(
+                                                  chat.id,
+                                                  message.id,
+                                                ),
+                                          ),
+                                        ),
+                                        if (message.media != null)
+                                          MediaContent(
+                                            message.media!,
+                                            held: () => ref
+                                                .read(chatsProvider)
+                                                .messaging!
+                                                .hasFile(message.media!),
+                                            () => ref
+                                                .read(chatsProvider)
+                                                .messaging!
+                                                .mediaBytes(message.media!),
+                                            source: message.media!.video
+                                                ? () => ref
+                                                      .read(chatsProvider)
+                                                      .messaging!
+                                                      .mediaSource(
+                                                        message.media!,
+                                                      )
+                                                : null,
+                                            around: () => _gallery(chat, prefs),
+                                          ),
+                                      ],
+                                    )
+                                  : message.card != null
+                                  ? LivingCardView(
+                                      message.card!,
+                                      // Nobody else has it before it has left.
                                       enabled:
                                           !message.waiting && !message.failed,
-                                      onOpen: () => _deliver(
+                                      canClose:
+                                          message.mine ||
+                                          (chat
+                                                  .members[ref
+                                                      .read(chatsProvider)
+                                                      .messaging
+                                                      ?.userId]
+                                                  ?.admin ??
+                                              false),
+                                      nameOf: (id) =>
+                                          chat.members[id]?.displayName ??
+                                          chat.displayName,
+                                      onVote: (choices) => _deliver(
                                         () => ref
                                             .read(chatsProvider.notifier)
-                                            .openCapsule(chat.id, message.id),
+                                            .vote(chat.id, message.id, choices),
                                       ),
-                                      onCancel: () => _deliver(
+                                      onTick: (item, done) => _deliver(
                                         () => ref
                                             .read(chatsProvider.notifier)
-                                            .cancelCapsule(chat.id, message.id),
+                                            .tick(
+                                              chat.id,
+                                              message.id,
+                                              item,
+                                              done,
+                                            ),
                                       ),
+                                      onClose: () => _deliver(
+                                        () => ref
+                                            .read(chatsProvider.notifier)
+                                            .closeCard(chat.id, message.id),
+                                      ),
+                                    )
+                                  : message.place != null
+                                  ? PlaceCard(
+                                      message.place!,
+                                      mine: message.mine,
+                                    )
+                                  : message.media != null
+                                  ? MediaContent(
+                                      message.media!,
+                                      held: message.mine
+                                          ? null
+                                          : () => ref
+                                                .read(chatsProvider)
+                                                .messaging!
+                                                .hasFile(message.media!),
+                                      () => ref
+                                          .read(chatsProvider)
+                                          .messaging!
+                                          .mediaBytes(message.media!),
+                                      caption:
+                                          message.text == message.media!.label
+                                          ? ''
+                                          : message.text,
+                                      source: message.media!.video
+                                          ? () => ref
+                                                .read(chatsProvider)
+                                                .messaging!
+                                                .mediaSource(message.media!)
+                                          : null,
+                                      captionColor: message.mine
+                                          ? scheme.onPrimary
+                                          : scheme.onSurface,
+                                      around: () => _gallery(chat, prefs),
+                                    )
+                                  : message.voiceSeconds == null
+                                  ? null
+                                  : VoicePlayer(
+                                      load: () async => ref
+                                          .read(chatsProvider)
+                                          .messaging
+                                          ?.voice(message),
+                                      label: message.text.replaceFirst(
+                                        '🎤 ',
+                                        '',
+                                      ),
+                                      color: message.mine
+                                          ? scheme.onPrimary
+                                          : scheme.onSurface,
+                                      playLabel: l10n.play,
+                                      pauseLabel: l10n.pause,
+                                      goneLabel: l10n.mediaGone,
                                     ),
-                                    if (message.media != null)
-                                      MediaContent(
-                                        message.media!,
-                                        held: () => ref
-                                            .read(chatsProvider)
-                                            .messaging!
-                                            .hasFile(message.media!),
-                                        () => ref
-                                            .read(chatsProvider)
-                                            .messaging!
-                                            .mediaBytes(message.media!),
-                                        source: message.media!.video
-                                            ? () => ref
-                                                  .read(chatsProvider)
-                                                  .messaging!
-                                                  .mediaSource(message.media!)
-                                            : null,
-                                        around: () => _gallery(chat, prefs),
-                                      ),
-                                  ],
-                                )
-                              : message.card != null
-                              ? LivingCardView(
-                                  message.card!,
-                                  // Nobody else has it before it has left.
-                                  enabled: !message.waiting && !message.failed,
-                                  canClose:
-                                      message.mine ||
-                                      (chat
-                                              .members[ref
-                                                  .read(chatsProvider)
-                                                  .messaging
-                                                  ?.userId]
-                                              ?.admin ??
-                                          false),
-                                  nameOf: (id) =>
-                                      chat.members[id]?.displayName ??
-                                      chat.displayName,
-                                  onVote: (choices) => _deliver(
-                                    () => ref
-                                        .read(chatsProvider.notifier)
-                                        .vote(chat.id, message.id, choices),
-                                  ),
-                                  onTick: (item, done) => _deliver(
-                                    () => ref
-                                        .read(chatsProvider.notifier)
-                                        .tick(chat.id, message.id, item, done),
-                                  ),
-                                  onClose: () => _deliver(
-                                    () => ref
-                                        .read(chatsProvider.notifier)
-                                        .closeCard(chat.id, message.id),
-                                  ),
-                                )
-                              : message.place != null
-                              ? PlaceCard(message.place!, mine: message.mine)
-                              : message.media != null
-                              ? MediaContent(
-                                  message.media!,
-                                  held: message.mine
-                                      ? null
-                                      : () => ref
-                                            .read(chatsProvider)
-                                            .messaging!
-                                            .hasFile(message.media!),
-                                  () => ref
-                                      .read(chatsProvider)
-                                      .messaging!
-                                      .mediaBytes(message.media!),
-                                  caption: message.text == message.media!.label
-                                      ? ''
-                                      : message.text,
-                                  source: message.media!.video
-                                      ? () => ref
-                                            .read(chatsProvider)
-                                            .messaging!
-                                            .mediaSource(message.media!)
-                                      : null,
-                                  captionColor: message.mine
-                                      ? scheme.onPrimary
-                                      : scheme.onSurface,
-                                  around: () => _gallery(chat, prefs),
-                                )
-                              : message.voiceSeconds == null
-                              ? null
-                              : VoicePlayer(
-                                  load: () async => ref
-                                      .read(chatsProvider)
-                                      .messaging
-                                      ?.voice(message),
-                                  label: message.text.replaceFirst('🎤 ', ''),
-                                  color: message.mine
-                                      ? scheme.onPrimary
-                                      : scheme.onSurface,
-                                  playLabel: l10n.play,
-                                  pauseLabel: l10n.pause,
-                                  goneLabel: l10n.mediaGone,
-                                ),
+                            ),
+                          ),
                         ),
                       ),
                     );
@@ -1284,6 +1445,29 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           ),
         ),
       ),
+    );
+    if (held == null) return page;
+    // Above the message, and never under the title.
+    final top = (held - 100).clamp(
+      MediaQuery.paddingOf(context).top + 70,
+      MediaQuery.sizeOf(context).height - 160,
+    );
+    return Stack(
+      children: [
+        page,
+        Positioned(
+          left: 8,
+          right: 8,
+          top: top,
+          child: Center(
+            child: ReactionBar(
+              mine: chosen.single.myReaction,
+              onReact: (emoji) => _react(chosen.single, emoji),
+              onMore: () => _moreReactions(chosen.single),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

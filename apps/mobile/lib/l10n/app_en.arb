@@ -1470,5 +1470,8 @@
   "capsuleInYear": "In 1 year",
   "scheduleWaiting": "Waiting for the network",
   "scheduleCancelFailed": "Cannot cancel without a network.",
-  "scheduleThreeAtMost": "Up to 3 files for a scheduled send."
+  "scheduleThreeAtMost": "Up to 3 files for a scheduled send.",
+  "forwardFrequent": "Frequently contacted",
+  "forwardRecent": "Recent chats",
+  "deleteSelected": "{count, plural, =1{Delete the message?} other{Delete {count} messages?}}"
 }

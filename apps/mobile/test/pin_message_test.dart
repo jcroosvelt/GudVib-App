@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:gudvib/app/router.dart';
 import 'package:gudvib/features/chats/chats_controller.dart';
 import 'package:gudvib/features/chats/data/chat_models.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/pump.dart';
 
@@ -41,7 +42,8 @@ void main() {
 
     await tester.longPress(find.textContaining('rendez-vous').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Épingler'));
+    await tester.tap(find.byType(PopupMenuButton<String>).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Épingler'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Désépingler'), findsOneWidget);
