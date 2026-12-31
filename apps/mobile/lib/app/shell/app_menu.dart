@@ -149,7 +149,7 @@ class AppMenu extends ConsumerWidget {
                 child: Center(
                   child: StudioCredit(
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 5.5,
                       fontWeight: FontWeight.w600,
                       color: theme.colorScheme.onSurface,
                     ),

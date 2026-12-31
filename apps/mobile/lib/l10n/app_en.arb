@@ -1473,5 +1473,6 @@
   "scheduleThreeAtMost": "Up to 3 files for a scheduled send.",
   "forwardFrequent": "Frequently contacted",
   "forwardRecent": "Recent chats",
-  "deleteSelected": "{count, plural, =1{Delete the message?} other{Delete {count} messages?}}"
+  "deleteSelected": "{count, plural, =1{Delete the message?} other{Delete {count} messages?}}",
+  "developedBy": "Developed by JC Multimedia Studio"
 }

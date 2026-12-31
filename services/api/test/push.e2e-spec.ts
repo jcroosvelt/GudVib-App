@@ -220,6 +220,65 @@ describe('Notifications (real PostgreSQL)', () => {
     expect(sent.some((m) => m.token === `${run}-pub`)).toBe(false);
   });
 
+  it('reminds once a day of an update left aside, then of an unread word', async () => {
+    const old = await account('rem');
+    await register(old, `${run}-rem`, { rich: true }).expect(204);
+    const push = app.get(PushService);
+    const mine = () => sent.filter((m) => m.token === `${run}-rem`);
+    const { rows: team } = await db.query<{ id: string }>(
+      "SELECT id FROM channels WHERE official = 'team'",
+    );
+    const { rows: post } = await db.query<{ id: string }>(
+      `INSERT INTO channel_posts (channel_id, public_text, publish_at)
+       VALUES ($1, 'Du neuf', now() + interval '1 second') RETURNING id`,
+      [team[0]!.id],
+    );
+    await db.query(
+      `INSERT INTO app_releases (version, build, byte_size, sha256, url, status)
+       VALUES ('9.9.9', 900000, 1, $1, 'x', 'published')`,
+      ['a'.repeat(64)],
+    );
+    try {
+      // Noon in Haiti, two days on; then night, when nothing rings.
+      const noon = new Date();
+      noon.setUTCDate(noon.getUTCDate() + 2);
+      noon.setUTCHours(17, 0, 0, 0);
+      const night = new Date(noon);
+      night.setUTCHours(7);
+      sent.length = 0;
+      await push.remind(night);
+      expect(mine()).toEqual([]);
+      await push.remind(noon);
+      expect(mine()).toMatchObject([
+        { body: 'Rappel : une nouvelle version de GudVib vous attend', silent: false },
+      ]);
+      sent.length = 0;
+      await push.remind(noon);
+      expect(mine()).toEqual([]);
+
+      // Updated: only the word left unread remains, until it is read.
+      await register(old, `${run}-rem`, { build: 900000 }).expect(204);
+      const tomorrow = new Date(noon.getTime() + 86_400_000);
+      await push.remind(tomorrow);
+      expect(mine()).toMatchObject([
+        { body: 'Rappel : un message officiel non lu vous attend', data: { kind: 'official' } },
+      ]);
+      await call(old.accessToken).get(`/v1/channels/${team[0]!.id}/posts`).expect(200);
+      await db.query(
+        `UPDATE channel_members SET read_at = $2 WHERE user_id IN
+           (SELECT d.user_id FROM push_tokens t JOIN user_devices d ON d.id = t.device_id
+             WHERE t.token = $1)`,
+        [`${run}-rem`, tomorrow],
+      );
+      sent.length = 0;
+      await push.remind(new Date(tomorrow.getTime() + 86_400_000));
+      expect(mine()).toEqual([]);
+    } finally {
+      await db.query('DELETE FROM app_releases WHERE build = 900000');
+      await db.query('DELETE FROM channel_posts WHERE id = $1', [post[0]!.id]);
+    }
+  });
+
   it('rings with the sounds the phone chose', async () => {
     const lea = await account('lea');
     const max = await account('max');

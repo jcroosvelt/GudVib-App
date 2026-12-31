@@ -7136,6 +7136,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{Supprimer le message ?} other{Supprimer {count} messages ?}}'**
   String deleteSelected(int count);
+
+  /// No description provided for @developedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Développé par JC Multimedia Studio'**
+  String get developedBy;
 }
 
 class _AppLocalizationsDelegate

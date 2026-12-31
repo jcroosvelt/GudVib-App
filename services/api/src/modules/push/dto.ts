@@ -4,8 +4,8 @@ import {
   IsArray,
   IsBoolean,
   IsIn,
-  IsOptional,
   IsInt,
+  IsOptional,
   IsString,
   IsUUID,
   Matches,
@@ -41,6 +41,13 @@ export class PushBody {
   @ArrayMaxSize(1000)
   @IsUUID('all', { each: true })
   muted: string[];
+
+  /** Android's version code of the application, to say when one is waiting. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  build?: number;
 
   /** Publications of followed channels and public groups. */
   @ApiPropertyOptional()

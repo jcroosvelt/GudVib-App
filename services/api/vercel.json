@@ -8,5 +8,8 @@
       "claude/sweet-cori-nrtrmo": false
     }
   },
-  "crons": [{ "path": "/v1/maintenance", "schedule": "23 4 * * *" }]
+  "crons": [
+    { "path": "/v1/maintenance", "schedule": "23 4 * * *" },
+    { "path": "/v1/maintenance/remind", "schedule": "7 15 * * *" }
+  ]
 }

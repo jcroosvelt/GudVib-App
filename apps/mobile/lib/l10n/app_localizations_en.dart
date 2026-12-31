@@ -3929,4 +3929,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get developedBy => 'Developed by JC Multimedia Studio';
 }
