@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { Transform, type Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -12,11 +12,30 @@ export const MEDIA_STORE = Symbol('MEDIA_STORE');
 /** Minutes a link to a file stays usable. */
 const LINK_SECONDS = 600;
 
+/** Every part but the last has this size: the least the storage takes. */
+export const PART_BYTES = 5 * 1024 * 1024;
+
+export interface Part {
+  number: number;
+  size: number;
+  etag: string;
+}
+
+/** A large file sent in parts, which a later try completes. */
+export interface Multipart {
+  start(key: string): Promise<string>;
+  partUrl(key: string, upload: string, number: number, size: number): Promise<string>;
+  /** The parts that arrived; empty once the upload is gone. */
+  parts(key: string, upload: string): Promise<Part[]>;
+  finish(key: string, upload: string, parts: Part[]): Promise<void>;
+}
+
 /**
  * Where the encrypted files live. Clients always send and fetch them with the
  * links given here, so changing of storage changes nothing for them.
  */
 export interface MediaStore {
+  readonly multipart: Multipart;
   uploadUrl(key: string, size: number): Promise<string>;
   /** With [filename], the file is saved under that name. */
   downloadUrl(key: string, filename?: string): Promise<string>;
@@ -78,7 +97,7 @@ export class R2Store implements MediaStore {
           signal: AbortSignal.timeout(8_000),
         });
         if (erased.status === 401 || erased.status === 403) return 'keys cannot write';
-        return erased.ok ? 'ok' : `storage answered ${erased.status}`;
+        return erased.ok ? await this.checkParts() : `storage answered ${erased.status}`;
       }
       if (response.status === 401 || response.status === 403) return 'keys refused';
       if (response.status === 404) return 'bucket not found';
@@ -91,6 +110,78 @@ export class R2Store implements MediaStore {
   uploadUrl(key: string, size: number): Promise<string> {
     return this.sign('PUT', key, { 'content-length': String(size) });
   }
+
+  private partsWork = false;
+
+  /** Sends a few bytes in parts, once per instance of the server. */
+  private async checkParts(): Promise<string> {
+    if (this.partsWork) return 'ok';
+    const key = 'health-check-parts';
+    try {
+      const upload = await this.multipart.start(key);
+      // The only part is the last one: it may be tiny.
+      const url = await this.multipart.partUrl(key, upload, 1, 2);
+      const sent = await fetch(url, { method: 'PUT', body: 'ok' });
+      const parts = await this.multipart.parts(key, upload);
+      if (!sent.ok || parts.length !== 1) return 'parts refused';
+      await this.multipart.finish(key, upload, parts);
+      await this.remove(key);
+      this.partsWork = true;
+      return 'ok';
+    } catch {
+      return 'parts refused';
+    }
+  }
+
+  readonly multipart: Multipart = {
+    start: async (key) => {
+      const url = await this.sign('POST', key, undefined, { uploads: '' });
+      const response = await fetch(url, { method: 'POST', signal: AbortSignal.timeout(8_000) });
+      const upload = /<UploadId>([^<]+)<\/UploadId>/.exec(await response.text())?.[1];
+      if (!response.ok || !upload) throw new Error(`Storage answered ${response.status}`);
+      return upload;
+    },
+
+    partUrl: (key, upload, number, size) =>
+      this.sign(
+        'PUT',
+        key,
+        { 'content-length': String(size) },
+        { partNumber: String(number), uploadId: upload },
+      ),
+
+    // Fifty parts at most here: one page of the list holds them all.
+    parts: async (key, upload) => {
+      const response = await fetch(await this.sign('GET', key, undefined, { uploadId: upload }), {
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (response.status === 404) return [];
+      if (!response.ok) throw new Error(`Storage answered ${response.status}`);
+      const found = (await response.text()).matchAll(/<Part>([\s\S]*?)<\/Part>/g);
+      return [...found].map(([, part]) => ({
+        number: Number(/<PartNumber>(\d+)<\/PartNumber>/.exec(part!)![1]),
+        size: Number(/<Size>(\d+)<\/Size>/.exec(part!)![1]),
+        // Given back as it is, the quotes written as XML or not.
+        etag: /<ETag>([\s\S]*?)<\/ETag>/.exec(part!)![1]!,
+      }));
+    },
+
+    finish: async (key, upload, parts) => {
+      const list = parts
+        .map((p) => `<Part><PartNumber>${p.number}</PartNumber><ETag>${p.etag}</ETag></Part>`)
+        .join('');
+      const response = await fetch(await this.sign('POST', key, undefined, { uploadId: upload }), {
+        method: 'POST',
+        headers: { 'content-type': 'application/xml' },
+        body: `<CompleteMultipartUpload>${list}</CompleteMultipartUpload>`,
+      });
+      // It can answer 200 and report the failure in the body.
+      const answer = await response.text();
+      if (!response.ok || answer.includes('<Error>')) {
+        throw new Error(`Storage answered ${response.status}`);
+      }
+    },
+  };
 
   downloadUrl(key: string, filename?: string): Promise<string> {
     return this.sign(
@@ -154,12 +245,13 @@ export class LocalStore implements MediaStore {
       .digest('base64url');
   }
 
-  private link(method: string, key: string, size: number): string {
+  private link(method: string, key: string, size: number, part?: number): string {
     const until = Math.floor(Date.now() / 1000) + LINK_SECONDS;
     const query = new URLSearchParams({
       size: String(size),
       until: String(until),
-      sig: this.signature(method, key, size, until),
+      sig: this.signature(method, part ? `${key}.${part}` : key, size, until),
+      ...(part && { part: String(part) }),
     });
     // Relative: the client resolves it against the API it already talks to.
     return `media/content/${key}?${query.toString()}`;
@@ -176,8 +268,9 @@ export class LocalStore implements MediaStore {
   }
 
   private path(key: string): string {
-    // Keys are made by the server from a UUID; nothing else reaches the disk.
-    if (!/^[0-9a-f-]{36}$/.test(key)) throw new Error('Unexpected key');
+    // Keys are made by the server from a UUID, at most followed by the number
+    // of a part; nothing else reaches the disk.
+    if (!/^[0-9a-f-]{36}(\.\d{1,4})?$/.test(key)) throw new Error('Unexpected key');
     return join(this.root, key);
   }
 
@@ -188,6 +281,27 @@ export class LocalStore implements MediaStore {
   downloadUrl(key: string): Promise<string> {
     return Promise.resolve(this.link('GET', key, 0));
   }
+
+  readonly multipart: Multipart = {
+    start: (key) => Promise.resolve(key),
+    partUrl: (key, _upload, number, size) => Promise.resolve(this.link('PUT', key, size, number)),
+    parts: async (key) => {
+      const parts: Part[] = [];
+      for (let number = 1; number <= 100; number++) {
+        const size = await this.size(`${key}.${number}`);
+        if (size !== null) parts.push({ number, size, etag: String(number) });
+      }
+      return parts;
+    },
+    finish: async (key, _upload, parts) => {
+      const path = this.path(key);
+      await writeFile(path, '');
+      for (const { number } of parts) {
+        await appendFile(path, await readFile(this.path(`${key}.${number}`)));
+        await rm(this.path(`${key}.${number}`), { force: true });
+      }
+    },
+  };
 
   /** Stores [body], which must be exactly [size] bytes. */
   async write(key: string, body: Readable, size: number): Promise<boolean> {
@@ -226,6 +340,9 @@ export class LocalStore implements MediaStore {
 
   async remove(key: string): Promise<void> {
     await rm(this.path(key), { force: true });
+    for (const { number } of await this.multipart.parts(key, key)) {
+      await rm(this.path(`${key}.${number}`), { force: true });
+    }
   }
 
   async put(key: string, bytes: Buffer): Promise<void> {

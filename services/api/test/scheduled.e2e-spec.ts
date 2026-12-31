@@ -123,7 +123,9 @@ describe('Scheduled sends (real PostgreSQL)', () => {
   const soon = () => new Date(Date.now() + 3_600_000).toISOString();
   const sealed = () => randomBytes(60).toString('base64');
   const due = (id: string) =>
-    db.query("UPDATE scheduled_sends SET next_at = now() - interval '1 second' WHERE id = $1", [id]);
+    db.query("UPDATE scheduled_sends SET next_at = now() - interval '1 second' WHERE id = $1", [
+      id,
+    ]);
   const release = () => http().post('/v1/scheduled/release').expect(200);
   const envelopes = async (who: Person) =>
     (

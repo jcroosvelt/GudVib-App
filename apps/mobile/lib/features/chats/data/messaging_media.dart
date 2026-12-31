@@ -30,23 +30,13 @@ extension MessagingMedia on Messaging {
     Uint8List sealed,
     List<String> chatIds, {
     bool status = false,
-  }) async {
-    final digest = await Sha256().hash(sealed);
-    final answer = await _post('media', {
-      'byteSize': sealed.length,
-      'purpose': status ? 'status' : 'message',
-    });
-    final id = answer['id']! as String;
-    await session.authorised((_) async {
-      await session.client.putBytes(answer['url']! as String, sealed);
-      return const {};
-    });
-    await _post('media/$id/complete', {
-      'chatIds': chatIds,
-      'digest': base64.encode(digest.bytes),
-    });
-    return id;
-  }
+  }) => sendSealed(
+    session,
+    sealed,
+    purpose: status ? 'status' : 'message',
+    chatIds: chatIds,
+    resume: (blobs: blobs, owner: mls.identity),
+  );
 
   Future<MediaRef> _storeVoice(Voice voice, String chatId) async {
     if (voice.bytes.length > maxMediaBytes) {

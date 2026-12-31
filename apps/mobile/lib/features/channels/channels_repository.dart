@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:cryptography/cryptography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../demo/demo_mode.dart';
@@ -11,6 +10,7 @@ import '../auth/data/remote_auth_repository.dart';
 import '../browser/link_preview.dart';
 import '../media/data/media_cipher.dart';
 import '../media/data/media_models.dart';
+import '../media/data/sealed_upload.dart';
 import '../media/data/media_shelf.dart';
 import '../../core/storage/blob_store.dart';
 import '../auth/data/session_store.dart';
@@ -400,20 +400,12 @@ class ChannelsRepository {
       throw AuthFailure(AuthFailureReason.server, 413);
     }
     final (:sealed, :key) = await sealMedia(draft.bytes);
-    final digest = await Sha256().hash(sealed);
-    final answer = await _post('media', {
-      'byteSize': sealed.length,
-      'purpose': 'post',
-    });
-    final id = answer['id']! as String;
-    await _session.authorised((_) async {
-      await _session.client.putBytes(answer['url']! as String, sealed);
-      return const {};
-    });
-    await _post('media/$id/complete', {
-      'chatIds': const <String>[],
-      'digest': base64.encode(digest.bytes),
-    });
+    final id = await sendSealed(
+      _session,
+      sealed,
+      purpose: 'post',
+      chatIds: const [],
+    );
     await _blobs.put(_fileKey(id), sealed);
     _held.add(id);
     return MediaRef(

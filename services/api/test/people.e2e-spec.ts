@@ -125,7 +125,11 @@ describe('Photo, details, contacts and help (real PostgreSQL)', () => {
   it('shows on a profile all but what was hidden, to accepted connections', async () => {
     const carl = await signUp('carl');
     const see = async (token: string) =>
-      (await call(token).get(`/v1/users/${name('carl')}`).expect(200)).body as {
+      (
+        await call(token)
+          .get(`/v1/users/${name('carl')}`)
+          .expect(200)
+      ).body as {
         details?: Record<string, string>;
       };
     const typed = { firstName: 'Carl', city: 'Jacmel', contactEmail: 'carl@example.com' };

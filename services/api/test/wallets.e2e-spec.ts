@@ -160,9 +160,7 @@ describe('Group wallets (real PostgreSQL)', () => {
     const cost = { id: randomUUID(), amount: 15_000, label: 'Transport' };
     const spent = await call(ben.accessToken).post(`${url}/expenses`).send(cost).expect(201);
     expect(spent.body).toMatchObject({ spent: 15_000, balance: 25_000 });
-    const voided = await call(ann.accessToken)
-      .post(`${url}/expenses/${cost.id}/void`)
-      .expect(200);
+    const voided = await call(ann.accessToken).post(`${url}/expenses/${cost.id}/void`).expect(200);
     expect(voided.body).toMatchObject({ spent: 0, balance: 40_000 });
     expect(voided.body.expenses[0].voided).toBe(true);
     expect(voided.body.journal.map((e: { action: string }) => e.action)).toEqual([
