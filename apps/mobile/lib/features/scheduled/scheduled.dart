@@ -24,7 +24,7 @@ const scheduleRepeats = [0, 1, 3, 7];
 /// When, and how often again (0: once).
 typedef Schedule = ({DateTime at, int everyDays});
 
-enum ScheduledKind { chat, channel, status }
+enum ScheduledKind { chat, channel, status, broadcast }
 
 /// The first time after [now] a repeating send comes back. The hour of the
 /// clock is kept, even across a change of time.
@@ -337,7 +337,28 @@ Future<void> handScheduled(
         item.at,
         item.everyDays,
         zone: zone,
-        chatId: item.target,
+        chatIds: [item.target],
+        text: item.text,
+        media: media,
+        voice: voice,
+      );
+    case ScheduledKind.broadcast:
+      final chatIds = <String>[];
+      for (final username in (options['members']! as List).cast<String>()) {
+        try {
+          chatIds.add(await messaging.open(username));
+        } on ChatFailure {
+          // One person out of reach does not stop the others.
+        } on AuthFailure catch (error) {
+          if (error.unreachable) rethrow;
+        }
+      }
+      await messaging.scheduleMessages(
+        item.id,
+        item.at,
+        item.everyDays,
+        zone: zone,
+        chatIds: chatIds,
         text: item.text,
         media: media,
         voice: voice,
