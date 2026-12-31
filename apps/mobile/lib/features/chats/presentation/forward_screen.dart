@@ -66,8 +66,8 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
     child: Text(
       text,
       style: TextStyle(
-        fontWeight: FontWeight.w800,
-        color: Theme.of(context).colorScheme.primary,
+        fontWeight: FontWeight.w600,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     ),
   );
@@ -80,7 +80,10 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
     return Semantics(
       checked: on,
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.m),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: Spacing.m,
+          vertical: 4,
+        ),
         leading: Avatar(
           chat.displayName,
           radius: 24,
@@ -94,7 +97,6 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
           chat.displayName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         subtitle: chat.isGroup
             ? Text(
@@ -105,6 +107,29 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
             : null,
         trailing: _mark(on),
         onTap: toggle,
+      ),
+    );
+  }
+
+  /// My status, first in the list.
+  Widget _statusRow(AppLocalizations l10n) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      checked: _status,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: Spacing.m,
+          vertical: 4,
+        ),
+        leading: CircleAvatar(
+          radius: 24,
+          backgroundColor: scheme.primary,
+          child: Icon(Icons.add_circle_outline, color: scheme.onPrimary),
+        ),
+        title: Text(l10n.myStatus),
+        subtitle: Text(widget.audience),
+        trailing: _mark(_status),
+        onTap: () => setState(() => _status = !_status),
       ),
     );
   }
@@ -142,15 +167,26 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
         if (_chosen.contains(chat.id)) chat.displayName,
     ];
     return Scaffold(
+      backgroundColor: scheme.surfaceContainerLowest,
       appBar: AppBar(
+        backgroundColor: scheme.surfaceContainerLowest,
+        foregroundColor: scheme.onSurface,
+        surfaceTintColor: Colors.transparent,
+        iconTheme: IconThemeData(color: scheme.onSurface),
+        actionsIconTheme: IconThemeData(color: scheme.onSurface),
+        titleTextStyle: Theme.of(context).textTheme.titleLarge,
+        shape: Border(bottom: BorderSide(color: scheme.outlineVariant)),
         title: _search == null
-            ? Text(l10n.forwardTo)
+            ? Text('${l10n.forwardTo}…')
             : TextField(
                 autofocus: true,
                 onChanged: (value) => setState(() => _search = value),
                 decoration: InputDecoration(
                   hintText: l10n.search,
+                  filled: false,
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
                 ),
               ),
         actions: [
@@ -168,38 +204,7 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
             Expanded(
               child: ListView(
                 children: [
-                  if (widget.statusAllowed && _search == null)
-                    Semantics(
-                      checked: _status,
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: Spacing.m,
-                        ),
-                        leading: Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [scheme.primary, scheme.tertiary],
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.add_circle_outline,
-                            color: scheme.onPrimary,
-                          ),
-                        ),
-                        title: Text(
-                          l10n.myStatus,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        subtitle: Text(widget.audience),
-                        trailing: _mark(_status),
-                        onTap: () => setState(() => _status = !_status),
-                      ),
-                    ),
+                  if (widget.statusAllowed && _search == null) _statusRow(l10n),
                   if (frequent.isNotEmpty) ...[
                     _title(l10n.forwardFrequent),
                     for (final chat in frequent) _row(chat),

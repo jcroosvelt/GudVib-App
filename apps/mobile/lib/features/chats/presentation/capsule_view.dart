@@ -101,7 +101,7 @@ class _CapsuleViewState extends State<CapsuleView> {
                     Text(l10n.capsuleGone, style: soft)
                   else if (capsule.opened)
                     const Icon(
-                      Icons.auto_awesome,
+                      Icons.hourglass_bottom,
                       color: Color(0xFFFFD98A),
                       size: 30,
                     )

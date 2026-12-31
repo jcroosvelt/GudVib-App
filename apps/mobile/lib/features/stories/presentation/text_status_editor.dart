@@ -361,7 +361,7 @@ class _TextStatusEditorState extends State<TextStatusEditor> {
                 children: [
                   _tool(0, Icons.palette_outlined, l10n.tabBackground),
                   _tool(1, Icons.text_fields, l10n.tabFont),
-                  _tool(2, Icons.auto_awesome_outlined, l10n.tabEffect),
+                  _tool(2, Icons.format_color_fill, l10n.tabEffect),
                   _tool(3, Icons.animation, l10n.tabMotion),
                   const Spacer(),
                   IconButton.filled(
