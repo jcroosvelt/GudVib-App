@@ -32,6 +32,7 @@ import '../../../core/device/proximity.dart';
 import 'chat_options.dart';
 import 'chat_theme_sheet.dart';
 import 'living_card_view.dart';
+import 'capsule_view.dart';
 import 'conversation_parts.dart';
 import 'encryption_notice.dart';
 import '../../calls/data/calls_repository.dart';
@@ -273,6 +274,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           ? null
           : _sharePosition,
       onCard: _newCard,
+      onCapsule: _newCapsule,
       onEach: (media) {
         final answering = _replyTo;
         if (answering != null && mounted) setState(() => _replyTo = null);
@@ -291,6 +293,21 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       },
     );
     await _sendPicked(picked);
+  }
+
+  Future<void> _newCapsule() async {
+    final capsule = await CapsuleEditor.open(context, widget.chatId);
+    if (capsule == null || !mounted) return;
+    await _deliver(
+      () => ref
+          .read(chatsProvider.notifier)
+          .sendCapsule(
+            widget.chatId,
+            capsule.at,
+            text: capsule.text,
+            draft: capsule.draft,
+          ),
+    );
   }
 
   Future<void> _newCard() async {
@@ -463,7 +480,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               ),
               item(Icons.reply, l10n.reply, 'reply'),
               item(Icons.copy, l10n.copy, 'copy'),
-              if (message.call == null)
+              if (message.call == null && message.capsule == null)
                 item(Icons.forward, l10n.forward, 'forward'),
               if (message.canEdit)
                 item(Icons.edit_outlined, l10n.editMessage, 'edit'),
@@ -911,7 +928,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         onLongPress: () => _messageActions(message),
                         onSecondaryTap: () => _messageActions(message),
                         child: Bubble(
-                          plain: message.card != null,
+                          plain:
+                              message.card != null || message.capsule != null,
                           DemoMessage(
                             shownText(message),
                             dates.formatTimeOfDay(
@@ -993,6 +1011,48 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                 )
                               : message.call != null
                               ? _CallTrace(message)
+                              : message.capsule != null
+                              ? Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    CapsuleView(
+                                      message.capsule!,
+                                      mine: message.mine,
+                                      enabled:
+                                          !message.waiting && !message.failed,
+                                      onOpen: () => _deliver(
+                                        () => ref
+                                            .read(chatsProvider.notifier)
+                                            .openCapsule(chat.id, message.id),
+                                      ),
+                                      onCancel: () => _deliver(
+                                        () => ref
+                                            .read(chatsProvider.notifier)
+                                            .cancelCapsule(chat.id, message.id),
+                                      ),
+                                    ),
+                                    if (message.media != null)
+                                      MediaContent(
+                                        message.media!,
+                                        held: () => ref
+                                            .read(chatsProvider)
+                                            .messaging!
+                                            .hasFile(message.media!),
+                                        () => ref
+                                            .read(chatsProvider)
+                                            .messaging!
+                                            .mediaBytes(message.media!),
+                                        source: message.media!.video
+                                            ? () => ref
+                                                  .read(chatsProvider)
+                                                  .messaging!
+                                                  .mediaSource(message.media!)
+                                            : null,
+                                        around: () => _gallery(chat, prefs),
+                                      ),
+                                  ],
+                                )
                               : message.card != null
                               ? LivingCardView(
                                   message.card!,

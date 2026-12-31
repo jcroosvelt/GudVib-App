@@ -3602,4 +3602,71 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cardListHint => 'Por ejemplo: Qué llevar';
+
+  @override
+  String get capsuleTile => 'Cápsula';
+
+  @override
+  String get capsuleTitle => 'Cápsula del tiempo';
+
+  @override
+  String get capsuleMessage => 'Mensaje';
+
+  @override
+  String get capsuleHint => 'Escriba lo que se abrirá más tarde';
+
+  @override
+  String get capsuleFile => 'Añadir una foto, un vídeo o un archivo';
+
+  @override
+  String get capsuleWhen => 'Apertura';
+
+  @override
+  String get capsuleSeal => 'Sellar y enviar';
+
+  @override
+  String get capsuleEmpty => 'Escriba un mensaje o añada un archivo.';
+
+  @override
+  String get capsuleFuture => 'Elija una fecha futura.';
+
+  @override
+  String capsuleLocked(String date, String time) {
+    return 'Se abrirá el $date a las $time';
+  }
+
+  @override
+  String capsuleLeft(String left) {
+    return 'En $left';
+  }
+
+  @override
+  String capsuleDays(int d, int h) {
+    return '$d d $h h';
+  }
+
+  @override
+  String capsuleHours(int h, int m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String capsuleMinutes(int m) {
+    return '$m min';
+  }
+
+  @override
+  String get capsuleOpen => 'Abrir';
+
+  @override
+  String get capsuleCancel => 'Anular la cápsula';
+
+  @override
+  String get capsuleGone => 'Cápsula anulada o no disponible';
+
+  @override
+  String get capsuleOpened => 'Cápsula abierta';
+
+  @override
+  String get capsuleReady => 'Lista para abrir';
 }

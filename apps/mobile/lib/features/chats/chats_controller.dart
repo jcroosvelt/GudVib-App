@@ -475,6 +475,23 @@ class ChatsController extends Notifier<ChatsState> {
   Future<void> closeCard(String chatId, String messageId) =>
       _then(() => state.messaging!.closeCard(chatId, messageId));
 
+  Future<void> sendCapsule(
+    String chatId,
+    DateTime at, {
+    String text = '',
+    MediaDraft? draft,
+  }) async {
+    await _leaves(
+      () => state.messaging!.sendCapsule(chatId, at, text: text, draft: draft),
+    );
+  }
+
+  Future<void> openCapsule(String chatId, String messageId) =>
+      _then(() => state.messaging!.openCapsule(chatId, messageId));
+
+  Future<void> cancelCapsule(String chatId, String messageId) =>
+      _then(() => state.messaging!.cancelCapsule(chatId, messageId));
+
   Future<void> sendCall(
     String chatId,
     String callId,
@@ -529,6 +546,9 @@ class ChatsController extends Notifier<ChatsState> {
         ),
         caption: message.text == media.label ? '' : message.text,
       );
+    } else if (message.capsule != null) {
+      // Sealed for this conversation only.
+      return false;
     } else if (message.card case final card?) {
       // A fresh one: the votes stay where they were cast.
       await sendCard(to, LivingCard.received(card.definition())!);

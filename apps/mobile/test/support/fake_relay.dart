@@ -53,6 +53,10 @@ class FakeRelay {
   /// Accounts whose device has no network.
   final down = <String>{};
 
+  /// Time capsules waiting, and whether their date has come for the server.
+  final capsules = <String, ({String chat, String user, String sealed})>{};
+  var due = false;
+
   /// Every request body received.
   String get everything => _seen.toString();
 
@@ -100,6 +104,27 @@ class FakeRelay {
         });
       }
       final me = device!;
+      if (path.length == 3 && path[0] == 'chats' && path[2] == 'capsules') {
+        final id = '00000000-0000-4000-9000-${'${_next++}'.padLeft(12, '0')}';
+        capsules[id] = (
+          chat: path[1],
+          user: user,
+          sealed: body['sealed']! as String,
+        );
+        return http.Response(jsonEncode({'id': id}), 201);
+      }
+      if (path.first == 'capsules') {
+        final capsule = capsules[path[1]];
+        if (capsule == null || !_chats[capsule.chat]!.contains(user)) {
+          return http.Response('{}', 404);
+        }
+        if (request.method == 'DELETE') {
+          if (due || capsule.user != user) return http.Response('{}', 404);
+          capsules.remove(path[1]);
+          return http.Response('', 204);
+        }
+        return ok({'locked': !due, 'sealed': due ? capsule.sealed : null});
+      }
       if (path.first == 'media') {
         if (path.length == 1) {
           final id = '00000000-0000-4000-8000-${'${_next++}'.padLeft(12, '0')}';

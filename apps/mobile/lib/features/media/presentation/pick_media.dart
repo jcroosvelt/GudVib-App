@@ -19,7 +19,17 @@ import 'crop_screen.dart';
 import 'gallery_screen.dart';
 import 'media_views.dart';
 
-enum _Source { gallery, photo, video, camera, camcorder, file, position, card }
+enum _Source {
+  gallery,
+  photo,
+  video,
+  camera,
+  camcorder,
+  file,
+  position,
+  card,
+  capsule,
+}
 
 typedef ComposedMedia = ({MediaDraft draft, String caption, bool download});
 
@@ -42,6 +52,7 @@ Future<ComposedMedia?> composeMedia(
   String? chatId,
   VoidCallback? onPosition,
   VoidCallback? onCard,
+  VoidCallback? onCapsule,
   void Function(ComposedMedia)? onEach,
 }) async {
   final l10n = AppLocalizations.of(context);
@@ -54,10 +65,13 @@ Future<ComposedMedia?> composeMedia(
     useRootNavigator: true,
     showDragHandle: true,
     builder: (sheet) {
+      // Four to a line.
+      final width = (MediaQuery.sizeOf(sheet).width.clamp(0, 640) - 22) / 4;
       Widget tile(_Source value, IconData icon, String label, Color color) =>
-          Expanded(
+          SizedBox(
+            width: width,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5),
+              padding: const EdgeInsets.all(5),
               child: Material(
                 borderRadius: BorderRadius.circular(20),
                 clipBehavior: Clip.antiAlias,
@@ -92,7 +106,7 @@ Future<ComposedMedia?> composeMedia(
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(11, 0, 11, Spacing.m),
-          child: Row(
+          child: Wrap(
             children: [
               if (gallery != null)
                 tile(
@@ -145,6 +159,13 @@ Future<ComposedMedia?> composeMedia(
                   l10n.cardTile,
                   const Color(0xFFC2185B),
                 ),
+              if (onCapsule != null)
+                tile(
+                  _Source.capsule,
+                  Icons.hourglass_top,
+                  l10n.capsuleTile,
+                  const Color(0xFF5D4037),
+                ),
               if (onPosition != null)
                 tile(
                   _Source.position,
@@ -161,6 +182,10 @@ Future<ComposedMedia?> composeMedia(
   if (source == null) return null;
   if (source == _Source.position) {
     onPosition!();
+    return null;
+  }
+  if (source == _Source.capsule) {
+    onCapsule!();
     return null;
   }
   if (source == _Source.card) {

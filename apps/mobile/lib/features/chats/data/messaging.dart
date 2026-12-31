@@ -20,9 +20,11 @@ import '../../media/data/media_shelf.dart';
 import '../../media/data/media_source.dart';
 import '../../people/data/device_people.dart';
 import '../../stories/data/status_models.dart';
+import 'capsule.dart';
 import 'chat_models.dart';
 import 'living_card.dart';
 
+part 'messaging_capsules.dart';
 part 'messaging_lives.dart';
 part 'messaging_media.dart';
 part 'messaging_outbox.dart';
@@ -887,6 +889,8 @@ class Messaging {
         } else {
           message.otherReactions[sender] = reaction;
         }
+      case 'cancel' when _wrote(message, sender):
+        message.capsule?.gone = true;
       // Members answer even where administrators alone write.
       case 'vote' || 'task' || 'close':
         message.card?.apply(
@@ -912,6 +916,7 @@ class Messaging {
           ..media = null
           ..place = null
           ..card = null
+          ..capsule = null
           ..preview = null
           ..text = ''
           ..voiceSeconds = null
@@ -993,6 +998,7 @@ class Messaging {
     MediaRef? media,
     Place? place,
     LivingCard? card,
+    Capsule? capsule,
     Map<String, String>? call,
     LinkPreview? preview,
     String? messageId,
@@ -1034,6 +1040,7 @@ class Messaging {
           'place': ?place?.toJson(),
           // A version that does not know cards shows the title.
           'card': ?card?.definition(),
+          'capsule': ?capsule?.definition(),
           'sentAt': sentAt.toUtc().toIso8601String(),
           'replyTo': ?replyTo,
           'status': ?aboutId,
@@ -1079,6 +1086,7 @@ class Messaging {
         media: media,
         place: place,
         card: card,
+        capsule: capsule,
         call: call?['media'],
         preview: preview,
         // A message that waited starts its time when it leaves.
@@ -1543,6 +1551,7 @@ class Messaging {
       text: place == null ? text : placeLabel,
       place: place,
       card: LivingCard.received(content['card']),
+      capsule: Capsule.received(content['capsule']),
       call: call == null
           ? null
           : call.video

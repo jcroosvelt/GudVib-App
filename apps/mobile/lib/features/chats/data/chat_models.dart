@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import '../../browser/link_preview.dart';
 import '../../media/data/media_models.dart';
 import '../../people/data/device_people.dart';
+import 'capsule.dart';
 import 'living_card.dart';
 
 /// What lists, quotes and exports show for a shared position.
@@ -23,6 +24,7 @@ class ChatMessage {
     this.media,
     this.place,
     this.card,
+    this.capsule,
     this.toFetch = false,
     this.waiting = false,
     this.toUpload = false,
@@ -78,6 +80,9 @@ class ChatMessage {
 
   /// A poll or a list of tasks, with what each one did to it.
   LivingCard? card;
+
+  /// Words and files sealed until a date.
+  Capsule? capsule;
 
   /// Its file is still to be brought to this device.
   bool toFetch;
@@ -136,6 +141,7 @@ class ChatMessage {
       media == null &&
       place == null &&
       card == null &&
+      capsule == null &&
       call == null &&
       DateTime.now().difference(sentAt) < const Duration(minutes: 15);
   bool get canDeleteForAll =>
@@ -164,6 +170,7 @@ class ChatMessage {
     'media': ?media?.toJson(),
     'place': ?place?.toJson(),
     'card': ?card?.toJson(),
+    'capsule': ?capsule?.toJson(),
     if (toFetch) 'fetch': true,
     if (waiting) 'waiting': true,
     if (toUpload) 'upload': true,
@@ -197,6 +204,7 @@ class ChatMessage {
     media: MediaRef.fromJson(json['media']),
     place: Place.fromJson(json['place']),
     card: LivingCard.fromJson(json['card']),
+    capsule: Capsule.fromJson(json['capsule']),
     toFetch: json['fetch'] == true,
     waiting: json['waiting'] == true,
     toUpload: json['upload'] == true,

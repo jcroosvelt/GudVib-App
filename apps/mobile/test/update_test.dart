@@ -64,9 +64,7 @@ class _Admin implements AdminRepository {
 }
 
 void main() {
-  testWidgets('choose the file, publish: sent, then published', (
-    tester,
-  ) async {
+  testWidgets('choose the file, publish: sent, then published', (tester) async {
     tester.view.physicalSize = const Size(1200, 2400);
     addTearDown(tester.view.reset);
     final admin = _Admin();

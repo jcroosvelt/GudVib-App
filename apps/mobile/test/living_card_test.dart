@@ -6,6 +6,7 @@ import 'package:gudvib/core/crypto/crypto_engine.dart';
 import 'package:gudvib/core/network/api_client.dart';
 import 'package:gudvib/core/storage/blob_store.dart';
 import 'package:gudvib/features/auth/data/remote_auth_repository.dart';
+import 'package:gudvib/features/chats/data/capsule.dart';
 import 'package:gudvib/features/chats/data/living_card.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
 import 'package:gudvib/features/chats/presentation/living_card_view.dart';
@@ -128,6 +129,61 @@ void main() {
       got = (await ben.conversations()).single.messages;
       expect(got.first.card!.closed, isTrue);
       expect(got.first.card!.votes[myself], [1]);
+    });
+  });
+
+  group('capsules', () {
+    late CryptoEngine engine;
+
+    setUpAll(() async {
+      engine = (await loadCryptoEngine(File(_library).absolute.path))!;
+    });
+
+    Future<Messaging> person(FakeRelay relay, String name) async {
+      final store = MemoryStore();
+      final session = RemoteAuthRepository(
+        api: ApiClient(relay.client(name), Uri.parse('https://api.example')),
+        google: FakeGoogle(),
+        store: store,
+        platform: 'android',
+      );
+      await session.signInWithGoogle();
+      final keys = DeviceKeys(session: session, engine: engine, store: store);
+      final mls = await keys.ensurePublished();
+      return Messaging(
+        session: session,
+        mls: mls!,
+        store: store,
+        blobs: SealedBlobs(MemoryBlobs(), store),
+      );
+    }
+
+    test('stays sealed until the date, or is taken back', () async {
+      final relay = FakeRelay();
+      final ann = await person(relay, 'ann');
+      final ben = await person(relay, 'ben');
+      final chat = await ann.open('ben');
+      final at = DateTime.now().add(const Duration(days: 2));
+      await ann.sendCapsule(chat, at, text: 'joyeux anniversaire');
+      await ann.sendCapsule(chat, at, text: 'trop tôt');
+      expect(relay.everything, isNot(contains('anniversaire')));
+      await ben.sync();
+      var got = (await ben.conversations()).single.messages;
+      expect(got.first.text, Capsule.label);
+      expect(got.first.capsule!.text, isEmpty);
+      await ben.openCapsule(chat, got.first.id);
+      got = (await ben.conversations()).single.messages;
+      expect(got.first.capsule!.opened, isFalse);
+
+      final mine = (await ann.conversations()).single.messages;
+      await ann.cancelCapsule(chat, mine.last.id);
+      await ben.sync();
+      relay.due = true;
+      got = (await ben.conversations()).single.messages;
+      expect(got.last.capsule!.gone, isTrue);
+      await ben.openCapsule(chat, got.first.id);
+      got = (await ben.conversations()).single.messages;
+      expect(got.first.capsule!.text, 'joyeux anniversaire');
     });
   });
 

@@ -1189,5 +1189,68 @@
   "cardChoices": "Opções",
   "cardTasksHead": "Tarefas",
   "cardAskHint": "Faça sua pergunta",
-  "cardListHint": "Por exemplo: O que levar"
+  "cardListHint": "Por exemplo: O que levar",
+  "capsuleTile": "Cápsula",
+  "capsuleTitle": "Cápsula do tempo",
+  "capsuleMessage": "Mensagem",
+  "capsuleHint": "Escreva o que se abrirá mais tarde",
+  "capsuleFile": "Adicionar uma foto, um vídeo ou um arquivo",
+  "capsuleWhen": "Abertura",
+  "capsuleSeal": "Selar e enviar",
+  "capsuleEmpty": "Escreva uma mensagem ou adicione um arquivo.",
+  "capsuleFuture": "Escolha uma data futura.",
+  "capsuleLocked": "Abrirá em {date} às {time}",
+  "@capsuleLocked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "capsuleLeft": "Em {left}",
+  "@capsuleLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "capsuleDays": "{d} d {h} h",
+  "@capsuleDays": {
+    "placeholders": {
+      "d": {
+        "type": "int"
+      },
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "capsuleHours": "{h} h {m} min",
+  "@capsuleHours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "capsuleMinutes": "{m} min",
+  "@capsuleMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "capsuleOpen": "Abrir",
+  "capsuleCancel": "Cancelar a cápsula",
+  "capsuleGone": "Cápsula cancelada ou indisponível",
+  "capsuleOpened": "Cápsula aberta",
+  "capsuleReady": "Pronta para abrir"
 }

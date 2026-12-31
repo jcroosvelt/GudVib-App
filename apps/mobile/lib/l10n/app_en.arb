@@ -1301,5 +1301,68 @@
   "cardChoices": "Choices",
   "cardTasksHead": "Tasks",
   "cardAskHint": "Ask your question",
-  "cardListHint": "For example: What to bring"
+  "cardListHint": "For example: What to bring",
+  "capsuleTile": "Capsule",
+  "capsuleTitle": "Time capsule",
+  "capsuleMessage": "Message",
+  "capsuleHint": "Write what will open later",
+  "capsuleFile": "Add a photo, a video or a file",
+  "capsuleWhen": "Opens on",
+  "capsuleSeal": "Seal and send",
+  "capsuleEmpty": "Write a message or add a file.",
+  "capsuleFuture": "Choose a date to come.",
+  "capsuleLocked": "Opens on {date} at {time}",
+  "@capsuleLocked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "capsuleLeft": "In {left}",
+  "@capsuleLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "capsuleDays": "{d} d {h} h",
+  "@capsuleDays": {
+    "placeholders": {
+      "d": {
+        "type": "int"
+      },
+      "h": {
+        "type": "int"
+      }
+    }
+  },
+  "capsuleHours": "{h} h {m} min",
+  "@capsuleHours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "capsuleMinutes": "{m} min",
+  "@capsuleMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "capsuleOpen": "Open",
+  "capsuleCancel": "Cancel the capsule",
+  "capsuleGone": "Capsule cancelled or unavailable",
+  "capsuleOpened": "Capsule opened",
+  "capsuleReady": "Ready to open"
 }

@@ -3587,4 +3587,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardListHint => 'For example: What to bring';
+
+  @override
+  String get capsuleTile => 'Capsule';
+
+  @override
+  String get capsuleTitle => 'Time capsule';
+
+  @override
+  String get capsuleMessage => 'Message';
+
+  @override
+  String get capsuleHint => 'Write what will open later';
+
+  @override
+  String get capsuleFile => 'Add a photo, a video or a file';
+
+  @override
+  String get capsuleWhen => 'Opens on';
+
+  @override
+  String get capsuleSeal => 'Seal and send';
+
+  @override
+  String get capsuleEmpty => 'Write a message or add a file.';
+
+  @override
+  String get capsuleFuture => 'Choose a date to come.';
+
+  @override
+  String capsuleLocked(String date, String time) {
+    return 'Opens on $date at $time';
+  }
+
+  @override
+  String capsuleLeft(String left) {
+    return 'In $left';
+  }
+
+  @override
+  String capsuleDays(int d, int h) {
+    return '$d d $h h';
+  }
+
+  @override
+  String capsuleHours(int h, int m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String capsuleMinutes(int m) {
+    return '$m min';
+  }
+
+  @override
+  String get capsuleOpen => 'Open';
+
+  @override
+  String get capsuleCancel => 'Cancel the capsule';
+
+  @override
+  String get capsuleGone => 'Capsule cancelled or unavailable';
+
+  @override
+  String get capsuleOpened => 'Capsule opened';
+
+  @override
+  String get capsuleReady => 'Ready to open';
 }

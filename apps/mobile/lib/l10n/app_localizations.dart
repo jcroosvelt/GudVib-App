@@ -6536,6 +6536,120 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Par exemple : À apporter'**
   String get cardListHint;
+
+  /// No description provided for @capsuleTile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capsule'**
+  String get capsuleTile;
+
+  /// No description provided for @capsuleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capsule temporelle'**
+  String get capsuleTitle;
+
+  /// No description provided for @capsuleMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get capsuleMessage;
+
+  /// No description provided for @capsuleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez ce qui s’ouvrira plus tard'**
+  String get capsuleHint;
+
+  /// No description provided for @capsuleFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo, une vidéo ou un fichier'**
+  String get capsuleFile;
+
+  /// No description provided for @capsuleWhen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouverture'**
+  String get capsuleWhen;
+
+  /// No description provided for @capsuleSeal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sceller et envoyer'**
+  String get capsuleSeal;
+
+  /// No description provided for @capsuleEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez un message ou ajoutez un fichier.'**
+  String get capsuleEmpty;
+
+  /// No description provided for @capsuleFuture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une date à venir.'**
+  String get capsuleFuture;
+
+  /// No description provided for @capsuleLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'S’ouvrira le {date} à {time}'**
+  String capsuleLocked(String date, String time);
+
+  /// No description provided for @capsuleLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans {left}'**
+  String capsuleLeft(String left);
+
+  /// No description provided for @capsuleDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{d} j {h} h'**
+  String capsuleDays(int d, int h);
+
+  /// No description provided for @capsuleHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{h} h {m} min'**
+  String capsuleHours(int h, int m);
+
+  /// No description provided for @capsuleMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{m} min'**
+  String capsuleMinutes(int m);
+
+  /// No description provided for @capsuleOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get capsuleOpen;
+
+  /// No description provided for @capsuleCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la capsule'**
+  String get capsuleCancel;
+
+  /// No description provided for @capsuleGone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capsule annulée ou indisponible'**
+  String get capsuleGone;
+
+  /// No description provided for @capsuleOpened.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capsule ouverte'**
+  String get capsuleOpened;
+
+  /// No description provided for @capsuleReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prête à être ouverte'**
+  String get capsuleReady;
 }
 
 class _AppLocalizationsDelegate
