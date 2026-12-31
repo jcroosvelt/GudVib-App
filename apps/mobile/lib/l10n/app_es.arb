@@ -1358,5 +1358,8 @@
   "capsuleInYear": "En 1 año",
   "scheduleWaiting": "Esperando la red",
   "scheduleCancelFailed": "No se puede cancelar sin red.",
-  "scheduleThreeAtMost": "Hasta 3 archivos en un envío programado."
+  "scheduleThreeAtMost": "Hasta 3 archivos en un envío programado.",
+  "forwardFrequent": "Contactos frecuentes",
+  "forwardRecent": "Chats recientes",
+  "deleteSelected": "{count, plural, =1{¿Eliminar el mensaje?} other{¿Eliminar {count} mensajes?}}"
 }

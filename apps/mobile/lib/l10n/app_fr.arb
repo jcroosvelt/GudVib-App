@@ -1753,5 +1753,15 @@
   "capsuleInYear": "Dans 1 an",
   "scheduleWaiting": "En attente du réseau",
   "scheduleCancelFailed": "Impossible d’annuler sans réseau.",
-  "scheduleThreeAtMost": "Jusqu’à 3 médias pour un envoi programmé."
+  "scheduleThreeAtMost": "Jusqu’à 3 médias pour un envoi programmé.",
+  "forwardFrequent": "Contacts fréquents",
+  "forwardRecent": "Discussions récentes",
+  "deleteSelected": "{count, plural, =1{Supprimer le message ?} other{Supprimer {count} messages ?}}",
+  "@deleteSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
