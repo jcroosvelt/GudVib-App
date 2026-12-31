@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../contacts/requests.dart';
 import '../../contacts/presentation/request_tile.dart';
 import '../../account/account_repository.dart';
+import '../../broadcast/broadcast_screens.dart';
+import '../../broadcast/broadcasts.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/widgets/avatar.dart';
@@ -53,7 +55,12 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     );
     if (!ref.watch(demoModeProvider)) {
       return ConversationList(
-        others: [for (final c in official) (c.lastAt, row(c))],
+        others: [
+          for (final c in official) (c.lastAt, row(c)),
+          // My broadcast lists, among the conversations.
+          for (final list in ref.watch(broadcastsProvider))
+            (list.at, BroadcastTile(list, key: ValueKey('b${list.id}'))),
+        ],
       );
     }
     final chats = Demo.chats

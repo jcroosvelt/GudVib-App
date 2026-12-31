@@ -35,6 +35,7 @@ import 'chat_options.dart';
 import 'chat_theme_sheet.dart';
 import 'living_card_view.dart';
 import 'capsule_view.dart';
+import 'composer_bar.dart';
 import 'conversation_parts.dart';
 import 'encryption_notice.dart';
 import '../../calls/data/calls_repository.dart';
@@ -1010,6 +1011,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                           received: row.every(
                             (m) => m.status >= ChatMessage.delivered,
                           ),
+                          // In a group, how many have read it.
+                          views: group && message.mine && !message.deleted
+                              ? row
+                                    .map((m) => m.readBy.length)
+                                    .reduce((a, b) => a < b ? a : b)
+                              : null,
                           seen: row.every((m) => m.status >= ChatMessage.read),
                           edited: message.edited && !message.deleted
                               ? l10n.edited
@@ -1221,7 +1228,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   !chat.maySend(ref.watch(chatsProvider).messaging?.userId))
                 Padding(
                   padding: const EdgeInsets.all(Spacing.s),
-                  child: _Recording(
+                  child: ComposerGround(
                     child: Center(
                       child: Text(
                         chat.left ? l10n.notAMember : l10n.adminsOnly,
@@ -1234,148 +1241,35 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
                   child: _recording != null
-                      ? Row(
-                          children: [
-                            IconButton(
-                              style: IconButton.styleFrom(
-                                backgroundColor: scheme.surfaceContainerLowest,
-                              ),
-                              tooltip: l10n.cancel,
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: _cancelRecording,
-                            ),
-                            Expanded(
-                              child: _Recording(
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.fiber_manual_record,
-                                      color: scheme.error,
-                                    ),
-                                    const SizedBox(width: Spacing.s),
-                                    Expanded(
-                                      child: Text(
-                                        '${l10n.recording} '
-                                        '${_recording! ~/ 60}:'
-                                        '${(_recording! % 60).toString().padLeft(2, '0')}',
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            IconButton.filled(
-                              style: IconButton.styleFrom(
-                                fixedSize: const Size(52, 52),
-                              ),
-                              tooltip: l10n.send,
-                              icon: const Icon(Icons.send),
-                              onPressed: _sending ? null : _sendRecording,
-                              onLongPress: _sendRecordingLater,
-                            ),
-                          ],
+                      ? RecordingBar(
+                          seconds: _recording!,
+                          sending: _sending,
+                          onCancel: _cancelRecording,
+                          onSend: _sendRecording,
+                          onSendLater: _sendRecordingLater,
                         )
-                      : Row(
-                          children: [
-                            Expanded(
-                              child: Material(
-                                color: scheme.surfaceContainerLowest,
-                                elevation: 1,
-                                borderRadius: BorderRadius.circular(28),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    left: 4,
-                                    right: 4,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      IconButton(
-                                        tooltip: l10n.emoji,
-                                        icon: const Icon(
-                                          Icons.emoji_emotions_outlined,
-                                        ),
-                                        onPressed: () {
-                                          FocusScope.of(context).unfocus();
-                                          setState(() => _emoji = !_emoji);
-                                        },
-                                      ),
-                                      Expanded(
-                                        child: TextField(
-                                          textCapitalization:
-                                              TextCapitalization.sentences,
-                                          controller: _input,
-                                          focusNode: _writing,
-                                          // The keyboard takes the place of
-                                          // the emojis.
-                                          onTap: () {
-                                            if (_emoji) {
-                                              setState(() => _emoji = false);
-                                            }
-                                          },
-                                          onChanged: (value) {
-                                            if (value.trim().isNotEmpty) {
-                                              ref
-                                                  .read(chatsProvider.notifier)
-                                                  .writing(chat.id);
-                                            }
-                                          },
-                                          textInputAction: prefs.enterSends
-                                              ? TextInputAction.send
-                                              : TextInputAction.newline,
-                                          keyboardType: prefs.enterSends
-                                              ? TextInputType.text
-                                              : TextInputType.multiline,
-                                          onSubmitted: prefs.enterSends
-                                              ? (_) => _send()
-                                              : null,
-                                          minLines: 1,
-                                          maxLines: 4,
-                                          maxLength: 4000,
-                                          decoration: InputDecoration(
-                                            hintText: l10n.writeMessage,
-                                            border: InputBorder.none,
-                                            counterText: '',
-                                          ),
-                                        ),
-                                      ),
-                                      IconButton(
-                                        tooltip: l10n.attach,
-                                        icon: const Icon(
-                                          Icons.add_photo_alternate_outlined,
-                                        ),
-                                        onPressed: _sending ? null : _attach,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: Spacing.s),
-                            // The microphone until something is written.
-                            ValueListenableBuilder(
-                              valueListenable: _input,
-                              builder: (context, value, _) {
-                                final empty = value.text.trim().isEmpty;
-                                return IconButton.filled(
-                                  style: IconButton.styleFrom(
-                                    fixedSize: const Size(52, 52),
-                                  ),
-                                  tooltip: empty
-                                      ? l10n.voiceMessage
-                                      : l10n.send,
-                                  icon: Icon(empty ? Icons.mic : Icons.send),
-                                  // Writing is never held up by what is
-                                  // still leaving.
-                                  onPressed: !empty
-                                      ? _send
-                                      : _sending
-                                      ? null
-                                      : _record,
-                                  onLongPress: empty ? null : _sendLater,
-                                );
-                              },
-                            ),
-                          ],
+                      : ComposerBar(
+                          controller: _input,
+                          focusNode: _writing,
+                          enterSends: prefs.enterSends,
+                          sending: _sending,
+                          onEmoji: () {
+                            FocusScope.of(context).unfocus();
+                            setState(() => _emoji = !_emoji);
+                          },
+                          // The keyboard takes the place of the emojis.
+                          onTapField: () {
+                            if (_emoji) setState(() => _emoji = false);
+                          },
+                          onChanged: (value) {
+                            if (value.trim().isNotEmpty) {
+                              ref.read(chatsProvider.notifier).writing(chat.id);
+                            }
+                          },
+                          onAttach: _attach,
+                          onSend: _send,
+                          onSendLater: _sendLater,
+                          onRecord: _record,
                         ),
                 ),
               if (_emoji)
@@ -1392,27 +1286,6 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       ),
     );
   }
-}
-
-/// The ground of the recording line, to be read whatever the wallpaper.
-class _Recording extends StatelessWidget {
-  const _Recording({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: Spacing.s),
-    child: Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLowest,
-      elevation: 1,
-      borderRadius: BorderRadius.circular(28),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Spacing.m),
-        child: SizedBox(height: 52, child: child),
-      ),
-    ),
-  );
 }
 
 /// The messages, those sent together gathered: photos and videos of one album
@@ -1438,7 +1311,6 @@ List<List<ChatMessage>> albums(List<ChatMessage> messages) {
   return rows;
 }
 
-/// What is being answered or corrected, just above the field: on a ground of
 /// its own, to be read whatever the wallpaper.
 class _Above extends StatelessWidget {
   const _Above({

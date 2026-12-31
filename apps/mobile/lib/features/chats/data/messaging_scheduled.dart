@@ -47,13 +47,14 @@ extension MessagingScheduled on Messaging {
     String id,
     DateTime at,
     int everyDays, {
-    required String chatId,
+    required List<String> chatIds,
     String? zone,
     String text = '',
     List<MediaDraft> media = const [],
     Voice? voice,
   }) async {
-    final chat = (await _load())[chatId];
+    if (chatIds.isEmpty) throw ChatFailure(ChatProblem.notAMember);
+    final chat = chatIds.length > 1 ? null : (await _load())[chatIds.first];
     if (chat != null && !chat.maySend(_userId)) {
       throw ChatFailure(ChatProblem.adminsOnly);
     }
@@ -61,7 +62,7 @@ extension MessagingScheduled on Messaging {
     final refs = <MediaRef>[];
     final items = <Map<String, Object?>>[];
     if (voice != null) {
-      final file = await _upload(_voiceDraft(voice), [chatId]);
+      final file = await _upload(_voiceDraft(voice), chatIds);
       refs.add(file);
       items.add({
         'text': voice.label,
@@ -78,24 +79,15 @@ extension MessagingScheduled on Messaging {
       for (final (index, draft) in media.indexed) {
         final ref = await _upload(
           album == null ? draft : draft.inAlbum(album),
-          [chatId],
+          chatIds,
         );
         refs.add(ref);
         items.add({'text': index == 0 ? text : '', 'media': ref.toJson()});
       }
     }
-    await _schedule(
-      id,
-      at,
-      everyDays,
-      zone,
-      'chat',
-      [chatId],
-      [
-        for (final item in items) {...item, if (noCapture) 'noCapture': true},
-      ],
-      refs,
-    );
+    await _schedule(id, at, everyDays, zone, 'chat', chatIds, [
+      for (final item in items) {...item, if (noCapture) 'noCapture': true},
+    ], refs);
   }
 
   Future<void> scheduleStatus(

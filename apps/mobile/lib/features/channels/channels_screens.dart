@@ -1023,8 +1023,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
             const SizedBox(width: 2),
             if (post.pinned) Icon(Icons.push_pin, size: 13, color: small.color),
             // How many saw an official word is for its authors.
-            if (!channel.group &&
-                (channel.official == null || channel.runs)) ...[
+            if (channel.official == null || channel.runs) ...[
               Icon(Icons.visibility_outlined, size: 13, color: small.color),
               Text('${post.views}', style: small),
             ],

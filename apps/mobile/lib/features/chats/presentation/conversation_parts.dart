@@ -37,10 +37,14 @@ class Bubble extends StatelessWidget {
     this.author,
     this.authorColor = 0,
     this.plain = false,
+    this.views,
   });
 
   /// A light bubble whoever wrote it: for a card, read like a page.
   final bool plain;
+
+  /// How many saw it, under a message of a group or of a broadcast.
+  final int? views;
 
   /// One of [bubbleStyles].
   final int style;
@@ -127,6 +131,12 @@ class Bubble extends StatelessWidget {
         if (starred) ...[
           Icon(Icons.star, size: 12, color: color),
           const SizedBox(width: 3),
+        ],
+        if (views case final views?) ...[
+          Icon(Icons.visibility_outlined, size: 12, color: color),
+          const SizedBox(width: 2),
+          Text('$views', style: TextStyle(color: color, fontSize: 11)),
+          const SizedBox(width: 6),
         ],
         Text(
           edited == null ? message.time : '$edited ${message.time}',

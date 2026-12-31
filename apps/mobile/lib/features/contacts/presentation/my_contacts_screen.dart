@@ -95,10 +95,10 @@ class _MyContactsScreenState extends ConsumerState<MyContactsScreen> {
               if (!widget.forCall)
                 action(
                   Icons.campaign,
-                  'Broadcast',
+                  l10n.broadcastNew,
                   () => Navigator.of(context, rootNavigator: true).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const BroadcastsScreen(),
+                      builder: (_) => const NewBroadcast(),
                     ),
                   ),
                 ),

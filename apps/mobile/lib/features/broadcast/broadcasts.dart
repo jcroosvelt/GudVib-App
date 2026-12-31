@@ -13,6 +13,45 @@ const premiumBroadcast = 100000;
 /// Most people one broadcast of this account can reach.
 int maxBroadcast = freeBroadcast;
 
+/// Something written once to a list.
+class BroadcastSent {
+  const BroadcastSent({
+    required this.text,
+    required this.at,
+    this.copies = const [],
+    this.scheduled,
+  });
+
+  final String text;
+  final DateTime at;
+
+  /// The message each person got: its conversation and its id.
+  final List<(String, String)> copies;
+
+  /// The scheduled send it comes from: its copies carry its id.
+  final String? scheduled;
+
+  Map<String, Object?> toJson() => {
+    'text': text,
+    'at': at.toIso8601String(),
+    if (copies.isNotEmpty)
+      'copies': [
+        for (final (chat, message) in copies) [chat, message],
+      ],
+    'scheduled': ?scheduled,
+  };
+
+  static BroadcastSent fromJson(Map<String, Object?> json) => BroadcastSent(
+    text: json['text']! as String,
+    at: DateTime.parse(json['at']! as String),
+    copies: [
+      for (final copy in json['copies'] as List? ?? const [])
+        ((copy as List)[0] as String, copy[1] as String),
+    ],
+    scheduled: json['scheduled'] as String?,
+  );
+}
+
 /// A list of people who each receive, in their own conversation with me, what
 /// I write once. The list stays on this device; nobody sees who else is in it.
 class Broadcast {
@@ -29,16 +68,29 @@ class Broadcast {
   /// Usernames.
   final List<String> members;
 
-  /// What I sent, oldest first: text and when.
-  final List<(String, DateTime)> sent;
+  /// What I sent, oldest first.
+  final List<BroadcastSent> sent;
+
+  /// When it was last written to, or else made.
+  DateTime get at =>
+      sent.lastOrNull?.at ??
+      DateTime.fromMicrosecondsSinceEpoch(int.tryParse(id) ?? 0);
+
+  Broadcast adding(BroadcastSent message) {
+    final all = [...sent, message];
+    return Broadcast(
+      id: id,
+      name: name,
+      members: members,
+      sent: all.length > 50 ? all.sublist(all.length - 50) : all,
+    );
+  }
 
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
     'members': members,
-    'sent': [
-      for (final (text, at) in sent) {'text': text, 'at': at.toIso8601String()},
-    ],
+    'sent': [for (final message in sent) message.toJson()],
   };
 
   static Broadcast fromJson(Map<String, Object?> json) => Broadcast(
@@ -47,7 +99,7 @@ class Broadcast {
     members: (json['members']! as List).cast<String>(),
     sent: [
       for (final m in json['sent'] as List? ?? const [])
-        ((m as Map)['text']! as String, DateTime.parse(m['at']! as String)),
+        BroadcastSent.fromJson((m as Map).cast()),
     ],
   );
 }
