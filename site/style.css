@@ -13,6 +13,7 @@ h1,h2{line-height:1.25;margin:0 0 .8rem}
 .brand b,.slim b{margin-left:-.6rem}
 h1{font-size:clamp(1.8rem,6vw,2.6rem)}
 .lead{font-size:1.1rem;max-width:30rem}
+.lead a{color:#fff;font-weight:700}
 .phone{margin:0 auto;width:min(17rem,100%)}
 .phone img{display:block;width:100%;height:auto;border-radius:1.2rem;background:#fff}
 figcaption{margin-top:.6rem;font-size:.85rem;text-align:center}
