@@ -1252,5 +1252,88 @@
   "capsuleCancel": "Anular la cápsula",
   "capsuleGone": "Cápsula anulada o no disponible",
   "capsuleOpened": "Cápsula abierta",
-  "capsuleReady": "Lista para abrir"
+  "capsuleReady": "Lista para abrir",
+  "walletsTitle": "Cartera del grupo",
+  "walletNone": "Aún no hay cartera. Cree una para seguir las aportaciones y los gastos del grupo.",
+  "walletNew": "Nueva cartera",
+  "walletCreate": "Crear",
+  "walletTitleHint": "Título (viaje, fondo, regalo…)",
+  "walletNeedsTitle": "Póngale un título.",
+  "walletDescriptionHint": "Descripción (opcional)",
+  "walletCurrency": "Moneda",
+  "walletGoalHint": "Objetivo (opcional)",
+  "walletDeadlineHint": "Fecha límite (opcional)",
+  "walletBadAmount": "Importe no válido.",
+  "walletBalance": "Saldo",
+  "walletClosed": "Cerrada",
+  "walletConfirmed": "Recibido",
+  "walletSpent": "Gastado",
+  "walletPending": "Pendiente",
+  "walletRejected": "Rechazada",
+  "walletWithdrawn": "Retirada",
+  "walletGoalOf": "Objetivo: {sum}",
+  "@walletGoalOf": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "walletUntil": "Hasta el {date}",
+  "@walletUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "walletNoFunds": "GudVib registra las aportaciones y los gastos; la plataforma no guarda los fondos en esta versión.",
+  "walletContributions": "Aportaciones",
+  "walletExpenses": "Gastos",
+  "walletContribute": "Aportar",
+  "walletExpense": "Gasto",
+  "walletDeclare": "Declarar",
+  "walletDeclareHint": "Su aportación queda pendiente hasta que un responsable la confirme.",
+  "walletSave": "Guardar",
+  "walletAmountHint": "Importe en {currency}",
+  "@walletAmountHint": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletNoteHint": "Nota (opcional)",
+  "walletLabelHint": "¿Para qué?",
+  "walletNeedsLabel": "Indique para qué es el gasto.",
+  "walletReceiptAdd": "Adjuntar el recibo (opcional)",
+  "walletReceiptReady": "Recibo adjunto",
+  "walletReceiptHint": "Se envía cifrado en el chat del grupo.",
+  "walletReceiptCaption": "Recibo: {label}",
+  "@walletReceiptCaption": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "walletReceiptSee": "ver el recibo",
+  "walletReceiptGone": "Este recibo no está en este dispositivo.",
+  "walletConfirm": "Confirmar recepción",
+  "walletReject": "Rechazar",
+  "walletWithdraw": "Retirar",
+  "walletVoid": "Anular este gasto",
+  "walletVoided": "Anulado",
+  "walletVoidSure": "¿Anular este gasto? Seguirá visible, tachado.",
+  "walletClose": "Cerrar la cartera",
+  "walletCloseSure": "¿Cerrar esta cartera? No se podrá añadir nada más.",
+  "walletJournal": "Historial",
+  "walletDidOpen": "creó la cartera",
+  "walletDidDeclare": "declaró una aportación",
+  "walletDidConfirm": "confirmó una aportación",
+  "walletDidReject": "rechazó una aportación",
+  "walletDidWithdraw": "retiró su aportación",
+  "walletDidSpend": "añadió un gasto",
+  "walletDidVoid": "anuló un gasto",
+  "walletDidClose": "cerró la cartera"
 }

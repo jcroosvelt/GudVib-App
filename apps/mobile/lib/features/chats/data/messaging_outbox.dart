@@ -18,8 +18,9 @@ extension MessagingOutbox on Messaging {
     Capsule? capsule,
     bool toUpload = false,
     LinkPreview? preview,
+    String? messageId,
   }) async {
-    final id = newId();
+    final id = messageId ?? newId();
     final writtenAt = DateTime.now();
     final chats = await _load();
     final chat = chats[chatId];

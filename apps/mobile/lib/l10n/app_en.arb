@@ -1364,5 +1364,88 @@
   "capsuleCancel": "Cancel the capsule",
   "capsuleGone": "Capsule cancelled or unavailable",
   "capsuleOpened": "Capsule opened",
-  "capsuleReady": "Ready to open"
+  "capsuleReady": "Ready to open",
+  "walletsTitle": "Group wallet",
+  "walletNone": "No wallet yet. Create one to follow the group’s contributions and expenses.",
+  "walletNew": "New wallet",
+  "walletCreate": "Create",
+  "walletTitleHint": "Title (trip, fund, gift…)",
+  "walletNeedsTitle": "Give it a title.",
+  "walletDescriptionHint": "Description (optional)",
+  "walletCurrency": "Currency",
+  "walletGoalHint": "Goal (optional)",
+  "walletDeadlineHint": "Deadline (optional)",
+  "walletBadAmount": "Invalid amount.",
+  "walletBalance": "Balance",
+  "walletClosed": "Closed",
+  "walletConfirmed": "Received",
+  "walletSpent": "Spent",
+  "walletPending": "Pending",
+  "walletRejected": "Refused",
+  "walletWithdrawn": "Withdrawn",
+  "walletGoalOf": "Goal: {sum}",
+  "@walletGoalOf": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "walletUntil": "Until {date}",
+  "@walletUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "walletNoFunds": "GudVib keeps track of contributions and expenses; the platform does not hold the funds in this version.",
+  "walletContributions": "Contributions",
+  "walletExpenses": "Expenses",
+  "walletContribute": "Contribute",
+  "walletExpense": "Expense",
+  "walletDeclare": "Declare",
+  "walletDeclareHint": "Your contribution stays pending until a manager confirms it.",
+  "walletSave": "Save",
+  "walletAmountHint": "Amount in {currency}",
+  "@walletAmountHint": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletNoteHint": "Note (optional)",
+  "walletLabelHint": "What for?",
+  "walletNeedsLabel": "Say what the expense is for.",
+  "walletReceiptAdd": "Attach the receipt (optional)",
+  "walletReceiptReady": "Receipt attached",
+  "walletReceiptHint": "It is sent encrypted in the group chat.",
+  "walletReceiptCaption": "Receipt: {label}",
+  "@walletReceiptCaption": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "walletReceiptSee": "see the receipt",
+  "walletReceiptGone": "This receipt is not on this device.",
+  "walletConfirm": "Confirm as received",
+  "walletReject": "Refuse",
+  "walletWithdraw": "Withdraw",
+  "walletVoid": "Cancel this expense",
+  "walletVoided": "Cancelled",
+  "walletVoidSure": "Cancel this expense? It stays visible, struck out.",
+  "walletClose": "Close the wallet",
+  "walletCloseSure": "Close this wallet? Nothing more can be added.",
+  "walletJournal": "History",
+  "walletDidOpen": "created the wallet",
+  "walletDidDeclare": "declared a contribution",
+  "walletDidConfirm": "confirmed a contribution",
+  "walletDidReject": "refused a contribution",
+  "walletDidWithdraw": "withdrew a contribution",
+  "walletDidSpend": "added an expense",
+  "walletDidVoid": "cancelled an expense",
+  "walletDidClose": "closed the wallet"
 }

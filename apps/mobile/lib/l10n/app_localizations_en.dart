@@ -3654,4 +3654,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get capsuleReady => 'Ready to open';
+
+  @override
+  String get walletsTitle => 'Group wallet';
+
+  @override
+  String get walletNone =>
+      'No wallet yet. Create one to follow the group’s contributions and expenses.';
+
+  @override
+  String get walletNew => 'New wallet';
+
+  @override
+  String get walletCreate => 'Create';
+
+  @override
+  String get walletTitleHint => 'Title (trip, fund, gift…)';
+
+  @override
+  String get walletNeedsTitle => 'Give it a title.';
+
+  @override
+  String get walletDescriptionHint => 'Description (optional)';
+
+  @override
+  String get walletCurrency => 'Currency';
+
+  @override
+  String get walletGoalHint => 'Goal (optional)';
+
+  @override
+  String get walletDeadlineHint => 'Deadline (optional)';
+
+  @override
+  String get walletBadAmount => 'Invalid amount.';
+
+  @override
+  String get walletBalance => 'Balance';
+
+  @override
+  String get walletClosed => 'Closed';
+
+  @override
+  String get walletConfirmed => 'Received';
+
+  @override
+  String get walletSpent => 'Spent';
+
+  @override
+  String get walletPending => 'Pending';
+
+  @override
+  String get walletRejected => 'Refused';
+
+  @override
+  String get walletWithdrawn => 'Withdrawn';
+
+  @override
+  String walletGoalOf(String sum) {
+    return 'Goal: $sum';
+  }
+
+  @override
+  String walletUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get walletNoFunds =>
+      'GudVib keeps track of contributions and expenses; the platform does not hold the funds in this version.';
+
+  @override
+  String get walletContributions => 'Contributions';
+
+  @override
+  String get walletExpenses => 'Expenses';
+
+  @override
+  String get walletContribute => 'Contribute';
+
+  @override
+  String get walletExpense => 'Expense';
+
+  @override
+  String get walletDeclare => 'Declare';
+
+  @override
+  String get walletDeclareHint =>
+      'Your contribution stays pending until a manager confirms it.';
+
+  @override
+  String get walletSave => 'Save';
+
+  @override
+  String walletAmountHint(String currency) {
+    return 'Amount in $currency';
+  }
+
+  @override
+  String get walletNoteHint => 'Note (optional)';
+
+  @override
+  String get walletLabelHint => 'What for?';
+
+  @override
+  String get walletNeedsLabel => 'Say what the expense is for.';
+
+  @override
+  String get walletReceiptAdd => 'Attach the receipt (optional)';
+
+  @override
+  String get walletReceiptReady => 'Receipt attached';
+
+  @override
+  String get walletReceiptHint => 'It is sent encrypted in the group chat.';
+
+  @override
+  String walletReceiptCaption(String label) {
+    return 'Receipt: $label';
+  }
+
+  @override
+  String get walletReceiptSee => 'see the receipt';
+
+  @override
+  String get walletReceiptGone => 'This receipt is not on this device.';
+
+  @override
+  String get walletConfirm => 'Confirm as received';
+
+  @override
+  String get walletReject => 'Refuse';
+
+  @override
+  String get walletWithdraw => 'Withdraw';
+
+  @override
+  String get walletVoid => 'Cancel this expense';
+
+  @override
+  String get walletVoided => 'Cancelled';
+
+  @override
+  String get walletVoidSure =>
+      'Cancel this expense? It stays visible, struck out.';
+
+  @override
+  String get walletClose => 'Close the wallet';
+
+  @override
+  String get walletCloseSure => 'Close this wallet? Nothing more can be added.';
+
+  @override
+  String get walletJournal => 'History';
+
+  @override
+  String get walletDidOpen => 'created the wallet';
+
+  @override
+  String get walletDidDeclare => 'declared a contribution';
+
+  @override
+  String get walletDidConfirm => 'confirmed a contribution';
+
+  @override
+  String get walletDidReject => 'refused a contribution';
+
+  @override
+  String get walletDidWithdraw => 'withdrew a contribution';
+
+  @override
+  String get walletDidSpend => 'added an expense';
+
+  @override
+  String get walletDidVoid => 'cancelled an expense';
+
+  @override
+  String get walletDidClose => 'closed the wallet';
 }

@@ -3670,4 +3670,182 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get capsuleReady => 'Pronta para abrir';
+
+  @override
+  String get walletsTitle => 'Carteira do grupo';
+
+  @override
+  String get walletNone =>
+      'Ainda não há carteira. Crie uma para acompanhar as contribuições e despesas do grupo.';
+
+  @override
+  String get walletNew => 'Nova carteira';
+
+  @override
+  String get walletCreate => 'Criar';
+
+  @override
+  String get walletTitleHint => 'Título (viagem, caixa, presente…)';
+
+  @override
+  String get walletNeedsTitle => 'Dê um título.';
+
+  @override
+  String get walletDescriptionHint => 'Descrição (opcional)';
+
+  @override
+  String get walletCurrency => 'Moeda';
+
+  @override
+  String get walletGoalHint => 'Meta (opcional)';
+
+  @override
+  String get walletDeadlineHint => 'Data limite (opcional)';
+
+  @override
+  String get walletBadAmount => 'Valor inválido.';
+
+  @override
+  String get walletBalance => 'Saldo';
+
+  @override
+  String get walletClosed => 'Encerrada';
+
+  @override
+  String get walletConfirmed => 'Recebido';
+
+  @override
+  String get walletSpent => 'Gasto';
+
+  @override
+  String get walletPending => 'Pendente';
+
+  @override
+  String get walletRejected => 'Recusada';
+
+  @override
+  String get walletWithdrawn => 'Retirada';
+
+  @override
+  String walletGoalOf(String sum) {
+    return 'Meta: $sum';
+  }
+
+  @override
+  String walletUntil(String date) {
+    return 'Até $date';
+  }
+
+  @override
+  String get walletNoFunds =>
+      'O GudVib acompanha contribuições e despesas; a plataforma não guarda os fundos nesta versão.';
+
+  @override
+  String get walletContributions => 'Contribuições';
+
+  @override
+  String get walletExpenses => 'Despesas';
+
+  @override
+  String get walletContribute => 'Contribuir';
+
+  @override
+  String get walletExpense => 'Despesa';
+
+  @override
+  String get walletDeclare => 'Declarar';
+
+  @override
+  String get walletDeclareHint =>
+      'A sua contribuição fica pendente até um responsável a confirmar.';
+
+  @override
+  String get walletSave => 'Salvar';
+
+  @override
+  String walletAmountHint(String currency) {
+    return 'Valor em $currency';
+  }
+
+  @override
+  String get walletNoteHint => 'Nota (opcional)';
+
+  @override
+  String get walletLabelHint => 'Para quê?';
+
+  @override
+  String get walletNeedsLabel => 'Diga para que é a despesa.';
+
+  @override
+  String get walletReceiptAdd => 'Anexar o recibo (opcional)';
+
+  @override
+  String get walletReceiptReady => 'Recibo anexado';
+
+  @override
+  String get walletReceiptHint => 'É enviado cifrado na conversa do grupo.';
+
+  @override
+  String walletReceiptCaption(String label) {
+    return 'Recibo: $label';
+  }
+
+  @override
+  String get walletReceiptSee => 'ver o recibo';
+
+  @override
+  String get walletReceiptGone => 'Este recibo não está neste aparelho.';
+
+  @override
+  String get walletConfirm => 'Confirmar recebimento';
+
+  @override
+  String get walletReject => 'Recusar';
+
+  @override
+  String get walletWithdraw => 'Retirar';
+
+  @override
+  String get walletVoid => 'Anular esta despesa';
+
+  @override
+  String get walletVoided => 'Anulada';
+
+  @override
+  String get walletVoidSure =>
+      'Anular esta despesa? Continua visível, riscada.';
+
+  @override
+  String get walletClose => 'Encerrar a carteira';
+
+  @override
+  String get walletCloseSure =>
+      'Encerrar esta carteira? Nada mais poderá ser adicionado.';
+
+  @override
+  String get walletJournal => 'Histórico';
+
+  @override
+  String get walletDidOpen => 'criou a carteira';
+
+  @override
+  String get walletDidDeclare => 'declarou uma contribuição';
+
+  @override
+  String get walletDidConfirm => 'confirmou uma contribuição';
+
+  @override
+  String get walletDidReject => 'recusou uma contribuição';
+
+  @override
+  String get walletDidWithdraw => 'retirou a contribuição';
+
+  @override
+  String get walletDidSpend => 'adicionou uma despesa';
+
+  @override
+  String get walletDidVoid => 'anulou uma despesa';
+
+  @override
+  String get walletDidClose => 'encerrou a carteira';
 }

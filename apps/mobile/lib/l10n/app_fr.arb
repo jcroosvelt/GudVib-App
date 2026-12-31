@@ -1626,5 +1626,88 @@
   "capsuleCancel": "Annuler la capsule",
   "capsuleGone": "Capsule annulée ou indisponible",
   "capsuleOpened": "Capsule ouverte",
-  "capsuleReady": "Prête à être ouverte"
+  "capsuleReady": "Prête à être ouverte",
+  "walletsTitle": "Portefeuille du groupe",
+  "walletNone": "Aucun portefeuille. Créez-en un pour suivre les contributions et les dépenses du groupe.",
+  "walletNew": "Nouveau portefeuille",
+  "walletCreate": "Créer",
+  "walletTitleHint": "Titre (voyage, caisse, cadeau…)",
+  "walletNeedsTitle": "Donnez un titre.",
+  "walletDescriptionHint": "Description (facultative)",
+  "walletCurrency": "Devise",
+  "walletGoalHint": "Objectif (facultatif)",
+  "walletDeadlineHint": "Date limite (facultative)",
+  "walletBadAmount": "Montant invalide.",
+  "walletBalance": "Solde",
+  "walletClosed": "Clos",
+  "walletConfirmed": "Encaissé",
+  "walletSpent": "Dépensé",
+  "walletPending": "En attente",
+  "walletRejected": "Refusée",
+  "walletWithdrawn": "Retirée",
+  "walletGoalOf": "Objectif : {sum}",
+  "@walletGoalOf": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "walletUntil": "Jusqu’au {date}",
+  "@walletUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "walletNoFunds": "GudVib suit les contributions et dépenses ; la plateforme ne détient pas les fonds dans cette version.",
+  "walletContributions": "Contributions",
+  "walletExpenses": "Dépenses",
+  "walletContribute": "Contribuer",
+  "walletExpense": "Dépense",
+  "walletDeclare": "Déclarer",
+  "walletDeclareHint": "Votre contribution reste en attente tant qu’un responsable ne l’a pas confirmée.",
+  "walletSave": "Enregistrer",
+  "walletAmountHint": "Montant en {currency}",
+  "@walletAmountHint": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletNoteHint": "Note (facultative)",
+  "walletLabelHint": "Pour quoi ?",
+  "walletNeedsLabel": "Dites à quoi sert la dépense.",
+  "walletReceiptAdd": "Joindre le reçu (facultatif)",
+  "walletReceiptReady": "Reçu joint",
+  "walletReceiptHint": "Il est envoyé chiffré dans la discussion du groupe.",
+  "walletReceiptCaption": "Reçu : {label}",
+  "@walletReceiptCaption": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "walletReceiptSee": "voir le reçu",
+  "walletReceiptGone": "Ce reçu n’est pas sur cet appareil.",
+  "walletConfirm": "Confirmer la réception",
+  "walletReject": "Refuser",
+  "walletWithdraw": "Retirer",
+  "walletVoid": "Annuler cette dépense",
+  "walletVoided": "Annulée",
+  "walletVoidSure": "Annuler cette dépense ? Elle reste visible, barrée.",
+  "walletClose": "Clore le portefeuille",
+  "walletCloseSure": "Clore ce portefeuille ? Plus rien ne pourra y être ajouté.",
+  "walletJournal": "Historique",
+  "walletDidOpen": "a créé le portefeuille",
+  "walletDidDeclare": "a déclaré une contribution",
+  "walletDidConfirm": "a confirmé une contribution",
+  "walletDidReject": "a refusé une contribution",
+  "walletDidWithdraw": "a retiré sa contribution",
+  "walletDidSpend": "a ajouté une dépense",
+  "walletDidVoid": "a annulé une dépense",
+  "walletDidClose": "a clos le portefeuille"
 }

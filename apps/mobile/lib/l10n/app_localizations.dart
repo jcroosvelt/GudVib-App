@@ -6650,6 +6650,336 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Prête à être ouverte'**
   String get capsuleReady;
+
+  /// No description provided for @walletsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Portefeuille du groupe'**
+  String get walletsTitle;
+
+  /// No description provided for @walletNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun portefeuille. Créez-en un pour suivre les contributions et les dépenses du groupe.'**
+  String get walletNone;
+
+  /// No description provided for @walletNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau portefeuille'**
+  String get walletNew;
+
+  /// No description provided for @walletCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get walletCreate;
+
+  /// No description provided for @walletTitleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre (voyage, caisse, cadeau…)'**
+  String get walletTitleHint;
+
+  /// No description provided for @walletNeedsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez un titre.'**
+  String get walletNeedsTitle;
+
+  /// No description provided for @walletDescriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description (facultative)'**
+  String get walletDescriptionHint;
+
+  /// No description provided for @walletCurrency.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devise'**
+  String get walletCurrency;
+
+  /// No description provided for @walletGoalHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objectif (facultatif)'**
+  String get walletGoalHint;
+
+  /// No description provided for @walletDeadlineHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date limite (facultative)'**
+  String get walletDeadlineHint;
+
+  /// No description provided for @walletBadAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant invalide.'**
+  String get walletBadAmount;
+
+  /// No description provided for @walletBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde'**
+  String get walletBalance;
+
+  /// No description provided for @walletClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clos'**
+  String get walletClosed;
+
+  /// No description provided for @walletConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissé'**
+  String get walletConfirmed;
+
+  /// No description provided for @walletSpent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépensé'**
+  String get walletSpent;
+
+  /// No description provided for @walletPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get walletPending;
+
+  /// No description provided for @walletRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get walletRejected;
+
+  /// No description provided for @walletWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirée'**
+  String get walletWithdrawn;
+
+  /// No description provided for @walletGoalOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objectif : {sum}'**
+  String walletGoalOf(String sum);
+
+  /// No description provided for @walletUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu’au {date}'**
+  String walletUntil(String date);
+
+  /// No description provided for @walletNoFunds.
+  ///
+  /// In fr, this message translates to:
+  /// **'GudVib suit les contributions et dépenses ; la plateforme ne détient pas les fonds dans cette version.'**
+  String get walletNoFunds;
+
+  /// No description provided for @walletContributions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contributions'**
+  String get walletContributions;
+
+  /// No description provided for @walletExpenses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses'**
+  String get walletExpenses;
+
+  /// No description provided for @walletContribute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contribuer'**
+  String get walletContribute;
+
+  /// No description provided for @walletExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense'**
+  String get walletExpense;
+
+  /// No description provided for @walletDeclare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer'**
+  String get walletDeclare;
+
+  /// No description provided for @walletDeclareHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre contribution reste en attente tant qu’un responsable ne l’a pas confirmée.'**
+  String get walletDeclareHint;
+
+  /// No description provided for @walletSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get walletSave;
+
+  /// No description provided for @walletAmountHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant en {currency}'**
+  String walletAmountHint(String currency);
+
+  /// No description provided for @walletNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note (facultative)'**
+  String get walletNoteHint;
+
+  /// No description provided for @walletLabelHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour quoi ?'**
+  String get walletLabelHint;
+
+  /// No description provided for @walletNeedsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dites à quoi sert la dépense.'**
+  String get walletNeedsLabel;
+
+  /// No description provided for @walletReceiptAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre le reçu (facultatif)'**
+  String get walletReceiptAdd;
+
+  /// No description provided for @walletReceiptReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu joint'**
+  String get walletReceiptReady;
+
+  /// No description provided for @walletReceiptHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il est envoyé chiffré dans la discussion du groupe.'**
+  String get walletReceiptHint;
+
+  /// No description provided for @walletReceiptCaption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu : {label}'**
+  String walletReceiptCaption(String label);
+
+  /// No description provided for @walletReceiptSee.
+  ///
+  /// In fr, this message translates to:
+  /// **'voir le reçu'**
+  String get walletReceiptSee;
+
+  /// No description provided for @walletReceiptGone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce reçu n’est pas sur cet appareil.'**
+  String get walletReceiptGone;
+
+  /// No description provided for @walletConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la réception'**
+  String get walletConfirm;
+
+  /// No description provided for @walletReject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get walletReject;
+
+  /// No description provided for @walletWithdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get walletWithdraw;
+
+  /// No description provided for @walletVoid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler cette dépense'**
+  String get walletVoid;
+
+  /// No description provided for @walletVoided.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get walletVoided;
+
+  /// No description provided for @walletVoidSure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler cette dépense ? Elle reste visible, barrée.'**
+  String get walletVoidSure;
+
+  /// No description provided for @walletClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clore le portefeuille'**
+  String get walletClose;
+
+  /// No description provided for @walletCloseSure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clore ce portefeuille ? Plus rien ne pourra y être ajouté.'**
+  String get walletCloseSure;
+
+  /// No description provided for @walletJournal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get walletJournal;
+
+  /// No description provided for @walletDidOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'a créé le portefeuille'**
+  String get walletDidOpen;
+
+  /// No description provided for @walletDidDeclare.
+  ///
+  /// In fr, this message translates to:
+  /// **'a déclaré une contribution'**
+  String get walletDidDeclare;
+
+  /// No description provided for @walletDidConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'a confirmé une contribution'**
+  String get walletDidConfirm;
+
+  /// No description provided for @walletDidReject.
+  ///
+  /// In fr, this message translates to:
+  /// **'a refusé une contribution'**
+  String get walletDidReject;
+
+  /// No description provided for @walletDidWithdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'a retiré sa contribution'**
+  String get walletDidWithdraw;
+
+  /// No description provided for @walletDidSpend.
+  ///
+  /// In fr, this message translates to:
+  /// **'a ajouté une dépense'**
+  String get walletDidSpend;
+
+  /// No description provided for @walletDidVoid.
+  ///
+  /// In fr, this message translates to:
+  /// **'a annulé une dépense'**
+  String get walletDidVoid;
+
+  /// No description provided for @walletDidClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'a clos le portefeuille'**
+  String get walletDidClose;
 }
 
 class _AppLocalizationsDelegate

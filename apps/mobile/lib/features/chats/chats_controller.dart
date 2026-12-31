@@ -510,6 +510,7 @@ class ChatsController extends Notifier<ChatsState> {
     MediaDraft draft, {
     String caption = '',
     String? replyTo,
+    String? messageId,
   }) async {
     await _leaves(
       () => state.messaging!.sendMedia(
@@ -517,6 +518,7 @@ class ChatsController extends Notifier<ChatsState> {
         draft,
         caption: caption,
         replyTo: replyTo,
+        messageId: messageId,
       ),
     );
   }

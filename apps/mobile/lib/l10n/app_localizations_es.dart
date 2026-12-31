@@ -3669,4 +3669,181 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get capsuleReady => 'Lista para abrir';
+
+  @override
+  String get walletsTitle => 'Cartera del grupo';
+
+  @override
+  String get walletNone =>
+      'Aún no hay cartera. Cree una para seguir las aportaciones y los gastos del grupo.';
+
+  @override
+  String get walletNew => 'Nueva cartera';
+
+  @override
+  String get walletCreate => 'Crear';
+
+  @override
+  String get walletTitleHint => 'Título (viaje, fondo, regalo…)';
+
+  @override
+  String get walletNeedsTitle => 'Póngale un título.';
+
+  @override
+  String get walletDescriptionHint => 'Descripción (opcional)';
+
+  @override
+  String get walletCurrency => 'Moneda';
+
+  @override
+  String get walletGoalHint => 'Objetivo (opcional)';
+
+  @override
+  String get walletDeadlineHint => 'Fecha límite (opcional)';
+
+  @override
+  String get walletBadAmount => 'Importe no válido.';
+
+  @override
+  String get walletBalance => 'Saldo';
+
+  @override
+  String get walletClosed => 'Cerrada';
+
+  @override
+  String get walletConfirmed => 'Recibido';
+
+  @override
+  String get walletSpent => 'Gastado';
+
+  @override
+  String get walletPending => 'Pendiente';
+
+  @override
+  String get walletRejected => 'Rechazada';
+
+  @override
+  String get walletWithdrawn => 'Retirada';
+
+  @override
+  String walletGoalOf(String sum) {
+    return 'Objetivo: $sum';
+  }
+
+  @override
+  String walletUntil(String date) {
+    return 'Hasta el $date';
+  }
+
+  @override
+  String get walletNoFunds =>
+      'GudVib registra las aportaciones y los gastos; la plataforma no guarda los fondos en esta versión.';
+
+  @override
+  String get walletContributions => 'Aportaciones';
+
+  @override
+  String get walletExpenses => 'Gastos';
+
+  @override
+  String get walletContribute => 'Aportar';
+
+  @override
+  String get walletExpense => 'Gasto';
+
+  @override
+  String get walletDeclare => 'Declarar';
+
+  @override
+  String get walletDeclareHint =>
+      'Su aportación queda pendiente hasta que un responsable la confirme.';
+
+  @override
+  String get walletSave => 'Guardar';
+
+  @override
+  String walletAmountHint(String currency) {
+    return 'Importe en $currency';
+  }
+
+  @override
+  String get walletNoteHint => 'Nota (opcional)';
+
+  @override
+  String get walletLabelHint => '¿Para qué?';
+
+  @override
+  String get walletNeedsLabel => 'Indique para qué es el gasto.';
+
+  @override
+  String get walletReceiptAdd => 'Adjuntar el recibo (opcional)';
+
+  @override
+  String get walletReceiptReady => 'Recibo adjunto';
+
+  @override
+  String get walletReceiptHint => 'Se envía cifrado en el chat del grupo.';
+
+  @override
+  String walletReceiptCaption(String label) {
+    return 'Recibo: $label';
+  }
+
+  @override
+  String get walletReceiptSee => 'ver el recibo';
+
+  @override
+  String get walletReceiptGone => 'Este recibo no está en este dispositivo.';
+
+  @override
+  String get walletConfirm => 'Confirmar recepción';
+
+  @override
+  String get walletReject => 'Rechazar';
+
+  @override
+  String get walletWithdraw => 'Retirar';
+
+  @override
+  String get walletVoid => 'Anular este gasto';
+
+  @override
+  String get walletVoided => 'Anulado';
+
+  @override
+  String get walletVoidSure => '¿Anular este gasto? Seguirá visible, tachado.';
+
+  @override
+  String get walletClose => 'Cerrar la cartera';
+
+  @override
+  String get walletCloseSure =>
+      '¿Cerrar esta cartera? No se podrá añadir nada más.';
+
+  @override
+  String get walletJournal => 'Historial';
+
+  @override
+  String get walletDidOpen => 'creó la cartera';
+
+  @override
+  String get walletDidDeclare => 'declaró una aportación';
+
+  @override
+  String get walletDidConfirm => 'confirmó una aportación';
+
+  @override
+  String get walletDidReject => 'rechazó una aportación';
+
+  @override
+  String get walletDidWithdraw => 'retiró su aportación';
+
+  @override
+  String get walletDidSpend => 'añadió un gasto';
+
+  @override
+  String get walletDidVoid => 'anuló un gasto';
+
+  @override
+  String get walletDidClose => 'cerró la cartera';
 }

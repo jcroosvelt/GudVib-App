@@ -1252,5 +1252,88 @@
   "capsuleCancel": "Cancelar a cápsula",
   "capsuleGone": "Cápsula cancelada ou indisponível",
   "capsuleOpened": "Cápsula aberta",
-  "capsuleReady": "Pronta para abrir"
+  "capsuleReady": "Pronta para abrir",
+  "walletsTitle": "Carteira do grupo",
+  "walletNone": "Ainda não há carteira. Crie uma para acompanhar as contribuições e despesas do grupo.",
+  "walletNew": "Nova carteira",
+  "walletCreate": "Criar",
+  "walletTitleHint": "Título (viagem, caixa, presente…)",
+  "walletNeedsTitle": "Dê um título.",
+  "walletDescriptionHint": "Descrição (opcional)",
+  "walletCurrency": "Moeda",
+  "walletGoalHint": "Meta (opcional)",
+  "walletDeadlineHint": "Data limite (opcional)",
+  "walletBadAmount": "Valor inválido.",
+  "walletBalance": "Saldo",
+  "walletClosed": "Encerrada",
+  "walletConfirmed": "Recebido",
+  "walletSpent": "Gasto",
+  "walletPending": "Pendente",
+  "walletRejected": "Recusada",
+  "walletWithdrawn": "Retirada",
+  "walletGoalOf": "Meta: {sum}",
+  "@walletGoalOf": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "walletUntil": "Até {date}",
+  "@walletUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "walletNoFunds": "O GudVib acompanha contribuições e despesas; a plataforma não guarda os fundos nesta versão.",
+  "walletContributions": "Contribuições",
+  "walletExpenses": "Despesas",
+  "walletContribute": "Contribuir",
+  "walletExpense": "Despesa",
+  "walletDeclare": "Declarar",
+  "walletDeclareHint": "A sua contribuição fica pendente até um responsável a confirmar.",
+  "walletSave": "Salvar",
+  "walletAmountHint": "Valor em {currency}",
+  "@walletAmountHint": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "walletNoteHint": "Nota (opcional)",
+  "walletLabelHint": "Para quê?",
+  "walletNeedsLabel": "Diga para que é a despesa.",
+  "walletReceiptAdd": "Anexar o recibo (opcional)",
+  "walletReceiptReady": "Recibo anexado",
+  "walletReceiptHint": "É enviado cifrado na conversa do grupo.",
+  "walletReceiptCaption": "Recibo: {label}",
+  "@walletReceiptCaption": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "walletReceiptSee": "ver o recibo",
+  "walletReceiptGone": "Este recibo não está neste aparelho.",
+  "walletConfirm": "Confirmar recebimento",
+  "walletReject": "Recusar",
+  "walletWithdraw": "Retirar",
+  "walletVoid": "Anular esta despesa",
+  "walletVoided": "Anulada",
+  "walletVoidSure": "Anular esta despesa? Continua visível, riscada.",
+  "walletClose": "Encerrar a carteira",
+  "walletCloseSure": "Encerrar esta carteira? Nada mais poderá ser adicionado.",
+  "walletJournal": "Histórico",
+  "walletDidOpen": "criou a carteira",
+  "walletDidDeclare": "declarou uma contribuição",
+  "walletDidConfirm": "confirmou uma contribuição",
+  "walletDidReject": "recusou uma contribuição",
+  "walletDidWithdraw": "retirou a contribuição",
+  "walletDidSpend": "adicionou uma despesa",
+  "walletDidVoid": "anulou uma despesa",
+  "walletDidClose": "encerrou a carteira"
 }

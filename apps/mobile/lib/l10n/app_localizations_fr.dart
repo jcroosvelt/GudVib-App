@@ -3685,4 +3685,183 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get capsuleReady => 'Prête à être ouverte';
+
+  @override
+  String get walletsTitle => 'Portefeuille du groupe';
+
+  @override
+  String get walletNone =>
+      'Aucun portefeuille. Créez-en un pour suivre les contributions et les dépenses du groupe.';
+
+  @override
+  String get walletNew => 'Nouveau portefeuille';
+
+  @override
+  String get walletCreate => 'Créer';
+
+  @override
+  String get walletTitleHint => 'Titre (voyage, caisse, cadeau…)';
+
+  @override
+  String get walletNeedsTitle => 'Donnez un titre.';
+
+  @override
+  String get walletDescriptionHint => 'Description (facultative)';
+
+  @override
+  String get walletCurrency => 'Devise';
+
+  @override
+  String get walletGoalHint => 'Objectif (facultatif)';
+
+  @override
+  String get walletDeadlineHint => 'Date limite (facultative)';
+
+  @override
+  String get walletBadAmount => 'Montant invalide.';
+
+  @override
+  String get walletBalance => 'Solde';
+
+  @override
+  String get walletClosed => 'Clos';
+
+  @override
+  String get walletConfirmed => 'Encaissé';
+
+  @override
+  String get walletSpent => 'Dépensé';
+
+  @override
+  String get walletPending => 'En attente';
+
+  @override
+  String get walletRejected => 'Refusée';
+
+  @override
+  String get walletWithdrawn => 'Retirée';
+
+  @override
+  String walletGoalOf(String sum) {
+    return 'Objectif : $sum';
+  }
+
+  @override
+  String walletUntil(String date) {
+    return 'Jusqu’au $date';
+  }
+
+  @override
+  String get walletNoFunds =>
+      'GudVib suit les contributions et dépenses ; la plateforme ne détient pas les fonds dans cette version.';
+
+  @override
+  String get walletContributions => 'Contributions';
+
+  @override
+  String get walletExpenses => 'Dépenses';
+
+  @override
+  String get walletContribute => 'Contribuer';
+
+  @override
+  String get walletExpense => 'Dépense';
+
+  @override
+  String get walletDeclare => 'Déclarer';
+
+  @override
+  String get walletDeclareHint =>
+      'Votre contribution reste en attente tant qu’un responsable ne l’a pas confirmée.';
+
+  @override
+  String get walletSave => 'Enregistrer';
+
+  @override
+  String walletAmountHint(String currency) {
+    return 'Montant en $currency';
+  }
+
+  @override
+  String get walletNoteHint => 'Note (facultative)';
+
+  @override
+  String get walletLabelHint => 'Pour quoi ?';
+
+  @override
+  String get walletNeedsLabel => 'Dites à quoi sert la dépense.';
+
+  @override
+  String get walletReceiptAdd => 'Joindre le reçu (facultatif)';
+
+  @override
+  String get walletReceiptReady => 'Reçu joint';
+
+  @override
+  String get walletReceiptHint =>
+      'Il est envoyé chiffré dans la discussion du groupe.';
+
+  @override
+  String walletReceiptCaption(String label) {
+    return 'Reçu : $label';
+  }
+
+  @override
+  String get walletReceiptSee => 'voir le reçu';
+
+  @override
+  String get walletReceiptGone => 'Ce reçu n’est pas sur cet appareil.';
+
+  @override
+  String get walletConfirm => 'Confirmer la réception';
+
+  @override
+  String get walletReject => 'Refuser';
+
+  @override
+  String get walletWithdraw => 'Retirer';
+
+  @override
+  String get walletVoid => 'Annuler cette dépense';
+
+  @override
+  String get walletVoided => 'Annulée';
+
+  @override
+  String get walletVoidSure =>
+      'Annuler cette dépense ? Elle reste visible, barrée.';
+
+  @override
+  String get walletClose => 'Clore le portefeuille';
+
+  @override
+  String get walletCloseSure =>
+      'Clore ce portefeuille ? Plus rien ne pourra y être ajouté.';
+
+  @override
+  String get walletJournal => 'Historique';
+
+  @override
+  String get walletDidOpen => 'a créé le portefeuille';
+
+  @override
+  String get walletDidDeclare => 'a déclaré une contribution';
+
+  @override
+  String get walletDidConfirm => 'a confirmé une contribution';
+
+  @override
+  String get walletDidReject => 'a refusé une contribution';
+
+  @override
+  String get walletDidWithdraw => 'a retiré sa contribution';
+
+  @override
+  String get walletDidSpend => 'a ajouté une dépense';
+
+  @override
+  String get walletDidVoid => 'a annulé une dépense';
+
+  @override
+  String get walletDidClose => 'a clos le portefeuille';
 }

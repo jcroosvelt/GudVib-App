@@ -288,6 +288,7 @@ extension MessagingMedia on Messaging {
     MediaDraft draft, {
     String caption = '',
     String? replyTo,
+    String? messageId,
   }) async {
     final chat = (await _load())[chatId];
     if (chat != null && !chat.maySend(_userId)) {
@@ -307,6 +308,7 @@ extension MessagingMedia on Messaging {
         null,
         media: ref,
         toUpload: true,
+        messageId: messageId,
       ),
     );
   }

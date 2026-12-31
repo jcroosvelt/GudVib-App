@@ -18,6 +18,8 @@ import '../../chats/data/chat_models.dart';
 import '../../chats/data/messaging.dart';
 import '../../chats/presentation/chat_info_actions.dart';
 import '../../chats/presentation/chat_options.dart';
+import '../../wallet/wallet.dart';
+import '../../wallet/wallet_screens.dart';
 import 'group_photo.dart';
 import 'group_photo_button.dart';
 import 'person_search.dart';
@@ -315,6 +317,19 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                   style: const TextStyle(fontSize: 14),
                 ),
               ),
+              if (!chat.left && ref.watch(walletRepositoryProvider) != null)
+                ListTile(
+                  leading: Icon(
+                    Icons.account_balance_wallet_outlined,
+                    color: scheme.primary,
+                  ),
+                  title: Text(
+                    l10n.walletsTitle,
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => WalletsScreen.open(context, chat.id),
+                ),
               ...chatRows(context, ref, chat),
             ],
           ),
