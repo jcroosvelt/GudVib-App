@@ -8,6 +8,7 @@ import '../../app/theme/app_theme.dart';
 import '../../core/widgets/brand_scaffold.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/data/auth_repository.dart';
+import '../people/presentation/nearby_switch.dart';
 import '../settings/preferences.dart';
 import '../settings/presentation/settings_widgets.dart';
 import 'account_repository.dart';
@@ -134,6 +135,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                         ),
                       ),
                   ],
+                const NearbySwitch(),
                 // Statuses go from this device to chosen contacts.
                 ListTile(
                   title: Text(l10n.privacyStories),

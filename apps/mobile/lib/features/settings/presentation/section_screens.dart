@@ -181,6 +181,7 @@ class PrivacySection extends ConsumerWidget {
           SettingsRow(
             icon: Icons.password,
             label: l10n.appLock,
+            value: l10n.appLockHint,
             onTap: () => manageLock(context, ref),
           ),
         ],

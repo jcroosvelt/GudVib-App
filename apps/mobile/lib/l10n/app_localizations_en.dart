@@ -2758,7 +2758,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nearbyWhy =>
-      'As soon as GudVib has access to your position, people nearby can find you: they see your name and that you are within 1 or 5 km, never your exact position. To stop, tap “Stop being visible”.';
+      'Look around you: from then on, people nearby can find you. They see your name and that you are within 1 or 5 km, never your exact position. Setting in Privacy.';
 
   @override
   String get nearbyNoPhone => 'This needs a phone with location.';
@@ -2771,15 +2771,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nearbyNone => 'Nobody nearby for now.';
-
-  @override
-  String get nearbyVisible => 'You are visible nearby until you stop it.';
-
-  @override
-  String get nearbyStop => 'Stop being visible';
-
-  @override
-  String get nearbyHidden => 'You are no longer visible nearby.';
 
   @override
   String get positionRefused =>
@@ -3397,9 +3388,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your messages and media can also be kept, encrypted, in a folder of your phone that stays if you uninstall GudVib. This version of Android asks you to choose that folder.';
 
   @override
-  String get nearbyNowVisible =>
-      'GudVib has access to your position: people nearby can now find you. They see your name and a distance, never your exact position. You can change this any time in “Nearby”.';
+  String get nearbyFindMe => 'Let people nearby find me';
 
   @override
-  String get nearbyStayHidden => 'Stay hidden';
+  String get nearbyFindMeHint =>
+      'Active once you look around you: people nearby see your name and a distance, never your exact position.';
+
+  @override
+  String get appLockHint => 'PIN and fingerprint, for the app and chats';
 }

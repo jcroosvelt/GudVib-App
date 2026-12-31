@@ -5058,7 +5058,7 @@ abstract class AppLocalizations {
   /// No description provided for @nearbyWhy.
   ///
   /// In fr, this message translates to:
-  /// **'Dès que GudVib a accès à votre position, les personnes proches peuvent vous trouver : elles voient votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position exacte. Pour ne plus l’être, touchez « Ne plus être visible ».'**
+  /// **'Cherchez autour de vous : dès lors, les personnes proches peuvent vous trouver. Elles voient votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position exacte. Réglage dans Confidentialité.'**
   String get nearbyWhy;
 
   /// No description provided for @nearbyNoPhone.
@@ -5084,24 +5084,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Personne à proximité pour le moment.'**
   String get nearbyNone;
-
-  /// No description provided for @nearbyVisible.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous êtes visible à proximité jusqu’à ce que vous l’arrêtiez.'**
-  String get nearbyVisible;
-
-  /// No description provided for @nearbyStop.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ne plus être visible'**
-  String get nearbyStop;
-
-  /// No description provided for @nearbyHidden.
-  ///
-  /// In fr, this message translates to:
-  /// **'Vous n’êtes plus visible à proximité.'**
-  String get nearbyHidden;
 
   /// No description provided for @positionRefused.
   ///
@@ -6225,17 +6207,23 @@ abstract class AppLocalizations {
   /// **'Vos messages et médias peuvent aussi être gardés, chiffrés, dans un dossier de votre téléphone, qui reste si vous désinstallez GudVib. Cette version d’Android vous demande de choisir ce dossier.'**
   String get phoneCopyPick;
 
-  /// No description provided for @nearbyNowVisible.
+  /// No description provided for @nearbyFindMe.
   ///
   /// In fr, this message translates to:
-  /// **'GudVib a accès à votre position : les personnes proches peuvent maintenant vous trouver. Elles voient votre nom et une distance, jamais votre position exacte. Vous pouvez changer à tout moment dans « À proximité ».'**
-  String get nearbyNowVisible;
+  /// **'Me trouver à proximité'**
+  String get nearbyFindMe;
 
-  /// No description provided for @nearbyStayHidden.
+  /// No description provided for @nearbyFindMeHint.
   ///
   /// In fr, this message translates to:
-  /// **'Rester invisible'**
-  String get nearbyStayHidden;
+  /// **'Actif dès que vous cherchez autour de vous : les personnes proches voient votre nom et une distance, jamais votre position exacte.'**
+  String get nearbyFindMeHint;
+
+  /// No description provided for @appLockHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code PIN et empreinte digitale, pour l’application et les discussions'**
+  String get appLockHint;
 }
 
 class _AppLocalizationsDelegate

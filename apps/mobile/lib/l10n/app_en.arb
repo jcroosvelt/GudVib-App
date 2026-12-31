@@ -966,14 +966,11 @@
   "phonebookAddNumber": "Add your number so your people can find you too",
   "connect": "Connect",
   "nearby": "Nearby",
-  "nearbyWhy": "As soon as GudVib has access to your position, people nearby can find you: they see your name and that you are within 1 or 5 km, never your exact position. To stop, tap “Stop being visible”.",
+  "nearbyWhy": "Look around you: from then on, people nearby can find you. They see your name and that you are within 1 or 5 km, never your exact position. Setting in Privacy.",
   "nearbyNoPhone": "This needs a phone with location.",
   "nearbySearch": "Search around me",
   "nearbyAgain": "Search again",
   "nearbyNone": "Nobody nearby for now.",
-  "nearbyVisible": "You are visible nearby until you stop it.",
-  "nearbyStop": "Stop being visible",
-  "nearbyHidden": "You are no longer visible nearby.",
   "positionRefused": "Access to your position was refused. You can allow it in the phone settings.",
   "positionOff": "Turn on the phone’s location, then try again.",
   "positionUnknown": "Position not found for now. Try again near a window or outside.",
@@ -1168,6 +1165,7 @@
   "phoneCopyFound": "A copy of your messages is still on this phone. To recover it, confirm the Documents/GudVib folder: Android requires it after reinstalling.",
   "phoneCopyFind": "Recover my messages",
   "phoneCopyPick": "Your messages and media can also be kept, encrypted, in a folder of your phone that stays if you uninstall GudVib. This version of Android asks you to choose that folder.",
-  "nearbyNowVisible": "GudVib has access to your position: people nearby can now find you. They see your name and a distance, never your exact position. You can change this any time in “Nearby”.",
-  "nearbyStayHidden": "Stay hidden"
+  "nearbyFindMe": "Let people nearby find me",
+  "nearbyFindMeHint": "Active once you look around you: people nearby see your name and a distance, never your exact position.",
+  "appLockHint": "PIN and fingerprint, for the app and chats"
 }

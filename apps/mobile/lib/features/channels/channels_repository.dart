@@ -49,7 +49,7 @@ class Channel {
 
   final String id;
 
-  /// `team` or `ads` for the operator's own accounts.
+  /// `team`, `ads` or `admin` for the operator's own accounts.
   final String? official;
 
   /// A public group: every member writes, and is named.
@@ -373,6 +373,10 @@ class ChannelsRepository {
     'publishAt': ?at?.toUtc().toIso8601String(),
     'preview': ?preview?.toJson(),
   });
+
+  /// "@admin", which only those who run it may ask for by itself.
+  Future<Channel> adminAccount() async =>
+      Channel.fromJson(await _get('channels/official/admin'));
 
   Future<List<OfficialStatus>> statuses() async => [
     for (final s

@@ -136,6 +136,19 @@ export class ChannelsService {
     );
   }
 
+  /**
+   * "@admin" is not among the conversations of those who run it: they ask for
+   * it by name, to post its statuses.
+   */
+  async adminAccount(userId: string): Promise<Channel> {
+    if (!(await this.administers(userId))) throw new ForbiddenException();
+    await this.followOfficial(userId);
+    const { rows } = await this.pool.query<Channel>(`${CHANNEL} WHERE c.official = 'admin'`, [
+      userId,
+    ]);
+    return rows[0]!;
+  }
+
   /** The statuses of the official accounts that have not ended. */
   async statuses(userId: string): Promise<OfficialStatus[]> {
     const { rows } = await this.pool.query<OfficialStatus>(
@@ -207,6 +220,13 @@ export class ChannelsService {
   }
 
   /** The channel, for one who may see what it publishes. */
+  private async administers(userId: string): Promise<boolean> {
+    const { rowCount } = await this.pool.query('SELECT 1 FROM users WHERE id = $1 AND is_admin', [
+      userId,
+    ]);
+    return !!rowCount;
+  }
+
   private async content(userId: string, channelId: string): Promise<Channel> {
     const channel = await this.read(userId, channelId);
     if (channel.adult) await this.adultsOnly(userId);
@@ -427,7 +447,11 @@ export class ChannelsService {
     const channel = await this.content(userId, channelId);
     const group = channel.kind === 'group';
     // In a group every member writes, under their own name and at once.
-    if (!(group ? channel.role : staff(channel))) throw new ForbiddenException();
+    // "@admin" says nothing to all in a conversation, but its statuses are
+    // for everyone: the administrators post them.
+    const status =
+      channel.official === 'admin' && !!body.statusDays && (await this.administers(userId));
+    if (!(group ? channel.role : staff(channel) || status)) throw new ForbiddenException();
     const text = body.text.trim();
     if (!text && !body.media) throw new BadRequestException();
     // Only the official accounts publish statuses this way, and only they can
@@ -525,7 +549,17 @@ export class ChannelsService {
 
   async deletePost(userId: string, channelId: string, postId: string): Promise<void> {
     const channel = await this.read(userId, channelId);
-    await this.allowedOn(userId, channel, postId, false);
+    const status =
+      channel.official === 'admin' &&
+      (await this.administers(userId)) &&
+      !!(
+        await this.pool.query(
+          `SELECT 1 FROM channel_posts
+            WHERE id = $2 AND channel_id = $1 AND status_until IS NOT NULL`,
+          [channelId, postId],
+        )
+      ).rowCount;
+    if (!status) await this.allowedOn(userId, channel, postId, false);
     await this.pool.query('DELETE FROM channel_posts WHERE id = $2 AND channel_id = $1', [
       channelId,
       postId,

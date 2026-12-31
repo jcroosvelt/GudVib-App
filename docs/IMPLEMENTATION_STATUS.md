@@ -429,4 +429,6 @@ Visible à partir de la 1.1.3.
 - **Écrire sans attendre.** Un appareil sans groupe utilisable (réinstallation, état perdu) recommence le groupe (`reset` sur `chats/:id/commits`) au lieu d'attendre le prochain message du correspondant.
 - **Notifications écrites par le téléphone** (migration 0045) : nom, aperçu, répondre, marquer comme lu, appel en plein écran ; alertes de demande acceptée, réponse, mention et fin de Premium. Pas encore essayées sur un vrai téléphone.
 - **Copie sur le téléphone** : dossier Documents/GudVib créé par l'application.
+- **Statuts officiels** : « @admin » publie aussi des statuts visibles par tous (`GET channels/official/admin`), avec le logo GudVib.
+- **À proximité** : visible à partir de la première recherche, sans limite de durée, jusqu'à l'interrupteur « Me trouver à proximité » (Confidentialité). Ni fenêtre ni bouton sur l'écran.
 

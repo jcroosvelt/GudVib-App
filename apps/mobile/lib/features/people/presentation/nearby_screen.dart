@@ -28,29 +28,17 @@ class NearbyScreen extends ConsumerStatefulWidget {
 class _NearbyScreenState extends ConsumerState<NearbyScreen> {
   List<Nearby>? _found;
   var _busy = false;
-  var _visible = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
+  /// Looking makes one findable, unless that was switched off.
+  Future<void> _remember(FindersRepository finders) async {
     final messaging = ref.read(chatsProvider).messaging;
     if (messaging == null) return;
-    final kept = await messaging.store.read(nearbyVisibleKey(messaging.userId));
-    if (mounted && kept == nearbyVisible) setState(() => _visible = true);
-  }
-
-  Future<void> _remember(bool visible) async {
-    final messaging = ref.read(chatsProvider).messaging;
-    if (mounted) setState(() => _visible = visible);
-    if (messaging == null) return;
-    await messaging.store.write(
-      nearbyVisibleKey(messaging.userId),
-      visible ? nearbyVisible : nearbyHidden,
-    );
+    final key = nearbyVisibleKey(messaging.userId);
+    if (await messaging.store.read(key) == nearbyHidden) {
+      await finders.leaveNearby();
+    } else {
+      await messaging.store.write(key, nearbyVisible);
+    }
   }
 
   Future<void> _search() async {
@@ -64,9 +52,10 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
     try {
       switch (await phone.position(precise: false)) {
         case Found(:final place):
-          final found = await ref.read(findersProvider).nearby(place);
+          final finders = ref.read(findersProvider);
+          final found = await finders.nearby(place);
           if (mounted) setState(() => _found = found);
-          await _remember(true);
+          await _remember(finders);
         case Refused():
           say(l10n.positionRefused);
         case SwitchedOff():
@@ -78,21 +67,6 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
       say(failureMessage(l10n, error.reason));
     } finally {
       if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _hide() async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref.read(findersProvider).leaveNearby();
-      if (mounted) setState(() => _found = null);
-      await _remember(false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.nearbyHidden)));
-    } on AuthFailure catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(failureMessage(l10n, error.reason))),
-      );
     }
   }
 
@@ -151,18 +125,6 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
                     ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
                     : ConnectButton(person.username, link: person.link),
               ),
-          ],
-          if (_visible || found != null) ...[
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Spacing.m),
-              child: Text(
-                l10n.nearbyVisible,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-            TextButton(onPressed: _hide, child: Text(l10n.nearbyStop)),
           ],
         ],
       ),

@@ -71,6 +71,12 @@ export class ChannelsController {
     return this.channels.create(auth.userId, body);
   }
 
+  @Get('official/admin')
+  @ApiOkResponse({ type: Channel })
+  adminAccount(@Auth() auth: AccessClaims): Promise<Channel> {
+    return this.channels.adminAccount(auth.userId);
+  }
+
   @Get('official/statuses')
   @ApiOkResponse({ type: OfficialStatuses })
   async statuses(@Auth() auth: AccessClaims): Promise<OfficialStatuses> {

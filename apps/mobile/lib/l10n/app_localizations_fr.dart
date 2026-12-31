@@ -2778,7 +2778,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nearbyWhy =>
-      'Dès que GudVib a accès à votre position, les personnes proches peuvent vous trouver : elles voient votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position exacte. Pour ne plus l’être, touchez « Ne plus être visible ».';
+      'Cherchez autour de vous : dès lors, les personnes proches peuvent vous trouver. Elles voient votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position exacte. Réglage dans Confidentialité.';
 
   @override
   String get nearbyNoPhone =>
@@ -2792,16 +2792,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nearbyNone => 'Personne à proximité pour le moment.';
-
-  @override
-  String get nearbyVisible =>
-      'Vous êtes visible à proximité jusqu’à ce que vous l’arrêtiez.';
-
-  @override
-  String get nearbyStop => 'Ne plus être visible';
-
-  @override
-  String get nearbyHidden => 'Vous n’êtes plus visible à proximité.';
 
   @override
   String get positionRefused =>
@@ -3427,9 +3417,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vos messages et médias peuvent aussi être gardés, chiffrés, dans un dossier de votre téléphone, qui reste si vous désinstallez GudVib. Cette version d’Android vous demande de choisir ce dossier.';
 
   @override
-  String get nearbyNowVisible =>
-      'GudVib a accès à votre position : les personnes proches peuvent maintenant vous trouver. Elles voient votre nom et une distance, jamais votre position exacte. Vous pouvez changer à tout moment dans « À proximité ».';
+  String get nearbyFindMe => 'Me trouver à proximité';
 
   @override
-  String get nearbyStayHidden => 'Rester invisible';
+  String get nearbyFindMeHint =>
+      'Actif dès que vous cherchez autour de vous : les personnes proches voient votre nom et une distance, jamais votre position exacte.';
+
+  @override
+  String get appLockHint =>
+      'Code PIN et empreinte digitale, pour l’application et les discussions';
 }

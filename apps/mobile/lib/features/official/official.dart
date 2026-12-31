@@ -41,7 +41,7 @@ class OfficialBadge extends StatelessWidget {
   );
 }
 
-/// The GudVib mark for the team, a megaphone for advertising.
+/// The GudVib mark for the team and "@admin", a megaphone for advertising.
 class OfficialAvatar extends StatelessWidget {
   const OfficialAvatar(
     this.kind, {
@@ -59,14 +59,7 @@ class OfficialAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    Widget avatar = kind == officialAdmin
-        ? CircleAvatar(
-            radius: radius,
-            backgroundColor: const Color(0xFF12305E),
-            foregroundColor: Colors.white,
-            child: Icon(Icons.support_agent, size: radius * 1.15),
-          )
-        : kind == officialAds
+    Widget avatar = kind == officialAds
         ? CircleAvatar(
             radius: radius,
             backgroundColor: const Color(0xFFE2761B),

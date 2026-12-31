@@ -14,6 +14,10 @@ import '../official/official.dart';
 import '../stories/presentation/text_status_editor.dart';
 import 'admin_widgets.dart';
 
+final _adminAccountProvider = FutureProvider.autoDispose<Channel?>(
+  (ref) async => ref.watch(channelsRepositoryProvider)?.adminAccount(),
+);
+
 class AdminOfficialScreen extends ConsumerStatefulWidget {
   const AdminOfficialScreen(this.kind, {super.key});
 
@@ -104,10 +108,12 @@ class _AdminOfficialState extends ConsumerState<AdminOfficialScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final kind = widget.kind;
-    final channel = ref
-        .watch(officialChannelsProvider)
-        .where((c) => c.official == kind)
-        .firstOrNull;
+    final channel = kind == officialAdmin
+        ? ref.watch(_adminAccountProvider).value
+        : ref
+              .watch(officialChannelsProvider)
+              .where((c) => c.official == kind)
+              .firstOrNull;
     final statuses = [
       for (final s in ref.watch(officialStatusesProvider).value ?? const [])
         if (s.official == kind) s,
@@ -123,7 +129,9 @@ class _AdminOfficialState extends ConsumerState<AdminOfficialScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
               child: Text(
-                kind == officialAds
+                kind == officialAdmin
+                    ? 'Tous les utilisateurs voient ces statuts.'
+                    : kind == officialAds
                     ? 'Tous les utilisateurs voient ces publicités. Elles ne '
                           'font pas sonner les téléphones.'
                     : 'Tous les utilisateurs reçoivent ces messages, avec une '
@@ -134,17 +142,18 @@ class _AdminOfficialState extends ConsumerState<AdminOfficialScreen> {
             if (channel == null)
               const Nothing('Chargement… Vérifiez la connexion.')
             else ...[
-              const Heading('Discussion'),
-              Panel(
-                child: ListTile(
-                  leading: const Icon(Icons.chat_bubble_outline),
-                  title: const Text('Écrire un message'),
-                  subtitle: const Text('Texte, photo, vidéo ou vocal'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () =>
-                      openFromSpaces(context, ref, ChannelScreen(channel.id)),
+              if (kind != officialAdmin) const Heading('Discussion'),
+              if (kind != officialAdmin)
+                Panel(
+                  child: ListTile(
+                    leading: const Icon(Icons.chat_bubble_outline),
+                    title: const Text('Écrire un message'),
+                    subtitle: const Text('Texte, photo, vidéo ou vocal'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () =>
+                        openFromSpaces(context, ref, ChannelScreen(channel.id)),
+                  ),
                 ),
-              ),
               const Heading('Statut'),
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),

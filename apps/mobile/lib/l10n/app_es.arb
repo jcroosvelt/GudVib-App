@@ -854,14 +854,11 @@
   "phonebookAddNumber": "Añada su número para que los suyos también le encuentren",
   "connect": "Conectar",
   "nearby": "Cerca de mí",
-  "nearbyWhy": "En cuanto GudVib tiene acceso a tu posición, las personas cercanas pueden encontrarte: ven tu nombre y que estás a menos de 1 o 5 km, nunca tu posición exacta. Para dejarlo, toca «Dejar de ser visible».",
+  "nearbyWhy": "Busca a tu alrededor: a partir de entonces, las personas cercanas pueden encontrarte. Ven tu nombre y que estás a menos de 1 o 5 km, nunca tu posición exacta. Ajuste en Privacidad.",
   "nearbyNoPhone": "Esto requiere un teléfono con ubicación.",
   "nearbySearch": "Buscar a mi alrededor",
   "nearbyAgain": "Buscar de nuevo",
   "nearbyNone": "Nadie cerca por ahora.",
-  "nearbyVisible": "Eres visible cerca hasta que lo detengas.",
-  "nearbyStop": "Dejar de estar visible",
-  "nearbyHidden": "Ya no es visible cerca.",
   "positionRefused": "Acceso a la ubicación rechazado. Puede permitirlo en los ajustes del teléfono.",
   "positionOff": "Active la ubicación del teléfono y vuelva a intentarlo.",
   "positionUnknown": "No se encuentra la posición. Inténtelo cerca de una ventana o fuera.",
@@ -1056,6 +1053,7 @@
   "phoneCopyFound": "Una copia de tus mensajes sigue en este teléfono. Para recuperarla, confirma la carpeta Documents/GudVib: Android lo exige tras reinstalar.",
   "phoneCopyFind": "Recuperar mis mensajes",
   "phoneCopyPick": "Tus mensajes y archivos también pueden guardarse, cifrados, en una carpeta del teléfono que permanece si desinstalas GudVib. Esta versión de Android te pide elegir esa carpeta.",
-  "nearbyNowVisible": "GudVib tiene acceso a tu posición: las personas cercanas ya pueden encontrarte. Ven tu nombre y una distancia, nunca tu posición exacta. Puedes cambiarlo cuando quieras en «Cerca».",
-  "nearbyStayHidden": "Seguir invisible"
+  "nearbyFindMe": "Que me encuentren cerca",
+  "nearbyFindMeHint": "Activo en cuanto buscas a tu alrededor: quienes están cerca ven tu nombre y una distancia, nunca tu posición exacta.",
+  "appLockHint": "PIN y huella, para la aplicación y los chats"
 }

@@ -154,6 +154,7 @@ List<Widget> _overview(BuildContext context, WidgetRef ref, Json data) {
           for (final (kind, detail) in const [
             (officialTeam, 'Message ou statut, au nom de l’équipe'),
             (officialAds, 'Publicités, en discussion et en statut'),
+            (officialAdmin, 'Statut ; on écrit à une personne depuis Comptes'),
           ])
             ListTile(
               leading: OfficialAvatar(kind, radius: 20),

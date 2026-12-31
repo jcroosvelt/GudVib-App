@@ -152,10 +152,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Marc Henry'), findsOneWidget);
     expect(find.textContaining('à moins de 1 km'), findsOneWidget);
-    await tester.tap(find.text('Ne plus être visible'));
-    await tester.pumpAndSettle();
-    expect(finders.seen, isNull);
-    expect(find.text('Marc Henry'), findsNothing);
+    // No button to hide here: the switch is in Confidentialité.
+    expect(find.text('Ne plus être visible'), findsNothing);
   });
 
   testWidgets('my read message is ticked in the list', (tester) async {

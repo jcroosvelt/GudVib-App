@@ -1,13 +1,11 @@
-// Once the application has access to the position, those nearby can find this
-// account: it is said once, with a way to stay hidden, and from then on the
-// position follows the phone. Never asks for the access itself.
+// Once someone has looked around them, those nearby can find this account
+// until they switch it off in Confidentialité: the position follows the phone.
+// Never asks for the access itself.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../chats/chats_controller.dart';
 import 'data/device_people.dart';
 import 'data/finders_repository.dart';
@@ -16,9 +14,8 @@ import 'data/finders_repository.dart';
 const _often = Duration(minutes: 5);
 
 class NearbySync extends ConsumerStatefulWidget {
-  const NearbySync({required this.router, required this.child, super.key});
+  const NearbySync({required this.child, super.key});
 
-  final GoRouter router;
   final Widget child;
 
   @override
@@ -66,16 +63,9 @@ class _NearbySyncState extends ConsumerState<NearbySync> {
     _busy = true;
     try {
       final key = nearbyVisibleKey(messaging.userId);
-      var choice = await messaging.store.read(key);
-      if (choice == nearbyHidden) return;
+      if (await messaging.store.read(key) != nearbyVisible) return;
       final fix = await phone.position(precise: false, ask: false);
       if (fix is! Found) return;
-      if (choice == null) {
-        choice = await _announce();
-        if (choice == null) return;
-        await messaging.store.write(key, choice);
-        if (choice == nearbyHidden) return;
-      }
       await ref.read(findersProvider).nearby(fix.place);
       _told = DateTime.now();
     } on Exception {
@@ -83,32 +73,5 @@ class _NearbySyncState extends ConsumerState<NearbySync> {
     } finally {
       _busy = false;
     }
-  }
-
-  /// Null when it could not be shown.
-  Future<String?> _announce() async {
-    final context = widget.router.routerDelegate.navigatorKey.currentContext;
-    if (context == null || !context.mounted) return null;
-    final l10n = AppLocalizations.of(context);
-    final shown = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.nearby),
-        content: SingleChildScrollView(child: Text(l10n.nearbyNowVisible)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.nearbyStayHidden),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-    if (shown == null) return null;
-    return shown ? nearbyVisible : nearbyHidden;
   }
 }

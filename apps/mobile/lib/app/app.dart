@@ -69,7 +69,6 @@ class GudVibApp extends ConsumerWidget {
                       child: CopySync(
                         router: router,
                         child: NearbySync(
-                          router: router,
                           child: InAppAlerts(
                             messenger: _messenger,
                             router: router,

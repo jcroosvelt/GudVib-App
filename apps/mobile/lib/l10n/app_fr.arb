@@ -1179,14 +1179,11 @@
   "phonebookAddNumber": "Ajoutez votre numéro pour que vos proches vous trouvent aussi",
   "connect": "Se connecter",
   "nearby": "À proximité",
-  "nearbyWhy": "Dès que GudVib a accès à votre position, les personnes proches peuvent vous trouver : elles voient votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position exacte. Pour ne plus l’être, touchez « Ne plus être visible ».",
+  "nearbyWhy": "Cherchez autour de vous : dès lors, les personnes proches peuvent vous trouver. Elles voient votre nom et que vous êtes à moins de 1 ou 5 km, jamais votre position exacte. Réglage dans Confidentialité.",
   "nearbyNoPhone": "Cette fonction demande un téléphone avec localisation.",
   "nearbySearch": "Chercher autour de moi",
   "nearbyAgain": "Chercher à nouveau",
   "nearbyNone": "Personne à proximité pour le moment.",
-  "nearbyVisible": "Vous êtes visible à proximité jusqu’à ce que vous l’arrêtiez.",
-  "nearbyStop": "Ne plus être visible",
-  "nearbyHidden": "Vous n’êtes plus visible à proximité.",
   "positionRefused": "Accès à la position refusé. Vous pouvez l’autoriser dans les réglages du téléphone.",
   "positionOff": "Activez la localisation du téléphone, puis réessayez.",
   "positionUnknown": "Position introuvable pour le moment. Réessayez près d’une fenêtre ou dehors.",
@@ -1430,6 +1427,7 @@
   "phoneCopyFound": "Une copie de vos messages est restée sur ce téléphone. Pour la retrouver, confirmez le dossier Documents/GudVib : Android l’exige après une réinstallation.",
   "phoneCopyFind": "Retrouver mes messages",
   "phoneCopyPick": "Vos messages et médias peuvent aussi être gardés, chiffrés, dans un dossier de votre téléphone, qui reste si vous désinstallez GudVib. Cette version d’Android vous demande de choisir ce dossier.",
-  "nearbyNowVisible": "GudVib a accès à votre position : les personnes proches peuvent maintenant vous trouver. Elles voient votre nom et une distance, jamais votre position exacte. Vous pouvez changer à tout moment dans « À proximité ».",
-  "nearbyStayHidden": "Rester invisible"
+  "nearbyFindMe": "Me trouver à proximité",
+  "nearbyFindMeHint": "Actif dès que vous cherchez autour de vous : les personnes proches voient votre nom et une distance, jamais votre position exacte.",
+  "appLockHint": "Code PIN et empreinte digitale, pour l’application et les discussions"
 }

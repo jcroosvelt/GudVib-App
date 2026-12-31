@@ -23,7 +23,7 @@ List<OfficialStories> officialStories(
   List<OfficialStatus> statuses,
   Set<String> seen,
 ) => [
-  for (final kind in const [officialTeam, officialAds])
+  for (final kind in const [officialTeam, officialAds, officialAdmin])
     if (statuses.where((s) => s.official == kind).toList() case final posts
         when posts.isNotEmpty)
       (

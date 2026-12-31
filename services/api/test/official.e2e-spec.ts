@@ -175,5 +175,27 @@ describe('Official accounts (real PostgreSQL)', () => {
 
     await boss.delete(`/v1/channels/${ads}/posts/${status}`).expect(204);
     expect(await statuses(reader)).toHaveLength(0);
+
+    // "@admin" has statuses for everyone, and no message to all.
+    await reader.get('/v1/channels/official/admin').expect(403);
+    const gate = await boss.get('/v1/channels/official/admin').expect(200);
+    const admin = (gate.body as { id: string }).id;
+    await boss.post(`/v1/channels/${admin}/posts`).send({ text: 'à tous' }).expect(403);
+    await reader.post(`/v1/channels/${admin}/posts`).send({ text: 'a', statusDays: 1 }).expect(403);
+    const own = (
+      (
+        await boss
+          .post(`/v1/channels/${admin}/posts`)
+          .send({ text: `Info ${run}`, statusDays: 1 })
+          .expect(200)
+      ).body as { id: string }
+    ).id;
+    posts.push(own);
+    const all = (await reader.get('/v1/channels/official/statuses').expect(200)).body as {
+      items: { id: string; official: string }[];
+    };
+    expect(all.items.find((i) => i.id === own)?.official).toBe('admin');
+    await reader.delete(`/v1/channels/${admin}/posts/${own}`).expect(403);
+    await boss.delete(`/v1/channels/${admin}/posts/${own}`).expect(204);
   });
 });

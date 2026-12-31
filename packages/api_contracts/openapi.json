@@ -2188,6 +2188,32 @@
         ]
       }
     },
+    "/v1/channels/official/admin": {
+      "get": {
+        "operationId": "ChannelsController_adminAccount_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Channel"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "channels"
+        ]
+      }
+    },
     "/v1/channels/official/statuses": {
       "get": {
         "operationId": "ChannelsController_statuses_v1",

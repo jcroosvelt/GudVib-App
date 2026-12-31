@@ -854,14 +854,11 @@
   "phonebookAddNumber": "Adicione o seu número para que os seus também o encontrem",
   "connect": "Conectar",
   "nearby": "Perto de mim",
-  "nearbyWhy": "Assim que o GudVib tem acesso à sua posição, as pessoas próximas podem encontrá-lo: veem o seu nome e que está a menos de 1 ou 5 km, nunca a sua posição exata. Para deixar de o estar, toque em «Deixar de estar visível».",
+  "nearbyWhy": "Procure à sua volta: a partir daí, as pessoas próximas podem encontrá-lo. Veem o seu nome e que está a menos de 1 ou 5 km, nunca a sua posição exata. Definição em Privacidade.",
   "nearbyNoPhone": "Isto requer um telefone com localização.",
   "nearbySearch": "Procurar à minha volta",
   "nearbyAgain": "Procurar de novo",
   "nearbyNone": "Ninguém por perto de momento.",
-  "nearbyVisible": "Está visível nas proximidades até o parar.",
-  "nearbyStop": "Deixar de estar visível",
-  "nearbyHidden": "Já não está visível nas proximidades.",
   "positionRefused": "Acesso à localização recusado. Pode permiti-lo nas definições do telefone.",
   "positionOff": "Ative a localização do telefone e tente de novo.",
   "positionUnknown": "Posição não encontrada. Tente perto de uma janela ou no exterior.",
@@ -1056,6 +1053,7 @@
   "phoneCopyFound": "Há uma cópia das suas mensagens neste telemóvel. Para a recuperar, confirme a pasta Documents/GudVib: o Android exige-o depois de reinstalar.",
   "phoneCopyFind": "Recuperar as minhas mensagens",
   "phoneCopyPick": "As suas mensagens e ficheiros também podem ser guardados, cifrados, numa pasta do telemóvel que fica se desinstalar o GudVib. Esta versão do Android pede-lhe que escolha essa pasta.",
-  "nearbyNowVisible": "O GudVib tem acesso à sua posição: as pessoas próximas já podem encontrá-lo. Veem o seu nome e uma distância, nunca a sua posição exata. Pode mudar quando quiser em «Nas proximidades».",
-  "nearbyStayHidden": "Ficar invisível"
+  "nearbyFindMe": "Permitir que me encontrem perto",
+  "nearbyFindMeHint": "Ativo assim que procura à sua volta: quem está perto vê o seu nome e uma distância, nunca a sua posição exata.",
+  "appLockHint": "PIN e impressão digital, para a aplicação e as conversas"
 }
