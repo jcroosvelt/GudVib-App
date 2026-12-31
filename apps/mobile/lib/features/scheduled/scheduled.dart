@@ -1,10 +1,10 @@
-// What is written now and leaves later. It stays on this phone, which sends it
-// when its hour comes: the server never holds it, so private messages are
-// encrypted only as they leave, like any other.
+// What is written now and leaves later. It is handed at once to the server,
+// which sends it at its hour even if this phone is off. What is private is
+// sealed first: the server cannot read it.
 import 'dart:convert';
-import 'dart:math';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_controller.dart';
@@ -42,6 +42,9 @@ DateTime nextTime(DateTime at, int everyDays, DateTime now) {
   return next;
 }
 
+/// Most files of one scheduled send.
+const maxScheduledFiles = 3;
+
 class ScheduledSend {
   const ScheduledSend({
     required this.id,
@@ -51,7 +54,8 @@ class ScheduledSend {
     this.everyDays = 0,
     this.text = '',
     this.options = const {},
-    this.file,
+    this.files = const [],
+    this.handed = false,
     this.failed = false,
   });
 
@@ -67,23 +71,31 @@ class ScheduledSend {
   /// How it is shown: the look of a status, what a publication allows.
   final Map<String, Object?> options;
 
-  /// What describes the attached file, whose bytes are kept apart.
-  final Map<String, Object?>? file;
+  /// What describes each attached file, whose bytes are kept apart.
+  final List<Map<String, Object?>> files;
+
+  /// The server has it: it leaves without this phone.
+  final bool handed;
 
   /// It could not leave: kept for the person to see and remove.
   final bool failed;
 
-  ScheduledSend copyWith({DateTime? at, bool? failed}) => ScheduledSend(
+  ScheduledSend copyWith({bool? handed, bool? failed}) => ScheduledSend(
     id: id,
     kind: kind,
     target: target,
-    at: at ?? this.at,
+    at: at,
     everyDays: everyDays,
     text: text,
     options: options,
-    file: file,
+    files: files,
+    handed: handed ?? this.handed,
     failed: failed ?? this.failed,
   );
+
+  /// The next time it leaves, seen from [now].
+  DateTime nextFrom(DateTime now) =>
+      everyDays > 0 ? nextTime(at, everyDays, now) : at;
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -93,7 +105,8 @@ class ScheduledSend {
     'everyDays': everyDays,
     'text': text,
     'options': options,
-    'file': ?file,
+    'files': files,
+    if (handed) 'handed': true,
     if (failed) 'failed': true,
   };
 
@@ -105,7 +118,11 @@ class ScheduledSend {
     everyDays: json['everyDays'] as int? ?? 0,
     text: json['text'] as String? ?? '',
     options: (json['options'] as Map?)?.cast<String, Object?>() ?? const {},
-    file: (json['file'] as Map?)?.cast<String, Object?>(),
+    files: [
+      for (final file in json['files'] as List? ?? const [])
+        (file as Map).cast<String, Object?>(),
+    ],
+    handed: json['handed'] == true,
     failed: json['failed'] == true,
   );
 }
@@ -140,32 +157,38 @@ class ScheduledStore {
   Future<void> _save(List<ScheduledSend> items) =>
       store.write(_key, jsonEncode([for (final item in items) item.toJson()]));
 
+  static String _file(String id, int index) => '$id-$index';
+
   Future<ScheduledSend> add(
     ScheduledKind kind,
     String target,
     Schedule schedule, {
     String text = '',
     Map<String, Object?> options = const {},
-    MediaDraft? media,
+    List<MediaDraft> media = const [],
     Voice? voice,
   }) => _alone(() async {
-    final id =
-        '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 30)}';
-    Map<String, Object?>? file;
-    if (media != null) {
-      await files.write(id, media.bytes);
-      final thumb = media.thumb;
-      file = {
-        'mime': media.mime,
-        'width': media.width,
-        'height': media.height,
-        'seconds': ?media.seconds,
-        'name': ?media.name,
+    final id = newId();
+    final described = <Map<String, Object?>>[];
+    for (final (index, draft) in media.take(maxScheduledFiles).indexed) {
+      await files.write(_file(id, index), draft.bytes);
+      final thumb = draft.thumb;
+      described.add({
+        'mime': draft.mime,
+        'width': draft.width,
+        'height': draft.height,
+        'seconds': ?draft.seconds,
+        'name': ?draft.name,
         if (thumb != null) 'thumb': base64Encode(thumb),
-      };
-    } else if (voice != null) {
-      await files.write(id, Uint8List.fromList(voice.bytes));
-      file = {'voice': true, 'mime': voice.mime, 'seconds': voice.seconds};
+      });
+    }
+    if (voice != null) {
+      await files.write(_file(id, 0), Uint8List.fromList(voice.bytes));
+      described.add({
+        'voice': true,
+        'mime': voice.mime,
+        'seconds': voice.seconds,
+      });
     }
     final item = ScheduledSend(
       id: id,
@@ -175,142 +198,160 @@ class ScheduledStore {
       everyDays: schedule.everyDays,
       text: text,
       options: options,
-      file: file,
+      files: described,
     );
     await _save([...await all(), item]);
     return item;
   });
 
   Future<void> remove(String id) => _alone(() async {
+    final items = await all();
+    final count = items.where((i) => i.id == id).firstOrNull?.files.length ?? 0;
     await _save([
-      for (final item in await all())
+      for (final item in items)
         if (item.id != id) item,
     ]);
-    await files.delete(id);
+    for (var index = 0; index < count; index++) {
+      await files.delete(_file(id, index));
+    }
   });
 
-  /// Puts [item] in the place of the one it comes from, or takes it out.
-  Future<bool> _replace(String id, ScheduledSend? item) => _alone(() async {
+  /// Puts [item] in the place of the one it comes from, if still there.
+  Future<void> _replace(ScheduledSend item) => _alone(() async {
     final items = await all();
-    final found = items.indexWhere((other) => other.id == id);
-    if (found < 0 && item == null) return false;
-    if (found >= 0) items.removeAt(found);
+    final found = items.indexWhere((other) => other.id == item.id);
     // Removed by hand meanwhile: it is not brought back.
-    await _save([...items, ?item]);
-    return found >= 0;
+    if (found < 0) return;
+    items[found] = item;
+    await _save(items);
   });
 
   static var _running = false;
 
-  /// Sends what is due. Each is taken off (or moved to its next time) before
-  /// it leaves, so that it never leaves twice; without a network it comes
-  /// back. False if something due remains. Also returns what comes next.
-  Future<({bool done, int sent, List<ScheduledSend> waiting})> run(
-    DateTime now, {
-    required Future<void> Function(ScheduledSend item, Uint8List? bytes) send,
-    required bool premium,
+  /// Hands to the server what it does not have yet, and forgets what has left.
+  /// False if something still waits for the network.
+  Future<({bool done, bool changed})> hand(
+    Future<void> Function(ScheduledSend item, List<Uint8List> bytes) send, {
+    DateTime? now,
   }) async {
-    var done = true;
-    var sent = 0;
-    if (_running) {
-      return (done: true, sent: 0, waiting: const <ScheduledSend>[]);
-    }
+    if (_running) return (done: true, changed: false);
     _running = true;
+    var done = true;
+    var changed = false;
     try {
       for (final item in await all()) {
-        if (item.failed || item.at.isAfter(now)) continue;
-        final repeats = item.everyDays > 0;
-        if (repeats && !premium) {
-          await _replace(item.id, item.copyWith(failed: true));
+        if (item.handed) {
+          if (item.everyDays == 0 && item.at.isBefore(now ?? DateTime.now())) {
+            await remove(item.id);
+            changed = true;
+          }
           continue;
         }
-        final next = repeats
-            ? item.copyWith(at: nextTime(item.at, item.everyDays, now))
-            : null;
-        if (!await _replace(item.id, next)) continue;
+        if (item.failed) continue;
         try {
-          final bytes = item.file == null ? null : await files.read(item.id);
-          if (item.file != null && bytes == null) {
-            await _replace(item.id, item.copyWith(failed: true));
-            continue;
+          final bytes = <Uint8List>[];
+          for (var index = 0; index < item.files.length; index++) {
+            final read = await files.read(_file(item.id, index));
+            if (read == null) throw const FormatException('file');
+            bytes.add(read);
           }
           await send(item, bytes);
-          sent++;
-          if (!repeats) await files.delete(item.id);
+          await _replace(item.copyWith(handed: true));
+          for (var index = 0; index < item.files.length; index++) {
+            await files.delete(_file(item.id, index));
+          }
         } on AuthFailure catch (error) {
-          done = !error.unreachable && done;
-          await _replace(item.id, item.copyWith(failed: !error.unreachable));
+          if (error.unreachable) {
+            done = false;
+          } else {
+            await _replace(item.copyWith(failed: true));
+          }
         } catch (_) {
           // Refused: nothing is logged, it may concern the message.
-          await _replace(item.id, item.copyWith(failed: true));
+          await _replace(item.copyWith(failed: true));
         }
+        changed = true;
       }
-      return (done: done, sent: sent, waiting: await all());
+      return (done: done, changed: changed);
     } finally {
       _running = false;
     }
   }
 }
 
-/// Sends one, as if its button had just been touched.
-Future<void> sendScheduled(
+/// The name of where this phone is, so a repeat keeps its hour.
+Future<String?> deviceZone() async {
+  if (kIsWeb) return null;
+  try {
+    return await const MethodChannel('gudvib/device')
+        .invokeMethod<String>('timeZone');
+  } on Exception {
+    return null;
+  }
+}
+
+MediaDraft _draft(Map<String, Object?> file, Uint8List bytes) {
+  final thumb = file['thumb'] as String?;
+  return MediaDraft(
+    bytes: bytes,
+    mime: file['mime']! as String,
+    width: file['width'] as int? ?? 0,
+    height: file['height'] as int? ?? 0,
+    seconds: file['seconds'] as int?,
+    name: file['name'] as String?,
+    thumb: thumb == null ? null : base64Decode(thumb),
+  );
+}
+
+/// Gives one to the server.
+Future<void> handScheduled(
   ScheduledSend item,
-  Uint8List? bytes, {
+  List<Uint8List> bytes, {
   required Messaging messaging,
   required ChannelsRepository? channels,
   required Preferences preferences,
 }) async {
-  final file = item.file;
+  // Already there, the answer having been lost: nothing is sealed twice.
+  if (await messaging.holdsScheduled(item.id)) return;
   Voice? voice;
-  MediaDraft? media;
-  if (file != null && bytes != null) {
+  final media = <MediaDraft>[];
+  for (final (index, file) in item.files.indexed) {
     if (file['voice'] == true) {
-      voice = Voice(bytes, file['mime']! as String, file['seconds']! as int);
-    } else {
-      final thumb = file['thumb'] as String?;
-      media = MediaDraft(
-        bytes: bytes,
-        mime: file['mime']! as String,
-        width: file['width']! as int,
-        height: file['height']! as int,
-        seconds: file['seconds'] as int?,
-        name: file['name'] as String?,
-        thumb: thumb == null ? null : base64Decode(thumb),
+      voice = Voice(
+        bytes[index],
+        file['mime']! as String,
+        file['seconds']! as int,
       );
+    } else {
+      media.add(_draft(file, bytes[index]));
     }
   }
   final options = item.options;
   bool on(String key) => options[key] == true;
   int number(String key, int otherwise) => options[key] as int? ?? otherwise;
+  final zone = options['zone'] as String?;
   switch (item.kind) {
     case ScheduledKind.chat:
-      if (voice != null) {
-        await messaging.sendVoice(item.target, voice);
-      } else if (media != null) {
-        await messaging.sendMedia(item.target, media, caption: item.text);
-      } else {
-        await messaging.send(item.target, item.text);
-      }
-    case ScheduledKind.channel:
-      final draft = voice != null
-          ? MediaDraft(
-              bytes: Uint8List.fromList(voice.bytes),
-              mime: voice.mime,
-              width: 0,
-              height: 0,
-              seconds: voice.seconds,
-            )
-          : media;
-      await channels!.publish(
-        item.target,
-        item.text,
-        signed: on('signed'),
-        comments: on('comments'),
-        media: draft == null ? null : await channels.upload(draft),
+      await messaging.scheduleMessages(
+        item.id,
+        item.at,
+        item.everyDays,
+        zone: zone,
+        chatId: item.target,
+        text: item.text,
+        media: media,
+        voice: voice,
       );
     case ScheduledKind.status:
       final group = item.target.isEmpty ? null : item.target;
-      await messaging.publishStatus(
+      await messaging.scheduleStatus(
+        item.id,
+        item.at,
+        item.everyDays,
+        zone: zone,
+        chatIds: group == null
+            ? statusTargetsOf(await messaging.conversations(), preferences)
+            : [group],
         days: number('days', 1),
         text: item.text,
         background: number('background', 0),
@@ -320,13 +361,41 @@ Future<void> sendScheduled(
         media: media,
         voice: voice,
         downloadable: on('downloadable'),
-        group: group,
-        chatIds: group == null
-            ? statusTargetsOf(await messaging.conversations(), preferences)
-            : const [],
+      );
+    case ScheduledKind.channel:
+      if (voice != null) {
+        media.add(
+          MediaDraft(
+            bytes: Uint8List.fromList(voice.bytes),
+            mime: voice.mime,
+            width: 0,
+            height: 0,
+            seconds: voice.seconds,
+          ),
+        );
+      }
+      final posts = <Map<String, Object?>>[
+        for (var i = 0; i < (media.isEmpty ? 1 : media.length); i++)
+          {
+            'text': i == 0 ? item.text : '',
+            if (media.isNotEmpty)
+              'media': (await channels!.upload(media[i])).toJson(),
+            'signed': on('signed'),
+            'commentsEnabled': on('comments'),
+          },
+      ];
+      await messaging.schedulePosts(
+        item.id,
+        item.at,
+        item.everyDays,
+        zone: zone,
+        channelId: item.target,
+        posts: posts,
       );
   }
 }
+
+final deviceZoneProvider = FutureProvider<String?>((ref) => deviceZone());
 
 /// What the signed-in account has waiting, null before its keys are ready.
 final scheduledStoreProvider = Provider<ScheduledStore?>((ref) {

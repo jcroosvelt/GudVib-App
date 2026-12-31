@@ -22,6 +22,7 @@ object DeviceChannel {
         MethodChannel(messenger, "gudvib/device").setMethodCallHandler { call, result ->
             when (call.method) {
                 "network" -> result.success(network(context))
+                "timeZone" -> result.success(java.util.TimeZone.getDefault().id)
                 // Where the phone is used, from the network or else the SIM card.
                 "country" -> {
                     val phone = context.getSystemService(TelephonyManager::class.java)

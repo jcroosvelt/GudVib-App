@@ -1574,7 +1574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get personalInfoPrivate =>
-      'Tap the eye to show a detail on your profile: your accepted connections then see it. Your first and last name also help people find you in search.';
+      'Your accepted connections see these details on your profile. Tap the eye to hide one. Your first and last name also help people find you by search.';
 
   @override
   String get firstName => 'First name';
@@ -3903,4 +3903,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get capsuleInYear => 'In 1 year';
+
+  @override
+  String get scheduleWaiting => 'Waiting for the network';
+
+  @override
+  String get scheduleCancelFailed => 'Cannot cancel without a network.';
+
+  @override
+  String get scheduleThreeAtMost => 'Up to 3 files for a scheduled send.';
 }

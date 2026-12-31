@@ -1750,5 +1750,8 @@
   "capsuleTomorrow": "Demain",
   "capsuleInWeek": "Dans 1 semaine",
   "capsuleInMonth": "Dans 1 mois",
-  "capsuleInYear": "Dans 1 an"
+  "capsuleInYear": "Dans 1 an",
+  "scheduleWaiting": "En attente du réseau",
+  "scheduleCancelFailed": "Impossible d’annuler sans réseau.",
+  "scheduleThreeAtMost": "Jusqu’à 3 médias pour un envoi programmé."
 }

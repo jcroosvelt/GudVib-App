@@ -17,7 +17,6 @@ import '../channels/channels_repository.dart';
 import '../notifications/data/notice_queue.dart';
 import '../notifications/data/phone_notices.dart';
 import '../notifications/notices.dart';
-import '../premium/premium.dart';
 import '../scheduled/scheduled.dart';
 import '../scheduled/scheduled_files.dart';
 import '../chats/data/messaging.dart';
@@ -239,15 +238,13 @@ Future<bool> _deliver(
     preferences,
     await _language(store),
   );
-  final sent =
+  final scheduled =
       await ScheduledStore(
         container.read(accountStoreProvider),
         container.read(scheduledFilesProvider),
         messaging.userId,
-      ).run(
-        DateTime.now(),
-        premium: await _premium(container),
-        send: (item, bytes) => sendScheduled(
+      ).hand(
+        (item, bytes) => handScheduled(
           item,
           bytes,
           messaging: messaging,
@@ -255,23 +252,8 @@ Future<bool> _deliver(
           preferences: preferences,
         ),
       );
-  for (final item in sent.waiting) {
-    if (!item.failed && item.at.isAfter(DateTime.now())) {
-      await wakeAt(item.at, item.id);
-    }
-  }
   await messaging.flush();
-  return sent.done && !await messaging.hasWaiting();
-}
-
-/// Unknown counts as yes: a repeating send is not stopped by a bad network.
-Future<bool> _premium(ProviderContainer container) async {
-  try {
-    final state = await container.read(premiumRepositoryProvider)?.state();
-    return state?.active ?? true;
-  } on Exception {
-    return true;
-  }
+  return scheduled.done && !await messaging.hasWaiting();
 }
 
 String _ringingKey(String identity) => 'gudvib.ringing.$identity';

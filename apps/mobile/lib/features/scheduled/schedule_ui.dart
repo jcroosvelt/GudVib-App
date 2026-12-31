@@ -9,6 +9,8 @@ import '../../app/theme/app_theme.dart';
 import '../../core/widgets/card_art.dart';
 import '../../l10n/app_localizations.dart';
 import '../chats/data/chat_models.dart';
+import '../chats/chats_controller.dart';
+import '../chats/data/messaging.dart';
 import '../delivery/delivery.dart';
 import '../media/data/media_models.dart';
 import '../premium/premium.dart';
@@ -30,6 +32,8 @@ Future<Schedule?> pickSchedule(
   BuildContext context, {
   bool repeats = true,
 }) async {
+  // Asked for now, so that it is there once the hour is chosen.
+  ProviderScope.containerOf(context, listen: false).read(deviceZoneProvider);
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final now = DateTime.now();
@@ -145,7 +149,8 @@ Future<Schedule?> pickSchedule(
   return (at: at, everyDays: every);
 }
 
-/// Keeps it for its hour, and asks the phone to wake then.
+/// Keeps it for its hour: it is handed to the server at once, or as soon as
+/// the network is back.
 Future<bool> keepForLater(
   BuildContext context,
   ScheduledKind kind,
@@ -153,7 +158,7 @@ Future<bool> keepForLater(
   Schedule schedule, {
   String text = '',
   Map<String, Object?> options = const {},
-  MediaDraft? media,
+  List<MediaDraft> media = const [],
   Voice? voice,
 }) async {
   final l10n = AppLocalizations.of(context);
@@ -162,23 +167,31 @@ Future<bool> keepForLater(
   final container = ProviderScope.containerOf(context, listen: false);
   final store = container.read(scheduledStoreProvider);
   if (store == null) return false;
+  final ScheduledSend item;
   try {
-    final item = await store.add(
+    item = await store.add(
       kind,
       target,
       schedule,
       text: text,
-      options: options,
+      options: {...options, 'zone': ?container.read(deviceZoneProvider).value},
       media: media,
       voice: voice,
     );
-    unawaited(container.read(wakeProvider)(item.at, item.id));
   } on Exception {
     messenger.showSnackBar(SnackBar(content: Text(l10n.scheduleFailed)));
     return false;
   }
   container.invalidate(scheduledProvider);
   messenger.showSnackBar(SnackBar(content: Text(l10n.scheduledFor(when))));
+  final chats = container.read(chatsProvider.notifier);
+  final wake = container.read(wakeProvider);
+  unawaited(
+    chats.handScheduled().then((done) async {
+      // Without a network now, the phone tries again when it has one.
+      if (!done) await wake(DateTime.now(), item.id);
+    }),
+  );
   return true;
 }
 
@@ -254,8 +267,10 @@ class _Waiting extends ConsumerWidget {
                 title: Text(
                   item.text.isNotEmpty
                       ? item.text
-                      : item.file?['voice'] == true
+                      : item.files.firstOrNull?['voice'] == true
                       ? l10n.voiceMessage
+                      : item.files.length > 1
+                      ? '${l10n.attachment} × ${item.files.length}'
                       : l10n.attachment,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -263,13 +278,27 @@ class _Waiting extends ConsumerWidget {
                 subtitle: Text(
                   item.failed
                       ? l10n.scheduleNotSent
-                      : '${scheduleWhen(context, item.at)} · '
-                            '${scheduleRepeatName(l10n, item.everyDays)}',
+                      : '${scheduleWhen(context, item.nextFrom(DateTime.now()))}'
+                            ' · ${scheduleRepeatName(l10n, item.everyDays)}'
+                            '${item.handed ? '' : '\n${l10n.scheduleWaiting}'}',
                 ),
                 trailing: IconButton(
                   tooltip: l10n.delete,
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final messaging = ref.read(chatsProvider).messaging;
+                    // What the server holds is taken back there first.
+                    if (item.handed && messaging != null) {
+                      try {
+                        await messaging.cancelScheduled(item.id);
+                      } on Exception {
+                        messenger.showSnackBar(
+                          SnackBar(content: Text(l10n.scheduleCancelFailed)),
+                        );
+                        return;
+                      }
+                    }
                     await ref.read(scheduledStoreProvider)?.remove(item.id);
                     ref.invalidate(scheduledProvider);
                   },

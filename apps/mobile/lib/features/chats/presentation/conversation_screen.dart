@@ -319,6 +319,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           : _sharePosition,
       onCard: _newCard,
       onCapsule: _newCapsule,
+      onScheduled: (drafts, caption, schedule) => keepForLater(
+        context,
+        ScheduledKind.chat,
+        widget.chatId,
+        schedule,
+        text: caption,
+        media: drafts,
+      ),
       onEach: (media) {
         final answering = _replyTo;
         if (answering != null && mounted) setState(() => _replyTo = null);
@@ -399,7 +407,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         widget.chatId,
         schedule,
         text: picked.caption,
-        media: picked.draft,
+        media: [picked.draft],
       );
       return;
     }

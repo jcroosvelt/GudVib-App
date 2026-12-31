@@ -2976,7 +2976,7 @@ abstract class AppLocalizations {
   /// No description provided for @personalInfoPrivate.
   ///
   /// In fr, this message translates to:
-  /// **'Touchez l’œil pour afficher une information sur votre profil : vos connexions acceptées la voient alors. Le prénom et le nom servent aussi à vous trouver par la recherche.'**
+  /// **'Vos connexions acceptées voient ces informations sur votre profil. Touchez l’œil pour en masquer une. Le prénom et le nom servent aussi à vous trouver par la recherche.'**
   String get personalInfoPrivate;
 
   /// No description provided for @firstName.
@@ -7100,6 +7100,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Dans 1 an'**
   String get capsuleInYear;
+
+  /// No description provided for @scheduleWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente du réseau'**
+  String get scheduleWaiting;
+
+  /// No description provided for @scheduleCancelFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d’annuler sans réseau.'**
+  String get scheduleCancelFailed;
+
+  /// No description provided for @scheduleThreeAtMost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu’à 3 médias pour un envoi programmé.'**
+  String get scheduleThreeAtMost;
 }
 
 class _AppLocalizationsDelegate

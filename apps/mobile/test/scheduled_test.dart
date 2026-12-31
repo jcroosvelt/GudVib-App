@@ -32,21 +32,17 @@ void main() {
     sent = [];
   });
 
-  Future<bool> run({bool premium = true, Exception? fails}) async =>
-      (await scheduled.run(
-        now,
-        premium: premium,
-        send: (item, bytes) async {
-          if (fails != null) throw fails;
-          sent.add('${item.text}${bytes == null ? '' : ' ${bytes.length}'}');
-        },
-      )).done;
+  Future<bool> hand({Exception? fails, DateTime? at}) async =>
+      (await scheduled.hand((item, bytes) async {
+        if (fails != null) throw fails;
+        sent.add('${item.text}${bytes.map((b) => ' ${b.length}').join()}');
+      }, now: at ?? now)).done;
 
   Future<ScheduledSend> add(
     String text,
     DateTime at, {
     int every = 0,
-    MediaDraft? media,
+    List<MediaDraft> media = const [],
   }) => scheduled.add(
     ScheduledKind.chat,
     'chat',
@@ -55,49 +51,48 @@ void main() {
     media: media,
   );
 
-  test('leaves at its hour, once', () async {
-    await add('tôt', now.subtract(const Duration(minutes: 1)));
+  test('is handed to the server at once, and only once', () async {
     await add('tard', now.add(const Duration(hours: 1)));
-    expect(await run(), isTrue);
-    expect(await run(), isTrue);
-    expect(sent, ['tôt']);
-    expect((await scheduled.all()).single.text, 'tard');
+    expect(await hand(), isTrue);
+    expect(await hand(), isTrue);
+    expect(sent, ['tard']);
+    expect((await scheduled.all()).single.handed, isTrue);
+    // Once its hour is past, it has left and is forgotten here.
+    await hand(at: now.add(const Duration(hours: 2)));
+    expect(await scheduled.all(), isEmpty);
   });
 
-  test('a repeating one comes back at the same hour, after now', () async {
-    await add('rappel', DateTime(2027, 3, 1, 8, 30), every: 3);
-    await run();
-    expect(sent, ['rappel']);
-    expect((await scheduled.all()).single.at, DateTime(2027, 3, 13, 8, 30));
+  test('a repeating one stays, and shows its next hour', () async {
+    final item = await add('rappel', DateTime(2027, 3, 1, 8, 30), every: 3);
+    await hand();
+    await hand();
+    expect((await scheduled.all()).single.handed, isTrue);
+    expect(item.nextFrom(now), DateTime(2027, 3, 13, 8, 30));
   });
 
   test('without a network it waits, and nothing is lost', () async {
     await add('attend', now);
     final offline = AuthFailure(AuthFailureReason.offline);
     expect(offline.unreachable, isTrue);
-    expect(await run(fails: offline), isFalse);
+    expect(await hand(fails: offline), isFalse);
     expect((await scheduled.all()).single.failed, isFalse);
-    expect(await run(), isTrue);
+    expect(await hand(), isTrue);
     expect(sent, ['attend']);
   });
 
-  test('refused, or repeating without Premium: kept and marked', () async {
+  test('refused: kept and marked', () async {
     await add('refusé', now);
-    await run(fails: AuthFailure(AuthFailureReason.server, 403));
-    await add('répété', now, every: 1);
-    await run(premium: false);
+    await hand(fails: AuthFailure(AuthFailureReason.server, 403));
     expect(sent, isEmpty);
-    expect((await scheduled.all()).map((s) => s.failed), [true, true]);
+    expect((await scheduled.all()).single.failed, isTrue);
   });
 
-  test('a photo is kept until it has left, then erased', () async {
-    final item = await add(
-      'photo',
-      now,
-      media: MediaDraft.file(Uint8List.fromList([1, 2, 3]), 'a.jpg'),
-    );
-    await run();
-    expect(sent, ['photo 3']);
-    expect(await files.read(item.id), isNull);
+  test('three files at most, erased once the server has them', () async {
+    final photo = MediaDraft.file(Uint8List.fromList([1, 2, 3]), 'a.jpg');
+    final item = await add('photos', now, media: [photo, photo, photo, photo]);
+    expect(item.files, hasLength(maxScheduledFiles));
+    await hand();
+    expect(sent, ['photos 3 3 3']);
+    expect(await files.read('${item.id}-0'), isNull);
   });
 }

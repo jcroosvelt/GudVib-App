@@ -487,9 +487,12 @@ class _Tile extends StatelessWidget {
 /// What is about to leave together, with one caption for the lot. Pops the
 /// caption, or nothing when given up.
 class SeveralPreview extends StatefulWidget {
-  const SeveralPreview(this.items, {super.key});
+  const SeveralPreview(this.items, {this.schedulable = false, super.key});
 
   final List<GalleryItem> items;
+
+  /// A long press on send then chooses an hour.
+  final bool schedulable;
 
   @override
   State<SeveralPreview> createState() => _SeveralPreviewState();
@@ -555,11 +558,20 @@ class _SeveralPreviewState extends State<SeveralPreview> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  IconButton.filled(
-                    tooltip: l10n.send,
-                    icon: const Icon(Icons.send),
-                    onPressed: () =>
-                        Navigator.pop(context, _caption.text.trim()),
+                  GestureDetector(
+                    onLongPress: widget.schedulable
+                        ? () => Navigator.pop(context, (
+                            caption: _caption.text.trim(),
+                            later: true,
+                          ))
+                        : null,
+                    child: IconButton.filled(
+                      icon: Icon(Icons.send, semanticLabel: l10n.send),
+                      onPressed: () => Navigator.pop(context, (
+                        caption: _caption.text.trim(),
+                        later: false,
+                      )),
+                    ),
                   ),
                 ],
               ),

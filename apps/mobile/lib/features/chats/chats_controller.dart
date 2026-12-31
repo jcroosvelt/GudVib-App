@@ -19,6 +19,7 @@ import '../browser/link_preview.dart';
 import '../people/data/device_people.dart';
 import '../premium/premium.dart';
 import '../scheduled/scheduled.dart';
+import '../scheduled/scheduled.dart' as schedules show handScheduled;
 import '../scheduled/scheduled_files.dart';
 import '../keys/device_keys.dart';
 import '../auth/data/auth_repository.dart';
@@ -366,18 +367,19 @@ class ChatsController extends Notifier<ChatsState> {
   Future<bool> refresh() =>
       _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
-  /// What was written in advance and whose hour has come.
-  Future<void> _sendDue(Messaging messaging) async {
+  /// Gives the server what was scheduled and it does not have yet. False if
+  /// some still waits for the network.
+  Future<bool> handScheduled() async {
+    final messaging = state.messaging;
+    if (messaging == null) return true;
     try {
       final result =
           await ScheduledStore(
             ref.read(accountStoreProvider),
             ref.read(scheduledFilesProvider),
             messaging.userId,
-          ).run(
-            DateTime.now(),
-            premium: ref.read(premiumProvider).value?.active ?? true,
-            send: (item, bytes) => sendScheduled(
+          ).hand(
+            (item, bytes) => schedules.handScheduled(
               item,
               bytes,
               messaging: messaging,
@@ -385,9 +387,11 @@ class ChatsController extends Notifier<ChatsState> {
               preferences: ref.read(preferencesProvider),
             ),
           );
-      if (result.sent > 0 && ref.mounted) ref.invalidate(scheduledProvider);
+      if (result.changed && ref.mounted) ref.invalidate(scheduledProvider);
+      return result.done;
     } on Exception {
       // The next round tries again.
+      return false;
     }
   }
 
@@ -406,7 +410,7 @@ class ChatsController extends Notifier<ChatsState> {
         failure ??= AuthFailureReason.server;
       }
     }
-    if (ref.mounted) await _sendDue(messaging);
+    if (ref.mounted) await handScheduled();
     // Looked for again soon, even while a request for news is still open.
     _again?.cancel();
     if (failure != null && ref.mounted) _again = Timer(_retry, refresh);

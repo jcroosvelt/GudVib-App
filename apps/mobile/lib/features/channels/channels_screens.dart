@@ -645,8 +645,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     Schedule? schedule,
   ]) async {
     if (_busy) return false;
-    if (schedule != null && !_serverHolds(schedule)) {
-      return _keep(schedule, text: caption, media: draft);
+    if (schedule != null) {
+      return _keep(schedule, text: caption, media: [draft]);
     }
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -659,7 +659,6 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         caption,
         signed: _signed,
         comments: _comments,
-        at: schedule?.at,
         media: media,
       );
       done = true;
@@ -688,6 +687,11 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final picked = await composeMedia(
       context,
       schedulable: true,
+      onScheduled: (drafts, caption, schedule) => _keep(
+        schedule,
+        text: caption.isNotEmpty ? caption : _text.text.trim(),
+        media: drafts,
+      ),
       onEach: (media) => queue = queue.then((_) async {
         if (!mounted) return;
         final caption = media.caption.isNotEmpty
@@ -762,13 +766,10 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
 
   /// Whether the server can hold it: a single publication in a channel.
   /// Otherwise this phone keeps it and publishes it at its hour.
-  bool _serverHolds(Schedule schedule) =>
-      !_channel!.group && schedule.everyDays == 0;
-
   Future<bool> _keep(
     Schedule schedule, {
     String text = '',
-    MediaDraft? media,
+    List<MediaDraft> media = const [],
   }) => keepForLater(
     context,
     ScheduledKind.channel,
@@ -784,7 +785,6 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     if (text.isEmpty || _busy) return;
     final schedule = await pickSchedule(context);
     if (schedule == null || !mounted) return;
-    if (_serverHolds(schedule)) return _publish(at: schedule.at);
     if (await _keep(schedule, text: text) && mounted) _text.clear();
   }
 
