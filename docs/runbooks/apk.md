@@ -59,3 +59,9 @@ wget -qO- https://github.com/jcroosvelt/GudVib-App/raw/main/apk/chromebook.sh | 
 
 ## Si Maven Central répond 429
 Copier `infra/build-env/maven-mirror.init.gradle` dans `~/.gradle/init.d/`.
+
+## Nom du fichier téléchargé
+
+Le lien reste `/GudVib.apk`, mais le fichier enregistré porte la version
+(`GudVib1.1.6.apk`). À chaque nouvel APK posé dans `apk/beta/`, mettre ce nom à
+jour dans les en-têtes de `vercel.json`.

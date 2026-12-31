@@ -92,7 +92,7 @@ export class ReleasesService {
     const last = rows[0];
     // A version from before the file store kept them: the website has its copy.
     if (!last || last.url !== DOWNLOAD_LINK || !this.store) return SITE_COPY;
-    const link = await this.store.downloadUrl(last.key, `GudVib-${last.version}-${last.build}.apk`);
+    const link = await this.store.downloadUrl(last.key, `GudVib${last.version}.apk`);
     // The local store of development answers with a path of the API.
     return link.startsWith('https:') ? link : `/v1/${link}`;
   }
