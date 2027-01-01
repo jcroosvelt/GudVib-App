@@ -1365,5 +1365,8 @@
   "developedBy": "Desenvolvido por JC Multimedia Studio",
   "soundCredits": "Sons do aplicativo: Canonical Ltd. (CC BY-SA 3.0), Mauricio Duarte (CC BY 4.0).",
   "noticeSummary": "{count} conversas",
-  "@noticeSummary": {"placeholders": {"count": {"type": "int"}}}
+  "@noticeSummary": {"placeholders": {"count": {"type": "int"}}},
+  "emojiModern": "Emojis recentes ({size} MB)",
+  "emojiModernGet": "Transferir",
+  "@emojiModern": {"placeholders": {"size": {"type": "int"}}}
 }

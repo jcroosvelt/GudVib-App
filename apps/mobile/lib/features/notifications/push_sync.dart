@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../calls/data/calls_repository.dart';
 import '../delivery/delivery.dart';
 import '../channels/channels_repository.dart';
+import '../emoji/emoji_font.dart';
 import 'data/phone_notices.dart';
 import 'notices.dart';
 import '../media/presentation/pick_media.dart';
@@ -108,6 +109,8 @@ class _PushSyncState extends ConsumerState<PushSync> {
     _resumed;
     _backToCapture();
     _useSounds();
+    // The present-day emojis, on Wi-Fi, once.
+    ref.read(emojiFontProvider);
   }
 
   void _useSounds() {

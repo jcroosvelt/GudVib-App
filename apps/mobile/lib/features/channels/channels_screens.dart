@@ -38,6 +38,7 @@ import '../groups/presentation/group_kind_choice.dart';
 import '../groups/presentation/new_group_screen.dart';
 import '../chats/presentation/bubble_shapes.dart';
 import '../chats/presentation/chat_options.dart';
+import '../chats/presentation/composer_bar.dart';
 import '../settings/preferences.dart';
 import 'channels_repository.dart';
 import 'adult.dart';
@@ -1209,40 +1210,12 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 ],
               ),
             if (_recording case final seconds?)
-              // On a ground of its own, to be read whatever the wallpaper.
-              Material(
-                color: Theme.of(context).colorScheme.surfaceContainerLowest,
-                elevation: 1,
-                borderRadius: BorderRadius.circular(28),
-                child: Row(
-                  spacing: Spacing.s,
-                  children: [
-                    IconButton(
-                      tooltip: l10n.cancel,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _stopRecording(send: false),
-                    ),
-                    Icon(
-                      Icons.fiber_manual_record,
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                    Expanded(
-                      child: Text(
-                        '${l10n.recording} ${seconds ~/ 60}:'
-                        '${(seconds % 60).toString().padLeft(2, '0')}',
-                      ),
-                    ),
-                    IconButton.filled(
-                      style: IconButton.styleFrom(
-                        fixedSize: const Size(52, 52),
-                      ),
-                      tooltip: l10n.send,
-                      icon: const Icon(Icons.send),
-                      onPressed: () => _stopRecording(send: true),
-                      onLongPress: _recordingLater,
-                    ),
-                  ],
-                ),
+              RecordingBar(
+                seconds: seconds,
+                sending: false,
+                onCancel: () => _stopRecording(send: false),
+                onSend: () => _stopRecording(send: true),
+                onSendLater: _recordingLater,
               )
             else
               Row(

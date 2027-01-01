@@ -8,6 +8,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../emoji/emoji_font.dart';
+
 import '../../../l10n/app_localizations.dart';
 import '../../auth/auth_controller.dart';
 
@@ -237,95 +239,121 @@ class _EmojiPanelState extends ConsumerState<EmojiPanel> {
           if (entry.group == group) entry,
       ];
     }
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _search,
-                  onChanged: (_) => setState(() {}),
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: l10n.emojiSearch,
-                    isDense: true,
-                    prefixIcon: const Icon(Icons.search, size: 20),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
+    final drawings = ref.watch(emojiFontProvider);
+    // A ground of its own: nothing of the wallpaper behind the emojis.
+    return Material(
+      color: scheme.surfaceContainerHigh,
+      elevation: 3,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          if (drawings != EmojiFontState.ready &&
+              defaultTargetPlatform == TargetPlatform.android &&
+              !kIsWeb)
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: Text(l10n.emojiModern(emojiFontMegabytes)),
+              trailing: drawings == EmojiFontState.loading
+                  ? const SizedBox.square(
+                      dimension: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : FilledButton.tonal(
+                      onPressed: ref.read(emojiFontProvider.notifier).fetch,
+                      child: Text(l10n.emojiModernGet),
+                    ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 4, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _search,
+                    onChanged: (_) => setState(() {}),
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: l10n.emojiSearch,
+                      isDense: true,
+                      prefixIcon: const Icon(Icons.search, size: 20),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (widget.onBackspace case final backspace?)
-                IconButton(
-                  tooltip: l10n.delete,
-                  onPressed: backspace,
-                  icon: const Icon(Icons.backspace_outlined, size: 20),
+                if (widget.onBackspace case final backspace?)
+                  IconButton(
+                    tooltip: l10n.delete,
+                    onPressed: backspace,
+                    icon: const Icon(Icons.backspace_outlined, size: 20),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: all == null
+                ? const Center(child: CircularProgressIndicator())
+                : shown.isEmpty
+                ? Center(child: Text(l10n.emojiNone))
+                : GridView.builder(
+                    // Another family starts at its top.
+                    key: ValueKey((group, typed)),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 46,
+                        ),
+                    itemCount: shown.length,
+                    itemBuilder: (context, index) {
+                      final entry = shown[index];
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () => _pick(entry.emoji),
+                        onLongPress: entry.skins.isEmpty
+                            ? null
+                            : () => _skins(entry),
+                        child: Center(
+                          child: Text(
+                            entry.emoji,
+                            style: const TextStyle(fontSize: 26),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          Row(
+            children: [
+              for (final (id, icon, label) in families)
+                Expanded(
+                  child: InkWell(
+                    onTap: () => setState(() {
+                      _group = id;
+                      _search.clear();
+                    }),
+                    child: Tooltip(
+                      message: label,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Icon(
+                          icon,
+                          size: 20,
+                          color: id == group && typed.isEmpty
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
             ],
           ),
-        ),
-        Expanded(
-          child: all == null
-              ? const Center(child: CircularProgressIndicator())
-              : shown.isEmpty
-              ? Center(child: Text(l10n.emojiNone))
-              : GridView.builder(
-                  // Another family starts at its top.
-                  key: ValueKey((group, typed)),
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 46,
-                  ),
-                  itemCount: shown.length,
-                  itemBuilder: (context, index) {
-                    final entry = shown[index];
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(8),
-                      onTap: () => _pick(entry.emoji),
-                      onLongPress: entry.skins.isEmpty
-                          ? null
-                          : () => _skins(entry),
-                      child: Center(
-                        child: Text(
-                          entry.emoji,
-                          style: const TextStyle(fontSize: 26),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-        ),
-        Row(
-          children: [
-            for (final (id, icon, label) in families)
-              Expanded(
-                child: InkWell(
-                  onTap: () => setState(() {
-                    _group = id;
-                    _search.clear();
-                  }),
-                  child: Tooltip(
-                    message: label,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Icon(
-                        icon,
-                        size: 20,
-                        color: id == group && typed.isEmpty
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

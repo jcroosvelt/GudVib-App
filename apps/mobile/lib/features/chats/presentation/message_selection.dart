@@ -47,7 +47,7 @@ class ReactionBar extends StatelessWidget {
                       emoji,
                       style: const TextStyle(
                         fontSize: 30,
-                        fontFamilyFallback: ['NotoColorEmoji'],
+                        fontFamilyFallback: ['GudEmoji', 'NotoColorEmoji'],
                       ),
                     ),
                     style: IconButton.styleFrom(
