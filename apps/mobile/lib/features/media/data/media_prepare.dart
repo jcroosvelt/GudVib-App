@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
@@ -178,9 +179,55 @@ MediaDraft? _finish(PhotoChoice choice) => compressPhoto(
   crop: choice.crop,
 );
 
+const _photos = MethodChannel('gudvib/photo');
+
+/// On Android, the phone's own decoder: many times faster than doing it here,
+/// and without filling the memory. Null where it is not there or cannot.
+Future<MediaDraft?> _native(PhotoChoice choice) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+  // An untouched picture in full quality keeps its very pixels.
+  if (choice.hd &&
+      choice.effect.matrix == null &&
+      choice.quarterTurns % 4 == 0 &&
+      choice.crop.isFull) {
+    return null;
+  }
+  try {
+    final made = await _photos.invokeMapMethod<String, Object?>(
+      'prepare',
+      <String, Object?>{
+        'bytes': choice.source,
+        'side': choice.hd ? 0 : photoSide,
+        'quality': choice.hd ? 97 : _quality,
+        'turns': choice.quarterTurns,
+        'thumbSide': _thumbSide,
+        'crop': [
+          choice.crop.left,
+          choice.crop.top,
+          choice.crop.right,
+          choice.crop.bottom,
+        ],
+        'matrix': ?choice.effect.matrix?.map((v) => v.toDouble()).toList(),
+      },
+    );
+    if (made == null) return null;
+    return MediaDraft(
+      bytes: made['bytes']! as Uint8List,
+      mime: 'image/jpeg',
+      width: made['width']! as int,
+      height: made['height']! as int,
+      thumb: made['thumb']! as Uint8List,
+    );
+  } on MissingPluginException {
+    return null;
+  } on PlatformException {
+    return null;
+  }
+}
+
 /// The photo as chosen on the preview screen.
 Future<MediaDraft> finishPhoto(PhotoChoice choice) async {
-  final draft = await compute(_finish, choice);
+  final draft = await _native(choice) ?? await compute(_finish, choice);
   if (draft == null) throw const MediaError(MediaProblem.unsupported);
   if (draft.bytes.length > maxMediaBytes) {
     throw const MediaError(MediaProblem.tooLarge);
@@ -195,7 +242,15 @@ Future<MediaDraft> preparePhoto(XFile file) async {
     throw const MediaError(MediaProblem.tooLarge);
   }
   final source = await file.readAsBytes();
-  final draft = await compute(_reduce, source);
+  final draft =
+      await _native((
+        source: source,
+        effect: PhotoEffect.none,
+        quarterTurns: 0,
+        hd: false,
+        crop: CropArea.full,
+      )) ??
+      await compute(_reduce, source);
   if (draft == null) throw const MediaError(MediaProblem.unsupported);
   return MediaDraft(
     bytes: draft.bytes,
@@ -238,7 +293,10 @@ Future<MediaDraft> prepareVideo(
     try {
       await controller.initialize();
       final value = controller.value;
+      final thumb = await videoThumbnail(sent.path, _thumbSide);
       return MediaDraft(
+        // Too large a picture would be refused by those who receive it.
+        thumb: thumb != null && thumb.length <= 18000 ? thumb : null,
         bytes: await sent.readAsBytes(),
         mime: mime,
         width: value.size.width.round(),

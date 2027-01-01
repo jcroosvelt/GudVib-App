@@ -93,6 +93,48 @@ const noticeSettings = InitializationSettings(
   android: AndroidInitializationSettings('ic_notification'),
 );
 
+/// Everything but calls, under one card.
+const _group = 'gudvib.messages';
+final _summary = noticeId('gudvib.summary');
+
+/// The card that holds them together, once there are several, as the phone
+/// shows the messages of a conversation application.
+Future<void> _gather(AppLocalizations? l10n) async {
+  try {
+    final shown = [
+      for (final n in await phoneNotices.getActiveNotifications())
+        if (n.groupKey?.endsWith(_group) == true && n.id != _summary) n,
+    ];
+    if (shown.isEmpty) {
+      await phoneNotices.cancel(id: _summary);
+      return;
+    }
+    if (l10n == null || shown.length < 2) return;
+    final said = l10n.noticeSummary(shown.length);
+    await phoneNotices.show(
+      id: _summary,
+      title: 'GudVib',
+      body: said,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'messages',
+          'Messages',
+          groupKey: _group,
+          setAsGroupSummary: true,
+          groupAlertBehavior: GroupAlertBehavior.children,
+          onlyAlertOnce: true,
+          styleInformation: InboxStyleInformation([
+            for (final n in shown.take(7))
+              '${n.title ?? ''}  ${(n.body ?? '').split('\n').last}',
+          ], summaryText: said),
+        ),
+      ),
+    );
+  } catch (_) {
+    // The phone then gathers them in its own way.
+  }
+}
+
 /// Takes away what warned of what is now on screen. A notification leaves
 /// only when swiped away, touched, or its subject opened.
 Future<void> clearNotices(String about, List<String> kinds) async {
@@ -103,6 +145,7 @@ Future<void> clearNotices(String about, List<String> kinds) async {
       // Where the phone writes no notification, there is none to take away.
     }
   }
+  await _gather(null);
 }
 
 /// Rings until the notification goes (Android's FLAG_INSISTENT).
@@ -112,6 +155,7 @@ Future<void> showNotice(
   Notice notice,
   Locale locale, {
   bool ring = true,
+  bool quiet = false,
 }) async {
   final l10n = lookupAppLocalizations(
     AppLocalizations.supportedLocales.any(
@@ -156,6 +200,9 @@ Future<void> showNotice(
         styleInformation: BigTextStyleInformation(notice.body),
         actions: actions,
         number: notice.count,
+        groupKey: call ? null : _group,
+        // Completing what was just said makes no second sound.
+        onlyAlertOnce: quiet,
         largeIcon: notice.photo == null
             ? null
             : ByteArrayAndroidBitmap(notice.photo!),
@@ -169,4 +216,5 @@ Future<void> showNotice(
       ),
     ),
   );
+  if (!call) await _gather(l10n);
 }

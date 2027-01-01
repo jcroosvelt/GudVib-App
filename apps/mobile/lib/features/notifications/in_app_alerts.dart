@@ -7,12 +7,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/router.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/auth_controller.dart';
+import '../auth/data/account_slots.dart';
 import '../calls/data/call_tone.dart';
 import '../chats/chats_controller.dart';
 import '../chats/data/chat_models.dart';
 import '../lives/presentation/live_screen.dart';
 import '../settings/preferences.dart';
+import 'data/phone_notices.dart';
 import 'data/push.dart';
+import 'notices.dart';
 
 /// Conversations of [after] with a message that was not there in [before] and
 /// that the settings let us announce.
@@ -211,6 +215,38 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
       );
   }
 
+  Future<void> _tell(Conversation chat, Preferences prefs) async {
+    final locale =
+        Localizations.maybeLocaleOf(widget.messenger.currentContext!) ??
+        const Locale('fr');
+    final l10n = AppLocalizations.of(widget.messenger.currentContext!);
+    final tone = chat.isGroup ? prefs.toneGroups : prefs.toneChats;
+    final notice = chatNotice(
+      chat,
+      {
+        'kind': 'message',
+        'body': l10n.newMessageAlert,
+        'channel': 'messages_$tone',
+      },
+      prefs,
+      ref.read(chatsProvider).messaging == null ? 0 : await _slot(),
+    );
+    if (notice == null) return;
+    try {
+      await showNotice(notice, locale);
+    } catch (_) {
+      // No notifications here, as in a test.
+    }
+  }
+
+  Future<int> _slot() async {
+    try {
+      return await activeSlot(ref.read(accountStoreProvider));
+    } catch (_) {
+      return 0;
+    }
+  }
+
   void _look(ChatsState state) {
     if (state.loading) {
       _unread = null;
@@ -243,8 +279,17 @@ class _InAppAlertsState extends ConsumerState<InAppAlerts> {
         : chat.isGroup
         ? '${chat.displayName}\n${chat.authorOf(last)} : ${last.text}'
         : '${chat.displayName}\n${last.text}';
-    _signal(prefs, chat.isGroup);
     if (prefs.repeatMinutes > 0) _remind(prefs.repeatMinutes);
+    // The phone's own notification, as when the application is closed: it has
+    // the face, the words and the button to answer.
+    final seen = WidgetsBinding.instance.lifecycleState;
+    if (prefs.inAppBanner &&
+        ref.read(pushActiveProvider) &&
+        (seen == null || seen == AppLifecycleState.resumed)) {
+      unawaited(_tell(chat, prefs));
+      return;
+    }
+    _signal(prefs, chat.isGroup);
     if (!prefs.inAppBanner) return;
     widget.messenger.currentState
       ?..hideCurrentSnackBar()

@@ -1362,5 +1362,8 @@
   "forwardFrequent": "Contactos frequentes",
   "forwardRecent": "Conversas recentes",
   "deleteSelected": "{count, plural, =1{Eliminar a mensagem?} other{Eliminar {count} mensagens?}}",
-  "developedBy": "Desenvolvido por JC Multimedia Studio"
+  "developedBy": "Desenvolvido por JC Multimedia Studio",
+  "soundCredits": "Sons do aplicativo: Canonical Ltd. (CC BY-SA 3.0), Mauricio Duarte (CC BY 4.0).",
+  "noticeSummary": "{count} conversas",
+  "@noticeSummary": {"placeholders": {"count": {"type": "int"}}}
 }

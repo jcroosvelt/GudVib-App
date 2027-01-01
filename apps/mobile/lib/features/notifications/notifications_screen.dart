@@ -167,6 +167,14 @@ Future<(int, Map<String, String>)?> _pickSound(
               Navigator.pop(dialog, i);
             },
           ),
+        // Their licence asks that the authors be named.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
+          child: Text(
+            l10n.soundCredits,
+            style: Theme.of(dialog).textTheme.bodySmall?.copyWith(fontSize: 10),
+          ),
+        ),
       ],
     ),
   );

@@ -408,4 +408,47 @@ describe('Channels (real PostgreSQL)', () => {
     const left = await db.query('SELECT 1 FROM attachment_uploads WHERE id = $1', [file]);
     expect(left.rowCount).toBe(0);
   });
+
+  it('shows the statuses of a channel to its followers, and keeps a repeated post once', async () => {
+    const owner = await account('sto');
+    const reader = await account('str');
+    const made = await owner
+      .post('/v1/channels')
+      .send({ name: 'Stories', description: '', handle: `st${run.slice(-8)}` })
+      .expect(200);
+    const id = (made.body as { id: string }).id;
+    const clientId = '11111111-2222-4333-8444-555555555555';
+    const first = await owner
+      .post(`/v1/channels/${id}/posts`)
+      .send({ text: 'Une', clientId })
+      .expect(200);
+    const again = await owner
+      .post(`/v1/channels/${id}/posts`)
+      .send({ text: 'Une', clientId })
+      .expect(200);
+    expect((again.body as { id: string }).id).toBe((first.body as { id: string }).id);
+
+    await owner
+      .post(`/v1/channels/${id}/posts`)
+      .send({ text: 'Du jour', statusDays: 1 })
+      .expect(200);
+    const seenBy = async (who: typeof owner) => {
+      const answer = await who.get('/v1/channels/official/statuses?places=true').expect(200);
+      return (answer.body as { items: { channelId: string; text: string }[] }).items
+        .filter((item) => item.channelId === id)
+        .map((item) => item.text);
+    };
+    expect(await seenBy(reader)).toEqual([]);
+    await reader.post(`/v1/channels/${id}/subscription`).expect(200);
+    expect(await seenBy(reader)).toEqual(['Du jour']);
+    await reader.post(`/v1/channels/${id}/posts`).send({ text: 'Moi', statusDays: 1 }).expect(403);
+
+    await reader.put(`/v1/me/likes/${owner.username}`).expect(204);
+    await reader.put(`/v1/me/likes/${owner.username}`).expect(204);
+    const liked = await reader.get(`/v1/users/${owner.username}`).expect(200);
+    expect(liked.body).toMatchObject({ likes: 1, liked: true });
+    await reader.delete(`/v1/me/likes/${owner.username}`).expect(204);
+    const after = await reader.get(`/v1/users/${owner.username}`).expect(200);
+    expect(after.body).toMatchObject({ likes: 0, liked: false });
+  });
 });

@@ -119,10 +119,23 @@ Future<void> deliverOnPush(RemoteMessage message) async {
   const store = SecureSessionStore();
   final data = <String, Object?>{...message.data};
   final writes = data['kind'] != null && data['body'] != null;
+  final kind = data['kind'];
+  // Said at once, before reading anything: on a weak network, or a phone that
+  // puts applications to sleep, the reading may never end. The details then
+  // take its place. A call rings once, when it is known who calls.
+  final early = writes && kind != 'call' && kind != 'missed';
+  if (early) {
+    try {
+      await showNotice(plainNotice(data), await _language(store));
+      data['shown'] = true;
+    } catch (_) {
+      // Said after the reading instead.
+    }
+  }
   if (writes) await keepNotices(store, [data]);
   if (await deliverWhileClosed()) return;
-  // Not read yet (no network): say at least what the server said.
-  if (writes && data['kind'] != 'missed') {
+  // Not read yet (no network): a call is at least said.
+  if (kind == 'call') {
     await showNotice(plainNotice(data), await _language(store));
   }
   await scheduleDelivery();

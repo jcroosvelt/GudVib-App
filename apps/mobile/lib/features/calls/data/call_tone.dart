@@ -68,6 +68,11 @@ Future<void> playMessageTone(int tone) async {
   await _tell('play', {'name': name, if (tone >= ownSound) 'limit': 8000});
 }
 
+/// The little sound of a voice note leaving.
+Future<void> playSendSound() async {
+  await _tell('play', {'name': 'sent'});
+}
+
 /// Plays the start of a ringtone, to choose it.
 Future<void> previewRingtone(int ringtone) async {
   final name = soundName('ring_', ringtoneNames, ringtone);

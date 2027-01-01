@@ -1474,5 +1474,8 @@
   "forwardFrequent": "Frequently contacted",
   "forwardRecent": "Recent chats",
   "deleteSelected": "{count, plural, =1{Delete the message?} other{Delete {count} messages?}}",
-  "developedBy": "Developed by JC Multimedia Studio"
+  "developedBy": "Developed by JC Multimedia Studio",
+  "soundCredits": "App sounds: Canonical Ltd. (CC BY-SA 3.0), Mauricio Duarte (CC BY 4.0).",
+  "noticeSummary": "{count} conversations",
+  "@noticeSummary": {"placeholders": {"count": {"type": "int"}}}
 }

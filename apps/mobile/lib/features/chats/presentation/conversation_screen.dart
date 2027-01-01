@@ -41,11 +41,13 @@ import 'composer_bar.dart';
 import 'conversation_parts.dart';
 import 'encryption_notice.dart';
 import 'forward_screen.dart';
+import '../../calls/data/call_tone.dart';
 import '../../calls/data/calls_repository.dart';
 import '../../calls/presentation/call_screen.dart';
 import '../../media/data/media_models.dart';
 import '../../media/presentation/media_views.dart';
 import '../../media/presentation/pick_media.dart';
+import '../../outbox/outbox.dart';
 import 'emoji_panel.dart';
 import 'voice_player.dart';
 import '../../people/data/device_people.dart';
@@ -83,7 +85,6 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   var _sending = false;
 
   /// Done once the last written message has left or failed.
-  Future<void> _leaving = Future.value();
   var _emoji = false;
 
   /// Ids of the messages selected, and where on the screen the first one was
@@ -171,26 +172,31 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         if (mounted) _stopEditing();
       });
     }
-    // The field is free at once: the next message can be written and sent
-    // while this one leaves, one after the other.
-    final chats = ref.read(chatsProvider.notifier);
-    final chatId = widget.chatId;
+    // Taken at once, network or not: the next message can be written while
+    // this one leaves, one after the other.
     final replyTo = _replyTo;
+    final job = Job(
+      kind: JobKind.chat,
+      target: widget.chatId,
+      text: text,
+      replyTo: replyTo,
+    );
     _input.clear();
     setState(() => _replyTo = null);
-    final before = _leaving;
-    final turn = Completer<void>();
-    _leaving = turn.future;
-    await before;
-    final left = await _attempt(
-      () => chats.send(chatId, text, replyTo: replyTo),
-    );
-    turn.complete();
-    // What did not leave comes back to the field, so that nothing is lost.
-    if (!left && mounted) {
+    // What is refused comes back to the field, so that nothing is lost.
+    if (!await _post(job) && mounted) {
       _input.text = [text, if (_input.text.isNotEmpty) _input.text].join('\n');
       setState(() => _replyTo ??= replyTo);
     }
+  }
+
+  /// Hands [job] to what sends. False, saying why, when it is refused.
+  Future<bool> _post(Job job) {
+    final outbox = ref.read(outboxProvider.notifier);
+    return _attempt(() async {
+      final refused = await outbox.submit(job);
+      if (refused != null) throw refused;
+    });
   }
 
   /// A long press on send: what is written leaves at the chosen hour.
@@ -297,28 +303,36 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       setState(() => _recording = null);
       return;
     }
-    // Kept until it has left, to try again.
-    _ready = voice;
-    await _deliver(() async {
-      await ref
-          .read(chatsProvider.notifier)
-          .sendVoice(widget.chatId, voice, replyTo: _replyTo);
-      if (mounted) {
-        setState(() {
-          _recording = null;
-          _ready = null;
-        });
-      }
+    // The bar closes at once; the note leaves by itself.
+    final replyTo = _replyTo;
+    setState(() {
+      _recording = null;
+      _ready = null;
+      _replyTo = null;
     });
+    unawaited(playSendSound());
+    final job = Job(
+      kind: JobKind.chat,
+      target: widget.chatId,
+      voice: voice,
+      replyTo: replyTo,
+    );
+    // Refused: the note is given back, to try again.
+    if (!await _post(job) && mounted) {
+      setState(() {
+        _ready = voice;
+        _recording = voice.seconds;
+        _replyTo ??= replyTo;
+      });
+    }
   }
 
   Future<void> _attach() async {
     // Taken now: several keep leaving even if this conversation is closed.
-    final chats = ref.read(chatsProvider.notifier);
+    final outbox = ref.read(outboxProvider.notifier);
     final words = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final chatId = widget.chatId;
-    var queue = Future<void>.value();
     final picked = await composeMedia(
       context,
       chatId: widget.chatId,
@@ -340,14 +354,20 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       onEach: (media) {
         final answering = _replyTo;
         if (answering != null && mounted) setState(() => _replyTo = null);
-        queue = queue.then(
-          (_) => _attempt(
-            () => chats.sendMedia(
-              chatId,
-              media.draft,
-              caption: media.caption,
-              replyTo: answering,
-            ),
+        unawaited(
+          _attempt(
+            () async {
+              final refused = await outbox.submit(
+                Job(
+                  kind: JobKind.chat,
+                  target: chatId,
+                  text: media.caption,
+                  media: media.draft,
+                  replyTo: answering,
+                ),
+              );
+              if (refused != null) throw refused;
+            },
             words,
             messenger,
           ),
@@ -421,15 +441,16 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       );
       return;
     }
-    await _deliver(
-      () => ref
-          .read(chatsProvider.notifier)
-          .sendMedia(
-            widget.chatId,
-            picked.draft,
-            caption: picked.caption,
-            replyTo: _replyTo,
-          ),
+    final replyTo = _replyTo;
+    setState(() => _replyTo = null);
+    await _post(
+      Job(
+        kind: JobKind.chat,
+        target: widget.chatId,
+        text: picked.caption,
+        media: picked.draft,
+        replyTo: replyTo,
+      ),
     );
   }
 
@@ -491,6 +512,69 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     } on Exception {
       messenger.showSnackBar(SnackBar(content: Text(l10n.pinNotShared)));
     }
+  }
+
+  /// What has not left yet: shown as sent, with the clock.
+  Widget _pendingBubble(Job job) {
+    final l10n = AppLocalizations.of(context);
+    final voice = job.voice;
+    final message = ChatMessage(
+      id: job.id,
+      text: voice?.label ?? (job.text.isEmpty ? '📷' : job.text),
+      sentAt: job.at,
+      mine: true,
+      voiceSeconds: voice?.seconds,
+      waiting: true,
+    );
+    return GestureDetector(
+      key: ValueKey(job.id),
+      onTap: job.failed
+          ? () => showModalBottomSheet<void>(
+              context: context,
+              builder: (sheet) => SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (label, icon, act) in [
+                      (l10n.retry, Icons.refresh, true),
+                      (l10n.delete, Icons.delete_outline, false),
+                    ])
+                      ListTile(
+                        leading: Icon(icon),
+                        title: Text(label),
+                        onTap: () {
+                          Navigator.pop(sheet);
+                          final outbox = ref.read(outboxProvider.notifier);
+                          act ? outbox.retry(job) : outbox.discard(job);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            )
+          : null,
+      child: Bubble(
+        DemoMessage(
+          voiceLine(l10n, message) ?? message.text,
+          MaterialLocalizations.of(context)
+              .formatTimeOfDay(TimeOfDay.fromDateTime(job.at)),
+          mine: true,
+        ),
+        waiting: !job.failed,
+        failed: job.failed,
+        child: job.media?.thumb == null
+            ? null
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.memory(
+                  job.media!.thumb!,
+                  width: 200,
+                  height: 200,
+                  fit: BoxFit.cover,
+                ),
+              ),
+      ),
+    );
   }
 
   /// Writes an answer to the message [id], keyboard open.
@@ -931,6 +1015,14 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     String shownText(ChatMessage m) =>
         m.deleted ? l10n.messageDeleted : voiceLine(l10n, m) ?? m.text;
     final rows = albums(shown);
+    final pending = [
+      for (final job in ref.watch(outboxProvider))
+        if (job.kind == JobKind.chat &&
+            job.target == chat.id &&
+            chat.message(job.id) == null &&
+            (search == null || search.isEmpty))
+          job,
+    ];
     final prefs = ref.watch(preferencesProvider);
     _watchEar(prefs.raiseToTalk);
     // A conversation's own theme wins over the general one.
@@ -1105,8 +1197,12 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   reverse: true,
                   padding: const EdgeInsets.all(14),
                   // The notice sits above the oldest message.
-                  itemCount: rows.length + 1,
-                  itemBuilder: (context, index) {
+                  itemCount: rows.length + pending.length + 1,
+                  itemBuilder: (context, at) {
+                    if (at < pending.length) {
+                      return _pendingBubble(pending[pending.length - 1 - at]);
+                    }
+                    final index = at - pending.length;
                     if (index == rows.length) {
                       return EncryptionNotice(chat.displayName, group: group);
                     }

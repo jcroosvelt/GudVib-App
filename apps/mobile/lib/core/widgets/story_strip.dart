@@ -79,19 +79,20 @@ class StoryStrip extends ConsumerWidget {
             ),
           for (final (i, entry) in official.indexed)
             item(
-              officialName(entry.kind),
+              entry.name,
               Stack(
                 children: [
-                  OfficialAvatar(entry.kind, radius: 28, ring: entry.unseen),
-                  const Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: CircleAvatar(
-                      radius: 9,
-                      backgroundColor: Colors.white,
-                      child: OfficialBadge(),
+                  officialPreview(entry),
+                  if (entry.kind != null)
+                    const Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: CircleAvatar(
+                        radius: 9,
+                        backgroundColor: Colors.white,
+                        child: OfficialBadge(),
+                      ),
                     ),
-                  ),
                 ],
               ),
               () => viewOfficial(context, ref, official, start: i),

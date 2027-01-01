@@ -3946,4 +3946,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get developedBy => 'Desarrollado por JC Multimedia Studio';
+
+  @override
+  String get soundCredits =>
+      'Sonidos de la aplicación: Canonical Ltd. (CC BY-SA 3.0), Mauricio Duarte (CC BY 4.0).';
+
+  @override
+  String noticeSummary(int count) {
+    return '$count conversaciones';
+  }
 }

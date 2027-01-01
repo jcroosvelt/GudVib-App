@@ -1,5 +1,7 @@
 // The statuses of the official accounts, shown like any other.
 
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,9 +14,16 @@ import '../channels/channels_repository.dart';
 import '../stories/presentation/status_actions.dart' show ago;
 import 'official.dart';
 
-/// Those of one account, oldest first.
+/// Those of one account, channel or group, oldest first.
 typedef OfficialStories = ({
-  String kind,
+  /// The kind of official account, or the id of the channel.
+  String key,
+
+  /// Null for a channel or a public group.
+  String? kind,
+  String name,
+  bool group,
+  Uint8List? photo,
   List<OfficialStatus> posts,
   bool unseen,
 });
@@ -22,16 +31,46 @@ typedef OfficialStories = ({
 List<OfficialStories> officialStories(
   List<OfficialStatus> statuses,
   Set<String> seen,
-) => [
-  for (final kind in const [officialTeam, officialAds, officialAdmin])
-    if (statuses.where((s) => s.official == kind).toList() case final posts
-        when posts.isNotEmpty)
-      (
-        kind: kind,
-        posts: posts,
-        unseen: posts.any((p) => !seen.contains(p.id)),
-      ),
-];
+) {
+  final by = <String, List<OfficialStatus>>{};
+  for (final status in statuses) {
+    (by[status.official ?? status.channelId] ??= []).add(status);
+  }
+  const first = [officialTeam, officialAds, officialAdmin];
+  final keys = [
+    for (final kind in first)
+      if (by.containsKey(kind)) kind,
+    ...by.keys.where((key) => !first.contains(key)),
+  ];
+  return [
+    for (final key in keys)
+      if (by[key]! case final posts)
+        (
+          key: key,
+          kind: posts.last.official,
+          name: posts.last.official == null
+              ? posts.last.name
+              : officialName(posts.last.official!),
+          group: posts.last.group,
+          photo: posts.last.photoBytes,
+          posts: posts,
+          unseen: posts.any((p) => !seen.contains(p.id)),
+        ),
+  ];
+}
+
+/// The latest of them, as it looks.
+Widget officialPreview(OfficialStories stories, {double radius = 28}) {
+  final last = stories.posts.last;
+  return StatusPreview.published(
+    text: last.text,
+    background: last.style?.background ?? 0,
+    font: last.style?.font ?? 0,
+    media: last.media,
+    unseen: stories.unseen,
+    radius: radius,
+  );
+}
 
 /// Nobody answers, likes or shares again an official status.
 class _Actions extends ReelActions {
@@ -87,9 +126,13 @@ void viewOfficial(
     [
       for (final entry in stories)
         Reel(
-          key: 'official:${entry.kind}',
-          name: officialName(entry.kind),
+          key: 'official:${entry.key}',
+          name: entry.name,
           official: entry.kind,
+          group: entry.group,
+          image: entry.photo,
+          avatar: entry.kind == null ? entry.name : null,
+          photo: false,
           first: entry.posts
               .indexWhere((p) => !seen.contains(p.id))
               .clamp(0, entry.posts.length - 1),

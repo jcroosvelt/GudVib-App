@@ -79,8 +79,11 @@ export class ChannelsController {
 
   @Get('official/statuses')
   @ApiOkResponse({ type: OfficialStatuses })
-  async statuses(@Auth() auth: AccessClaims): Promise<OfficialStatuses> {
-    return { items: await this.channels.statuses(auth.userId) };
+  async statuses(
+    @Auth() auth: AccessClaims,
+    @Query('places') places?: string,
+  ): Promise<OfficialStatuses> {
+    return { items: await this.channels.statuses(auth.userId, places === 'true') };
   }
 
   @Post('official/statuses/:postId/view')

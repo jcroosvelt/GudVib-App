@@ -61,6 +61,7 @@ extension MessagingStatuses on Messaging {
       width: draft.width,
       height: draft.height,
       seconds: draft.seconds,
+      thumb: draft.thumb == null ? null : base64.encode(draft.thumb!),
     );
   }
 

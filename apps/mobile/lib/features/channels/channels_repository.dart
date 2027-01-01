@@ -148,7 +148,11 @@ typedef OfficialStyle = ({
 class OfficialStatus {
   OfficialStatus.fromJson(Map<String, Object?> json)
     : id = json['id']! as String,
-      official = json['official']! as String,
+      channelId = json['channelId'] as String? ?? '',
+      official = json['official'] as String?,
+      name = json['name'] as String? ?? '',
+      group = json['group'] == true,
+      photoBytes = _decoded(json['photo'] as String? ?? ''),
       text = json['text'] as String? ?? '',
       media = MediaRef.fromJson(json['media']),
       style = switch (json['style']) {
@@ -165,7 +169,13 @@ class OfficialStatus {
       views = json['views'] as int?;
 
   final String id;
-  final String official;
+  final String channelId;
+
+  /// Null for a channel or a public group followed.
+  final String? official;
+  final String name;
+  final bool group;
+  final Uint8List? photoBytes;
   final String text;
   final MediaRef? media;
   final OfficialStyle? style;
@@ -289,6 +299,22 @@ class ChannelsRepository {
       ChannelAdmin.fromJson((a as Map).cast()),
   ];
 
+  /// The channel and its latest publications as last read on this phone, to
+  /// show them at once.
+  Future<(Channel, List<ChannelPost>, bool)?> peek(String id) async {
+    final channel = await _session.peek('channels/$id');
+    final posts = await _session.peek('channels/$id/posts');
+    if (channel == null || posts == null) return null;
+    return (
+      Channel.fromJson(channel),
+      [
+        for (final p in posts['items'] as List? ?? const [])
+          ChannelPost.fromJson((p as Map).cast()),
+      ],
+      posts['more'] == true,
+    );
+  }
+
   Future<Channel> read(String id) async =>
       Channel.fromJson(await _get('channels/$id'));
 
@@ -357,7 +383,9 @@ class ChannelsRepository {
     MediaRef? media,
     int? statusDays,
     OfficialStyle? style,
+    String? clientId,
   }) => _post('channels/$id/posts', {
+    'clientId': ?clientId,
     'statusDays': ?statusDays,
     if (style != null)
       'statusStyle': {
@@ -378,12 +406,22 @@ class ChannelsRepository {
   Future<Channel> adminAccount() async =>
       Channel.fromJson(await _get('channels/official/admin'));
 
-  Future<List<OfficialStatus>> statuses() async => [
-    for (final s
-        in (await _get('channels/official/statuses'))['items'] as List? ??
-            const [])
-      OfficialStatus.fromJson((s as Map).cast()),
-  ];
+  Future<List<OfficialStatus>> statuses() async {
+    // Asks for those of channels and groups too, which an older application
+    // could not read.
+    final answer = await _session.cached(
+      'channels/official/statuses',
+      (token) => _session.client.getJson(
+        'channels/official/statuses',
+        query: {'places': 'true'},
+        token: token,
+      ),
+    );
+    return [
+      for (final s in answer['items'] as List? ?? const [])
+        OfficialStatus.fromJson((s as Map).cast()),
+    ];
+  }
 
   Future<void> seeStatus(String id) =>
       _post('channels/official/statuses/$id/view');
