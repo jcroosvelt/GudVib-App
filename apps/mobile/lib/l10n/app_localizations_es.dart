@@ -2673,9 +2673,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'MonCash, NatCash y Kashpaw cobran en gourdes, a la tasa del día.';
 
   @override
-  String get emojiSearch => 'Buscar emoji';
-
-  @override
   String get emojiNone => 'Ningún emoji encontrado';
 
   @override

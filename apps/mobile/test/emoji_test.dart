@@ -5,7 +5,7 @@ import 'package:gudvib/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('every family, and a search in French', (tester) async {
+  testWidgets('every family, without a search field', (tester) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     final container = ProviderContainer();
     addTearDown(container.dispose);
@@ -14,9 +14,6 @@ void main() {
     );
     // The whole of Unicode, not a choice of a few.
     expect(all!.length, greaterThan(1800));
-    expect(searchEmojis(all, 'Cœur rouge').map((e) => e.emoji), contains('❤️'));
-    expect(searchEmojis(all, 'haiti').map((e) => e.emoji), contains('🇭🇹'));
-    expect(searchEmojis(all, 'thumbs up').map((e) => e.emoji), contains('👍'));
 
     String? picked;
     await tester.pumpWidget(
@@ -35,12 +32,11 @@ void main() {
     await tester.tap(find.byTooltip('Drapeaux'));
     await tester.pumpAndSettle();
     expect(find.text('😀'), findsNothing);
-    await tester.enterText(find.byType(TextField), 'haïti');
-    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    await tester.scrollUntilVisible(find.text('🇭🇹'), 200);
     await tester.tap(find.text('🇭🇹'));
     expect(picked, '🇭🇹');
     // It is then among the recent ones.
-    await tester.enterText(find.byType(TextField), '');
     await tester.tap(find.byTooltip('Récents'));
     await tester.pumpAndSettle();
     expect(find.text('🇭🇹'), findsOneWidget);
