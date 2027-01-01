@@ -103,6 +103,11 @@ export class ProfileController {
     return this.directory.find(auth.userId, username.slice(0, 40));
   }
 
+  @Get('me/likes')
+  async myLikes(@Auth() auth: AccessClaims): Promise<{ likes: number }> {
+    return { likes: await this.directory.likedBy(auth.userId) };
+  }
+
   @Put('me/likes/:username')
   @HttpCode(204)
   @Throttle(LOOKUP)

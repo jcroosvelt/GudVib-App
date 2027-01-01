@@ -7,6 +7,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
 import '../../account/avatars.dart';
+import '../../account/person_facts.dart';
 import '../../account/personal_details.dart';
 import '../../auth/auth_controller.dart';
 import 'cover_wave.dart';
@@ -136,6 +137,8 @@ class MyProfileScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(40, 12, 40, 0),
               child: Text(account.bio!, textAlign: TextAlign.center),
             ),
+          const SizedBox(height: 12),
+          LikePill(count: ref.watch(myLikesProvider).value ?? 0, liked: true),
           Padding(
             padding: const EdgeInsets.all(20),
             child: FilledButton.tonalIcon(

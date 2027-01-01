@@ -1770,5 +1770,10 @@
   "@noticeSummary": {"placeholders": {"count": {"type": "int"}}},
   "emojiModern": "Emojis récents ({size} Mo)",
   "emojiModernGet": "Télécharger",
-  "@emojiModern": {"placeholders": {"size": {"type": "int"}}}
+  "@emojiModern": {"placeholders": {"size": {"type": "int"}}},
+  "statusSending": "Envoi en cours…",
+  "statusPublished": "Statut publié",
+  "likeCount": "{count, plural, =0{J’aime} =1{1 j’aime} other{{count} j’aime}}",
+  "@likeCount": {"placeholders": {"count": {"type": "int"}}},
+  "theirInfo": "Informations"
 }

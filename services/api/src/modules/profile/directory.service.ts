@@ -123,6 +123,15 @@ export class DirectoryService {
     return { ...found, details: await this.shownDetails(found.username) };
   }
 
+  /** How many like this account's own profile. */
+  async likedBy(userId: string): Promise<number> {
+    const { rows } = await this.pool.query<{ likes: number }>(
+      'SELECT count(*)::int AS likes FROM profile_likes WHERE liked_id = $1',
+      [userId],
+    );
+    return rows[0]?.likes ?? 0;
+  }
+
   private async likes(
     userId: string,
     username: string,

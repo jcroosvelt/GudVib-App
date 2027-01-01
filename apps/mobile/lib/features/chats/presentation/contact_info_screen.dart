@@ -10,9 +10,9 @@ import '../../../core/widgets/premium_badge.dart';
 import '../../../core/widgets/secure_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/account_repository.dart';
+import '../../account/person_facts.dart';
 import '../../account/avatars.dart';
 import '../../account/failure_message.dart';
-import '../../account/personal_details.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../browser/link_text.dart';
 import '../../presence/presence.dart';
@@ -22,11 +22,6 @@ import 'chat_info_actions.dart';
 import 'chat_options.dart';
 
 /// What someone lets others see of them. Null offline or when hidden.
-final personProvider = FutureProvider.autoDispose.family<Person?, String>(
-  (ref, username) => ref.watch(accountRepositoryProvider).person(username),
-  retry: (_, _) => null,
-);
-
 /// The profile of the other person of a conversation.
 class ContactInfoScreen extends ConsumerWidget {
   const ContactInfoScreen({required this.chatId, super.key});
@@ -77,26 +72,6 @@ class ContactInfoScreen extends ConsumerWidget {
     final presence = ref.watch(presenceProvider)[chat.username];
     final seen = presenceText(context, presence, DateTime.now());
     final bio = person?.bio ?? '';
-    final shown = person?.details ?? const Details();
-    final birth = DateTime.tryParse(shown.birthDate);
-    final about = [
-      (Icons.badge_outlined, l10n.firstName, shown.firstName),
-      (Icons.badge_outlined, l10n.lastName, shown.lastName),
-      (
-        Icons.cake_outlined,
-        l10n.birthDate,
-        birth == null
-            ? ''
-            : MaterialLocalizations.of(context).formatFullDate(birth),
-      ),
-      (Icons.mail_outline, l10n.email, shown.contactEmail),
-      (Icons.location_on_outlined, l10n.city, shown.city),
-      (
-        Icons.favorite_outline,
-        l10n.situation,
-        shown.situation.isEmpty ? '' : situationName(l10n, shown.situation),
-      ),
-    ].where((row) => row.$3.isNotEmpty).toList();
     return SecureScreen(
       block: !(person?.captureAllowed ?? true),
       child: BrandScaffold(
@@ -142,22 +117,11 @@ class ContactInfoScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: Spacing.m),
               child: Row(children: chatShortcuts(context, ref, chat)),
             ),
+            PersonFacts(chat.username),
             if (bio.isNotEmpty)
               InfoCard(
                 title: l10n.channelAbout,
                 children: [ListTile(title: LinkText(bio))],
-              ),
-            if (about.isNotEmpty)
-              InfoCard(
-                title: l10n.personalInfo,
-                children: [
-                  for (final (icon, label, value) in about)
-                    ListTile(
-                      leading: Icon(icon),
-                      title: Text(value),
-                      subtitle: Text(label),
-                    ),
-                ],
               ),
             InfoCard(children: chatRows(context, ref, chat)),
             InfoCard(

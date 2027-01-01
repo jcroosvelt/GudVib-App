@@ -221,12 +221,17 @@ extension MessagingStatuses on Messaging {
     );
   }
 
+  /// Whether this status is on its way right now.
+  bool uploading(String id) => _leaving.contains(id);
+
   /// Sends what a waiting status has still to send. Once at a time each.
   Future<void> _sendStatus(String id) async {
     if (!_leaving.add(id)) return;
     try {
       var post = await _status(id);
       if (post == null || !post.waiting) return;
+      // Its progress is shown from now.
+      onHeld?.call();
       final local = post.media;
       if (post.toUpload && local != null) {
         final sealed = await blobs.get(_mediaKey(local.id));

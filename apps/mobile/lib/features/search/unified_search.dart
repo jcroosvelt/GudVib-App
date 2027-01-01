@@ -11,6 +11,7 @@ import '../../core/widgets/secure_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../account/account_repository.dart';
 import '../account/avatars.dart';
+import '../account/person_facts.dart';
 import '../account/failure_message.dart';
 import '../account/report_dialog.dart';
 import '../auth/data/auth_repository.dart';
@@ -144,6 +145,7 @@ class _UnifiedSearchState extends ConsumerState<UnifiedSearch> {
                   const SizedBox(height: Spacing.s),
                   Text(person.bio!, textAlign: TextAlign.center),
                 ],
+                PersonFacts(person.username),
                 const SizedBox(height: Spacing.m),
                 if (person.accepted && canWrite)
                   FilledButton.icon(
