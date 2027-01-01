@@ -14,6 +14,7 @@ import 'package:gudvib/features/chats/data/chat_models.dart';
 import 'package:gudvib/features/chats/data/messaging.dart';
 import 'package:gudvib/features/people/data/device_people.dart';
 import 'package:gudvib/features/keys/device_keys.dart';
+import 'package:gudvib/features/media/data/media_cipher.dart';
 import 'package:gudvib/features/media/data/media_models.dart';
 
 import 'support/fake_relay.dart';
@@ -135,6 +136,31 @@ void main() {
         [false, true],
       );
     }
+  });
+
+  test('a large file is sealed and opened beside the screen', () async {
+    final clear = Uint8List.fromList(List.generate(3 << 20, (i) => i % 251));
+    final (:sealed, :key) = await sealMedia(clear);
+    expect(await openMedia(sealed, key, clear.length), clear);
+    final blobs = SealedBlobs(MemoryBlobs(), MemoryStore());
+    await blobs.put('video', clear);
+    expect(await blobs.get('video'), clear);
+  });
+
+  test('a contact renamed here keeps the name I gave', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final chat = await ann.open('ben');
+    final own = (await ann.conversations()).single.displayName;
+    await ann.rename(chat, '  Benji ');
+    // What the server says of them later does not replace it.
+    await ann.send(chat, 'salut');
+    var shown = (await ann.conversations()).single;
+    expect(shown.displayName, 'Benji');
+    expect(shown.realName, own);
+    await ann.rename(chat, '');
+    shown = (await ann.conversations()).single;
+    expect(shown.displayName, own);
   });
 
   test('what is read stays read on a network that answers nothing', () async {

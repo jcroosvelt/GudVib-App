@@ -2311,6 +2311,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get forwardTo => 'Encaminhar para';
 
   @override
+  String get renameContact => 'Alterar o nome';
+
+  @override
+  String get renameContactNote => 'Só você vê';
+
+  @override
   String get forwardedMark => 'Encaminhada';
 
   @override

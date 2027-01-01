@@ -730,6 +730,8 @@
   "kindChannel": "Canal",
   "forward": "Reenviar",
   "forwardTo": "Reenviar a",
+  "renameContact": "Cambiar el nombre",
+  "renameContactNote": "Solo usted lo ve",
   "forwardedMark": "Reenviado",
   "forwarded": "Mensaje reenviado",
   "archive": "Archivar",

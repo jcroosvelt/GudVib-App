@@ -929,6 +929,8 @@
   "kindChannel": "Canal",
   "forward": "Transférer",
   "forwardTo": "Transférer à",
+  "renameContact": "Modifier le nom",
+  "renameContactNote": "Visible par vous seulement",
   "forwardedMark": "Transféré",
   "forwarded": "Message transféré",
   "archive": "Archiver",

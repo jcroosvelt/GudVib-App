@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../features/auth/data/session_store.dart';
 import 'raw_blobs_io.dart' if (dart.library.js_interop) 'raw_blobs_web.dart';
@@ -28,7 +28,6 @@ class SealedBlobs implements BlobStore {
 
   final BlobStore _raw;
   final SessionStore _keys;
-  final _cipher = AesGcm.with256bits();
   SecretKey? _key;
 
   Future<SecretKey> _secret() async {
@@ -44,35 +43,55 @@ class SealedBlobs implements BlobStore {
 
   @override
   Future<void> put(String key, Uint8List bytes) async {
-    // The name is authenticated too: a blob cannot be swapped for another.
-    final box = await _cipher.encrypt(
-      bytes,
-      secretKey: await _secret(),
-      aad: utf8.encode(key),
+    final job = (await (await _secret()).extractBytes(), key, bytes);
+    await _raw.put(
+      key,
+      bytes.length > _besideFrom ? await compute(_lock, job) : await _lock(job),
     );
-    await _raw.put(key, box.concatenation());
   }
 
   @override
   Future<Uint8List?> get(String key) async {
     final sealed = await _raw.get(key);
     if (sealed == null) return null;
-    try {
-      final clear = await _cipher.decrypt(
-        SecretBox.fromConcatenation(
-          sealed,
-          nonceLength: _cipher.nonceLength,
-          macLength: _cipher.macAlgorithm.macLength,
-        ),
-        secretKey: await _secret(),
-        aad: utf8.encode(key),
-      );
-      return Uint8List.fromList(clear);
-    } on SecretBoxAuthenticationError {
-      return null;
-    }
+    final job = (await (await _secret()).extractBytes(), key, sealed);
+    return sealed.length > _besideFrom ? compute(_unlock, job) : _unlock(job);
   }
 
   @override
   Future<void> delete(String key) => _raw.delete(key);
+}
+
+/// A large file is encrypted beside the screen, which stays alive.
+const _besideFrom = 1 << 20;
+
+Future<Uint8List> _lock((List<int>, String, Uint8List) job) async {
+  final (key, name, bytes) = job;
+  // The name is authenticated too: a blob cannot be swapped for another.
+  final box = await AesGcm.with256bits().encrypt(
+    bytes,
+    secretKey: SecretKey(key),
+    aad: utf8.encode(name),
+  );
+  return box.concatenation();
+}
+
+Future<Uint8List?> _unlock((List<int>, String, Uint8List) job) async {
+  final (key, name, sealed) = job;
+  final cipher = AesGcm.with256bits();
+  try {
+    final clear = await cipher.decrypt(
+      SecretBox.fromConcatenation(
+        sealed,
+        nonceLength: cipher.nonceLength,
+        macLength: cipher.macAlgorithm.macLength,
+      ),
+      secretKey: SecretKey(key),
+      aad: utf8.encode(name),
+    );
+    // Not copied again: a video is large.
+    return clear is Uint8List ? clear : Uint8List.fromList(clear);
+  } on SecretBoxAuthenticationError {
+    return null;
+  }
 }

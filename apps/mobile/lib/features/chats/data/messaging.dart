@@ -188,6 +188,9 @@ class Messaging {
         chat.unread = chat.messages.length;
       }
     }
+    for (final MapEntry(:key, :value) in (await _names()).entries) {
+      chats[key]?.alias = value;
+    }
     // Read since the history was last written.
     for (final MapEntry(:key, :value) in (await _marks()).entries) {
       final chat = chats[key];
@@ -687,6 +690,27 @@ class Messaging {
     if (!noted) return;
     seen?.call();
     await _tellRead();
+  }
+
+  String get _namesKey => 'gudvib.names.${mls.identity}';
+
+  Future<Map<String, String>> _names() async {
+    final raw = await store.read(_namesKey);
+    return raw == null
+        ? {}
+        : (jsonDecode(raw) as Map<String, Object?>).cast<String, String>();
+  }
+
+  /// The name I give the person of [chatId], empty to show their own again.
+  /// Noted apart, like what is read: it shows at once, network or not.
+  Future<void> rename(String chatId, String name) {
+    final next = _noted.then((_) async {
+      final names = await _names();
+      names[chatId] = name.trim();
+      await store.write(_namesKey, jsonEncode(names));
+    });
+    _noted = next.then<Object?>((_) => null, onError: (_) => null);
+    return next;
   }
 
   String get _readKey => 'gudvib.read.${mls.identity}';

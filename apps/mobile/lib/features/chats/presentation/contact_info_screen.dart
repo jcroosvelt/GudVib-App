@@ -28,6 +28,19 @@ class ContactInfoScreen extends ConsumerWidget {
 
   final String chatId;
 
+  Future<void> _rename(
+    BuildContext context,
+    WidgetRef ref,
+    Conversation chat,
+  ) async {
+    final chats = ref.read(chatsProvider.notifier);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => _NameDialog(chat.alias, chat.realName),
+    );
+    if (name != null) await chats.rename(chat.id, name);
+  }
+
   Future<void> _block(
     BuildContext context,
     WidgetRef ref,
@@ -97,15 +110,31 @@ class ContactInfoScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Center(
-              child: PremiumName(
-                chat.displayName,
-                username: chat.username,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // As wide as the button, so that the name stays centred.
+                const SizedBox(width: 48),
+                Flexible(
+                  child: PremiumName(
+                    chat.displayName,
+                    username: chat.username,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
-              ),
+                IconButton(
+                  tooltip: l10n.renameContact,
+                  icon: Icon(
+                    Icons.edit_outlined,
+                    size: 20,
+                    color: scheme.primary,
+                  ),
+                  onPressed: () => _rename(context, ref, chat),
+                ),
+              ],
             ),
             Text(
               ['@${chat.username}', ?seen].join(' · '),
@@ -141,6 +170,56 @@ class ContactInfoScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Their own name is shown in the empty field: leaving it empty gives it back.
+class _NameDialog extends StatefulWidget {
+  const _NameDialog(this.alias, this.realName);
+
+  final String alias;
+  final String realName;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _name = TextEditingController(text: widget.alias);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.renameContact),
+      content: TextField(
+        controller: _name,
+        autofocus: true,
+        maxLength: 60,
+        textCapitalization: TextCapitalization.words,
+        onSubmitted: (value) => Navigator.pop(context, value),
+        decoration: InputDecoration(
+          hintText: widget.realName,
+          helperText: l10n.renameContactNote,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _name.text),
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }

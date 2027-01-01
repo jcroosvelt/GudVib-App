@@ -835,6 +835,8 @@
   "kindChannel": "Channel",
   "forward": "Forward",
   "forwardTo": "Forward to",
+  "renameContact": "Edit name",
+  "renameContactNote": "Only you see it",
   "forwardedMark": "Forwarded",
   "forwarded": "Message forwarded",
   "archive": "Archive",

@@ -9,6 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import 'support/pump.dart';
 
 class _Chats extends ChatsController {
+  static String? renamed;
+
+  @override
+  Future<void> rename(String chatId, String name) async => renamed = name;
+
   @override
   ChatsState build() => ChatsState(
     loading: false,
@@ -53,6 +58,13 @@ void main() {
     expect(find.text('Photographe à Jacmel'), findsOneWidget);
     expect(find.text('Médias, documents et liens'), findsOneWidget);
     expect(find.text('Numéro de sécurité'), findsOneWidget);
+    await tester.tap(find.byTooltip('Modifier le nom'));
+    await tester.pumpAndSettle();
+    expect(find.text('Visible par vous seulement'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Sasa');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    expect(_Chats.renamed, 'Sasa');
     // Anyone's profile may be liked.
     await tester.tap(find.text('J’aime'));
     await tester.pumpAndSettle();
