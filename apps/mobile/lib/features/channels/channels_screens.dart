@@ -27,9 +27,11 @@ import '../scheduled/scheduled.dart';
 import '../account/failure_message.dart';
 import '../auth/data/auth_repository.dart';
 import '../browser/link_card.dart';
-import '../browser/link_preview.dart';
 import '../browser/link_text.dart';
+import '../calls/data/call_tone.dart';
+import '../chats/data/chat_models.dart';
 import '../chats/data/voice_recorder.dart';
+import '../outbox/outbox.dart';
 import '../media/data/media_models.dart';
 import '../media/presentation/pick_media.dart';
 import '../groups/presentation/group_kind_choice.dart';
@@ -440,6 +442,9 @@ class _DiscoverState extends ConsumerState<DiscoverScreen> {
 }
 
 class ChannelScreen extends ConsumerStatefulWidget {
+  /// The one being read: nothing of it needs to be announced.
+  static String? onScreen;
+
   const ChannelScreen(this.id, {super.key});
 
   final String id;
@@ -454,8 +459,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
 
   /// Newest first.
   List<ChannelPost> _posts = const [];
+  final _arrived = <String>{};
   var _more = false;
-  var _busy = false;
   var _signed = false;
 
   /// Followers comment only where those who run the channel allow it.
@@ -483,9 +488,11 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
   @override
   void initState() {
     super.initState();
+    ChannelScreen.onScreen = widget.id;
     unawaited(
       clearNotices(widget.id, ['channel', 'official', 'reply', 'chat']),
     );
+    unawaited(_recall());
     _load();
     // A group is a conversation: what others write appears by itself.
     _fresh = Timer.periodic(const Duration(seconds: 5), (_) => _refresh());
@@ -528,6 +535,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
 
   @override
   void dispose() {
+    if (ChannelScreen.onScreen == widget.id) ChannelScreen.onScreen = null;
     _fresh?.cancel();
     _tick?.cancel();
     _recorder?.dispose();
@@ -535,8 +543,28 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     super.dispose();
   }
 
+  /// What was read the last time, shown before the network answers.
+  Future<void> _recall() async {
+    final kept = await _repository.peek(widget.id);
+    if (kept == null || !mounted || _channel != null) return;
+    final (channel, posts, more) = kept;
+    if (channel.adult && !channel.runs && !_entered) return;
+    setState(() {
+      _channel = channel;
+      _posts = posts;
+      _more = more;
+    });
+  }
+
   Future<void> _load() async {
     try {
+      // Asked together: one round of the network instead of two.
+      // Only once it is known: nothing of an adult place is read before.
+      final known = _channel;
+      final latest = known != null && (!known.adult || known.runs)
+          ? _repository.posts(widget.id)
+          : null;
+      latest?.ignore();
       final channel = await _repository.read(widget.id);
       if (!mounted) return;
       if (channel.adult && !channel.runs && !_entered) {
@@ -547,7 +575,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         });
         return;
       }
-      final (posts, more) = await _repository.posts(widget.id);
+      final (posts, more) = await (latest ?? _repository.posts(widget.id));
       if (!mounted) return;
       setState(() {
         _channel = channel;
@@ -612,78 +640,59 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     }
   }
 
-  Future<void> _publish({DateTime? at}) async {
-    final text = _text.text.trim();
-    if (text.isEmpty || _busy) return;
-    setState(() => _busy = true);
-    // Made here, once: subscribers then ask nothing of the linked site.
-    final preview = ref.read(preferencesProvider).linkPreviews
-        ? await previewFor(text)
-        : null;
-    if (!mounted) return;
-    final done = await _do(
-      () => _repository.publish(
-        widget.id,
-        text,
-        signed: _signed,
-        comments: _comments,
-        at: at,
-        preview: preview,
+  Job _job({String text = '', MediaDraft? media, Voice? voice}) => Job(
+    kind: JobKind.channel,
+    target: widget.id,
+    text: text,
+    media: media,
+    voice: voice,
+    signed: _signed,
+    comments: _comments,
+  );
+
+  /// Hands [job] to what sends. False, saying why, when it is refused.
+  Future<bool> _leave(Job job) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final refused = await ref.read(outboxProvider.notifier).submit(job);
+    if (refused == null) return true;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (refused) {
+          AuthFailure(status: 413) => l10n.mediaTooLarge,
+          AuthFailure(status: 503) => l10n.mediaOff,
+          AuthFailure(:final reason) => failureMessage(l10n, reason),
+          _ => l10n.messageNotSent,
+        }),
       ),
     );
-    if (!mounted) return;
-    if (done) {
-      _text.clear();
-    }
-    setState(() => _busy = false);
+    return false;
   }
 
-  /// Uploads the file, then publishes it with what is written as its caption.
-  Future<bool> _publishFile(
+  /// What is written leaves the field at once, network or not.
+  Future<void> _publish() async {
+    final text = _text.text.trim();
+    if (text.isEmpty) return;
+    _text.clear();
+    if (!await _leave(_job(text: text)) && mounted) {
+      _text.text = [text, if (_text.text.isNotEmpty) _text.text].join('\n');
+    }
+  }
+
+  /// A file, with what is written as its caption. It uploads by itself.
+  Future<void> _publishFile(
     MediaDraft draft,
     String caption, [
     Schedule? schedule,
   ]) async {
-    if (_busy) return false;
     if (schedule != null) {
-      return _keep(schedule, text: caption, media: [draft]);
+      await _keep(schedule, text: caption, media: [draft]);
+      return;
     }
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _busy = true);
-    var done = false;
-    try {
-      final media = await _repository.upload(draft);
-      await _repository.publish(
-        widget.id,
-        caption,
-        signed: _signed,
-        comments: _comments,
-        media: media,
-      );
-      done = true;
-    } on AuthFailure catch (error) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(switch (error.status) {
-            413 => l10n.mediaTooLarge,
-            503 => l10n.mediaOff,
-            _ => failureMessage(l10n, error.reason),
-          }),
-        ),
-      );
-    }
-    if (!mounted) return done;
-    if (done) {
-      await _load();
-    }
-    if (mounted) setState(() => _busy = false);
-    return done;
+    await _leave(_job(text: caption, media: draft));
   }
 
   Future<void> _attach() async {
-    // One publication after the other.
-    var queue = Future<void>.value();
     final picked = await composeMedia(
       context,
       schedulable: true,
@@ -692,24 +701,26 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
         text: caption.isNotEmpty ? caption : _text.text.trim(),
         media: drafts,
       ),
-      onEach: (media) => queue = queue.then((_) async {
+      onEach: (media) {
         if (!mounted) return;
-        final caption = media.caption.isNotEmpty
-            ? media.caption
-            : _text.text.trim();
-        if (await _publishFile(media.draft, caption) && media.caption.isEmpty) {
-          _text.clear();
-        }
-      }),
+        final typed = _text.text.trim();
+        if (media.caption.isEmpty) _text.clear();
+        unawaited(
+          _publishFile(
+            media.draft,
+            media.caption.isNotEmpty ? media.caption : typed,
+          ),
+        );
+      },
     );
     if (picked == null || !mounted) return;
-    final caption = picked.caption.isNotEmpty
-        ? picked.caption
-        : _text.text.trim();
-    if (await _publishFile(picked.draft, caption, picked.schedule) &&
-        picked.caption.isEmpty) {
-      _text.clear();
-    }
+    final typed = _text.text.trim();
+    if (picked.caption.isEmpty) _text.clear();
+    await _publishFile(
+      picked.draft,
+      picked.caption.isNotEmpty ? picked.caption : typed,
+      picked.schedule,
+    );
   }
 
   Future<void> _record() async {
@@ -749,6 +760,11 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     if (!send) return _recorder?.cancel();
     final voice = await _recorder?.stop();
     if (voice == null || !mounted) return;
+    if (schedule == null) {
+      unawaited(playSendSound());
+      await _leave(_job(voice: voice));
+      return;
+    }
     // Its length is kept in its name.
     final end = voice.mime == 'audio/webm' ? 'webm' : 'm4a';
     await _publishFile(
@@ -782,10 +798,70 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
 
   Future<void> _publishLater() async {
     final text = _text.text.trim();
-    if (text.isEmpty || _busy) return;
+    if (text.isEmpty) return;
     final schedule = await pickSchedule(context);
     if (schedule == null || !mounted) return;
     if (await _keep(schedule, text: text) && mounted) _text.clear();
+  }
+
+  /// What has not left yet, with the clock.
+  Widget _pending(Job job) {
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final voice = job.voice;
+    final thumb = job.media?.thumb;
+    final outbox = ref.read(outboxProvider.notifier);
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(56, 4, 12, 4),
+        padding: const EdgeInsets.fromLTRB(14, 10, 12, 8),
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            if (thumb != null)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.memory(
+                  thumb,
+                  width: 180,
+                  height: 180,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            Text(
+              voice?.label ?? (job.text.isEmpty ? '📷' : job.text),
+              style: TextStyle(color: scheme.onPrimaryContainer),
+            ),
+            if (job.failed)
+              Wrap(
+                children: [
+                  TextButton(
+                    onPressed: () => outbox.retry(job),
+                    child: Text(l10n.retry),
+                  ),
+                  TextButton(
+                    onPressed: () => outbox.discard(job),
+                    child: Text(l10n.delete),
+                  ),
+                ],
+              )
+            else
+              Icon(
+                job.done ? Icons.check : Icons.schedule,
+                size: 14,
+                color: scheme.onPrimaryContainer,
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _react(ChannelPost post, String emoji) =>
@@ -997,9 +1073,10 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
               ],
             ),
           ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.end,
+        // Wraps rather than overflows with a long date (another year).
+        Wrap(
+          alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 4,
           children: [
             if (reacts)
@@ -1204,7 +1281,7 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                               icon: const Icon(
                                 Icons.add_photo_alternate_outlined,
                               ),
-                              onPressed: _busy ? null : _attach,
+                              onPressed: _attach,
                             ),
                           ],
                         ),
@@ -1224,19 +1301,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                             : _channel!.group
                             ? l10n.groupSend
                             : l10n.channelPublish,
-                        icon: _busy
-                            ? const SizedBox.square(
-                                dimension: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Icon(empty ? Icons.mic : Icons.send),
-                        onPressed: _busy
-                            ? null
-                            : empty
-                            ? _record
-                            : () => _publish(),
+                        icon: Icon(empty ? Icons.mic : Icons.send),
+                        onPressed: empty ? _record : _publish,
                         onLongPress: empty ? null : _publishLater,
                       );
                     },
@@ -1254,6 +1320,22 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     final l10n = AppLocalizations.of(context);
     final channel = _channel;
     final scheme = Theme.of(context).colorScheme;
+    final pending = [
+      for (final job in ref.watch(outboxProvider))
+        if (job.kind == JobKind.channel && job.target == widget.id) job,
+    ];
+    // Once it has left, the publication itself takes its place.
+    ref.listen(outboxProvider, (_, jobs) {
+      for (final job in jobs) {
+        if (job.target == widget.id && job.done && _arrived.add(job.id)) {
+          unawaited(
+            _load().then((_) {
+              if (mounted) ref.read(outboxProvider.notifier).discard(job);
+            }),
+          );
+        }
+      }
+    });
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 66,
@@ -1377,7 +1459,8 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                         // discussion: the latest at the bottom.
                         reverse: channel.group || channel.official != null,
                         children: [
-                          if (_posts.isEmpty)
+                          for (final job in pending.reversed) _pending(job),
+                          if (_posts.isEmpty && pending.isEmpty)
                             Padding(
                               padding: const EdgeInsets.all(Spacing.xl),
                               child: Text(

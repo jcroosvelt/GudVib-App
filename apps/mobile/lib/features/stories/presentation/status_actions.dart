@@ -161,6 +161,7 @@ class _Actions extends ReelActions {
               width: file.width,
               height: file.height,
               seconds: file.seconds,
+              thumb: file.thumbBytes,
             ),
       // What its author did not allow stays that way.
       downloadable: post.downloadable,

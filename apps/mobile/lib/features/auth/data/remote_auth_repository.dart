@@ -113,6 +113,19 @@ class RemoteAuthRepository implements AuthRepository {
   /// The device this account is registered as.
   Future<String?> deviceId() => store.read(_deviceKey);
 
+  /// What [cached] kept under [name], without asking the server.
+  Future<Map<String, Object?>?> peek(String name) async {
+    final kept = cache;
+    if (kept == null) return null;
+    try {
+      final saved = await kept.get('gudvib.cache.${await deviceId()}.$name');
+      if (saved == null) return null;
+      return jsonDecode(utf8.decode(saved)) as Map<String, Object?>;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// A call whose answer is kept on the device and given back while the server
   /// cannot be reached.
   Future<Map<String, Object?>> cached(

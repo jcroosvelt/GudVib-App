@@ -72,6 +72,29 @@ Future<String?> compressVideoFile(
   }
 }
 
+/// The first picture of a video, small: what stands for it in the lists.
+Future<Uint8List?> videoThumbnail(String path, int side) async {
+  if (!Platform.isAndroid && !Platform.isIOS) return null;
+  try {
+    final made = await VVideoCompressor().getVideoThumbnail(
+      path,
+      VVideoThumbnailConfig(
+        timeMs: 300,
+        maxWidth: side,
+        maxHeight: side,
+        quality: 55,
+      ),
+    );
+    if (made == null) return null;
+    final file = File(made.thumbnailPath);
+    final bytes = await file.readAsBytes();
+    await file.delete();
+    return bytes;
+  } catch (_) {
+    return null;
+  }
+}
+
 Future<void> deleteCompressed(String path, String original) async {
   final file = File(path);
   if (path != original && await file.exists()) await file.delete();

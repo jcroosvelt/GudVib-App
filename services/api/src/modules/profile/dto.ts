@@ -161,6 +161,13 @@ export class PublicProfile {
   @ApiProperty({ enum: ['none', 'sent', 'received', 'accepted'] })
   link: string;
 
+  /** How many like this profile, and whether the viewer is one of them. */
+  @ApiPropertyOptional()
+  likes?: number;
+
+  @ApiPropertyOptional()
+  liked?: boolean;
+
   /** Only on the profile of an accepted connection. */
   @ApiPropertyOptional({ type: ShownDetails })
   details?: ShownDetails;

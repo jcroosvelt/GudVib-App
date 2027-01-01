@@ -954,6 +954,7 @@ class Messaging {
     String? replyTo,
     StatusPost? about,
     LinkPreview? preview,
+    String? messageId,
   }) => _locked(
     () async => _sendOrHold(
       chatId,
@@ -963,11 +964,19 @@ class Messaging {
       aboutId: about?.id,
       quote: about?.excerpt,
       preview: preview,
+      messageId: messageId,
     ),
   );
 
-  Future<bool> sendVoice(String chatId, Voice voice, {String? replyTo}) =>
-      _locked(() async => _sendOrHold(chatId, voice.label, replyTo, voice));
+  Future<bool> sendVoice(
+    String chatId,
+    Voice voice, {
+    String? replyTo,
+    String? messageId,
+  }) => _locked(
+    () async =>
+        _sendOrHold(chatId, voice.label, replyTo, voice, messageId: messageId),
+  );
 
   Future<bool> sendPlace(String chatId, Place place, {String? replyTo}) =>
       _locked(

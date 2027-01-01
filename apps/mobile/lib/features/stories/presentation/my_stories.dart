@@ -170,29 +170,29 @@ class RealStories extends ConsumerWidget {
             ),
             const LiveSection(),
             if (official.isNotEmpty) ...[
-              title('GudVib'),
+              title(
+                official.any((e) => e.kind == null) ? l10n.tabGroups : 'GudVib',
+              ),
               card(
                 Column(
                   children: [
                     for (final (i, entry) in official.indexed)
                       ListTile(
-                        leading: OfficialAvatar(
-                          entry.kind,
-                          radius: 22,
-                          ring: entry.unseen,
-                        ),
+                        leading: officialPreview(entry, radius: 24),
                         title: Row(
                           spacing: 4,
                           children: [
                             Flexible(
                               child: Text(
-                                officialName(entry.kind),
+                                entry.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                             ),
-                            const OfficialBadge(),
+                            if (entry.kind != null) const OfficialBadge(),
                           ],
                         ),
                         subtitle: Text(ago(l10n, entry.posts.last.publishAt)),

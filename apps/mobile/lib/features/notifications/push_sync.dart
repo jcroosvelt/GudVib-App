@@ -8,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../calls/data/calls_repository.dart';
 import '../delivery/delivery.dart';
+import '../channels/channels_repository.dart';
 import 'data/phone_notices.dart';
+import 'notices.dart';
 import '../media/presentation/pick_media.dart';
 import '../../app/router.dart';
 import '../../core/network/api_client.dart';
@@ -86,6 +88,7 @@ class PushSync extends ConsumerStatefulWidget {
 class _PushSyncState extends ConsumerState<PushSync> {
   StreamSubscription<String>? _renewed;
   StreamSubscription<String>? _opened;
+  StreamSubscription<Map<String, Object?>>? _arrived;
 
   /// What the server was last told, and for which session.
   Object? _session;
@@ -137,6 +140,7 @@ class _PushSyncState extends ConsumerState<PushSync> {
     _resumed.dispose();
     _renewed?.cancel();
     _opened?.cancel();
+    _arrived?.cancel();
     super.dispose();
   }
 
@@ -188,11 +192,56 @@ class _PushSyncState extends ConsumerState<PushSync> {
     if (target.call == null) _open(target.about);
   }
 
+  /// Announced while the application is on screen: Android shows nothing of
+  /// it by itself. Messages come in at once and are then said with their
+  /// words; a call already rings, a live has its banner.
+  Future<void> _heard(Map<String, Object?> data) async {
+    final kind = data['kind'];
+    final about = data['chat'] as String? ?? '';
+    if (kind == null || data['body'] == null) return;
+    if (kind == 'message' || kind == 'call' || kind == 'missed') {
+      unawaited(ref.read(chatsProvider.notifier).refresh());
+      return;
+    }
+    if (kind == 'live' || about == ChannelScreen.onScreen) return;
+    if (kind == 'request') ref.invalidate(requestsProvider);
+    var notice = plainNotice(data);
+    try {
+      final place = (await ref.read(channelsRepositoryProvider)?.mine())
+          ?.where((c) => c.id == about)
+          .firstOrNull;
+      if (place != null) {
+        final preview =
+            ref.read(preferencesProvider).notifyPreview &&
+            (kind == 'channel' || kind == 'official');
+        notice = Notice(
+          id: notice.id,
+          title: place.name,
+          body: preview ? place.lastText ?? notice.body : notice.body,
+          channel: notice.channel,
+          target: notice.target,
+        );
+      }
+    } on Exception {
+      // Said in the server's words.
+    }
+    if (!mounted) return;
+    try {
+      await showNotice(
+        notice,
+        Localizations.maybeLocaleOf(context) ?? const Locale('fr'),
+      );
+    } catch (_) {
+      // No notifications here, as in a test.
+    }
+  }
+
   Future<void> _listen(PushPhone phone) async {
     _listening = true;
     unawaited(_written());
     _renewed = phone.renewed.listen((_) => _sync());
     _opened = phone.opened.listen(_open);
+    _arrived = phone.arrived.listen(_heard);
     final first = await phone.openedWith();
     if (first != null && mounted) _open(first);
   }

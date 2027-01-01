@@ -39,7 +39,12 @@ class _Chats extends ChatsController {
   );
 
   @override
-  Future<void> send(String chatId, String text, {String? replyTo}) {
+  Future<void> send(
+    String chatId,
+    String text, {
+    String? replyTo,
+    String? messageId,
+  }) {
     asked.add(text);
     answers.add(Completer<void>());
     return answers.last.future;

@@ -118,8 +118,37 @@ export class DirectoryService {
     );
     // Hidden, blocked and unknown accounts are indistinguishable.
     if (!rows[0]) throw new NotFoundException();
-    if (rows[0].link !== 'accepted') return rows[0];
-    return { ...rows[0], details: await this.shownDetails(rows[0].username) };
+    const found = { ...rows[0], ...(await this.likes(userId, rows[0].username)) };
+    if (found.link !== 'accepted') return found;
+    return { ...found, details: await this.shownDetails(found.username) };
+  }
+
+  private async likes(
+    userId: string,
+    username: string,
+  ): Promise<{ likes: number; liked: boolean }> {
+    const { rows } = await this.pool.query<{ likes: number; liked: boolean }>(
+      `SELECT count(l.user_id)::int AS likes, coalesce(bool_or(l.user_id = $1), false) AS liked
+         FROM user_profiles p LEFT JOIN profile_likes l ON l.liked_id = p.user_id
+        WHERE p.username_normalized = $2`,
+      [userId, username],
+    );
+    return rows[0] ?? { likes: 0, liked: false };
+  }
+
+  /** Likes or stops liking a profile that can be seen. */
+  async like(userId: string, username: string, liked: boolean): Promise<void> {
+    await this.find(userId, username);
+    await this.pool.query(
+      liked
+        ? `INSERT INTO profile_likes (user_id, liked_id)
+             SELECT $1, user_id FROM user_profiles
+              WHERE username_normalized = $2 AND user_id <> $1
+           ON CONFLICT DO NOTHING`
+        : `DELETE FROM profile_likes WHERE user_id = $1 AND liked_id =
+             (SELECT user_id FROM user_profiles WHERE username_normalized = $2)`,
+      [userId, normalizeUsername(username)],
+    );
   }
 
   /** Each detail leaves unless its owner hid it. */

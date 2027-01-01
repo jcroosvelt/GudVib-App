@@ -479,13 +479,19 @@ class ChatsController extends Notifier<ChatsState> {
       ref.read(preferencesProvider).linkPreviews ? previewFor(text) : null;
 
   /// Throws [AuthFailure] or [ChatFailure]; nothing is added then.
-  Future<void> send(String chatId, String text, {String? replyTo}) async {
+  Future<void> send(
+    String chatId,
+    String text, {
+    String? replyTo,
+    String? messageId,
+  }) async {
     await _leaves(
       () async => state.messaging!.send(
         chatId,
         text,
         replyTo: replyTo,
         preview: await _preview(text),
+        messageId: messageId,
       ),
     );
   }
@@ -502,9 +508,19 @@ class ChatsController extends Notifier<ChatsState> {
     if (waits) unawaited(refresh());
   }
 
-  Future<void> sendVoice(String chatId, Voice voice, {String? replyTo}) async {
+  Future<void> sendVoice(
+    String chatId,
+    Voice voice, {
+    String? replyTo,
+    String? messageId,
+  }) async {
     await _leaves(
-      () => state.messaging!.sendVoice(chatId, voice, replyTo: replyTo),
+      () => state.messaging!.sendVoice(
+        chatId,
+        voice,
+        replyTo: replyTo,
+        messageId: messageId,
+      ),
     );
   }
 

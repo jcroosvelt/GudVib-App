@@ -254,7 +254,15 @@ Future<void> settleNotices(
         left.add(item);
       } else if (made.$1 case final notice?) {
         if (item['kind'] == 'missed') await phoneNotices.cancel(id: notice.id);
-        await showNotice(notice, locale, ring: ring);
+        await showNotice(
+          notice,
+          locale,
+          ring: ring,
+          quiet: item['shown'] == true,
+        );
+      } else if (item['shown'] == true) {
+        // Read elsewhere meanwhile.
+        await phoneNotices.cancel(id: plainNotice(item).id);
       }
     } on Exception {
       // Tried again with the next delivery.
@@ -271,6 +279,6 @@ Future<void> settleNotices(
 Future<void> showLeftNotices(SessionStore store, Locale locale) async {
   for (final item in await takeNotices(store)) {
     if (item['act'] != null) continue;
-    await showNotice(plainNotice(item), locale);
+    await showNotice(plainNotice(item), locale, quiet: item['shown'] == true);
   }
 }

@@ -1764,5 +1764,8 @@
       }
     }
   },
-  "developedBy": "Développé par JC Multimedia Studio"
+  "developedBy": "Développé par JC Multimedia Studio",
+  "soundCredits": "Sons de l’application : Canonical Ltd. (CC BY-SA 3.0), Mauricio Duarte (CC BY 4.0).",
+  "noticeSummary": "{count} conversations",
+  "@noticeSummary": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -130,6 +130,8 @@ describe('Profile, privacy and directory (real PostgreSQL)', () => {
       bio: null,
       captureAllowed: true,
       link: 'none',
+      likes: 0,
+      liked: false,
     });
   });
 

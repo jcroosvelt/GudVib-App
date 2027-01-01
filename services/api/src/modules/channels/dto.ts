@@ -240,7 +240,13 @@ export class PostBody {
   @IsDateString()
   publishAt?: string;
 
-  /** Official accounts only: publishes a status that lasts this long. */
+  /** Chosen by the phone: the same publication sent twice is kept once. */
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  clientId?: string;
+
+  /** Publishes a status that lasts this long, for those who run the place. */
   @ApiPropertyOptional()
   @IsOptional()
   @IsInt()
@@ -415,8 +421,11 @@ export class ChannelComments {
 export class OfficialStatus {
   @ApiProperty() id: string;
   @ApiProperty() channelId: string;
-  @ApiProperty({ enum: ['team', 'ads'] }) official: 'team' | 'ads';
+  /** Null for a channel or a public group followed. */
+  @ApiPropertyOptional({ nullable: true }) official?: string | null;
   @ApiProperty() name: string;
+  @ApiProperty() group: boolean;
+  @ApiPropertyOptional({ nullable: true }) photo?: string | null;
   @ApiProperty() text: string;
   @ApiPropertyOptional({ type: PostMedia, nullable: true }) media?: PostMedia | null;
   @ApiPropertyOptional({ type: StatusStyle, nullable: true }) style?: StatusStyle | null;

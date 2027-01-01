@@ -63,3 +63,6 @@ Future<bool> saveToDevice(Uint8List bytes, String mime) async {
   );
   return true;
 }
+
+/// A browser shows the sign of a video instead.
+Future<Uint8List?> videoThumbnail(String path, int side) async => null;

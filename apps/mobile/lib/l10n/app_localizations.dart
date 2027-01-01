@@ -7142,6 +7142,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Développé par JC Multimedia Studio'**
   String get developedBy;
+
+  /// No description provided for @soundCredits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sons de l’application : Canonical Ltd. (CC BY-SA 3.0), Mauricio Duarte (CC BY 4.0).'**
+  String get soundCredits;
+
+  /// No description provided for @noticeSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} conversations'**
+  String noticeSummary(int count);
 }
 
 class _AppLocalizationsDelegate

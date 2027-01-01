@@ -26,6 +26,9 @@ abstract interface class PushPhone {
 
   /// The same for the notifications touched while it runs.
   Stream<String> get opened;
+
+  /// What the server announces while the application is on screen.
+  Stream<Map<String, Object?>> get arrived;
 }
 
 class FirebasePhone implements PushPhone {
@@ -84,6 +87,10 @@ class FirebasePhone implements PushPhone {
   @override
   Future<String?> openedWith() async =>
       _about(await _messaging.getInitialMessage());
+
+  @override
+  Stream<Map<String, Object?>> get arrived =>
+      FirebaseMessaging.onMessage.map((m) => <String, Object?>{...m.data});
 
   @override
   Stream<String> get opened => FirebaseMessaging.onMessageOpenedApp

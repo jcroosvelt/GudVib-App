@@ -149,18 +149,25 @@ export class ChannelsService {
     return rows[0]!;
   }
 
-  /** The statuses of the official accounts that have not ended. */
-  async statuses(userId: string): Promise<OfficialStatus[]> {
+  /** The statuses of the official accounts and of the places followed. */
+  /** [places] adds those of channels and groups, which older applications cannot read. */
+  async statuses(userId: string, places = false): Promise<OfficialStatus[]> {
     const { rows } = await this.pool.query<OfficialStatus>(
-      `SELECT p.id, c.id AS "channelId", c.official, c.name, p.public_text AS text,
+      `SELECT p.id, c.id AS "channelId", c.official, c.name, c.kind = 'group' AS "group",
+              c.photo, p.public_text AS text,
               p.media, p.status_style AS style, p.publish_at AS "publishAt",
               p.status_until AS until,
               CASE WHEN (SELECT u.is_admin FROM users u WHERE u.id = $1)
+                     OR m.role IN ('owner', 'admin')
                    THEN p.view_count END AS views
          FROM channel_posts p JOIN channels c ON c.id = p.channel_id
-        WHERE c.official IS NOT NULL AND p.status_until > now() AND p.publish_at <= now()
-        ORDER BY c.official DESC, p.publish_at`,
-      [userId],
+         LEFT JOIN channel_members m ON m.channel_id = c.id AND m.user_id = $1
+        WHERE p.status_until > now() AND p.publish_at <= now()
+          AND (c.official IS NOT NULL
+               OR ($2 AND m.role IS DISTINCT FROM 'banned' AND m.id IS NOT NULL AND NOT c.suspended
+                   AND (NOT c.adult OR ${ADULT})))
+        ORDER BY c.official DESC NULLS LAST, c.id, p.publish_at`,
+      [userId, places],
     );
     return rows;
   }
@@ -171,7 +178,10 @@ export class ChannelsService {
       `WITH seen AS (
          INSERT INTO channel_post_views (post_id, user_id)
          SELECT p.id, $2 FROM channel_posts p JOIN channels c ON c.id = p.channel_id
-          WHERE p.id = $1 AND c.official IS NOT NULL AND p.status_until > now()
+          WHERE p.id = $1 AND p.status_until > now()
+            AND (c.official IS NOT NULL OR EXISTS (
+                  SELECT 1 FROM channel_members m WHERE m.channel_id = c.id AND m.user_id = $2
+                     AND m.role <> 'banned'))
             AND p.author_id IS DISTINCT FROM $2
          ON CONFLICT DO NOTHING RETURNING post_id),
        -- Always locked in the same order: readers arriving together would
@@ -468,18 +478,28 @@ export class ChannelsService {
     if (!(group ? channel.role : staff(channel) || status)) throw new ForbiddenException();
     const text = body.text.trim();
     if (!text && !body.media) throw new BadRequestException();
-    // Only the official accounts publish statuses this way, and only they can
-    // publish a status without a word: its colours say something.
-    const days = channel.official ? (body.statusDays ?? null) : null;
-    if (body.statusDays && !days) throw new BadRequestException();
+    // Channels and public groups publish statuses too, through those who run
+    // them. Only an official one goes without a word: its colours say something.
+    if (body.statusDays && !(channel.official || staff(channel))) throw new ForbiddenException();
+    const days = body.statusDays ?? null;
+    if (body.clientId) {
+      const { rows: sent } = await this.pool.query<{ id: string }>(
+        'SELECT id FROM channel_posts WHERE channel_id = $1 AND author_id = $2 AND client_id = $3',
+        [channelId, userId, body.clientId],
+      );
+      if (sent[0]) return this.post(userId, channelId, sent[0].id);
+    }
     const publishAt = group && !staff(channel) ? null : (body.publishAt ?? null);
     if (body.media && !again) await this.keep(userId, body.media.id, publishAt);
     const { rows } = await this.pool.query<{ id: string }>(
       `INSERT INTO channel_posts
          (channel_id, author_id, public_text, signed, comments_enabled, publish_at, link_preview,
-          media, media_id, status_until, status_style)
+          media, media_id, status_until, status_style, client_id)
        VALUES ($1, $2, $3, $4, $5, greatest(coalesce($6::timestamptz, now()), now()), $7, $8, $9,
-               greatest(coalesce($6::timestamptz, now()), now()) + make_interval(days => $10), $11)
+               greatest(coalesce($6::timestamptz, now()), now()) + make_interval(days => $10), $11,
+               $12)
+       ON CONFLICT (channel_id, author_id, client_id) WHERE client_id IS NOT NULL
+         DO UPDATE SET client_id = excluded.client_id
        RETURNING id`,
       [
         channelId,
@@ -493,6 +513,7 @@ export class ChannelsService {
         body.media?.id ?? null,
         days,
         days && body.statusStyle ? JSON.stringify(body.statusStyle) : null,
+        body.clientId ?? null,
       ],
     );
     if (channel.official) {
@@ -501,7 +522,7 @@ export class ChannelsService {
       if (channel.official === 'team' && !days && !publishAt) {
         this.push.announce(channelId, userId, release);
       }
-    } else if (!publishAt) {
+    } else if (!publishAt && !days) {
       // A scheduled publication rings no phone: nothing runs at that time.
       const named = await this.named(channelId, userId, text);
       this.push.posted(channelId, userId, named);

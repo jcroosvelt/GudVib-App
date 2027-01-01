@@ -19,7 +19,11 @@ class VoicePlayer extends StatefulWidget {
     required this.playLabel,
     required this.pauseLabel,
     required this.goneLabel,
+    this.onProgress,
   });
+
+  /// How much has played, from 0 to 1.
+  final ValueChanged<double>? onProgress;
 
   final Future<Voice?> Function() load;
   final String label;
@@ -123,9 +127,14 @@ class _VoicePlayerState extends State<VoicePlayer> {
       player = _player = AudioPlayer();
       _subscriptions
         ..add(
-          player.onPositionChanged.listen(
-            (at) => setState(() => _position = at),
-          ),
+          player.onPositionChanged.listen((at) {
+            setState(() => _position = at);
+            if (_seconds > 0) {
+              widget.onProgress?.call(
+                (at.inMilliseconds / (_seconds * 1000)).clamp(0.0, 1.0),
+              );
+            }
+          }),
         )
         ..add(
           player.onPlayerComplete.listen(

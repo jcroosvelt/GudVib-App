@@ -157,7 +157,7 @@ describe('Official accounts (real PostgreSQL)', () => {
     };
     expect(talk.posts.some((p) => p.id === status)).toBe(false);
 
-    // Statuses belong to the official accounts alone.
+    // A channel publishes statuses too, through those who run it.
     const channel = await reader
       .post('/v1/channels')
       .send({ name: 'Mon canal', handle: `off${run.slice(-8)}` })
@@ -165,7 +165,7 @@ describe('Official accounts (real PostgreSQL)', () => {
     await reader
       .post(`/v1/channels/${(channel.body as { id: string }).id}/posts`)
       .send({ text: 'a', statusDays: 1 })
-      .expect(400);
+      .expect(200);
 
     // The dashboard does not count them as channels of the public.
     const listed = (await boss.get('/v1/admin/channels?q=GudVib').expect(200)).body as {

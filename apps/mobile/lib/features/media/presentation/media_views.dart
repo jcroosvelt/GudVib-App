@@ -87,6 +87,7 @@ class VideoView extends StatefulWidget {
     super.key,
     this.controls = true,
     this.onEnded,
+    this.onProgress,
   }) : open = null;
 
   /// Plays from what [open] gives, such as a file still downloading.
@@ -94,7 +95,8 @@ class VideoView extends StatefulWidget {
     : bytes = null,
       mime = '',
       controls = true,
-      onEnded = null;
+      onEnded = null,
+      onProgress = null;
 
   final Future<Playback> Function()? open;
 
@@ -102,6 +104,9 @@ class VideoView extends StatefulWidget {
   final String mime;
   final bool controls;
   final VoidCallback? onEnded;
+
+  /// How much has played, from 0 to 1.
+  final ValueChanged<double>? onProgress;
 
   @override
   State<VideoView> createState() => _VideoViewState();
@@ -136,7 +141,14 @@ class _VideoViewState extends State<VideoView> {
 
   void _watch() {
     final value = _playback?.controller.value;
-    if (value == null || _ended || !value.isCompleted) return;
+    if (value == null) return;
+    final length = value.duration.inMilliseconds;
+    if (length > 0 && !_ended) {
+      widget.onProgress?.call(
+        (value.position.inMilliseconds / length).clamp(0.0, 1.0),
+      );
+    }
+    if (_ended || !value.isCompleted) return;
     _ended = true;
     widget.onEnded?.call();
   }

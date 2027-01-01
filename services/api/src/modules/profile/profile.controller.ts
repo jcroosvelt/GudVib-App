@@ -103,6 +103,21 @@ export class ProfileController {
     return this.directory.find(auth.userId, username.slice(0, 40));
   }
 
+  @Put('me/likes/:username')
+  @HttpCode(204)
+  @Throttle(LOOKUP)
+  @ApiNoContentResponse()
+  like(@Auth() auth: AccessClaims, @Param('username') username: string): Promise<void> {
+    return this.directory.like(auth.userId, username.slice(0, 40), true);
+  }
+
+  @Delete('me/likes/:username')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  unlike(@Auth() auth: AccessClaims, @Param('username') username: string): Promise<void> {
+    return this.directory.like(auth.userId, username.slice(0, 40), false);
+  }
+
   @Get('me/blocks')
   @ApiOkResponse({ type: PublicProfileList })
   async blocked(@Auth() auth: AccessClaims): Promise<PublicProfileList> {

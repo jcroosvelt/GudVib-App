@@ -100,6 +100,10 @@ class DemoChannelsRepository implements ChannelsRepository {
     bool adult = false,
   }) async => const [];
 
+  /// The demo keeps nothing between two openings.
+  @override
+  Future<(Channel, List<ChannelPost>, bool)?> peek(String id) async => null;
+
   @override
   Object? noSuchMethod(Invocation invocation) =>
       throw UnsupportedError('Démo : rien n’est envoyé.');

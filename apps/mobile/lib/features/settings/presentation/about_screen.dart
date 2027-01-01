@@ -109,12 +109,6 @@ class AboutScreen extends ConsumerWidget {
                 label: Text(l10n.retry),
               ),
             ),
-          ListTile(
-            leading: const Icon(Icons.description_outlined),
-            title: Text(l10n.licenses),
-            onTap: () =>
-                showLicensePage(context: context, applicationName: 'GudVib'),
-          ),
           const SizedBox(height: Spacing.l),
           const Center(child: StudioCredit()),
         ],

@@ -266,8 +266,9 @@ class _StatusViewerState extends State<_StatusViewer>
   late var _contact = widget.start;
   late var _part = widget.reels[widget.start].first;
 
-  /// With reduced motion, nothing moves on its own.
-  bool get _auto => !MediaQuery.disableAnimationsOf(context);
+  /// Statuses follow one another, also with animations off (battery saver):
+  /// only a screen reader is left to set the pace.
+  bool get _auto => !MediaQuery.accessibleNavigationOf(context);
 
   Reel get _reel => widget.reels[_contact];
   ReelPart get _current => _reel.parts[_part];
@@ -306,6 +307,11 @@ class _StatusViewerState extends State<_StatusViewer>
         !(_current.media?.video ?? false)) {
       _progress.forward();
     }
+  }
+
+  /// The bar of a video or a voice follows what is heard.
+  void _playedTo(double at) {
+    if (mounted) _progress.value = at.clamp(0.0, 0.999);
   }
 
   /// After the frame: telling may redraw the screens underneath.
@@ -466,6 +472,7 @@ class _StatusViewerState extends State<_StatusViewer>
               child: VoicePlayer(
                 key: ValueKey(part.id),
                 load: voice,
+                onProgress: _playedTo,
                 label: part.voiceLabel,
                 color: Colors.white,
                 playLabel: AppLocalizations.of(context).play,
@@ -513,6 +520,7 @@ class _StatusViewerState extends State<_StatusViewer>
                       bytes,
                       media.mime,
                       controls: false,
+                      onProgress: _playedTo,
                       onEnded: () {
                         if (_auto && !_typing.hasFocus) _next();
                       },
@@ -568,10 +576,10 @@ class _StatusViewerState extends State<_StatusViewer>
                     : i > _part
                     ? 0
                     : _progress.value,
-                minHeight: 3,
+                minHeight: 4,
                 borderRadius: BorderRadius.circular(2),
                 color: Colors.white,
-                backgroundColor: Colors.white30,
+                backgroundColor: Colors.white38,
               ),
             ),
           ),
