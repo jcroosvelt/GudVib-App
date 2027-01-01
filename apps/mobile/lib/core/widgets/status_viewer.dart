@@ -140,7 +140,11 @@ class Reel {
     this.avatar,
     this.first = 0,
     this.official,
+    this.face,
   });
+
+  /// Shown in place of the initials: a person's own photo, loaded by itself.
+  final Widget? face;
 
   /// `team` or `ads`: an official account, which takes no answer.
   final String? official;
@@ -638,6 +642,8 @@ class _StatusViewerState extends State<_StatusViewer>
                                 children: [
                                   if (reel.official case final kind?)
                                     OfficialAvatar(kind, radius: 20)
+                                  else if (reel.face case final face?)
+                                    face
                                   else
                                     Avatar(
                                       reel.avatar ?? reel.name,

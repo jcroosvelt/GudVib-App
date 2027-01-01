@@ -18,6 +18,7 @@ import '../../scheduled/schedule_ui.dart';
 import '../../scheduled/scheduled.dart';
 import '../../premium/premium.dart';
 import '../../account/failure_message.dart';
+import '../../account/avatars.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../chats/chats_controller.dart';
@@ -250,6 +251,7 @@ void viewStories(
     );
   }
 
+  final me = _me(context);
   openReels(
     context,
     [
@@ -261,8 +263,16 @@ void viewStories(
           group: entry.group,
           mine: entry.posts.every((p) => p.mine),
           image: entry.chat?.photoBytes,
-          avatar: entry.posts.every((p) => p.mine) ? _myName(context) : null,
           photo: false,
+          face: entry.group
+              ? null
+              : entry.posts.every((p) => p.mine)
+              ? PersonAvatar(me.username, me.name, radius: 20)
+              : PersonAvatar(
+                  entry.chat?.username ?? '',
+                  entry.name,
+                  radius: 20,
+                ),
           first: max(0, entry.posts.indexWhere((p) => !p.seen)),
           parts: [for (final post in entry.posts) part(entry, post)],
         ),
@@ -272,12 +282,14 @@ void viewStories(
   );
 }
 
-String? _myName(BuildContext context) {
+({String username, String name}) _me(BuildContext context) {
   final auth = ProviderScope.containerOf(
     context,
     listen: false,
   ).read(authProvider);
-  return auth is SignedIn ? auth.account.displayName : null;
+  return auth is SignedIn
+      ? (username: auth.account.username, name: auth.account.displayName)
+      : (username: '', name: '');
 }
 
 /// The name to give a viewer. In a group, an anonymous owner stays "Admin",
