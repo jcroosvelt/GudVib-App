@@ -160,7 +160,6 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
               member.displayName,
               style: Theme.of(sheet).textTheme.titleLarge,
             ),
-            Text('@${member.username}'),
             const SizedBox(height: Spacing.s),
             if (owner)
               ListTile(
@@ -452,7 +451,9 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w800),
       ),
-      subtitle: member.username.isEmpty ? null : Text('@${member.username}'),
+      subtitle: me && member.username.isNotEmpty
+          ? Text(member.displayName)
+          : null,
       trailing: role != null
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

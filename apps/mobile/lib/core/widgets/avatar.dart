@@ -42,7 +42,13 @@ class Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = name.trim().split(' ').where((w) => w.isNotEmpty).toList();
+    // A handle is written with its @, which is not a letter of it.
+    final words = name
+        .replaceAll('@', ' ')
+        .trim()
+        .split(' ')
+        .where((w) => w.isNotEmpty)
+        .toList();
     final initials = words.take(2).map((w) => w.characters.first).join();
     final ImageProvider<Object>? asset = image != null
         ? MemoryImage(image!)

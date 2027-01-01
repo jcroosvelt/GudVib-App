@@ -299,6 +299,8 @@ String _nameOf(ChatsState state, String userId, String? group) {
   if (place != null && place.hides(userId)) {
     return place.members[userId]!.displayName;
   }
+  // Seen in a group: their handle, as everywhere in it.
+  if (place?.members[userId] case final member?) return member.displayName;
   for (final chat in state.conversations) {
     if (!chat.isGroup && chat.peerId == userId) return chat.displayName;
     final member = chat.members[userId];
