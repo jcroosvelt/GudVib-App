@@ -77,6 +77,11 @@ void main() {
     expect(written(), isEmpty);
     await send('deux');
     expect(written(), isEmpty);
+    // Both are in the conversation at once, though neither has left: this is
+    // what a weak network looks like.
+    expect(find.textContaining('un', findRichText: true), findsWidgets);
+    expect(find.textContaining('deux', findRichText: true), findsWidgets);
+    expect(find.byIcon(Icons.schedule), findsNWidgets(2));
     // One after the other, in the order written.
     expect(chats.asked, ['un']);
     chats.answers.first.complete();
