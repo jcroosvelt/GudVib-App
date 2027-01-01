@@ -929,6 +929,7 @@
   "kindChannel": "Canal",
   "forward": "Transférer",
   "forwardTo": "Transférer à",
+  "forwardedMark": "Transféré",
   "forwarded": "Message transféré",
   "archive": "Archiver",
   "unarchive": "Désarchiver",

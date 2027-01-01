@@ -149,6 +149,7 @@ class Messaging {
   final BlobStore blobs;
 
   Future<Object?> _queue = Future.value();
+  Future<Object?> _noted = Future.value();
 
   String get userId => mls.identity.split(':').first;
   String get _userId => userId;
@@ -186,6 +187,15 @@ class Messaging {
       if (chat.unread > chat.messages.length) {
         chat.unread = chat.messages.length;
       }
+    }
+    // Read since the history was last written.
+    for (final MapEntry(:key, :value) in (await _marks()).entries) {
+      final chat = chats[key];
+      if (chat == null || chat.unread == 0) continue;
+      final at = chat.messages.indexWhere((m) => m.id == value.upTo);
+      if (at < 0) continue;
+      final after = chat.messages.skip(at + 1).where((m) => !m.mine).length;
+      chat.unread = min(chat.unread, after);
     }
     return chats;
   }
@@ -650,41 +660,111 @@ class Messaging {
     return id;
   });
 
-  Future<void> markRead(String chatId) => _locked(() async {
-    final chats = await _load();
-    final chat = chats[chatId];
-    if (chat == null || chat.unread == 0) return;
-    final theirs = [
-      for (final message in chat.messages)
-        if (!message.mine) message.id,
+  /// What is read counts at once, network or not: it is noted apart, without
+  /// waiting for what is being fetched or sent. [seen] is called as soon as it
+  /// is noted; the author is told when the network allows it.
+  Future<void> markRead(String chatId, {void Function()? seen}) async {
+    var noted = false;
+    await _noting((marks) async {
+      final chat = (await _load())[chatId];
+      if (chat == null || chat.unread == 0) return;
+      final theirs = [
+        for (final message in chat.messages)
+          if (!message.mine) message.id,
+      ];
+      if (theirs.isEmpty) return;
+      final read = theirs.sublist(max(0, theirs.length - chat.unread));
+      final tell =
+          !(chat.isGroup && !(sendsGroupReceipts?.call() ?? true)) &&
+          (await sendsReadReceipts?.call() ?? false);
+      final owed = [...?marks[chatId]?.tell, if (tell) ...read];
+      marks[chatId] = (
+        upTo: theirs.last,
+        tell: owed.sublist(max(0, owed.length - 200)),
+      );
+      noted = true;
+    });
+    if (!noted) return;
+    seen?.call();
+    await _tellRead();
+  }
+
+  String get _readKey => 'gudvib.read.${mls.identity}';
+
+  Future<Map<String, ({String upTo, List<String> tell})>> _marks() async {
+    final raw = await store.read(_readKey);
+    if (raw == null) return {};
+    return {
+      for (final MapEntry(:key, :value)
+          in (jsonDecode(raw) as Map<String, Object?>).entries)
+        key: (
+          upTo: (value! as Map<String, Object?>)['upTo']! as String,
+          tell: ((value as Map<String, Object?>)['tell']! as List)
+              .cast<String>()
+              .toList(),
+        ),
+    };
+  }
+
+  /// One change of the marks at a time, never behind the network.
+  Future<void> _noting(
+    Future<void> Function(Map<String, ({String upTo, List<String> tell})>)
+    change,
+  ) {
+    final next = _noted.then((_) async {
+      final marks = await _marks();
+      await change(marks);
+      await store.write(
+        _readKey,
+        jsonEncode({
+          for (final MapEntry(:key, :value) in marks.entries)
+            key: {'upTo': value.upTo, 'tell': value.tell},
+        }),
+      );
+    });
+    _noted = next.then<Object?>((_) => null, onError: (_) => null);
+    return next;
+  }
+
+  /// Tells the authors what was read, including what could not be told before.
+  Future<void> _tellRead() => _locked(() async {
+    final owed = [
+      for (final MapEntry(:key, :value) in (await _marks()).entries)
+        if (value.tell.isNotEmpty) (chat: key, ids: value.tell),
     ];
-    final read = theirs.sublist(max(0, theirs.length - chat.unread));
-    chat.unread = 0;
-    await _save(chats);
-    if (chat.isGroup && !(sendsGroupReceipts?.call() ?? true)) return;
-    if (await sendsReadReceipts?.call() ?? false) {
-      await _receipt(chatId, 'read', read);
+    await _save(await _load());
+    for (final (:chat, :ids) in owed) {
+      if (!await _receipt(chat, 'read', ids)) continue;
+      await _noting((marks) async {
+        final mark = marks[chat];
+        if (mark == null) return;
+        marks[chat] = (
+          upTo: mark.upTo,
+          tell: mark.tell.where((id) => !ids.contains(id)).toList(),
+        );
+      });
     }
   });
 
   /// Best effort: a lost receipt only leaves a tick missing, so it never
-  /// changes the group and is not retried.
-  Future<void> _receipt(String chatId, String status, List<String> ids) async {
-    if (ids.isEmpty) return;
+  /// changes the group. False when it is worth trying again.
+  Future<bool> _receipt(String chatId, String status, List<String> ids) async {
+    if (ids.isEmpty) return true;
     try {
       final chat = await _get('chats/$chatId');
       final group = await _members(chatId);
-      if (group == null || group['epoch'] != chat['epoch']) return;
+      if (group == null || group['epoch'] != chat['epoch']) return false;
       await _transmit(chatId, group['epoch']! as int, newId(), {
         'v': 1,
         'type': 'receipt',
         'status': status,
         'ids': ids,
       });
-    } on AuthFailure {
-      return;
+      return true;
+    } on AuthFailure catch (error) {
+      return !error.unreachable;
     } on MlsFailure {
-      return;
+      return true;
     }
   }
 
@@ -736,10 +816,21 @@ class Messaging {
   );
 
   /// A poll or a list of tasks, sent like any message.
-  Future<bool> sendCard(String chatId, LivingCard card, {String? replyTo}) =>
-      _locked(
-        () async => _sendOrHold(chatId, card.label, replyTo, null, card: card),
-      );
+  Future<bool> sendCard(
+    String chatId,
+    LivingCard card, {
+    String? replyTo,
+    bool forwarded = false,
+  }) => _locked(
+    () async => _sendOrHold(
+      chatId,
+      card.label,
+      replyTo,
+      null,
+      card: card,
+      forwarded: forwarded,
+    ),
+  );
 
   /// My answers to a poll; none takes them back.
   Future<void> vote(String chatId, String messageId, List<int> choices) =>
@@ -955,12 +1046,14 @@ class Messaging {
     StatusPost? about,
     LinkPreview? preview,
     String? messageId,
+    bool forwarded = false,
   }) => _locked(
     () async => _sendOrHold(
       chatId,
       text,
       replyTo,
       null,
+      forwarded: forwarded,
       aboutId: about?.id,
       quote: about?.excerpt,
       preview: preview,
@@ -973,16 +1066,33 @@ class Messaging {
     Voice voice, {
     String? replyTo,
     String? messageId,
+    bool forwarded = false,
   }) => _locked(
-    () async =>
-        _sendOrHold(chatId, voice.label, replyTo, voice, messageId: messageId),
+    () async => _sendOrHold(
+      chatId,
+      voice.label,
+      replyTo,
+      voice,
+      messageId: messageId,
+      forwarded: forwarded,
+    ),
   );
 
-  Future<bool> sendPlace(String chatId, Place place, {String? replyTo}) =>
-      _locked(
-        () async =>
-            _sendOrHold(chatId, placeLabel, replyTo, null, place: place),
-      );
+  Future<bool> sendPlace(
+    String chatId,
+    Place place, {
+    String? replyTo,
+    bool forwarded = false,
+  }) => _locked(
+    () async => _sendOrHold(
+      chatId,
+      placeLabel,
+      replyTo,
+      null,
+      place: place,
+      forwarded: forwarded,
+    ),
+  );
 
   /// Rings the other person: the key of the call travels like a message.
   Future<void> sendCall(
@@ -1015,6 +1125,7 @@ class Messaging {
     LinkPreview? preview,
     String? messageId,
     DateTime? writtenAt,
+    bool forwarded = false,
   }) async {
     final id = messageId ?? newId();
     final sentAt = writtenAt ?? DateTime.now();
@@ -1058,6 +1169,7 @@ class Messaging {
           'status': ?aboutId,
           'media': ?media?.toJson(),
           'preview': ?preview?.toJson(),
+          if (forwarded) 'forwarded': true,
           if (allowsCapture?.call() == false) 'noCapture': true,
           if (voice != null)
             'voice': {
@@ -1101,6 +1213,7 @@ class Messaging {
         capsule: capsule,
         call: call?['media'],
         preview: preview,
+        forwarded: forwarded,
         // A message that waited starts its time when it leaves.
         expiresAt: timer > 0
             ? DateTime.now().add(Duration(seconds: timer))
@@ -1599,6 +1712,7 @@ class Messaging {
       media: media,
       toFetch: media != null || voiceFile != null,
       preview: LinkPreview.fromJson(content['preview']),
+      forwarded: content['forwarded'] == true,
       sentAt: sentAt,
       mine: sender == _userId,
       from: sender,

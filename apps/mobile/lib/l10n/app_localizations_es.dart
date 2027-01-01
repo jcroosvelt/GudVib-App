@@ -2314,6 +2314,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get forwardTo => 'Reenviar a';
 
   @override
+  String get forwardedMark => 'Reenviado';
+
+  @override
   String get forwarded => 'Mensaje reenviado';
 
   @override

@@ -2311,6 +2311,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get forwardTo => 'Encaminhar para';
 
   @override
+  String get forwardedMark => 'Encaminhada';
+
+  @override
   String get forwarded => 'Mensagem encaminhada';
 
   @override

@@ -1,5 +1,6 @@
 // Two people talking through a relay that keeps the server's rules, with the
 // real encryption library.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -115,6 +116,59 @@ void main() {
     ann.mustStop = null;
     await ann.flush();
     expect(await ann.hasWaiting(), isFalse);
+  });
+
+  test('a message passed on says so, on both sides', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben');
+    final chat = await ann.open('ben');
+    await ann.send(chat, 'directement');
+    relay.down.add('ann');
+    await ann.send(chat, 'repris', forwarded: true);
+    relay.down.remove('ann');
+    await ann.flush();
+    await ben.sync();
+    for (final person in [ann, ben]) {
+      expect(
+        (await person.conversations()).single.messages.map((m) => m.forwarded),
+        [false, true],
+      );
+    }
+  });
+
+  test('what is read stays read on a network that answers nothing', () async {
+    final relay = FakeRelay();
+    final ann = await person(relay, 'ann');
+    final ben = await person(relay, 'ben', tellsWhenRead: true);
+    final chat = await ann.open('ben');
+    await ann.send(chat, 'salut');
+    await ben.sync();
+    expect((await ben.conversations()).single.unread, 1);
+
+    final network = relay.stalled['ben'] = Completer<void>();
+    // News being asked for holds everything else back.
+    final news = ben.sync().then<void>((_) {}, onError: (_) {});
+    var seen = false;
+    final read = ben.markRead(chat, seen: () => seen = true);
+    while (!seen) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    expect((await ben.conversations()).single.unread, 0);
+
+    // Then the network goes: the author is told once it is back.
+    relay.down.add('ben');
+    network.complete();
+    await news;
+    await read;
+    expect((await ben.conversations()).single.unread, 0);
+    relay.down.remove('ben');
+    await ben.flush();
+    await ann.sync();
+    expect(
+      (await ann.conversations()).single.messages.single.status,
+      ChatMessage.read,
+    );
   });
 
   test('what is written without a network leaves once it is back', () async {

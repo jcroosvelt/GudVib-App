@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -53,6 +54,9 @@ class FakeRelay {
   /// Accounts whose device has no network.
   final down = <String>{};
 
+  /// Accounts whose network answers nothing until completed.
+  final stalled = <String, Completer<void>>{};
+
   /// Time capsules waiting, and whether their date has come for the server.
   final capsules = <String, ({String chat, String user, String sealed})>{};
   var due = false;
@@ -75,6 +79,7 @@ class FakeRelay {
   MockClient client(String user) {
     _Device? device;
     return MockClient((request) async {
+      await stalled[user]?.future;
       if (down.contains(user)) throw http.ClientException('offline');
       final path = request.url.path.replaceFirst('/v1/', '').split('/');
       http.Response ok(Object? value) => http.Response(jsonEncode(value), 200);

@@ -19,6 +19,7 @@ extension MessagingOutbox on Messaging {
     bool toUpload = false,
     LinkPreview? preview,
     String? messageId,
+    bool forwarded = false,
   }) async {
     final id = messageId ?? newId();
     final writtenAt = DateTime.now();
@@ -48,6 +49,7 @@ extension MessagingOutbox on Messaging {
         preview: preview,
         messageId: id,
         writtenAt: writtenAt,
+        forwarded: forwarded,
       );
       return false;
     }
@@ -70,6 +72,7 @@ extension MessagingOutbox on Messaging {
       preview: preview,
       waiting: true,
       toUpload: toUpload,
+      forwarded: forwarded,
     );
     chat.messages.add(message);
     if (voice != null) await _keepVoice(id, voice.bytes, voice.mime);
@@ -131,6 +134,7 @@ extension MessagingOutbox on Messaging {
   Future<void> flush() async {
     await _flushMessages();
     await _flushStatuses();
+    await _tellRead();
   }
 
   Future<void> _flushMessages() => _locked(() async {
@@ -194,6 +198,7 @@ extension MessagingOutbox on Messaging {
       preview: message.preview,
       messageId: message.id,
       writtenAt: message.sentAt,
+      forwarded: message.forwarded,
     );
   }
 

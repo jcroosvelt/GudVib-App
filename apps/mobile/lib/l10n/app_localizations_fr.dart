@@ -2321,6 +2321,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forwardTo => 'Transférer à';
 
   @override
+  String get forwardedMark => 'Transféré';
+
+  @override
   String get forwarded => 'Message transféré';
 
   @override

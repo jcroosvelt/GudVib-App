@@ -279,6 +279,7 @@ extension MessagingMedia on Messaging {
     String caption = '',
     String? replyTo,
     String? messageId,
+    bool forwarded = false,
   }) async {
     final chat = (await _load())[chatId];
     if (chat != null && !chat.maySend(_userId)) {
@@ -299,6 +300,7 @@ extension MessagingMedia on Messaging {
         media: ref,
         toUpload: true,
         messageId: messageId,
+        forwarded: forwarded,
       ),
     );
   }
