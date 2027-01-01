@@ -147,6 +147,22 @@ void main() {
     expect(await blobs.get('video'), clear);
   });
 
+  test('in a group, people are shown by their handle alone', () {
+    const member = GroupMember(
+      username: 'jean.paul',
+      displayName: 'Jean Paul',
+      role: 'member',
+    );
+    expect(member.displayName, '@jean.paul');
+    expect(GroupMember.fromJson(member.toJson()).realName, 'Jean Paul');
+    const owner = GroupMember(
+      username: '',
+      displayName: 'Admin',
+      role: 'owner',
+    );
+    expect(owner.displayName, 'Admin');
+  });
+
   test('a contact renamed here keeps the name I gave', () async {
     final relay = FakeRelay();
     final ann = await person(relay, 'ann');
@@ -595,7 +611,7 @@ void main() {
     await ann.sync();
     for (final who in [ann, ben]) {
       final chat = await of(who);
-      expect(chat.authorOf(chat.messages.last), 'cam');
+      expect(chat.authorOf(chat.messages.last), '@cam');
       expect(chat.members.keys, containsAll(['ann', 'ben', 'cam']));
     }
     expect(await ann.safetyNumber(group), await cam.safetyNumber(group));
@@ -630,7 +646,7 @@ void main() {
     final without = await of(ben);
     expect(without.members.keys, isNot(contains('cam')));
     final hers = without.messages.lastWhere((m) => m.from == 'cam');
-    expect(without.authorOf(hers), 'cam');
+    expect(without.authorOf(hers), '@cam');
     await cam.sync();
     expect((await of(cam)).left, isTrue);
     final before = (await of(cam)).messages.length;

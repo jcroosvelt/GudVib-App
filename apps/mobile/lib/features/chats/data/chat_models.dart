@@ -269,13 +269,19 @@ class Invitation {
 class GroupMember {
   const GroupMember({
     required this.username,
-    required this.displayName,
+    required String displayName,
     required this.role,
     this.nameColor = 0,
-  });
+  }) : realName = displayName;
 
   final String username;
-  final String displayName;
+
+  /// The name they give themselves, as the server says it.
+  final String realName;
+
+  /// In a group, people are known by their handle alone. An owner who stays
+  /// anonymous has none: "Admin".
+  String get displayName => username.isEmpty ? realName : '@$username';
 
   /// The colour they chose for their name.
   final int nameColor;
@@ -287,7 +293,7 @@ class GroupMember {
 
   Map<String, Object?> toJson() => {
     'username': username,
-    'displayName': displayName,
+    'displayName': realName,
     'role': role,
     'nameColor': nameColor,
   };
