@@ -4881,12 +4881,6 @@ abstract class AppLocalizations {
   /// **'MonCash, NatCash et Kashpaw débitent en gourdes, au taux du jour.'**
   String get payGourdesNote;
 
-  /// No description provided for @emojiSearch.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rechercher un émoji'**
-  String get emojiSearch;
-
   /// No description provided for @emojiNone.
   ///
   /// In fr, this message translates to:

@@ -1,5 +1,5 @@
 // The emoji library of the conversations: every emoji this phone can draw, by
-// family, with a search in the four languages of the application.
+// family.
 
 import 'dart:convert';
 
@@ -14,7 +14,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/auth_controller.dart';
 
 class EmojiEntry {
-  const EmojiEntry(this.group, this.emoji, this.skins, this.words);
+  const EmojiEntry(this.group, this.emoji, this.skins);
 
   /// The family, as Unicode numbers them.
   final int group;
@@ -22,51 +22,10 @@ class EmojiEntry {
 
   /// The same, in the other skin colours.
   final List<String> skins;
-
-  /// What it is called, in every language, without accents.
-  final String words;
 }
 
 /// The families in the order they are offered. 2 holds no emoji of its own.
 const _groups = [0, 1, 3, 4, 5, 6, 7, 8, 9];
-
-/// The words to look for: without accents, as the library writes them.
-String _plain(String text) {
-  const from = 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿœ';
-  const to = [
-    'a',
-    'a',
-    'a',
-    'a',
-    'a',
-    'a',
-    'c',
-    'e',
-    'e',
-    'e',
-    'e',
-    'i',
-    'i',
-    'i',
-    'i', //
-    'n', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'y', 'y', 'oe',
-  ];
-  final out = StringBuffer();
-  for (final char in text.toLowerCase().split('')) {
-    final at = from.indexOf(char);
-    out.write(at < 0 ? char : to[at]);
-  }
-  return out.toString().replaceAll(RegExp("['’]"), ' ').trim();
-}
-
-/// Those whose words begin with every word typed.
-List<EmojiEntry> searchEmojis(List<EmojiEntry> all, String query) {
-  final terms = _plain(query).split(RegExp(r'\s+'));
-  return [
-    for (final entry in all)
-      if (terms.every((term) => entry.words.contains(' $term'))) entry,
-  ];
-}
 
 const _platform = MethodChannel('gudvib/emoji');
 
@@ -90,7 +49,7 @@ Future<List<EmojiEntry>> _drawable(List<EmojiEntry> all) async {
           EmojiEntry(entry.group, entry.emoji, [
             for (final skin in entry.skins)
               if (drawn.contains(skin)) skin,
-          ], entry.words),
+          ]),
     ];
   } on PlatformException {
     return all;
@@ -117,9 +76,9 @@ final emojiLibraryProvider = FutureProvider<List<EmojiEntry>>((ref) async {
         final int group,
         final String emoji,
         final List<Object?> skins,
-        ...final List<Object?> words,
+        ...,
       ])
-        EmojiEntry(group, emoji, skins.cast<String>(), ' ${words.join(' ')}'),
+        EmojiEntry(group, emoji, skins.cast<String>()),
   ];
   if (!recent) return _drawable(all);
   return [
@@ -129,7 +88,6 @@ final emojiLibraryProvider = FutureProvider<List<EmojiEntry>>((ref) async {
           entry.group,
           entry.emoji,
           entry.skins.where(_fetched).toList(),
-          entry.words,
         ),
   ];
 });
@@ -176,7 +134,7 @@ class EmojiPanel extends ConsumerStatefulWidget {
 
   final ValueChanged<String> onPick;
 
-  /// Shown beside the search where emojis are written into a text.
+  /// Shown after the families where emojis are written into a text.
   final VoidCallback? onBackspace;
 
   @override
@@ -184,19 +142,11 @@ class EmojiPanel extends ConsumerStatefulWidget {
 }
 
 class _EmojiPanelState extends ConsumerState<EmojiPanel> {
-  final _search = TextEditingController();
-
   /// Null until chosen: the last used if any, else the faces.
   int? _group;
 
   /// The family of the last used ones.
   static const _recent = -1;
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
 
   void _pick(String emoji) {
     widget.onPick(emoji);
@@ -232,7 +182,6 @@ class _EmojiPanelState extends ConsumerState<EmojiPanel> {
     final all = ref.watch(emojiLibraryProvider).value;
     final recent = ref.watch(recentEmojisProvider);
     final group = _group ?? (recent.isEmpty ? _groups.first : _recent);
-    final typed = _search.text.trim();
     final families = [
       (_recent, Icons.history, l10n.emojiRecent),
       (0, Icons.sentiment_satisfied_alt, l10n.emojiSmileys),
@@ -248,11 +197,9 @@ class _EmojiPanelState extends ConsumerState<EmojiPanel> {
     final List<EmojiEntry> shown;
     if (all == null) {
       shown = const [];
-    } else if (typed.isNotEmpty) {
-      shown = searchEmojis(all, typed);
     } else if (group == _recent) {
       shown = [
-        for (final emoji in recent) EmojiEntry(_recent, emoji, const [], ''),
+        for (final emoji in recent) EmojiEntry(_recent, emoji, const []),
       ];
     } else {
       shown = [
@@ -286,35 +233,6 @@ class _EmojiPanelState extends ConsumerState<EmojiPanel> {
                       child: Text(l10n.emojiModernGet),
                     ),
             ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 4, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _search,
-                    onChanged: (_) => setState(() {}),
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(
-                      hintText: l10n.emojiSearch,
-                      isDense: true,
-                      prefixIcon: const Icon(Icons.search, size: 20),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    ),
-                  ),
-                ),
-                if (widget.onBackspace case final backspace?)
-                  IconButton(
-                    tooltip: l10n.delete,
-                    onPressed: backspace,
-                    icon: const Icon(Icons.backspace_outlined, size: 20),
-                  ),
-              ],
-            ),
-          ),
           Expanded(
             child: all == null
                 ? const Center(child: CircularProgressIndicator())
@@ -322,8 +240,8 @@ class _EmojiPanelState extends ConsumerState<EmojiPanel> {
                 ? Center(child: Text(l10n.emojiNone))
                 : GridView.builder(
                     // Another family starts at its top.
-                    key: ValueKey((group, typed)),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    key: ValueKey(group),
+                    padding: const EdgeInsets.fromLTRB(6, 8, 6, 0),
                     gridDelegate:
                         const SliverGridDelegateWithMaxCrossAxisExtent(
                           maxCrossAxisExtent: 46,
@@ -352,10 +270,7 @@ class _EmojiPanelState extends ConsumerState<EmojiPanel> {
               for (final (id, icon, label) in families)
                 Expanded(
                   child: InkWell(
-                    onTap: () => setState(() {
-                      _group = id;
-                      _search.clear();
-                    }),
+                    onTap: () => setState(() => _group = id),
                     child: Tooltip(
                       message: label,
                       child: Padding(
@@ -363,13 +278,19 @@ class _EmojiPanelState extends ConsumerState<EmojiPanel> {
                         child: Icon(
                           icon,
                           size: 20,
-                          color: id == group && typed.isEmpty
+                          color: id == group
                               ? scheme.primary
                               : scheme.onSurfaceVariant,
                         ),
                       ),
                     ),
                   ),
+                ),
+              if (widget.onBackspace case final backspace?)
+                IconButton(
+                  tooltip: l10n.delete,
+                  onPressed: backspace,
+                  icon: const Icon(Icons.backspace_outlined, size: 20),
                 ),
             ],
           ),

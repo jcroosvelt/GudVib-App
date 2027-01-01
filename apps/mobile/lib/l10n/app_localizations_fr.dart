@@ -2682,9 +2682,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'MonCash, NatCash et Kashpaw débitent en gourdes, au taux du jour.';
 
   @override
-  String get emojiSearch => 'Rechercher un émoji';
-
-  @override
   String get emojiNone => 'Aucun émoji trouvé';
 
   @override
