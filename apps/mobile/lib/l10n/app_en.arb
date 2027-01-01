@@ -835,6 +835,7 @@
   "kindChannel": "Channel",
   "forward": "Forward",
   "forwardTo": "Forward to",
+  "forwardedMark": "Forwarded",
   "forwarded": "Message forwarded",
   "archive": "Archive",
   "unarchive": "Unarchive",

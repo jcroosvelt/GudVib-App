@@ -730,6 +730,7 @@
   "kindChannel": "Canal",
   "forward": "Reenviar",
   "forwardTo": "Reenviar a",
+  "forwardedMark": "Reenviado",
   "forwarded": "Mensaje reenviado",
   "archive": "Archivar",
   "unarchive": "Desarchivar",

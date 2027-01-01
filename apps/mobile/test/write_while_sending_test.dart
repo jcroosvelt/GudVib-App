@@ -44,6 +44,7 @@ class _Chats extends ChatsController {
     String text, {
     String? replyTo,
     String? messageId,
+    bool forwarded = false,
   }) {
     asked.add(text);
     answers.add(Completer<void>());

@@ -1276,6 +1276,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                                     orElse: () => message.reactions,
                                   ),
                               starred: message.starred,
+                              forwarded: message.forwarded && !message.deleted,
                               color: bubbleColor,
                               textScale: prefs.messageScale,
                               textColor: messageColors.elementAtOrNull(

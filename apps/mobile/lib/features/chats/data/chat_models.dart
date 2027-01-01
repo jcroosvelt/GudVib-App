@@ -39,6 +39,7 @@ class ChatMessage {
     this.myReaction,
     Map<String, String>? otherReactions,
     this.edited = false,
+    this.forwarded = false,
     this.deleted = false,
     this.from,
     Set<String>? deliveredTo,
@@ -118,6 +119,9 @@ class ChatMessage {
   String? get theirReaction => otherReactions.values.firstOrNull;
   bool edited;
 
+  /// It was written elsewhere and passed on here.
+  final bool forwarded;
+
   /// Deleted for everyone: only the trace remains.
   bool deleted;
 
@@ -188,6 +192,7 @@ class ChatMessage {
     if (deliveredTo.isNotEmpty) 'deliveredTo': deliveredTo.toList(),
     if (readBy.isNotEmpty) 'readBy': readBy.toList(),
     if (edited) 'edited': true,
+    if (forwarded) 'forwarded': true,
     if (deleted) 'deleted': true,
   };
 
@@ -222,6 +227,7 @@ class ChatMessage {
     deliveredTo: (json['deliveredTo'] as List?)?.cast<String>().toSet(),
     readBy: (json['readBy'] as List?)?.cast<String>().toSet(),
     edited: json['edited'] == true,
+    forwarded: json['forwarded'] == true,
     deleted: json['deleted'] == true,
   );
 }

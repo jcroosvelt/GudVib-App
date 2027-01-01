@@ -484,11 +484,13 @@ class ChatsController extends Notifier<ChatsState> {
     String text, {
     String? replyTo,
     String? messageId,
+    bool forwarded = false,
   }) async {
     await _leaves(
       () async => state.messaging!.send(
         chatId,
         text,
+        forwarded: forwarded,
         replyTo: replyTo,
         preview: await _preview(text),
         messageId: messageId,
@@ -513,20 +515,32 @@ class ChatsController extends Notifier<ChatsState> {
     Voice voice, {
     String? replyTo,
     String? messageId,
+    bool forwarded = false,
   }) async {
     await _leaves(
       () => state.messaging!.sendVoice(
         chatId,
         voice,
+        forwarded: forwarded,
         replyTo: replyTo,
         messageId: messageId,
       ),
     );
   }
 
-  Future<void> sendPlace(String chatId, Place place, {String? replyTo}) async {
+  Future<void> sendPlace(
+    String chatId,
+    Place place, {
+    String? replyTo,
+    bool forwarded = false,
+  }) async {
     await _leaves(
-      () => state.messaging!.sendPlace(chatId, place, replyTo: replyTo),
+      () => state.messaging!.sendPlace(
+        chatId,
+        place,
+        replyTo: replyTo,
+        forwarded: forwarded,
+      ),
     );
   }
 
@@ -534,9 +548,15 @@ class ChatsController extends Notifier<ChatsState> {
     String chatId,
     LivingCard card, {
     String? replyTo,
+    bool forwarded = false,
   }) async {
     await _leaves(
-      () => state.messaging!.sendCard(chatId, card, replyTo: replyTo),
+      () => state.messaging!.sendCard(
+        chatId,
+        card,
+        replyTo: replyTo,
+        forwarded: forwarded,
+      ),
     );
   }
 
@@ -585,11 +605,13 @@ class ChatsController extends Notifier<ChatsState> {
     String caption = '',
     String? replyTo,
     String? messageId,
+    bool forwarded = false,
   }) async {
     await _leaves(
       () => state.messaging!.sendMedia(
         chatId,
         draft,
+        forwarded: forwarded,
         caption: caption,
         replyTo: replyTo,
         messageId: messageId,
@@ -604,7 +626,7 @@ class ChatsController extends Notifier<ChatsState> {
     if (message.voiceSeconds != null) {
       final voice = await messaging.voice(message);
       if (voice == null) return false;
-      await sendVoice(to, voice);
+      await sendVoice(to, voice, forwarded: true);
     } else if (message.media case final media?) {
       final bytes = await messaging.mediaBytes(media);
       if (bytes == null) return false;
@@ -621,17 +643,22 @@ class ChatsController extends Notifier<ChatsState> {
           name: media.name,
         ),
         caption: message.text == media.label ? '' : message.text,
+        forwarded: true,
       );
     } else if (message.capsule != null) {
       // Sealed for this conversation only.
       return false;
     } else if (message.card case final card?) {
       // A fresh one: the votes stay where they were cast.
-      await sendCard(to, LivingCard.received(card.definition())!);
+      await sendCard(
+        to,
+        LivingCard.received(card.definition())!,
+        forwarded: true,
+      );
     } else if (message.place case final place?) {
-      await sendPlace(to, place);
+      await sendPlace(to, place, forwarded: true);
     } else {
-      await send(to, message.text);
+      await send(to, message.text, forwarded: true);
     }
     return true;
   }
@@ -834,7 +861,10 @@ class ChatsController extends Notifier<ChatsState> {
   }
 
   Future<void> markRead(String chatId) async {
-    await state.messaging?.markRead(chatId);
+    await state.messaging?.markRead(
+      chatId,
+      seen: () => unawaited(_reload(state.failure)),
+    );
     await _reload(state.failure);
   }
 }

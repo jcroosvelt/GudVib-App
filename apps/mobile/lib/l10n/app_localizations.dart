@@ -4311,6 +4311,12 @@ abstract class AppLocalizations {
   /// **'Transférer à'**
   String get forwardTo;
 
+  /// No description provided for @forwardedMark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transféré'**
+  String get forwardedMark;
+
   /// No description provided for @forwarded.
   ///
   /// In fr, this message translates to:

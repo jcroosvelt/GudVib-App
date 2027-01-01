@@ -38,7 +38,11 @@ class Bubble extends StatelessWidget {
     this.authorColor = 0,
     this.plain = false,
     this.views,
+    this.forwarded = false,
   });
+
+  /// Passed on from elsewhere: said above it.
+  final bool forwarded;
 
   /// A light bubble whoever wrote it: for a card, read like a page.
   final bool plain;
@@ -107,6 +111,35 @@ class Bubble extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w800,
           ),
+        ),
+        content,
+      ],
+    );
+  }
+
+  Widget _passedOn(BuildContext context, Color colour, Widget content) {
+    if (!forwarded) return content;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Transform.flip(
+              flipX: true,
+              child: Icon(Icons.reply, size: 14, color: colour),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              AppLocalizations.of(context).forwardedMark,
+              style: TextStyle(
+                color: colour,
+                fontSize: 12,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
         ),
         content,
       ],
@@ -255,30 +288,34 @@ class Bubble extends StatelessWidget {
         ),
         child: _signed(
           nameColor(context, authorColor),
-          quote == null
-              ? content
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 6),
-                      padding: const EdgeInsets.only(left: 8),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          left: BorderSide(color: foreground, width: 3),
+          _passedOn(
+            context,
+            voice || plain || !mine ? scheme.onSurfaceVariant : foreground,
+            quote == null
+                ? content
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.only(left: 8),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            left: BorderSide(color: foreground, width: 3),
+                          ),
+                        ),
+                        child: Text(
+                          quote,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: foreground, fontSize: 13),
                         ),
                       ),
-                      child: Text(
-                        quote,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: foreground, fontSize: 13),
-                      ),
-                    ),
-                    content,
-                  ],
-                ),
+                      content,
+                    ],
+                  ),
+          ),
         ),
       ),
     );

@@ -730,6 +730,7 @@
   "kindChannel": "Canal",
   "forward": "Encaminhar",
   "forwardTo": "Encaminhar para",
+  "forwardedMark": "Encaminhada",
   "forwarded": "Mensagem encaminhada",
   "archive": "Arquivar",
   "unarchive": "Desarquivar",

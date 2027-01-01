@@ -94,8 +94,12 @@ class _Chats extends ChatsController {
   ChatsState build() => ChatsState(loading: false, conversations: [chat]);
 
   @override
-  Future<void> sendPlace(String chatId, Place place, {String? replyTo}) async =>
-      sent = place;
+  Future<void> sendPlace(
+    String chatId,
+    Place place, {
+    String? replyTo,
+    bool forwarded = false,
+  }) async => sent = place;
 }
 
 void main() {
