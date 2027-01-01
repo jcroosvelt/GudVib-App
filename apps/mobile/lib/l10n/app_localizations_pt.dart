@@ -3966,4 +3966,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get emojiModernGet => 'Transferir';
+
+  @override
+  String get statusSending => 'A enviar…';
+
+  @override
+  String get statusPublished => 'Estado publicado';
+
+  @override
+  String likeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gostos',
+      one: '1 gosto',
+      zero: 'Gosto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get theirInfo => 'Informações';
 }

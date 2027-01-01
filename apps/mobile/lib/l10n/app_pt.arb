@@ -1368,5 +1368,10 @@
   "@noticeSummary": {"placeholders": {"count": {"type": "int"}}},
   "emojiModern": "Emojis recentes ({size} MB)",
   "emojiModernGet": "Transferir",
-  "@emojiModern": {"placeholders": {"size": {"type": "int"}}}
+  "@emojiModern": {"placeholders": {"size": {"type": "int"}}},
+  "statusSending": "A enviar…",
+  "statusPublished": "Estado publicado",
+  "likeCount": "{count, plural, =0{Gosto} =1{1 gosto} other{{count} gostos}}",
+  "@likeCount": {"placeholders": {"count": {"type": "int"}}},
+  "theirInfo": "Informações"
 }

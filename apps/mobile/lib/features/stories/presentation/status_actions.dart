@@ -1,3 +1,7 @@
+import '../../channels/channels_repository.dart';
+
+import 'dart:async';
+
 // What links the status screens to the encrypted conversations.
 import 'dart:math';
 import 'dart:typed_data';
@@ -299,6 +303,108 @@ void viewMine(BuildContext context, WidgetRef ref, List<StatusPost> mine) {
   ]);
 }
 
+/// A status of a public group or a channel, by those who run it. It leaves
+/// on its own: [send] only hands it over.
+Future<void> addChannelStatus(
+  BuildContext context, {
+  required String name,
+  required void Function(
+    String text,
+    MediaDraft? media,
+    int days,
+    OfficialStyle? style,
+  )
+  send,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final navigator = Navigator.of(context, rootNavigator: true);
+  var days = 1;
+  final kind = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    useRootNavigator: true,
+    builder: (sheet) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            title: Text(
+              l10n.statusIn(name),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            subtitle: Text(l10n.statusLasts),
+          ),
+          if (premiumActive)
+            StatefulBuilder(
+              builder: (context, update) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: SegmentedButton<int>(
+                  segments: [
+                    for (final value in const [1, 3, maxStatusDays])
+                      ButtonSegment(
+                        value: value,
+                        label: Text(l10n.statusDays(value)),
+                      ),
+                  ],
+                  selected: {days},
+                  onSelectionChanged: (chosen) =>
+                      update(() => days = chosen.first),
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _kind(
+                  sheet,
+                  'text',
+                  Icons.text_fields,
+                  l10n.textStatus,
+                  const Color(0xFF0B45E6),
+                ),
+                _kind(
+                  sheet,
+                  'media',
+                  Icons.photo_camera,
+                  l10n.photoOrVideoStatus,
+                  const Color(0xFF6A1B9A),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (kind == null || !context.mounted) return;
+  if (kind == 'media') {
+    final picked = await composeMedia(
+      context,
+      status: true,
+      onEach: (media) => send(media.caption, media.draft, days, null),
+    );
+    if (picked != null) send(picked.caption, picked.draft, days, null);
+    return;
+  }
+  await navigator.push(
+    MaterialPageRoute<void>(
+      builder: (_) => TextStatusEditor(
+        onPublish: (draft) async {
+          send(draft.text, null, days, (
+            background: draft.background,
+            font: draft.font,
+            effect: draft.effect.name,
+            motion: draft.motion.name,
+          ));
+          return true;
+        },
+      ),
+    ),
+  );
+}
+
 /// A round button showing only its icon; [label] is for screen readers and on
 /// a long press.
 Widget _kind(
@@ -538,17 +644,23 @@ Future<void> addStatus(
               'motion': draft.motion.name,
             },
           ),
-          onPublish: (draft) => publish(
-            () => chats.publishStatus(
-              days: days,
-              text: draft.text,
-              background: draft.background,
-              font: draft.font,
-              effect: draft.effect.name,
-              motion: draft.motion.name,
-              group: group?.id,
-            ),
-          ),
+          // The page closes at once; it leaves on its own.
+          onPublish: (draft) async {
+            unawaited(
+              publish(
+                () => chats.publishStatus(
+                  days: days,
+                  text: draft.text,
+                  background: draft.background,
+                  font: draft.font,
+                  effect: draft.effect.name,
+                  motion: draft.motion.name,
+                  group: group?.id,
+                ),
+              ),
+            );
+            return true;
+          },
         ),
       ),
     );

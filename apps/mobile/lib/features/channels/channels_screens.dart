@@ -39,6 +39,7 @@ import '../groups/presentation/new_group_screen.dart';
 import '../chats/presentation/bubble_shapes.dart';
 import '../chats/presentation/chat_options.dart';
 import '../chats/presentation/composer_bar.dart';
+import '../stories/presentation/status_actions.dart';
 import '../settings/preferences.dart';
 import 'channels_repository.dart';
 import 'adult.dart';
@@ -641,6 +642,25 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     }
   }
 
+  Future<void> _status(Channel channel) => addChannelStatus(
+    context,
+    name: channel.name,
+    send: (text, media, days, style) => unawaited(
+      _leave(
+        Job(
+          kind: JobKind.channel,
+          target: widget.id,
+          text: text,
+          media: media,
+          signed: false,
+          comments: false,
+          statusDays: days,
+          style: style,
+        ),
+      ),
+    ),
+  );
+
   Job _job({String text = '', MediaDraft? media, Voice? voice}) => Job(
     kind: JobKind.channel,
     target: widget.id,
@@ -835,6 +855,18 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                   height: 180,
                   fit: BoxFit.cover,
                 ),
+              ),
+            if (job.statusDays != null)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
+                children: [
+                  const Icon(Icons.motion_photos_on_outlined, size: 16),
+                  Text(
+                    l10n.statusSending,
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                ],
               ),
             Text(
               voice?.label ?? (job.text.isEmpty ? '📷' : job.text),
@@ -1301,6 +1333,14 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
     ref.listen(outboxProvider, (_, jobs) {
       for (final job in jobs) {
         if (job.target == widget.id && job.done && _arrived.add(job.id)) {
+          if (job.statusDays != null) {
+            ref.invalidate(officialStatusesProvider);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context).statusPublished),
+              ),
+            );
+          }
           unawaited(
             _load().then((_) {
               if (mounted) ref.read(outboxProvider.notifier).discard(job);
@@ -1373,6 +1413,12 @@ class _ChannelState extends ConsumerState<ChannelScreen> {
                 ),
               ),
         actions: [
+          if (channel != null && channel.runs && channel.official == null)
+            IconButton(
+              tooltip: AppLocalizations.of(context).newStatus,
+              icon: const Icon(Icons.add_circle_outline),
+              onPressed: () => _status(channel),
+            ),
           // An official account has no page: it can only be silenced.
           if (channel != null && channel.official != null)
             IconButton(

@@ -61,7 +61,13 @@ class Person {
     this.captureAllowed = true,
     this.link = 'none',
     this.details = const Details(),
+    this.likes = 0,
+    this.liked = false,
   });
+
+  /// How many like this profile, and whether I do.
+  final int likes;
+  final bool liked;
 
   /// What they chose to show to their connections.
   final Details details;
@@ -90,6 +96,8 @@ class Person {
             bio: bio is String ? bio : null,
             captureAllowed: json['captureAllowed'] != false,
             link: json['link'] as String? ?? 'none',
+            likes: json['likes'] as int? ?? 0,
+            liked: json['liked'] == true,
             details: json['details'] is Map<String, Object?>
                 ? Details.fromJson(json['details']! as Map<String, Object?>)
                 : const Details(),
@@ -296,6 +304,10 @@ abstract interface class AccountRepository {
 
   /// The public profile of one account, null when it cannot be seen.
   Future<Person?> person(String username);
+
+  Future<void> like(String username, {required bool liked});
+
+  Future<int> myLikes();
 
   Future<void> block(String username);
 
@@ -570,6 +582,24 @@ class RemoteAccountRepository implements AccountRepository {
   ];
 
   @override
+  Future<void> like(String username, {required bool liked}) async {
+    final path = 'me/likes/${Uri.encodeComponent(username)}';
+    await _session.authorised(
+      (token) => liked
+          ? _api.putJson(path, token: token)
+          : _api.deleteJson(path, token: token),
+    );
+  }
+
+  @override
+  Future<int> myLikes() async {
+    final json = await _session.authorised(
+      (token) => _api.getJson('me/likes', token: token),
+    );
+    return (json as Map<String, Object?>?)?['likes'] as int? ?? 0;
+  }
+
+  @override
   Future<void> block(String username) async {
     await _session.authorised(
       (token) => _api.putJson(
@@ -694,6 +724,12 @@ class DemoAccountRepository implements AccountRepository {
     for (final person in _people)
       if (_blocked.contains(person.username)) person,
   ];
+
+  @override
+  Future<void> like(String username, {required bool liked}) async {}
+
+  @override
+  Future<int> myLikes() async => 0;
 
   @override
   Future<void> block(String username) async => _blocked.add(username);

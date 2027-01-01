@@ -11,6 +11,7 @@ import '../../scheduled/scheduled.dart';
 import '../../account/avatars.dart';
 import '../../auth/auth_controller.dart';
 import '../../chats/chats_controller.dart';
+import '../../chats/data/messaging.dart';
 import '../../chats/presentation/encryption_repair.dart';
 import '../../lives/presentation/live_section.dart';
 import '../../settings/preferences.dart';
@@ -123,6 +124,9 @@ class RealStories extends ConsumerWidget {
     );
 
     final views = {for (final post in mine) ...post.viewers.keys}.length;
+    final sending = mine.any(
+      (post) => state.messaging?.uploading(post.id) ?? false,
+    );
     final seenOfficial = ref.watch(seenOfficialProvider).value ?? const {};
     final official = officialStories(
       ref.watch(officialStatusesProvider).value ?? const [],
@@ -142,7 +146,18 @@ class RealStories extends ConsumerWidget {
                 contentPadding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
                 leading: mine.isEmpty
                     ? PersonAvatar(myUsername, myName)
-                    : StatusPreview(mine.last, radius: 24, unseen: true),
+                    : Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          StatusPreview(mine.last, radius: 24, unseen: true),
+                          // It uploads here while one does something else.
+                          if (sending)
+                            const SizedBox.square(
+                              dimension: 52,
+                              child: CircularProgressIndicator(strokeWidth: 3),
+                            ),
+                        ],
+                      ),
                 title: Text(
                   l10n.myStatus,
                   style: const TextStyle(fontWeight: FontWeight.w800),
@@ -150,6 +165,8 @@ class RealStories extends ConsumerWidget {
                 subtitle: Text(
                   mine.isEmpty
                       ? l10n.statusLasts
+                      : sending
+                      ? l10n.statusSending
                       : mine.any((post) => post.waiting)
                       ? l10n.tickWaiting
                       : '${l10n.statusCount(mine.length)} · '

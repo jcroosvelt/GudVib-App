@@ -53,7 +53,16 @@ void main() {
     expect(find.text('Photographe à Jacmel'), findsOneWidget);
     expect(find.text('Médias, documents et liens'), findsOneWidget);
     expect(find.text('Numéro de sécurité'), findsOneWidget);
+    // Anyone's profile may be liked.
+    await tester.tap(find.text('J’aime'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 j’aime'), findsOneWidget);
     expect(find.text('Favori'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Bloquer'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Bloquer'), findsOneWidget);
   });
 }

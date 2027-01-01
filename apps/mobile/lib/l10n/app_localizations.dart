@@ -7166,6 +7166,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Télécharger'**
   String get emojiModernGet;
+
+  /// No description provided for @statusSending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi en cours…'**
+  String get statusSending;
+
+  /// No description provided for @statusPublished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut publié'**
+  String get statusPublished;
+
+  /// No description provided for @likeCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{J’aime} =1{1 j’aime} other{{count} j’aime}}'**
+  String likeCount(int count);
+
+  /// No description provided for @theirInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations'**
+  String get theirInfo;
 }
 
 class _AppLocalizationsDelegate

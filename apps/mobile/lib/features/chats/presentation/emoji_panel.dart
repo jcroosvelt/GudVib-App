@@ -99,9 +99,19 @@ Future<List<EmojiEntry>> _drawable(List<EmojiEntry> all) async {
   }
 }
 
+/// The newest of all, which the fetched drawings do not have yet.
+const _notFetched = {
+  0x1f6d8, 0x1f6d9, 0x1fa8a, 0x1fa8b, 0x1fa8c, 0x1fa8d, 0x1fa8e, 0x1fac8, //
+  0x1facc, 0x1facd, 0x1fadd, 0x1faea, 0x1faeb, 0x1faef, 0x1faf9, 0x1fafa,
+};
+
+bool _fetched(String emoji) => !emoji.runes.any(_notFetched.contains);
+
 final emojiLibraryProvider = FutureProvider<List<EmojiEntry>>((ref) async {
+  // With the fetched drawings, the age of the phone no longer limits the list.
+  final recent = ref.watch(emojiFontProvider) == EmojiFontState.ready;
   final raw = await rootBundle.loadString('assets/emoji/emoji.json');
-  return _drawable([
+  final all = [
     for (final row in jsonDecode(raw) as List)
       if (row case [
         final int group,
@@ -110,7 +120,18 @@ final emojiLibraryProvider = FutureProvider<List<EmojiEntry>>((ref) async {
         ...final List<Object?> words,
       ])
         EmojiEntry(group, emoji, skins.cast<String>(), ' ${words.join(' ')}'),
-  ]);
+  ];
+  if (!recent) return _drawable(all);
+  return [
+    for (final entry in all)
+      if (_fetched(entry.emoji))
+        EmojiEntry(
+          entry.group,
+          entry.emoji,
+          entry.skins.where(_fetched).toList(),
+          entry.words,
+        ),
+  ];
 });
 
 const _recentKey = 'gudvib.emoji.recent';

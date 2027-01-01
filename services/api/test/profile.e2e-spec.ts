@@ -135,6 +135,19 @@ describe('Profile, privacy and directory (real PostgreSQL)', () => {
     });
   });
 
+  it('counts who likes a profile, once each', async () => {
+    const path = `/v1/me/likes/${run}alice`;
+    await call(bob).put(path).expect(204);
+    await call(bob).put(path).expect(204);
+    const seen = await call(bob).get(`/v1/users/${run}alice`).expect(200);
+    expect(seen.body).toMatchObject({ likes: 1, liked: true });
+    const mine = await call(alice).get('/v1/me/likes').expect(200);
+    expect(mine.body).toEqual({ likes: 1 });
+    await call(bob).delete(path).expect(204);
+    const after = await call(alice).get('/v1/me/likes').expect(200);
+    expect(after.body).toEqual({ likes: 0 });
+  });
+
   it('applies changed settings', async () => {
     await call(alice).patch('/v1/me/privacy').send({ bioVisibility: 'everyone' }).expect(200);
     const seen = await call(bob).get(`/v1/users/${run}alice`).expect(200);
