@@ -132,40 +132,86 @@ class RecordingBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        IconButton(
-          style: IconButton.styleFrom(
-            backgroundColor: scheme.surfaceContainerLowest,
-          ),
-          tooltip: l10n.cancel,
-          icon: const Icon(Icons.delete_outline),
-          onPressed: onCancel,
+    final time =
+        '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+    // A panel of its own, to be read whatever the wallpaper.
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 8),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.primary,
+            Color.lerp(scheme.primary, Colors.black, .35)!,
+          ],
         ),
-        Expanded(
-          child: ComposerGround(
-            child: Row(
-              children: [
-                Icon(Icons.fiber_manual_record, color: scheme.error),
-                const SizedBox(width: Spacing.s),
-                Expanded(
-                  child: Text(
-                    '${l10n.recording} ${seconds ~/ 60}:'
-                    '${(seconds % 60).toString().padLeft(2, '0')}',
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10)],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          Row(
+            spacing: 10,
+            children: [
+              const Icon(Icons.mic, color: Colors.white),
+              Text(
+                '${l10n.recording} $time',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              // Moves with each half second heard.
+              Expanded(
+                child: SizedBox(
+                  height: 30,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    spacing: 3,
+                    children: [
+                      for (var i = 0; i < 18; i++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          width: 3,
+                          height: 6 + ((i * 7 + seconds * 11) % 23).toDouble(),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .75),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ),
-        IconButton.filled(
-          style: IconButton.styleFrom(fixedSize: const Size(52, 52)),
-          tooltip: l10n.send,
-          icon: const Icon(Icons.send),
-          onPressed: sending ? null : onSend,
-          onLongPress: onSendLater,
-        ),
-      ],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                color: Colors.white,
+                tooltip: l10n.cancel,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: onCancel,
+              ),
+              IconButton.filled(
+                style: IconButton.styleFrom(
+                  fixedSize: const Size(52, 52),
+                  backgroundColor: Colors.white,
+                  foregroundColor: scheme.primary,
+                ),
+                tooltip: l10n.send,
+                icon: const Icon(Icons.send),
+                onPressed: sending ? null : onSend,
+                onLongPress: onSendLater,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

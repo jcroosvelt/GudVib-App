@@ -3958,4 +3958,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String noticeSummary(int count) {
     return '$count conversas';
   }
+
+  @override
+  String emojiModern(int size) {
+    return 'Emojis recentes ($size MB)';
+  }
+
+  @override
+  String get emojiModernGet => 'Transferir';
 }

@@ -7154,6 +7154,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count} conversations'**
   String noticeSummary(int count);
+
+  /// No description provided for @emojiModern.
+  ///
+  /// In fr, this message translates to:
+  /// **'Emojis récents ({size} Mo)'**
+  String emojiModern(int size);
+
+  /// No description provided for @emojiModernGet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger'**
+  String get emojiModernGet;
 }
 
 class _AppLocalizationsDelegate

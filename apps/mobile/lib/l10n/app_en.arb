@@ -1477,5 +1477,8 @@
   "developedBy": "Developed by JC Multimedia Studio",
   "soundCredits": "App sounds: Canonical Ltd. (CC BY-SA 3.0), Mauricio Duarte (CC BY 4.0).",
   "noticeSummary": "{count} conversations",
-  "@noticeSummary": {"placeholders": {"count": {"type": "int"}}}
+  "@noticeSummary": {"placeholders": {"count": {"type": "int"}}},
+  "emojiModern": "Latest emojis ({size} MB)",
+  "emojiModernGet": "Download",
+  "@emojiModern": {"placeholders": {"size": {"type": "int"}}}
 }
