@@ -855,6 +855,11 @@ class ChatsController extends Notifier<ChatsState> {
     await _reload(state.failure);
   }
 
+  Future<void> rename(String chatId, String name) async {
+    await state.messaging?.rename(chatId, name);
+    await _reload(state.failure);
+  }
+
   Future<void> setTimer(String chatId, int seconds) async {
     await state.messaging?.setTimer(chatId, seconds);
     await _reload(state.failure);

@@ -4311,6 +4311,18 @@ abstract class AppLocalizations {
   /// **'Transférer à'**
   String get forwardTo;
 
+  /// No description provided for @renameContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le nom'**
+  String get renameContact;
+
+  /// No description provided for @renameContactNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible par vous seulement'**
+  String get renameContactNote;
+
   /// No description provided for @forwardedMark.
   ///
   /// In fr, this message translates to:

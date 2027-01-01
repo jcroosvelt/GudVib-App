@@ -3,9 +3,9 @@
 // Google Tink's streaming AEAD: each AES-256-GCM block carries its position and
 // whether it is the last one, so none can be moved, dropped or cut off.
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart';
 
 const mediaBlockBytes = 1 << 20;
 const mediaTagBytes = 16;
@@ -24,7 +24,14 @@ Uint8List _nonce(int block, bool last) {
   return nonce;
 }
 
-Future<({Uint8List sealed, Uint8List key})> sealMedia(Uint8List clear) async {
+/// Above this size the work is done beside the screen, which would otherwise
+/// freeze long enough for the phone to close the application.
+const _besideFrom = mediaBlockBytes;
+
+Future<({Uint8List sealed, Uint8List key})> sealMedia(Uint8List clear) =>
+    clear.length > _besideFrom ? compute(_sealMedia, clear) : _sealMedia(clear);
+
+Future<({Uint8List sealed, Uint8List key})> _sealMedia(Uint8List clear) async {
   if (clear.isEmpty) throw ArgumentError('empty file');
   final random = Random.secure();
   final key = Uint8List.fromList(List.generate(32, (_) => random.nextInt(256)));
@@ -48,7 +55,13 @@ Future<({Uint8List sealed, Uint8List key})> sealMedia(Uint8List clear) async {
 }
 
 /// Null when the file was altered or the key is not its own.
-Future<Uint8List?> openMedia(Uint8List sealed, Uint8List key, int size) async {
+Future<Uint8List?> openMedia(Uint8List sealed, Uint8List key, int size) =>
+    size > _besideFrom
+    ? compute(_openMedia, (sealed, key, size))
+    : _openMedia((sealed, key, size));
+
+Future<Uint8List?> _openMedia((Uint8List, Uint8List, int) file) async {
+  final (sealed, key, size) = file;
   if (size <= 0 || sealed.length != sealedSize(size)) return null;
   final secret = SecretKey(key);
   final clear = Uint8List(size);

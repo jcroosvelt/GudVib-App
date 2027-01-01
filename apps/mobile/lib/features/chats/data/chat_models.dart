@@ -305,7 +305,8 @@ class Conversation {
     required this.id,
     this.peerId = '',
     this.username = '',
-    this.displayName = '',
+    String displayName = '',
+    this.alias = '',
     this.isGroup = false,
     this.name = '',
     this.nameAt = 0,
@@ -328,7 +329,8 @@ class Conversation {
     this.noCapture = false,
     this.timer = 0,
     this.timerAt = 0,
-  }) : messages = messages ?? [],
+  }) : realName = displayName,
+       messages = messages ?? [],
        members = members ?? {},
        invited = invited ?? [],
        formerNames = formerNames ?? {};
@@ -339,7 +341,16 @@ class Conversation {
   final String id;
   final String peerId;
   String username;
-  String displayName;
+
+  /// The name this account gives itself, as the server says it.
+  String realName;
+
+  /// The name I give this contact, on this device. Empty for their own.
+  String alias;
+
+  /// What is shown.
+  String get displayName => alias.isEmpty ? realName : alias;
+  set displayName(String value) => realName = value;
 
   final bool isGroup;
 
@@ -445,7 +456,8 @@ class Conversation {
     'id': id,
     'peerId': peerId,
     'username': username,
-    'displayName': displayName,
+    'displayName': realName,
+    if (alias.isNotEmpty) 'alias': alias,
     if (isGroup) ...{
       'group': true,
       'name': name,
@@ -481,6 +493,7 @@ class Conversation {
     peerId: json['peerId']! as String,
     username: json['username']! as String,
     displayName: json['displayName']! as String,
+    alias: json['alias'] as String? ?? '',
     isGroup: json['group'] == true,
     name: json['name'] as String? ?? '',
     nameAt: json['nameAt'] as int? ?? 0,

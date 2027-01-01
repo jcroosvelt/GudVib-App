@@ -2321,6 +2321,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forwardTo => 'Transférer à';
 
   @override
+  String get renameContact => 'Modifier le nom';
+
+  @override
+  String get renameContactNote => 'Visible par vous seulement';
+
+  @override
   String get forwardedMark => 'Transféré';
 
   @override

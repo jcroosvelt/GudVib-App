@@ -2300,6 +2300,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forwardTo => 'Forward to';
 
   @override
+  String get renameContact => 'Edit name';
+
+  @override
+  String get renameContactNote => 'Only you see it';
+
+  @override
   String get forwardedMark => 'Forwarded';
 
   @override
